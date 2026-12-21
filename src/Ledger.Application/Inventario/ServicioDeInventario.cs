@@ -12,11 +12,11 @@ public sealed record MovimientoDeKardex(
     decimal CostoUnitario,
     int StockResultante,
     string? Motivo,
-    int? CompraId = null,
-    int? VentaId = null);
+    Guid? CompraId = null,
+    Guid? VentaId = null);
 
 public sealed record KardexDeProducto(
-    int ProductoId, string? Codigo, string Nombre, int StockActual, IReadOnlyList<MovimientoDeKardex> Movimientos);
+    Guid ProductoId, string? Codigo, string Nombre, int StockActual, IReadOnlyList<MovimientoDeKardex> Movimientos);
 
 public interface IInventarioRepository
 {
@@ -26,23 +26,23 @@ public interface IInventarioRepository
 
     // Del más reciente al más antiguo. Las fechas incluyen el día completo.
     Task<IReadOnlyList<MovimientoDeKardex>> ListarMovimientosAsync(
-        int productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken);
+        Guid productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken);
 }
 
 public interface IServicioDeInventario
 {
     Task<KardexDeProducto?> ConsultarKardexAsync(
-        int productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default);
+        Guid productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default);
 
     Task<Resultado> AjustarAsync(
-        int productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default);
+        Guid productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default);
 }
 
 public sealed class ServicioDeInventario(
     IProductoRepository productos, IInventarioRepository inventario, TimeProvider reloj) : IServicioDeInventario
 {
     public async Task<KardexDeProducto?> ConsultarKardexAsync(
-        int productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default)
+        Guid productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default)
     {
         if (desde > hasta)
         {
@@ -60,7 +60,7 @@ public sealed class ServicioDeInventario(
     }
 
     public async Task<Resultado> AjustarAsync(
-        int productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default)
+        Guid productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default)
     {
         var producto = await productos.ObtenerAsync(productoId, cancellationToken);
         if (producto is null)

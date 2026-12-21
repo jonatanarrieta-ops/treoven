@@ -1,4 +1,3 @@
-using System.Globalization;
 using Ledger.Application.Ventas;
 using Ledger.Domain.Common;
 using Ledger.Domain.Ventas;
@@ -52,7 +51,7 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             cartera.Select(v => v.ClienteId).Distinct().Count());
     }
 
-    public async Task<VentaDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken)
+    public async Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         var venta = await contexto.Ventas.AsNoTracking()
@@ -106,7 +105,7 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             _ => ventas,
         };
 
-        if (filtro.ClienteId is int clienteId)
+        if (filtro.ClienteId is Guid clienteId)
         {
             ventas = ventas.Where(v => v.ClienteId == clienteId);
         }
@@ -128,8 +127,8 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
         if (texto.Length > 0)
         {
             string nombre = TextoDeBusqueda.Normalizar(texto);
-            ventas = int.TryParse(texto.TrimStart('#'), NumberStyles.None, CultureInfo.InvariantCulture, out int numero)
-                ? ventas.Where(v => v.Id == numero || (v.Cliente != null && v.Cliente.NombreBusqueda.Contains(nombre)))
+            ventas = Guid.TryParse(texto.TrimStart('#'), out Guid id)
+                ? ventas.Where(v => v.Id == id || (v.Cliente != null && v.Cliente.NombreBusqueda.Contains(nombre)))
                 : ventas.Where(v => v.Cliente != null && v.Cliente.NombreBusqueda.Contains(nombre));
         }
 

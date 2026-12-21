@@ -11,7 +11,7 @@ public partial class VentanaDetalleCompra
         InitializeComponent();
     }
 
-    public async Task<bool> MostrarAsync(int compraId)
+    public async Task<bool> MostrarAsync(Guid compraId)
     {
         if (!await _viewModel.CargarAsync(compraId))
         {

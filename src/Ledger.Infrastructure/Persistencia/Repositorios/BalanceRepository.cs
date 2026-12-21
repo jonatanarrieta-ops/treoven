@@ -30,7 +30,7 @@ public sealed class BalanceRepository(IDbContextFactory<LedgerDbContext> fabrica
         await contexto.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<bool> EliminarAsync(int id, CancellationToken cancellationToken)
+    public async Task<bool> EliminarAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.BalancesGuardados.Where(b => b.Id == id).ExecuteDeleteAsync(cancellationToken) > 0;

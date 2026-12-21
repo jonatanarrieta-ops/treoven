@@ -16,8 +16,8 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
     private CompraRepository _compras = null!;
     private ProductoRepository _productos = null!;
     private InventarioRepository _inventario = null!;
-    private int _libreta;
-    private int _termo;
+    private Guid _libreta;
+    private Guid _termo;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
@@ -36,7 +36,7 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task Registrar_GuardaCompraProveedorStockYMovimientos()
     {
-        int id = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 10_000m, (_libreta, 4, 15_000m), (_termo, 5, 8_000m));
+        Guid id = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 10_000m, (_libreta, 4, 15_000m), (_termo, 5, 8_000m));
 
         var libreta = (await _productos.ObtenerAsync(_libreta, Cancelacion))!;
         libreta.StockActual.ShouldBe(4);
@@ -62,7 +62,7 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task Detalle_TraeLineasConNombresYTotales()
     {
-        int id = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 10_000m, (_libreta, 4, 15_000m), (_termo, 5, 8_000m));
+        Guid id = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 10_000m, (_libreta, 4, 15_000m), (_termo, 5, 8_000m));
 
         var detalle = (await _compras.ObtenerDetalleAsync(id, Cancelacion))!;
 
@@ -82,7 +82,7 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
         await RegistrarAsync("Temu", new DateOnly(2026, 11, 28), 0m, (_libreta, 2, 15_000m));
         await RegistrarAsync("Temu", new DateOnly(2026, 12, 2), 5_000m, (_termo, 3, 8_000m));
         await RegistrarAsync("Shein", new DateOnly(2026, 12, 3), 0m, (_libreta, 1, 16_000m));
-        int temu = (await _compras.ListarProveedoresAsync(Cancelacion)).Single(p => p.Nombre == "Temu").Id;
+        Guid temu = (await _compras.ListarProveedoresAsync(Cancelacion)).Single(p => p.Nombre == "Temu").Id;
 
         var diciembreTemu = await _compras.BuscarAsync(
             new FiltroCompras(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), temu), Cancelacion);
@@ -96,7 +96,7 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task Anular_GuardaElEstadoDevuelveElStockYOcultaLaCompra()
     {
-        int id = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 0m, (_libreta, 4, 15_000m));
+        Guid id = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 0m, (_libreta, 4, 15_000m));
         var compra = (await _compras.ObtenerAsync(id, Cancelacion))!;
         var productos = await _compras.ObtenerProductosAsync([_libreta], Cancelacion);
         var movimientos = compra.Anular("Pedido cancelado", productos, Ahora).Valor;
@@ -112,8 +112,8 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
             .ShouldBe(TipoMovimiento.ReversionAnulacionCompra);
     }
 
-    private async Task<int> RegistrarAsync(
-        string proveedor, DateOnly fecha, decimal cargos, params (int Id, int Cantidad, decimal Costo)[] lineas)
+    private async Task<Guid> RegistrarAsync(
+        string proveedor, DateOnly fecha, decimal cargos, params (Guid Id, int Cantidad, decimal Costo)[] lineas)
     {
         var existente = await _compras.BuscarProveedorAsync(TextoDeBusqueda.Normalizar(proveedor), Cancelacion);
         var elegido = existente ?? Proveedor.Crear(proveedor, null).Valor;
@@ -125,7 +125,7 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
         return compra.Id;
     }
 
-    private async Task<int> CrearProductoAsync(string nombre, string? codigo)
+    private async Task<Guid> CrearProductoAsync(string nombre, string? codigo)
     {
         var producto = Producto.Crear(
             new DatosDeProducto(codigo, nombre, null, Money.De(10_000m), Money.De(30_000m), null), Ahora).Valor;

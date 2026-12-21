@@ -63,7 +63,7 @@ public sealed class GastosTests : IAsyncLifetime
     [Fact]
     public async Task EditarYEliminar()
     {
-        int id = (await _gastos.CrearAsync(Gasto("Luz", 95_000m, new DateOnly(2026, 12, 5)), Cancelacion)).Valor;
+        Guid id = (await _gastos.CrearAsync(Gasto("Luz", 95_000m, new DateOnly(2026, 12, 5)), Cancelacion)).Valor;
 
         (await _gastos.EditarAsync(id, Gasto("Luz y agua", 120_000m, new DateOnly(2026, 12, 6)), Cancelacion)).EsExitoso.ShouldBeTrue();
         (await _gastos.EditarAsync(id, Gasto("Luz", -1m, new DateOnly(2026, 12, 6)), Cancelacion)).Error!.ShouldContain("mayor que cero");

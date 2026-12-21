@@ -11,7 +11,7 @@ public interface IServicioDeBalance
 
     Task<IReadOnlyList<BalanceResumen>> ListarGuardadosAsync(CancellationToken cancellationToken = default);
 
-    Task<Resultado> EliminarGuardadoAsync(int id, CancellationToken cancellationToken = default);
+    Task<Resultado> EliminarGuardadoAsync(Guid id, CancellationToken cancellationToken = default);
 }
 
 public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepository repositorio, TimeProvider reloj)
@@ -61,7 +61,7 @@ public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepos
     public Task<IReadOnlyList<BalanceResumen>> ListarGuardadosAsync(CancellationToken cancellationToken = default) =>
         repositorio.ListarAsync(cancellationToken);
 
-    public async Task<Resultado> EliminarGuardadoAsync(int id, CancellationToken cancellationToken = default) =>
+    public async Task<Resultado> EliminarGuardadoAsync(Guid id, CancellationToken cancellationToken = default) =>
         await repositorio.EliminarAsync(id, cancellationToken)
             ? Resultado.Exito()
             : Resultado.Fallo("Ese balance guardado ya no existe.");

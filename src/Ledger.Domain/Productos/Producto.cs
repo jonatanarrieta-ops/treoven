@@ -6,7 +6,7 @@ using Ledger.Domain.Ventas;
 namespace Ledger.Domain.Productos;
 
 public sealed record DatosDeProducto(
-    string? Codigo, string? Nombre, int? CategoriaId, Money Costo, Money PrecioVenta, int? StockMinimo);
+    string? Codigo, string? Nombre, Guid? CategoriaId, Money Costo, Money PrecioVenta, int? StockMinimo);
 
 // Un producto es un modelo con su stock total (sin variantes, RF-PRO-09).
 // El stock solo cambia con movimientos de inventario; nunca se edita directamente.
@@ -27,7 +27,7 @@ public sealed class Producto : Entidad
 
     public string NombreBusqueda { get; private set; }
 
-    public int? CategoriaId { get; private set; }
+    public Guid? CategoriaId { get; private set; }
 
     // En pantalla se llama "Precio real": lo que le cuesta el producto al negocio.
     public Money Costo { get; private set; }

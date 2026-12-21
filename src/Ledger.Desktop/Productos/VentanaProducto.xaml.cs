@@ -13,7 +13,7 @@ public partial class VentanaProducto
         Closed += (_, _) => viewModel.DescartarSiNoSeGuardo();
     }
 
-    public async Task<bool> EditarAsync(int? productoId)
+    public async Task<bool> EditarAsync(Guid? productoId)
     {
         // Si ya no existe, la lista se refresca para que desaparezca.
         if (!await _viewModel.CargarAsync(productoId))

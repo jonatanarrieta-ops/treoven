@@ -9,14 +9,14 @@ public interface IServicioDeProductos
 {
     Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken = default);
 
-    Task<ProductoDetalle?> ObtenerAsync(int id, CancellationToken cancellationToken = default);
+    Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default);
 
-    Task<Resultado<int>> CrearAsync(
+    Task<Resultado<Guid>> CrearAsync(
         ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default);
 
-    Task<Resultado> EditarAsync(int id, ProductoEditado datos, CancellationToken cancellationToken = default);
+    Task<Resultado> EditarAsync(Guid id, ProductoEditado datos, CancellationToken cancellationToken = default);
 
-    Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default);
+    Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default);
 
@@ -39,7 +39,7 @@ public sealed class ServicioDeProductos(
         FiltroProductos filtro, CancellationToken cancellationToken = default) =>
         repositorio.BuscarAsync(filtro, cancellationToken);
 
-    public Task<ProductoDetalle?> ObtenerAsync(int id, CancellationToken cancellationToken = default) =>
+    public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
         repositorio.ObtenerDetalleAsync(id, cancellationToken);
 
     public Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default) =>
@@ -80,7 +80,7 @@ public sealed class ServicioDeProductos(
 
     public void DescartarImagen(string imagenId) => imagenes.Eliminar(imagenId);
 
-    public async Task<Resultado<int>> CrearAsync(
+    public async Task<Resultado<Guid>> CrearAsync(
         ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(datos);
@@ -89,19 +89,19 @@ public sealed class ServicioDeProductos(
         var creacion = Producto.Crear(ADatosDeDominio(datos), ahora);
         if (!creacion.EsExitoso)
         {
-            return Resultado.Fallo<int>(creacion.Error!);
+            return Resultado.Fallo<Guid>(creacion.Error!);
         }
 
         var producto = creacion.Valor;
         var codigo = await ValidarCodigoAsync(producto.Codigo, null, cancellationToken);
         if (!codigo.EsExitoso)
         {
-            return Resultado.Fallo<int>(codigo.Error!);
+            return Resultado.Fallo<Guid>(codigo.Error!);
         }
 
         if (stockInicial < 0)
         {
-            return Resultado.Fallo<int>("El stock inicial no puede ser negativo.");
+            return Resultado.Fallo<Guid>("El stock inicial no puede ser negativo.");
         }
 
         MovimientoInventario? movimiento = null;
@@ -125,7 +125,7 @@ public sealed class ServicioDeProductos(
         return Resultado.Exito(producto.Id);
     }
 
-    public async Task<Resultado> EditarAsync(int id, ProductoEditado datos, CancellationToken cancellationToken = default)
+    public async Task<Resultado> EditarAsync(Guid id, ProductoEditado datos, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(datos);
         var ahora = Ahora();
@@ -175,7 +175,7 @@ public sealed class ServicioDeProductos(
         return Resultado.Exito();
     }
 
-    public async Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var producto = await repositorio.ObtenerAsync(id, cancellationToken);
         if (producto is null)
@@ -202,7 +202,7 @@ public sealed class ServicioDeProductos(
         new(datos.Codigo, datos.Nombre, datos.CategoriaId, Money.De(datos.Costo), Money.De(datos.PrecioVenta),
             datos.StockMinimo);
 
-    private async Task<Resultado> ValidarCodigoAsync(string? codigo, int? exceptoId, CancellationToken cancellationToken) =>
+    private async Task<Resultado> ValidarCodigoAsync(string? codigo, Guid? exceptoId, CancellationToken cancellationToken) =>
         codigo is not null && await repositorio.ExisteCodigoAsync(codigo, exceptoId, cancellationToken)
             ? Resultado.Fallo($"Ya existe otro producto con el código {codigo}.")
             : Resultado.Exito();

@@ -9,6 +9,10 @@ namespace Ledger.Desktop.Tests.Ventas;
 
 public sealed class RealizarVentaViewModelTests
 {
+    private static readonly Guid Efectivo = Guid.CreateVersion7();
+    private static readonly Guid Termo = Guid.CreateVersion7();
+    private static readonly Guid VentaSiete = Guid.CreateVersion7();
+
     private readonly VentasFalsas _ventas = new();
     private readonly RealizarVentaViewModel _vm;
 
@@ -137,9 +141,9 @@ public sealed class RealizarVentaViewModelTests
         datos.EsCredito.ShouldBeTrue();
         datos.AbonoInicial.ShouldBe(10_000m);
         datos.PorcentajeComision.ShouldBe(7.5m);
-        datos.MetodoPagoId.ShouldBe(1);
-        datos.Lineas.Single().ShouldBe(new LineaVentaNueva(2, 2, 15_000m));
-        _vm.Aviso.Mensaje.ShouldBe("Venta N° 7 registrada.");
+        datos.MetodoPagoId.ShouldBe(Efectivo);
+        datos.Lineas.Single().ShouldBe(new LineaVentaNueva(Termo, 2, 15_000m));
+        _vm.Aviso.Mensaje.ShouldBe($"Venta N° {VentaSiete} registrada.");
         _vm.SinLineas.ShouldBeTrue();
         _vm.Cliente.ShouldBeEmpty();
         _vm.EsCredito.ShouldBeFalse();
@@ -189,28 +193,31 @@ public sealed class RealizarVentaViewModelTests
 
         public Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(new OpcionesDeVenta(
-                [new CanalResumen(1, "Tienda física", false), new CanalResumen(2, "WhatsApp", true)],
-                [new OpcionDeLista(1, "Efectivo"), new OpcionDeLista(2, "Transferencia")],
-                [new ClienteResumen(1, "Laura", "3001234567")]));
+                [
+                    new CanalResumen(Guid.CreateVersion7(), "Tienda física", false),
+                    new CanalResumen(Guid.CreateVersion7(), "WhatsApp", true),
+                ],
+                [new OpcionDeLista(Efectivo, "Efectivo"), new OpcionDeLista(Guid.CreateVersion7(), "Transferencia")],
+                [new ClienteResumen(Guid.CreateVersion7(), "Laura", "3001234567")]));
 
-        public Task<Resultado<int>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
+        public Task<Resultado<Guid>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
         {
             if (Error is not null)
             {
-                return Task.FromResult(Resultado.Fallo<int>(Error));
+                return Task.FromResult(Resultado.Fallo<Guid>(Error));
             }
 
             Registrada = datos;
-            return Task.FromResult(Resultado.Exito(7));
+            return Task.FromResult(Resultado.Exito(VentaSiete));
         }
 
-        public Task<Resultado> AnularAsync(int id, string? motivo, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<Resultado> CorregirComisionAsync(int id, decimal? porcentaje, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> CorregirComisionAsync(Guid id, decimal? porcentaje, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<Resultado> EditarAsync(int id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> EditarAsync(Guid id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
     }
 
@@ -219,22 +226,22 @@ public sealed class RealizarVentaViewModelTests
         public Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<ProductoResumen>>(
             [
-                new(1, "LIB-01", "Libreta larga", "Libretas", 14_900m, 48_000m, 3, null, null, true),
-                new(2, null, "Termo nylon", "Termos", 7_000m, 18_000m, 5, null, "abc", true),
+                new(Guid.CreateVersion7(), "LIB-01", "Libreta larga", "Libretas", 14_900m, 48_000m, 3, null, null, true),
+                new(Termo, null, "Termo nylon", "Termos", 7_000m, 18_000m, 5, null, "abc", true),
             ]);
 
         public Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(1, "Libretas"), new(2, "Termos")]);
+            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(Guid.CreateVersion7(), "Libretas"), new(Guid.CreateVersion7(), "Termos")]);
 
         public Task<Resultado<OpcionDeLista>> CrearCategoriaAsync(string? nombre, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<ProductoDetalle?> ObtenerAsync(int id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado<int>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado<Guid>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado> EditarAsync(int id, ProductoEditado datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> EditarAsync(Guid id, ProductoEditado datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<Resultado<string>> PrepararImagenAsync(string rutaOrigen, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

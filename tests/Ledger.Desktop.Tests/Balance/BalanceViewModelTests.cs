@@ -183,7 +183,7 @@ public sealed class BalanceViewModelTests
 
         public (DateOnly, DateOnly)? Guardado { get; private set; }
 
-        public int? Eliminado { get; private set; }
+        public Guid? Eliminado { get; private set; }
 
         public bool AnteriorTieneDatos { get; set; } = true;
 
@@ -219,14 +219,14 @@ public sealed class BalanceViewModelTests
         public Task<Resultado> GuardarAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken = default)
         {
             Guardado = (desde, hasta);
-            _guardados.Add(new BalanceResumen(1, desde, hasta, DateTime.Now, 1_000_000m, 220_000m));
+            _guardados.Add(new BalanceResumen(Guid.CreateVersion7(), desde, hasta, DateTime.Now, 1_000_000m, 220_000m));
             return Task.FromResult(Resultado.Exito());
         }
 
         public Task<IReadOnlyList<BalanceResumen>> ListarGuardadosAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<BalanceResumen>>([.. _guardados]);
 
-        public Task<Resultado> EliminarGuardadoAsync(int id, CancellationToken cancellationToken = default)
+        public Task<Resultado> EliminarGuardadoAsync(Guid id, CancellationToken cancellationToken = default)
         {
             Eliminado = id;
             return Task.FromResult(Resultado.Exito());

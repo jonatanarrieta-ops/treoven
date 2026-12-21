@@ -9,7 +9,7 @@ public sealed partial class Venta
 {
     // RF-CON-05 y 06: devuelve el stock. Sus pagos dejan de contar porque la venta queda anulada.
     public Resultado<IReadOnlyList<MovimientoInventario>> Anular(
-        string? motivo, IReadOnlyDictionary<int, Producto> productos, DateTime ahora)
+        string? motivo, IReadOnlyDictionary<Guid, Producto> productos, DateTime ahora)
     {
         ArgumentNullException.ThrowIfNull(productos);
 
@@ -49,7 +49,7 @@ public sealed partial class Venta
     }
 
     // RF-CON-04: solo datos que no cambian montos ni inventario.
-    public Resultado CambiarDatos(Cliente? cliente, int canalVentaId, int? metodoPagoDeContado)
+    public Resultado CambiarDatos(Cliente? cliente, Guid canalVentaId, Guid? metodoPagoDeContado)
     {
         if (Anulada)
         {
@@ -62,9 +62,9 @@ public sealed partial class Venta
         }
 
         Cliente = cliente;
-        ClienteId = cliente?.Id is > 0 ? cliente.Id : null;
+        ClienteId = cliente?.Id;
         CanalVentaId = canalVentaId;
-        if (Condicion == CondicionDePago.Contado && metodoPagoDeContado is int metodo)
+        if (Condicion == CondicionDePago.Contado && metodoPagoDeContado is Guid metodo)
         {
             foreach (var pago in _pagos)
             {

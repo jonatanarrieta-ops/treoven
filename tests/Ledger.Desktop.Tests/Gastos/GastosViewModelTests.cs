@@ -11,6 +11,9 @@ namespace Ledger.Desktop.Tests.Gastos;
 
 public sealed class GastosViewModelTests
 {
+    private static readonly Guid Bolsas = Guid.CreateVersion7();
+    private static readonly Guid Arriendo = Guid.CreateVersion7();
+
     private readonly GastosFalsos _servicio = new();
     private readonly DialogosFalsos _dialogos = new();
     private readonly GastosViewModel _vm;
@@ -83,7 +86,7 @@ public sealed class GastosViewModelTests
         _vm.Valor = "27.000";
         await _vm.GuardarCommand.ExecuteAsync(null);
 
-        _servicio.Editado!.Value.Id.ShouldBe(2);
+        _servicio.Editado!.Value.Id.ShouldBe(Bolsas);
         _servicio.Editado!.Value.Datos.Valor.ShouldBe(27_000m);
         _vm.Aviso.Mensaje.ShouldBe("Gasto corregido.");
     }
@@ -97,7 +100,7 @@ public sealed class GastosViewModelTests
         await _vm.EliminarCommand.ExecuteAsync(null);
 
         _dialogos.UltimoMensaje!.ShouldContain("Bolsas");
-        _servicio.Eliminado.ShouldBe(2);
+        _servicio.Eliminado.ShouldBe(Bolsas);
     }
 
     [Fact]
@@ -127,7 +130,7 @@ public sealed class GastosViewModelTests
 
         _vm.TipoSeleccionado = _vm.Tipos[1];
 
-        _vm.GastoSeleccionado!.Id.ShouldBe(2);
+        _vm.GastoSeleccionado!.Id.ShouldBe(Bolsas);
         _vm.Valor.ShouldBe("27.000");
     }
 
@@ -151,9 +154,9 @@ public sealed class GastosViewModelTests
 
         public GastoEditado? Creado { get; private set; }
 
-        public (int Id, GastoEditado Datos)? Editado { get; private set; }
+        public (Guid Id, GastoEditado Datos)? Editado { get; private set; }
 
-        public int? Eliminado { get; private set; }
+        public Guid? Eliminado { get; private set; }
 
         public string? ErrorAlCopiar { get; set; }
 
@@ -169,8 +172,8 @@ public sealed class GastosViewModelTests
 
             return Task.FromResult(new ResultadoDeGastos(
             [
-                new GastoResumen(2, TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 7), 25_000m, "Bolsas El Puerto", null, null),
-                new GastoResumen(1, TipoGasto.Fijo, "Arriendo", new DateOnly(2026, 12, 1), 895_000m, null, null, null),
+                new GastoResumen(Bolsas, TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 7), 25_000m, "Bolsas El Puerto", null, null),
+                new GastoResumen(Arriendo, TipoGasto.Fijo, "Arriendo", new DateOnly(2026, 12, 1), 895_000m, null, null, null),
             ], 895_000m, 25_000m));
         }
 
@@ -178,21 +181,21 @@ public sealed class GastosViewModelTests
             Task.FromResult<IReadOnlyList<string>>(["Arriendo", "Bolsas"]);
 
         public Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(1, "Bolsas El Puerto")]);
+            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(Guid.CreateVersion7(), "Bolsas El Puerto")]);
 
-        public Task<Resultado<int>> CrearAsync(GastoEditado datos, CancellationToken cancellationToken = default)
+        public Task<Resultado<Guid>> CrearAsync(GastoEditado datos, CancellationToken cancellationToken = default)
         {
             Creado = datos;
-            return Task.FromResult(Resultado.Exito(3));
+            return Task.FromResult(Resultado.Exito(Guid.CreateVersion7()));
         }
 
-        public Task<Resultado> EditarAsync(int id, GastoEditado datos, CancellationToken cancellationToken = default)
+        public Task<Resultado> EditarAsync(Guid id, GastoEditado datos, CancellationToken cancellationToken = default)
         {
             Editado = (id, datos);
             return Task.FromResult(Resultado.Exito());
         }
 
-        public Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default)
+        public Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
         {
             Eliminado = id;
             return Task.FromResult(Resultado.Exito());

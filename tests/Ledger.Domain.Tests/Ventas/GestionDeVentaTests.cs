@@ -7,8 +7,10 @@ namespace Ledger.Domain.Tests.Ventas;
 
 public sealed class GestionDeVentaTests
 {
-    private const int Efectivo = 1;
-    private const int Transferencia = 2;
+    private static readonly Guid Efectivo = Guid.CreateVersion7();
+    private static readonly Guid Transferencia = Guid.CreateVersion7();
+    private static readonly Guid TiendaFisica = Guid.CreateVersion7();
+    private static readonly Guid RedesSociales = Guid.CreateVersion7();
     private static readonly DateTime FechaVenta = new(2026, 12, 1, 10, 0, 0);
     private static readonly DateTime Ahora = new(2026, 12, 3, 16, 30, 0);
     private static readonly DateOnly Hoy = DateOnly.FromDateTime(Ahora);
@@ -20,25 +22,15 @@ public sealed class GestionDeVentaTests
     {
         _libreta = Producto.Crear(
             new DatosDeProducto(null, "Libreta", null, Money.De(15_000m), Money.De(48_000m), null), FechaVenta).Valor;
-        typeof(Entidad).GetProperty(nameof(Entidad.Id))!.SetValue(_libreta, 1);
         _libreta.RegistrarStockInicial(5, FechaVenta);
     }
 
     private Venta Vender(CondicionDePago condicion, decimal abono = 0m, int cantidad = 2)
     {
         var datos = new DatosDeVenta(
-            _laura, 1, condicion, Percentage.De(10m), Efectivo, Money.De(abono),
+            _laura, TiendaFisica, condicion, Percentage.De(10m), Efectivo, Money.De(abono),
             [new LineaDeVenta(_libreta, cantidad, Money.De(48_000m))]);
         return Venta.Registrar(datos, FechaVenta).Valor.Venta;
-    }
-
-    private static void AsignarIds(Venta venta)
-    {
-        int id = 1;
-        foreach (var pago in venta.Pagos)
-        {
-            typeof(Entidad).GetProperty(nameof(Entidad.Id))!.SetValue(pago, id++);
-        }
     }
 
     [Fact]
@@ -88,27 +80,25 @@ public sealed class GestionDeVentaTests
     public void AnularAbono_DevuelveElSaldoYConservaElPago()
     {
         var venta = Vender(CondicionDePago.Credito, abono: 96_000m);
-        AsignarIds(venta);
+        var abono = venta.Pagos.Single().Id;
 
-        venta.AnularAbono(1, "Se registró dos veces", Ahora).EsExitoso.ShouldBeTrue();
+        venta.AnularAbono(abono, "Se registró dos veces", Ahora).EsExitoso.ShouldBeTrue();
 
         venta.Saldo.ShouldBe(Money.De(96_000m));
         var pago = venta.Pagos.Single();
         pago.Anulado.ShouldBeTrue();
         pago.MotivoAnulacion.ShouldBe("Se registró dos veces");
-        venta.AnularAbono(1, "otra vez", Ahora).Error.ShouldBe("El abono no existe o ya está anulado.");
+        venta.AnularAbono(abono, "otra vez", Ahora).Error.ShouldBe("El abono no existe o ya está anulado.");
     }
 
     [Fact]
     public void AnularAbono_DeContadoOSinMotivo_Falla()
     {
         var contado = Vender(CondicionDePago.Contado);
-        AsignarIds(contado);
         var credito = Vender(CondicionDePago.Credito, abono: 1_000m);
-        AsignarIds(credito);
 
-        contado.AnularAbono(1, "error", Ahora).Error!.ShouldContain("anule la venta");
-        credito.AnularAbono(1, " ", Ahora).Error.ShouldBe("Escriba el motivo de la anulación.");
+        contado.AnularAbono(contado.Pagos.Single().Id, "error", Ahora).Error!.ShouldContain("anule la venta");
+        credito.AnularAbono(credito.Pagos.Single().Id, " ", Ahora).Error.ShouldBe("Escriba el motivo de la anulación.");
     }
 
     [Fact]
@@ -116,7 +106,7 @@ public sealed class GestionDeVentaTests
     {
         var venta = Vender(CondicionDePago.Credito, abono: 10_000m);
 
-        var movimientos = venta.Anular(" Cliente devolvió todo ", new Dictionary<int, Producto> { [1] = _libreta }, Ahora).Valor;
+        var movimientos = venta.Anular(" Cliente devolvió todo ", new Dictionary<Guid, Producto> { [_libreta.Id] = _libreta }, Ahora).Valor;
 
         venta.Anulada.ShouldBeTrue();
         venta.MotivoAnulacion.ShouldBe("Cliente devolvió todo");
@@ -128,7 +118,7 @@ public sealed class GestionDeVentaTests
         movimiento.Venta.ShouldBeSameAs(venta);
         venta.RegistrarAbono(Money.De(1m), Efectivo, Hoy, Ahora).Error!.ShouldContain("anulada");
         venta.CorregirComision(null).Error.ShouldBe("La venta está anulada.");
-        venta.Anular("otra", new Dictionary<int, Producto> { [1] = _libreta }, Ahora).Error.ShouldBe("La venta ya está anulada.");
+        venta.Anular("otra", new Dictionary<Guid, Producto> { [_libreta.Id] = _libreta }, Ahora).Error.ShouldBe("La venta ya está anulada.");
     }
 
     [Fact]
@@ -136,7 +126,7 @@ public sealed class GestionDeVentaTests
     {
         var venta = Vender(CondicionDePago.Contado);
 
-        venta.Anular(null, new Dictionary<int, Producto> { [1] = _libreta }, Ahora).Error
+        venta.Anular(null, new Dictionary<Guid, Producto> { [_libreta.Id] = _libreta }, Ahora).Error
             .ShouldBe("Escriba el motivo de la anulación.");
         _libreta.StockActual.ShouldBe(3);
     }
@@ -160,11 +150,11 @@ public sealed class GestionDeVentaTests
     {
         var venta = Vender(CondicionDePago.Contado);
 
-        venta.CambiarDatos(null, 3, Transferencia).EsExitoso.ShouldBeTrue();
+        venta.CambiarDatos(null, RedesSociales, Transferencia).EsExitoso.ShouldBeTrue();
 
         venta.Cliente.ShouldBeNull();
-        venta.CanalVentaId.ShouldBe(3);
+        venta.CanalVentaId.ShouldBe(RedesSociales);
         venta.Pagos.Single().MetodoPagoId.ShouldBe(Transferencia);
-        Vender(CondicionDePago.Credito).CambiarDatos(null, 1, null).Error!.ShouldContain("necesita el cliente");
+        Vender(CondicionDePago.Credito).CambiarDatos(null, TiendaFisica, null).Error!.ShouldContain("necesita el cliente");
     }
 }

@@ -8,9 +8,9 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Compras;
 
-public sealed record OpcionProducto(int Id, string Texto, decimal Costo);
+public sealed record OpcionProducto(Guid Id, string Texto, decimal Costo);
 
-public sealed record LineaEditable(int ProductoId, string Producto, int Cantidad, decimal CostoUnitario)
+public sealed record LineaEditable(Guid ProductoId, string Producto, int Cantidad, decimal CostoUnitario)
 {
     public decimal Subtotal => CostoUnitario * Cantidad;
 }

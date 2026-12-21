@@ -17,8 +17,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Acceso",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     FechaCreacion = table.Column<DateTime>(type: "TEXT", nullable: false),
                     FechaUltimoCambio = table.Column<DateTime>(type: "TEXT", nullable: false),
                     HashCodigoRecuperacion = table.Column<byte[]>(type: "BLOB", nullable: false),
@@ -31,15 +30,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Acceso", x => x.Id);
-                    table.CheckConstraint("CK_Acceso_FilaUnica", "\"Id\" = 1");
+                    table.CheckConstraint("CK_Acceso_FilaUnica", "\"Id\" = '019B4000-0000-7000-8000-000000000101'");
                 });
 
             migrationBuilder.CreateTable(
                 name: "BalanceGuardado",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     Desde = table.Column<DateOnly>(type: "TEXT", nullable: false),
                     Hasta = table.Column<DateOnly>(type: "TEXT", nullable: false),
                     FechaGuardado = table.Column<DateTime>(type: "TEXT", nullable: false),
@@ -64,8 +62,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "CanalVenta",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     EsVirtual = table.Column<bool>(type: "INTEGER", nullable: false),
                     Nombre = table.Column<string>(type: "TEXT", maxLength: 60, nullable: false, collation: "NOCASE"),
                     Activo = table.Column<bool>(type: "INTEGER", nullable: false),
@@ -80,8 +77,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Categoria",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     Nombre = table.Column<string>(type: "TEXT", maxLength: 60, nullable: false, collation: "NOCASE"),
                     Activo = table.Column<bool>(type: "INTEGER", nullable: false),
                     Orden = table.Column<int>(type: "INTEGER", nullable: false)
@@ -95,8 +91,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Cliente",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     Nombre = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     NombreBusqueda = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     Contacto = table.Column<string>(type: "TEXT", maxLength: 120, nullable: true),
@@ -111,8 +106,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "ConfiguracionNegocio",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     NombreNegocio = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     Documento = table.Column<string>(type: "TEXT", maxLength: 30, nullable: true),
                     Telefono = table.Column<string>(type: "TEXT", maxLength: 30, nullable: true),
@@ -122,15 +116,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ConfiguracionNegocio", x => x.Id);
-                    table.CheckConstraint("CK_ConfiguracionNegocio_FilaUnica", "\"Id\" = 1");
+                    table.CheckConstraint("CK_ConfiguracionNegocio_FilaUnica", "\"Id\" = '019B4000-0000-7000-8000-000000000102'");
                 });
 
             migrationBuilder.CreateTable(
                 name: "MetodoPago",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     Nombre = table.Column<string>(type: "TEXT", maxLength: 60, nullable: false, collation: "NOCASE"),
                     Activo = table.Column<bool>(type: "INTEGER", nullable: false),
                     Orden = table.Column<int>(type: "INTEGER", nullable: false)
@@ -144,8 +137,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Proveedor",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     Nombre = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     NombreBusqueda = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     Contacto = table.Column<string>(type: "TEXT", maxLength: 120, nullable: true)
@@ -159,12 +151,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Producto",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     Codigo = table.Column<string>(type: "TEXT", maxLength: 30, nullable: true, collation: "NOCASE"),
                     Nombre = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     NombreBusqueda = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
-                    CategoriaId = table.Column<int>(type: "INTEGER", nullable: true),
+                    CategoriaId = table.Column<Guid>(type: "TEXT", nullable: true),
                     CostoCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     PrecioVentaCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     StockActual = table.Column<int>(type: "INTEGER", nullable: false),
@@ -191,11 +182,10 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Venta",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     Fecha = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    ClienteId = table.Column<int>(type: "INTEGER", nullable: true),
-                    CanalVentaId = table.Column<int>(type: "INTEGER", nullable: false),
+                    ClienteId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    CanalVentaId = table.Column<Guid>(type: "TEXT", nullable: false),
                     Condicion = table.Column<int>(type: "INTEGER", nullable: false),
                     TotalBrutoCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     PorcentajeComisionPuntosBasicos = table.Column<int>(type: "INTEGER", nullable: false),
@@ -229,9 +219,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Compra",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    ProveedorId = table.Column<int>(type: "INTEGER", nullable: false),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ProveedorId = table.Column<Guid>(type: "TEXT", nullable: false),
                     Fecha = table.Column<DateOnly>(type: "TEXT", nullable: false),
                     Nota = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
                     CargosAdicionalesCentavos = table.Column<long>(type: "INTEGER", nullable: false),
@@ -256,13 +245,12 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Gasto",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     Tipo = table.Column<int>(type: "INTEGER", nullable: false),
                     Concepto = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     Fecha = table.Column<DateOnly>(type: "TEXT", nullable: false),
                     ValorCentavos = table.Column<long>(type: "INTEGER", nullable: false),
-                    ProveedorId = table.Column<int>(type: "INTEGER", nullable: true),
+                    ProveedorId = table.Column<Guid>(type: "TEXT", nullable: true),
                     Nota = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true)
                 },
                 constraints: table =>
@@ -282,12 +270,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Pago",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    VentaId = table.Column<int>(type: "INTEGER", nullable: false),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    VentaId = table.Column<Guid>(type: "TEXT", nullable: false),
                     Fecha = table.Column<DateTime>(type: "TEXT", nullable: false),
                     MontoCentavos = table.Column<long>(type: "INTEGER", nullable: false),
-                    MetodoPagoId = table.Column<int>(type: "INTEGER", nullable: false),
+                    MetodoPagoId = table.Column<Guid>(type: "TEXT", nullable: false),
                     Nota = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
                     Anulado = table.Column<bool>(type: "INTEGER", nullable: false),
                     FechaAnulacion = table.Column<DateTime>(type: "TEXT", nullable: true),
@@ -315,10 +302,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "VentaLinea",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    VentaId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: false),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    VentaId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ProductoId = table.Column<Guid>(type: "TEXT", nullable: false),
                     NombreProducto = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
                     PrecioUnitarioCentavos = table.Column<long>(type: "INTEGER", nullable: false),
@@ -347,10 +333,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "CompraLinea",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    CompraId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: false),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CompraId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ProductoId = table.Column<Guid>(type: "TEXT", nullable: false),
                     Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
                     CostoUnitarioCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     CostoUnitarioFinalCentavos = table.Column<long>(type: "INTEGER", nullable: false),
@@ -380,11 +365,10 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "MovimientoInventario",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: false),
-                    CompraId = table.Column<int>(type: "INTEGER", nullable: true),
-                    VentaId = table.Column<int>(type: "INTEGER", nullable: true),
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ProductoId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CompraId = table.Column<Guid>(type: "TEXT", nullable: true),
+                    VentaId = table.Column<Guid>(type: "TEXT", nullable: true),
                     Tipo = table.Column<int>(type: "INTEGER", nullable: false),
                     Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
                     CostoUnitarioCentavos = table.Column<long>(type: "INTEGER", nullable: false),
@@ -421,9 +405,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 columns: new[] { "Id", "Activo", "EsVirtual", "Nombre", "Orden" },
                 values: new object[,]
                 {
-                    { 1, true, false, "Tienda", 1 },
-                    { 2, true, true, "WhatsApp", 2 },
-                    { 3, true, true, "Redes sociales", 3 }
+                    { new Guid("019b4000-0000-7000-8000-000000000011"), true, false, "Tienda", 1 },
+                    { new Guid("019b4000-0000-7000-8000-000000000012"), true, true, "WhatsApp", 2 },
+                    { new Guid("019b4000-0000-7000-8000-000000000013"), true, true, "Redes sociales", 3 }
                 });
 
             migrationBuilder.InsertData(
@@ -431,11 +415,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 columns: new[] { "Id", "Activo", "Nombre", "Orden" },
                 values: new object[,]
                 {
-                    { 1, true, "Efectivo", 1 },
-                    { 2, true, "Nequi", 2 },
-                    { 3, true, "Daviplata", 3 },
-                    { 4, true, "Transferencia", 4 },
-                    { 5, true, "Tarjeta", 5 }
+                    { new Guid("019b4000-0000-7000-8000-000000000001"), true, "Efectivo", 1 },
+                    { new Guid("019b4000-0000-7000-8000-000000000002"), true, "Nequi", 2 },
+                    { new Guid("019b4000-0000-7000-8000-000000000003"), true, "Daviplata", 3 },
+                    { new Guid("019b4000-0000-7000-8000-000000000004"), true, "Transferencia", 4 },
+                    { new Guid("019b4000-0000-7000-8000-000000000005"), true, "Tarjeta", 5 }
                 });
 
             migrationBuilder.CreateIndex(

@@ -10,6 +10,11 @@ namespace Ledger.Desktop.Tests.Productos;
 
 public sealed class ProductoViewModelTests
 {
+    private static readonly Guid Libreta = Guid.CreateVersion7();
+    private static readonly Guid Libretas = Guid.CreateVersion7();
+    private static readonly Guid Termos = Guid.CreateVersion7();
+    private static readonly Guid Marcadores = Guid.CreateVersion7();
+
     private readonly ServicioFalso _servicio = new();
     private readonly DialogosFalsos _dialogos = new();
     private readonly VisorFalso _visor = new();
@@ -28,7 +33,7 @@ public sealed class ProductoViewModelTests
     {
         _servicio.Existe = false;
 
-        (await _viewModel.CargarAsync(7)).ShouldBeFalse();
+        (await _viewModel.CargarAsync(Libreta)).ShouldBeFalse();
 
         _dialogos.UltimoAviso.ShouldBe("Ese producto ya no existe. La lista se va a actualizar.");
     }
@@ -46,7 +51,7 @@ public sealed class ProductoViewModelTests
         datos.Costo.ShouldBe(14_900m);
         datos.PrecioVenta.ShouldBe(35_000m);
         datos.StockMinimo.ShouldBe(2);
-        datos.CategoriaId.ShouldBe(1);
+        datos.CategoriaId.ShouldBe(Libretas);
         stock.ShouldBe(9);
         _cerradoConGuardado.ShouldBe(true);
     }
@@ -88,7 +93,7 @@ public sealed class ProductoViewModelTests
         await _viewModel.NuevaCategoriaCommand.ExecuteAsync(null);
 
         _viewModel.Categorias.Count.ShouldBe(4);
-        _viewModel.CategoriaSeleccionada.ShouldBe(new Opcion(7, "Marcadores"));
+        _viewModel.CategoriaSeleccionada.ShouldBe(new Opcion(Marcadores, "Marcadores"));
     }
 
     [Fact]
@@ -175,7 +180,7 @@ public sealed class ProductoViewModelTests
     [Fact]
     public async Task Editar_CargaLosDatosParaEditar()
     {
-        await _viewModel.CargarAsync(7);
+        await _viewModel.CargarAsync(Libreta);
 
         _viewModel.EsNuevo.ShouldBeFalse();
         _viewModel.Titulo.ShouldBe("Editar producto");
@@ -189,7 +194,7 @@ public sealed class ProductoViewModelTests
     [Fact]
     public async Task Eliminar_SiNoConfirma_NoElimina()
     {
-        await _viewModel.CargarAsync(7);
+        await _viewModel.CargarAsync(Libreta);
         _dialogos.Confirmar = false;
 
         await _viewModel.EliminarCommand.ExecuteAsync(null);
@@ -201,18 +206,18 @@ public sealed class ProductoViewModelTests
     [Fact]
     public async Task Eliminar_Confirmado_EliminaYCierra()
     {
-        await _viewModel.CargarAsync(7);
+        await _viewModel.CargarAsync(Libreta);
 
         await _viewModel.EliminarCommand.ExecuteAsync(null);
 
-        _servicio.Eliminado.ShouldBe(7);
+        _servicio.Eliminado.ShouldBe(Libreta);
         _cerradoConGuardado.ShouldBe(true);
     }
 
     [Fact]
     public async Task VerInventario_ConAjustes_LoRecuerdaAunqueSeCancele()
     {
-        await _viewModel.CargarAsync(7);
+        await _viewModel.CargarAsync(Libreta);
         _visor.Ajustar = true;
 
         await _viewModel.VerInventarioCommand.ExecuteAsync(null);
@@ -225,7 +230,7 @@ public sealed class ProductoViewModelTests
     [Fact]
     public async Task VerInventario_SinAjustes_NoMarcaCambios()
     {
-        await _viewModel.CargarAsync(7);
+        await _viewModel.CargarAsync(Libreta);
 
         await _viewModel.VerInventarioCommand.ExecuteAsync(null);
 
@@ -250,7 +255,7 @@ public sealed class ProductoViewModelTests
 
         public bool Existe { get; set; } = true;
 
-        public int? Eliminado { get; private set; }
+        public Guid? Eliminado { get; private set; }
 
         public string? ErrorAlGuardar { get; set; }
 
@@ -259,37 +264,37 @@ public sealed class ProductoViewModelTests
         public Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<ProductoDetalle?> ObtenerAsync(int id, CancellationToken cancellationToken = default) =>
+        public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult<ProductoDetalle?>(!Existe ? null : new ProductoDetalle(
-                id, "LIB-01", "Libreta larga con pasta", 1, 14_900m, 35_000m, 9, 2, "imgExistente", true, true));
+                id, "LIB-01", "Libreta larga con pasta", Libretas, 14_900m, 35_000m, 9, 2, "imgExistente", true, true));
 
-        public Task<Resultado<int>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default)
+        public Task<Resultado<Guid>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default)
         {
             if (ErrorAlGuardar is not null)
             {
-                return Task.FromResult(Resultado.Fallo<int>(ErrorAlGuardar));
+                return Task.FromResult(Resultado.Fallo<Guid>(ErrorAlGuardar));
             }
 
             Creado = (datos, stockInicial);
-            return Task.FromResult(Resultado.Exito(1));
+            return Task.FromResult(Resultado.Exito(Guid.CreateVersion7()));
         }
 
-        public Task<Resultado> EditarAsync(int id, ProductoEditado datos, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> EditarAsync(Guid id, ProductoEditado datos, CancellationToken cancellationToken = default) =>
             Task.FromResult(Resultado.Exito());
 
-        public Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default)
+        public Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
         {
             Eliminado = id;
             return Task.FromResult(Resultado.Exito());
         }
 
         public Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(1, "Libretas"), new(2, "Termos")]);
+            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(Libretas, "Libretas"), new(Termos, "Termos")]);
 
         public Task<Resultado<OpcionDeLista>> CrearCategoriaAsync(string? nombre, CancellationToken cancellationToken = default) =>
             Task.FromResult(string.IsNullOrWhiteSpace(nombre)
                 ? Resultado.Fallo<OpcionDeLista>("Escriba el nombre de la categoría.")
-                : Resultado.Exito(new OpcionDeLista(7, nombre.Trim())));
+                : Resultado.Exito(new OpcionDeLista(Marcadores, nombre.Trim())));
 
         public Task<Resultado<string>> PrepararImagenAsync(string rutaOrigen, CancellationToken cancellationToken = default) =>
             Task.FromResult(rutaOrigen.EndsWith(".txt", StringComparison.Ordinal)
@@ -315,6 +320,6 @@ public sealed class ProductoViewModelTests
     {
         public bool Ajustar { get; set; }
 
-        public Task<bool> AbrirAsync(int productoId) => Task.FromResult(Ajustar);
+        public Task<bool> AbrirAsync(Guid productoId) => Task.FromResult(Ajustar);
     }
 }

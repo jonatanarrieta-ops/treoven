@@ -7,7 +7,7 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Configuracion;
 
-public sealed record FilaDeLista(int Id, string Nombre, bool Activo, bool EsVirtual, string Usos, bool SePuedeBorrar, bool EsCanal);
+public sealed record FilaDeLista(Guid Id, string Nombre, bool Activo, bool EsVirtual, string Usos, bool SePuedeBorrar, bool EsCanal);
 
 // Métodos de pago, canales de venta y categorías (RF-CFG-02): una sola pantalla que cambia de lista.
 public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos dialogos) : ObservableObject

@@ -11,11 +11,10 @@ public sealed class CompraTests
     private static readonly DateOnly Hoy = DateOnly.FromDateTime(Ahora);
     private readonly Proveedor _temu = Proveedor.Crear("Temu", null).Valor;
 
-    private static Producto Producto(int id, decimal costo, int stock = 0)
+    private static Producto Producto(int numero, decimal costo, int stock = 0)
     {
         var producto = Domain.Productos.Producto.Crear(
-            new DatosDeProducto(null, $"Producto {id}", null, Money.De(costo), Money.De(costo * 2), null), Ahora).Valor;
-        typeof(Entidad).GetProperty(nameof(Entidad.Id))!.SetValue(producto, id);
+            new DatosDeProducto(null, $"Producto {numero}", null, Money.De(costo), Money.De(costo * 2), null), Ahora).Valor;
         if (stock > 0)
         {
             producto.RegistrarStockInicial(stock, Ahora);
@@ -229,6 +228,6 @@ public sealed class CompraTests
         Proveedor.Crear(" ", null).Error.ShouldBe("Escriba el nombre del proveedor.");
     }
 
-    private static Dictionary<int, Producto> Diccionario(params Producto[] productos) =>
+    private static Dictionary<Guid, Producto> Diccionario(params Producto[] productos) =>
         productos.ToDictionary(p => p.Id);
 }

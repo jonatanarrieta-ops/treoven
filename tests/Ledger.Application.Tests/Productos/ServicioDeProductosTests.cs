@@ -8,6 +8,8 @@ namespace Ledger.Application.Tests.Productos;
 
 public sealed class ServicioDeProductosTests
 {
+    private static readonly Guid Libretas = Guid.CreateVersion7();
+
     private readonly ProductosEnMemoria _repositorio = new();
     private readonly AlmacenDeImagenesFalso _imagenes = new();
     private readonly ServicioDeProductos _servicio;
@@ -19,14 +21,14 @@ public sealed class ServicioDeProductosTests
 
     private static ProductoEditado Libreta(
         string? codigo = "LIB-01", string? imagen = null, bool quitarImagen = false, bool activo = true) =>
-        new(codigo, "Libreta larga con pasta", 1, 14_900m, 35_000m, 2, activo, imagen, quitarImagen);
+        new(codigo, "Libreta larga con pasta", Libretas, 14_900m, 35_000m, 2, activo, imagen, quitarImagen);
 
     [Fact]
     public async Task Crear_ConStockInicial_GuardaProductoYMovimiento()
     {
         var resultado = await _servicio.CrearAsync(Libreta(), stockInicial: 9, Cancelacion);
 
-        resultado.Valor.ShouldBe(1);
+        resultado.Valor.ShouldBe(_repositorio.Unico.Id);
         _repositorio.Unico.StockActual.ShouldBe(9);
         _repositorio.Movimientos.Single().Tipo.ShouldBe(TipoMovimiento.StockInicial);
     }
@@ -116,10 +118,10 @@ public sealed class ServicioDeProductosTests
     [Fact]
     public async Task Editar_CambiaDatosSinTocarElStock()
     {
-        await _servicio.CrearAsync(Libreta(), 9, Cancelacion);
+        var id = (await _servicio.CrearAsync(Libreta(), 9, Cancelacion)).Valor;
 
         var editado = new ProductoEditado("LIB-02", "Libreta corta", null, 15_000m, 32_000m, null, Activo: false);
-        (await _servicio.EditarAsync(1, editado, Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _servicio.EditarAsync(id, editado, Cancelacion)).EsExitoso.ShouldBeTrue();
 
         var producto = _repositorio.Unico;
         producto.Nombre.ShouldBe("Libreta corta");
@@ -132,10 +134,10 @@ public sealed class ServicioDeProductosTests
     [Fact]
     public async Task Editar_ElPrecioRealConStock_GuardaElCambioEnElKardex()
     {
-        await _servicio.CrearAsync(Libreta(), 9, Cancelacion);
+        var id = (await _servicio.CrearAsync(Libreta(), 9, Cancelacion)).Valor;
 
-        var editado = new ProductoEditado("LIB-01", "Libreta larga con pasta", 1, 16_000m, 35_000m, 2, Activo: true);
-        (await _servicio.EditarAsync(1, editado, Cancelacion)).EsExitoso.ShouldBeTrue();
+        var editado = new ProductoEditado("LIB-01", "Libreta larga con pasta", Libretas, 16_000m, 35_000m, 2, Activo: true);
+        (await _servicio.EditarAsync(id, editado, Cancelacion)).EsExitoso.ShouldBeTrue();
 
         _repositorio.Movimientos.Select(m => m.Tipo).ShouldBe([TipoMovimiento.StockInicial, TipoMovimiento.AjusteDeCosto]);
         _repositorio.Movimientos[^1].CostoUnitario.ShouldBe(Money.De(16_000m));
@@ -144,17 +146,17 @@ public sealed class ServicioDeProductosTests
     [Fact]
     public async Task Editar_ConElMismoCodigo_NoChocaConsigoMismo()
     {
-        await _servicio.CrearAsync(Libreta(codigo: "LIB-01"), 0, Cancelacion);
+        var id = (await _servicio.CrearAsync(Libreta(codigo: "LIB-01"), 0, Cancelacion)).Valor;
 
-        (await _servicio.EditarAsync(1, Libreta(codigo: "LIB-01"), Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _servicio.EditarAsync(id, Libreta(codigo: "LIB-01"), Cancelacion)).EsExitoso.ShouldBeTrue();
     }
 
     [Fact]
     public async Task Editar_ConImagenNueva_BorraLaAnteriorDespuesDeGuardar()
     {
-        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
+        var id = (await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion)).Valor;
 
-        await _servicio.EditarAsync(1, Libreta(imagen: "img2"), Cancelacion);
+        await _servicio.EditarAsync(id, Libreta(imagen: "img2"), Cancelacion);
 
         _repositorio.Unico.ImagenId.ShouldBe("img2");
         _imagenes.Eliminadas.ShouldBe(["img1"]);
@@ -163,9 +165,9 @@ public sealed class ServicioDeProductosTests
     [Fact]
     public async Task Editar_QuitarImagen_LaBorra()
     {
-        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
+        var id = (await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion)).Valor;
 
-        await _servicio.EditarAsync(1, Libreta(quitarImagen: true), Cancelacion);
+        await _servicio.EditarAsync(id, Libreta(quitarImagen: true), Cancelacion);
 
         _repositorio.Unico.ImagenId.ShouldBeNull();
         _imagenes.Eliminadas.ShouldBe(["img1"]);
@@ -174,9 +176,9 @@ public sealed class ServicioDeProductosTests
     [Fact]
     public async Task Editar_SinTocarLaImagen_LaConserva()
     {
-        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
+        var id = (await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion)).Valor;
 
-        await _servicio.EditarAsync(1, Libreta(), Cancelacion);
+        await _servicio.EditarAsync(id, Libreta(), Cancelacion);
 
         _repositorio.Unico.ImagenId.ShouldBe("img1");
         _imagenes.Eliminadas.ShouldBeEmpty();
@@ -185,11 +187,11 @@ public sealed class ServicioDeProductosTests
     [Fact]
     public async Task Editar_SiLaBaseFalla_ConservaLaImagenAnteriorYBorraLaNueva()
     {
-        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
+        var id = (await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion)).Valor;
         _repositorio.FallarAlGuardar = true;
 
         await Should.ThrowAsync<InvalidOperationException>(
-            () => _servicio.EditarAsync(1, Libreta(imagen: "img2"), Cancelacion));
+            () => _servicio.EditarAsync(id, Libreta(imagen: "img2"), Cancelacion));
 
         _imagenes.Eliminadas.ShouldBe(["img2"]);
     }
@@ -197,15 +199,15 @@ public sealed class ServicioDeProductosTests
     [Fact]
     public async Task Editar_ProductoInexistente_Falla()
     {
-        (await _servicio.EditarAsync(99, Libreta(), Cancelacion)).Error.ShouldBe("El producto no existe.");
+        (await _servicio.EditarAsync(Guid.CreateVersion7(), Libreta(), Cancelacion)).Error.ShouldBe("El producto no existe.");
     }
 
     [Fact]
     public async Task Eliminar_SinHistorial_LoBorraConSuImagen()
     {
-        await _servicio.CrearAsync(Libreta(imagen: "img1"), 5, Cancelacion);
+        var id = (await _servicio.CrearAsync(Libreta(imagen: "img1"), 5, Cancelacion)).Valor;
 
-        (await _servicio.EliminarAsync(1, Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _servicio.EliminarAsync(id, Cancelacion)).EsExitoso.ShouldBeTrue();
 
         (await _servicio.BuscarAsync(new FiltroProductos(), Cancelacion)).ShouldBeEmpty();
         _imagenes.Eliminadas.ShouldBe(["img1"]);
@@ -214,10 +216,10 @@ public sealed class ServicioDeProductosTests
     [Fact]
     public async Task Eliminar_ConHistorial_FallaYSugiereDesactivar()
     {
-        await _servicio.CrearAsync(Libreta(), 5, Cancelacion);
-        _repositorio.ConHistorial.Add(1);
+        var id = (await _servicio.CrearAsync(Libreta(), 5, Cancelacion)).Valor;
+        _repositorio.ConHistorial.Add(id);
 
-        var resultado = await _servicio.EliminarAsync(1, Cancelacion);
+        var resultado = await _servicio.EliminarAsync(id, Cancelacion);
 
         resultado.Error!.ShouldContain("Puede desactivarlo");
         (await _servicio.BuscarAsync(new FiltroProductos(), Cancelacion)).Count.ShouldBe(1);
@@ -230,7 +232,7 @@ public sealed class ServicioDeProductosTests
 
         var creada = await _servicio.CrearCategoriaAsync("  Marcadores ", Cancelacion);
 
-        creada.Valor.ShouldBe(new OpcionDeLista(2, "Marcadores"));
+        creada.Valor.ShouldBe(new OpcionDeLista(_repositorio.Categorias[1].Id, "Marcadores"));
         _repositorio.Categorias[1].Orden.ShouldBe(2);
     }
 

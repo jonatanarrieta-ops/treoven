@@ -19,9 +19,9 @@ public sealed class VentaLinea : Entidad
         NombreProducto = string.Empty;
     }
 
-    public int VentaId { get; private set; }
+    public Guid VentaId { get; private set; }
 
-    public int ProductoId { get; private set; }
+    public Guid ProductoId { get; private set; }
 
     // Nombre, precio y costo tal como eran al vender: cambiar el producto después no altera el historial.
     public string NombreProducto { get; private set; }

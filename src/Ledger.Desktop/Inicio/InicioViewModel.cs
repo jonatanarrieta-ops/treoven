@@ -15,7 +15,7 @@ using Ledger.Desktop.Ventas;
 
 namespace Ledger.Desktop.Inicio;
 
-public sealed record VentaReciente(int Id, string Hora, string Cliente, string Productos, string Total, EstadoVenta Estado);
+public sealed record VentaReciente(Guid Id, string Hora, string Cliente, string Productos, string Total, EstadoVenta Estado);
 
 public sealed record ClienteQueDebe(string Nombre, string Debe);
 

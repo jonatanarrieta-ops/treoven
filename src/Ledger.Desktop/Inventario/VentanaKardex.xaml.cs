@@ -5,12 +5,12 @@ namespace Ledger.Desktop.Inventario;
 public interface IVisorDeInventario
 {
     // Devuelve true si se registró algún ajuste y hay que refrescar lo que se estaba viendo.
-    Task<bool> AbrirAsync(int productoId);
+    Task<bool> AbrirAsync(Guid productoId);
 }
 
 public sealed class VisorDeInventario(IServiceProvider servicios) : IVisorDeInventario
 {
-    public Task<bool> AbrirAsync(int productoId) =>
+    public Task<bool> AbrirAsync(Guid productoId) =>
         servicios.GetRequiredService<VentanaKardex>().AbrirAsync(productoId);
 }
 
@@ -25,7 +25,7 @@ public partial class VentanaKardex
         InitializeComponent();
     }
 
-    public async Task<bool> AbrirAsync(int productoId)
+    public async Task<bool> AbrirAsync(Guid productoId)
     {
         if (!await _viewModel.CargarAsync(productoId))
         {

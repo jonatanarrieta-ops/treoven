@@ -49,15 +49,15 @@ public sealed class MovimientoInventario : Entidad
         Producto = null!;
     }
 
-    public int ProductoId { get; private set; }
+    public Guid ProductoId { get; private set; }
 
     public Producto Producto { get; private set; }
 
-    public int? CompraId { get; private set; }
+    public Guid? CompraId { get; private set; }
 
     public Compra? Compra { get; private set; }
 
-    public int? VentaId { get; private set; }
+    public Guid? VentaId { get; private set; }
 
     public Venta? Venta { get; private set; }
 

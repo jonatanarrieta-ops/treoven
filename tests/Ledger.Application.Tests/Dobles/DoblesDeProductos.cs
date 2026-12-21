@@ -8,12 +8,11 @@ namespace Ledger.Application.Tests.Dobles;
 
 internal sealed class ProductosEnMemoria : IProductoRepository
 {
-    private readonly Dictionary<int, Producto> _productos = [];
-    private int _siguienteId = 1;
+    private readonly Dictionary<Guid, Producto> _productos = [];
 
     public List<MovimientoInventario> Movimientos { get; } = [];
 
-    public HashSet<int> ConHistorial { get; } = [];
+    public HashSet<Guid> ConHistorial { get; } = [];
 
     public bool FallarAlGuardar { get; set; }
 
@@ -25,26 +24,25 @@ internal sealed class ProductosEnMemoria : IProductoRepository
                 p.Id, p.Codigo, p.Nombre, null, p.Costo.Valor, p.PrecioVenta.Valor, p.StockActual, p.StockMinimo,
                 p.ImagenId, p.Activo))]);
 
-    public Task<ProductoDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken) =>
+    public Task<ProductoDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(_productos.GetValueOrDefault(id) is { } p
             ? new ProductoDetalle(p.Id, p.Codigo, p.Nombre, p.CategoriaId, p.Costo.Valor, p.PrecioVenta.Valor,
                 p.StockActual, p.StockMinimo, p.ImagenId, p.Activo, !ConHistorial.Contains(id))
             : null);
 
-    public Task<Producto?> ObtenerAsync(int id, CancellationToken cancellationToken) =>
+    public Task<Producto?> ObtenerAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(_productos.GetValueOrDefault(id));
 
-    public Task<bool> ExisteCodigoAsync(string codigo, int? exceptoId, CancellationToken cancellationToken) =>
+    public Task<bool> ExisteCodigoAsync(string codigo, Guid? exceptoId, CancellationToken cancellationToken) =>
         Task.FromResult(_productos.Values.Any(p =>
             p.Id != exceptoId && string.Equals(p.Codigo, codigo, StringComparison.OrdinalIgnoreCase)));
 
-    public Task<bool> TieneHistorialAsync(int id, CancellationToken cancellationToken) =>
+    public Task<bool> TieneHistorialAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(ConHistorial.Contains(id));
 
     public Task AgregarAsync(Producto producto, MovimientoInventario? stockInicial, CancellationToken cancellationToken)
     {
         FallarSiCorresponde();
-        typeof(Entidad).GetProperty(nameof(Entidad.Id))!.SetValue(producto, _siguienteId++);
         _productos[producto.Id] = producto;
         if (stockInicial is not null)
         {
@@ -73,7 +71,7 @@ internal sealed class ProductosEnMemoria : IProductoRepository
     }
 
     public Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasActivasAsync(CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(1, "Libretas")]);
+        Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(Guid.CreateVersion7(), "Libretas")]);
 
     public List<Categoria> Categorias { get; } = [];
 
@@ -84,7 +82,6 @@ internal sealed class ProductosEnMemoria : IProductoRepository
     {
         if (!Categorias.Contains(categoria))
         {
-            typeof(Entidad).GetProperty(nameof(Entidad.Id))!.SetValue(categoria, Categorias.Count + 1);
             Categorias.Add(categoria);
         }
 

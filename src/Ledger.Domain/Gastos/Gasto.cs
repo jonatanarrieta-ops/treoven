@@ -32,7 +32,7 @@ public sealed class Gasto : Entidad
 
     public Money Valor { get; private set; }
 
-    public int? ProveedorId { get; private set; }
+    public Guid? ProveedorId { get; private set; }
 
     public Proveedor? Proveedor { get; private set; }
 
@@ -80,7 +80,7 @@ public sealed class Gasto : Entidad
         Fecha = datos.Fecha;
         Valor = datos.Valor;
         Proveedor = datos.Proveedor;
-        ProveedorId = datos.Proveedor?.Id is > 0 ? datos.Proveedor.Id : null;
+        ProveedorId = datos.Proveedor?.Id;
         Nota = string.IsNullOrWhiteSpace(datos.Nota) ? null : datos.Nota.Trim();
         return Resultado.Exito();
     }

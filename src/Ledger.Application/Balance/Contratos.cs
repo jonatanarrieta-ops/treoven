@@ -27,7 +27,7 @@ public sealed record BalanceDelPeriodo(
     bool YaGuardado);
 
 public sealed record BalanceResumen(
-    int Id, DateOnly Desde, DateOnly Hasta, DateTime FechaGuardado, decimal VentasBrutas, decimal UtilidadNeta);
+    Guid Id, DateOnly Desde, DateOnly Hasta, DateTime FechaGuardado, decimal VentasBrutas, decimal UtilidadNeta);
 
 public interface IConsultaDeBalance
 {
@@ -45,5 +45,5 @@ public interface IBalanceRepository
 
     Task AgregarAsync(BalanceGuardado balance, CancellationToken cancellationToken);
 
-    Task<bool> EliminarAsync(int id, CancellationToken cancellationToken);
+    Task<bool> EliminarAsync(Guid id, CancellationToken cancellationToken);
 }

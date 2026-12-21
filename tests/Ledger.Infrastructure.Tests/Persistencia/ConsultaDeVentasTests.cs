@@ -3,22 +3,23 @@ using Ledger.Domain.Common;
 using Ledger.Domain.Inventario;
 using Ledger.Domain.Productos;
 using Ledger.Domain.Ventas;
+using Ledger.Infrastructure.Persistencia.Configuraciones;
 using Ledger.Infrastructure.Persistencia.Repositorios;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
 
 public sealed class ConsultaDeVentasTests : IAsyncLifetime
 {
-    private const int Tienda = 1;
-    private const int Efectivo = 1;
-    private const int Nequi = 2;
+    private static readonly Guid Tienda = CatalogosIniciales.Tienda;
+    private static readonly Guid Efectivo = CatalogosIniciales.Efectivo;
+    private static readonly Guid Nequi = CatalogosIniciales.Nequi;
 
     private BaseDeDatosEnMemoria _baseDeDatos = null!;
     private VentaRepository _ventas = null!;
     private ConsultaDeVentas _consulta = null!;
     private InventarioRepository _inventario = null!;
-    private int _libreta;
-    private int _termo;
+    private Guid _libreta;
+    private Guid _termo;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
@@ -38,9 +39,9 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
     [Fact]
     public async Task Buscar_FiltraPorEstadoFechasYTextoYCalculaTotales()
     {
-        int pagada = await VenderAsync("Laura", new DateTime(2026, 11, 30, 18, 0, 0), credito: false);
-        int conSaldo = await VenderAsync("María José", new DateTime(2026, 12, 2, 9, 0, 0), credito: true, abono: 10_000m);
-        int otra = await VenderAsync(null, new DateTime(2026, 12, 2, 23, 59, 0), credito: false);
+        Guid pagada = await VenderAsync("Laura", new DateTime(2026, 11, 30, 18, 0, 0), credito: false);
+        Guid conSaldo = await VenderAsync("María José", new DateTime(2026, 12, 2, 9, 0, 0), credito: true, abono: 10_000m);
+        Guid otra = await VenderAsync(null, new DateTime(2026, 12, 2, 23, 59, 0), credito: false);
 
         var todas = await _consulta.BuscarAsync(new FiltroVentas(), Cancelacion);
         todas.Ventas.Select(v => v.Id).ShouldBe([otra, conSaldo, pagada]);
@@ -68,7 +69,7 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
     [Fact]
     public async Task AbonoYAnulacion_SeGuardanYSeVenEnElDetalle()
     {
-        int id = await VenderAsync("Laura", new DateTime(2026, 12, 1, 10, 0, 0), credito: true, abono: 6_000m);
+        Guid id = await VenderAsync("Laura", new DateTime(2026, 12, 1, 10, 0, 0), credito: true, abono: 6_000m);
 
         var venta = (await _ventas.ObtenerAsync(id, Cancelacion))!;
         venta.RegistrarAbono(Money.De(20_000m), Nequi, new DateOnly(2026, 12, 2), new DateTime(2026, 12, 3, 9, 0, 0));
@@ -99,7 +100,7 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
         (await _consulta.BuscarAsync(new FiltroVentas(Estado: EstadoVenta.Anulada), Cancelacion)).Ventas.Count.ShouldBe(1);
     }
 
-    private static async Task<int> CrearProductoAsync(ProductoRepository repositorio, string nombre)
+    private static async Task<Guid> CrearProductoAsync(ProductoRepository repositorio, string nombre)
     {
         var producto = Producto.Crear(
             new DatosDeProducto(null, nombre, null, Money.De(10_000m), Money.De(33_000m), null), new DateTime(2026, 11, 1)).Valor;
@@ -107,7 +108,7 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
         return producto.Id;
     }
 
-    private async Task<int> VenderAsync(string? cliente, DateTime fecha, bool credito, decimal abono = 0m)
+    private async Task<Guid> VenderAsync(string? cliente, DateTime fecha, bool credito, decimal abono = 0m)
     {
         var existente = cliente is null ? null : await _ventas.BuscarClienteAsync(TextoDeBusqueda.Normalizar(cliente), Cancelacion);
         var elegido = cliente is null ? null : existente ?? Cliente.Crear(cliente, null, fecha).Valor;

@@ -21,7 +21,7 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
             productos = productos.Where(p => p.Activo);
         }
 
-        if (filtro.CategoriaId is int categoriaId)
+        if (filtro.CategoriaId is Guid categoriaId)
         {
             productos = productos.Where(p => p.CategoriaId == categoriaId);
         }
@@ -51,7 +51,7 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
             f.ImagenId, f.Activo))];
     }
 
-    public async Task<ProductoDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken)
+    public async Task<ProductoDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         var p = await contexto.Productos.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -66,20 +66,20 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
             p.ImagenId, p.Activo, PuedeEliminarse: !tieneHistorial);
     }
 
-    public async Task<Producto?> ObtenerAsync(int id, CancellationToken cancellationToken)
+    public async Task<Producto?> ObtenerAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.Productos.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, cancellationToken);
     }
 
-    public async Task<bool> ExisteCodigoAsync(string codigo, int? exceptoId, CancellationToken cancellationToken)
+    public async Task<bool> ExisteCodigoAsync(string codigo, Guid? exceptoId, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.Productos.AnyAsync(
             p => p.Codigo == codigo && (exceptoId == null || p.Id != exceptoId), cancellationToken);
     }
 
-    public async Task<bool> TieneHistorialAsync(int id, CancellationToken cancellationToken)
+    public async Task<bool> TieneHistorialAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await TieneHistorialAsync(contexto, id, cancellationToken);
@@ -149,7 +149,7 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
     }
 
     private static Task<bool> TieneHistorialAsync(
-        LedgerDbContext contexto, int id, CancellationToken cancellationToken) =>
+        LedgerDbContext contexto, Guid id, CancellationToken cancellationToken) =>
         contexto.MovimientosInventario.AnyAsync(
             m => m.ProductoId == id && m.Tipo != TipoMovimiento.StockInicial && m.Tipo != TipoMovimiento.AjusteDeCosto,
             cancellationToken);

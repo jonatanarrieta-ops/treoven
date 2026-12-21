@@ -4,7 +4,11 @@ namespace Ledger.Domain.Seguridad;
 
 public sealed class Acceso : Entidad
 {
+    // Hay un solo acceso por base: su Id es fijo y la base no admite otro.
+    public static readonly Guid IdUnico = new("019b4000-0000-7000-8000-000000000101");
+
     public Acceso(SecretoProtegido contrasena, SecretoProtegido codigoRecuperacion, DateTime fecha)
+        : base(IdUnico)
     {
         ArgumentNullException.ThrowIfNull(contrasena);
         ArgumentNullException.ThrowIfNull(codigoRecuperacion);

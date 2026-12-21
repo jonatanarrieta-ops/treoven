@@ -8,7 +8,7 @@ namespace Ledger.Desktop.Compras;
 
 public sealed partial class DetalleCompraViewModel(IServicioDeCompras compras, IDialogos dialogos) : ObservableObject
 {
-    private int _id;
+    private Guid _id;
 
     public bool HuboCambios { get; private set; }
 
@@ -50,7 +50,7 @@ public sealed partial class DetalleCompraViewModel(IServicioDeCompras compras, I
     public bool PuedeAnularse => !Anulada;
 
     // Devuelve false si la compra ya no existe.
-    public async Task<bool> CargarAsync(int id)
+    public async Task<bool> CargarAsync(Guid id)
     {
         _id = id;
         var compra = await compras.ObtenerAsync(id);

@@ -310,7 +310,7 @@ public sealed partial class GastosViewModel(IServicioDeGastos servicio, IDialogo
 
     private void MostrarGastos(IReadOnlyList<GastoResumen> gastos)
     {
-        int? elegido = GastoSeleccionado?.Id;
+        Guid? elegido = GastoSeleccionado?.Id;
         _recarga.Hacer(() =>
         {
             Gastos.Reemplazar(gastos);

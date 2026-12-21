@@ -1,4 +1,5 @@
 using Ledger.Domain.Configuracion;
+using Ledger.Infrastructure.Persistencia.Configuraciones;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
@@ -45,18 +46,20 @@ public sealed class MigracionesTests
     {
         await using var baseDeDatos = await BaseDeDatosEnMemoria.CrearAsync();
         await using var contexto = baseDeDatos.NuevoContexto();
+        var producto = Guid.CreateVersion7();
         await contexto.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO Producto (Nombre, NombreBusqueda, CostoCentavos, PrecioVentaCentavos, StockActual, Activo,
+            INSERT INTO Producto (Id, Nombre, NombreBusqueda, CostoCentavos, PrecioVentaCentavos, StockActual, Activo,
                                   FechaCreacion, FechaModificacion)
-            VALUES ('Libreta', 'libreta', 0, 0, 0, 1, '2026-12-03', '2026-12-03')
+            VALUES ({producto}, 'Libreta', 'libreta', 0, 0, 0, 1, '2026-12-03', '2026-12-03')
             """,
             Cancelacion);
 
         await Should.ThrowAsync<Microsoft.Data.Sqlite.SqliteException>(() => contexto.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO MovimientoInventario (ProductoId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante, Fecha, CompraId)
-            VALUES (1, 2, 1, 0, 1, '2026-12-03', 999)
+            INSERT INTO MovimientoInventario (Id, ProductoId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante, Fecha,
+                                              CompraId)
+            VALUES ({Guid.CreateVersion7()}, {producto}, 2, 1, 0, 1, '2026-12-03', {Guid.CreateVersion7()})
             """,
             Cancelacion));
     }
@@ -66,18 +69,20 @@ public sealed class MigracionesTests
     {
         await using var baseDeDatos = await BaseDeDatosEnMemoria.CrearAsync();
         await using var contexto = baseDeDatos.NuevoContexto();
+        var producto = Guid.CreateVersion7();
         await contexto.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO Producto (Nombre, NombreBusqueda, CostoCentavos, PrecioVentaCentavos, StockActual, Activo,
+            INSERT INTO Producto (Id, Nombre, NombreBusqueda, CostoCentavos, PrecioVentaCentavos, StockActual, Activo,
                                   FechaCreacion, FechaModificacion)
-            VALUES ('Libreta', 'libreta', 0, 0, 0, 1, '2026-12-03', '2026-12-03')
+            VALUES ({producto}, 'Libreta', 'libreta', 0, 0, 0, 1, '2026-12-03', '2026-12-03')
             """,
             Cancelacion);
 
         await Should.ThrowAsync<Microsoft.Data.Sqlite.SqliteException>(() => contexto.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO MovimientoInventario (ProductoId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante, Fecha, VentaId)
-            VALUES (1, 3, -1, 0, 0, '2026-12-03', 999)
+            INSERT INTO MovimientoInventario (Id, ProductoId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante, Fecha,
+                                              VentaId)
+            VALUES ({Guid.CreateVersion7()}, {producto}, 3, -1, 0, 0, '2026-12-03', {Guid.CreateVersion7()})
             """,
             Cancelacion));
     }
@@ -95,7 +100,8 @@ public sealed class MigracionesTests
         await using var lectura = baseDeDatos.NuevoContexto();
         var canal = await lectura.CanalesVenta.SingleAsync(c => c.Nombre == "Facebook", Cancelacion);
 
-        canal.Id.ShouldBeGreaterThan(3);
+        canal.Id.ShouldNotBe(Guid.Empty);
+        new[] { CatalogosIniciales.Tienda, CatalogosIniciales.WhatsApp, CatalogosIniciales.RedesSociales }.ShouldNotContain(canal.Id);
         canal.Activo.ShouldBeTrue();
         canal.EsVirtual.ShouldBeTrue();
     }

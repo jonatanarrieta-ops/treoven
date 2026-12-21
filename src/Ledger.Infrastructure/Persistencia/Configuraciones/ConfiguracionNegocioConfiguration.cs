@@ -8,7 +8,8 @@ public sealed class ConfiguracionNegocioConfiguration : IEntityTypeConfiguration
 {
     public void Configure(EntityTypeBuilder<ConfiguracionNegocio> builder)
     {
-        builder.ToTable(tabla => tabla.HasCheckConstraint("CK_ConfiguracionNegocio_FilaUnica", "\"Id\" = 1"));
+        builder.ToTable(tabla => tabla.HasCheckConstraint(
+            "CK_ConfiguracionNegocio_FilaUnica", Sqlite.IdIgualA(ConfiguracionNegocio.IdUnico)));
 
         builder.Property(c => c.NombreNegocio).HasMaxLength(ConfiguracionNegocio.LongitudMaximaNombre);
         builder.Property(c => c.Documento).HasMaxLength(ConfiguracionNegocio.LongitudMaximaDocumento);

@@ -31,7 +31,7 @@ public sealed partial class KardexViewModel(IServicioDeInventario servicio, IDia
 {
     private const string ProductoNoExiste = "Ese producto ya no existe. La lista se va a actualizar.";
 
-    private int _productoId;
+    private Guid _productoId;
 
     public static IReadOnlyList<string> MotivosSugeridos { get; } =
         ["Conteo físico", "Producto dañado", "Pérdida o robo", "Devolución de cliente", "Regalo o muestra"];
@@ -70,7 +70,7 @@ public sealed partial class KardexViewModel(IServicioDeInventario servicio, IDia
     public bool SinMovimientos => CantidadDeMovimientos == 0;
 
     // Devuelve false si el producto ya no existe.
-    public async Task<bool> CargarAsync(int productoId)
+    public async Task<bool> CargarAsync(Guid productoId)
     {
         _productoId = productoId;
         return await ConsultarAsync();

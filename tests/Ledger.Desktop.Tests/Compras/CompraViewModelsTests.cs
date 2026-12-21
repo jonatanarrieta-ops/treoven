@@ -10,6 +10,10 @@ namespace Ledger.Desktop.Tests.Compras;
 
 public sealed class CompraViewModelsTests
 {
+    private static readonly Guid Libreta = Guid.CreateVersion7();
+    private static readonly Guid Termo = Guid.CreateVersion7();
+    private static readonly Guid CompraTres = Guid.CreateVersion7();
+
     private readonly ComprasFalsas _compras = new();
     private readonly NuevaCompraViewModel _nueva;
     private bool? _cerradoConGuardado;
@@ -107,7 +111,7 @@ public sealed class CompraViewModelsTests
         var datos = _compras.Registrada!;
         datos.Proveedor.ShouldBe("Temu");
         datos.CargosAdicionales.ShouldBe(2_000m);
-        datos.Lineas.Single().ShouldBe(new LineaNueva(1, 4, 15_000m));
+        datos.Lineas.Single().ShouldBe(new LineaNueva(Libreta, 4, 15_000m));
         _cerradoConGuardado.ShouldBe(true);
     }
 
@@ -128,7 +132,7 @@ public sealed class CompraViewModelsTests
     {
         var dialogos = new DialogosFalsos();
         var detalle = new DetalleCompraViewModel(_compras, dialogos);
-        await detalle.CargarAsync(3);
+        await detalle.CargarAsync(CompraTres);
 
         await detalle.AnularCommand.ExecuteAsync(null);
 
@@ -140,14 +144,14 @@ public sealed class CompraViewModelsTests
     public async Task Detalle_AnularConfirmado_AnulaYMarcaCambios()
     {
         var detalle = new DetalleCompraViewModel(_compras, new DialogosFalsos());
-        await detalle.CargarAsync(3);
+        await detalle.CargarAsync(CompraTres);
         detalle.MotivoAnulacion = "Se registró dos veces";
 
         await detalle.AnularCommand.ExecuteAsync(null);
 
-        _compras.Anulada.ShouldBe((3, "Se registró dos veces"));
+        _compras.Anulada.ShouldBe((CompraTres, "Se registró dos veces"));
         detalle.HuboCambios.ShouldBeTrue();
-        detalle.Titulo.ShouldBe("Compra N° 3");
+        detalle.Titulo.ShouldBe($"Compra N° {CompraTres}");
         detalle.Total.ShouldBe(62_000m);
     }
 
@@ -168,20 +172,22 @@ public sealed class CompraViewModelsTests
 
         lista.MostrarAnuladas = true;
         lista.MostrarAnuladas = false;
-        _compras.Responder(1, [Compra(2)]);
-        _compras.Responder(0, [Compra(1), Compra(2)]);
+        var primera = Guid.CreateVersion7();
+        var segunda = Guid.CreateVersion7();
+        _compras.Responder(1, [Compra(segunda)]);
+        _compras.Responder(0, [Compra(primera), Compra(segunda)]);
         await Task.Yield();
 
-        lista.Compras.Select(c => c.Id).ShouldBe([2]);
+        lista.Compras.Select(c => c.Id).ShouldBe([segunda]);
     }
 
-    private static CompraResumen Compra(int id) => new(id, new DateOnly(2026, 12, 3), "Temu", 4, 60_000m, false, null);
+    private static CompraResumen Compra(Guid id) => new(id, new DateOnly(2026, 12, 3), "Temu", 4, 60_000m, false, null);
 
     private sealed class VentanasSinUso : IVentanasDeCompras
     {
         public Task<bool> RegistrarAsync() => throw new NotSupportedException();
 
-        public Task<bool> VerAsync(int compraId) => throw new NotSupportedException();
+        public Task<bool> VerAsync(Guid compraId) => throw new NotSupportedException();
     }
 
     private sealed class ComprasFalsas : IServicioDeCompras
@@ -195,12 +201,12 @@ public sealed class CompraViewModelsTests
 
         public NuevaCompra? Registrada { get; private set; }
 
-        public (int, string?)? Anulada { get; private set; }
+        public (Guid, string?)? Anulada { get; private set; }
 
         public string? Error { get; set; }
 
         public Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(1, "Temu")]);
+            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(Guid.CreateVersion7(), "Temu")]);
 
         public Task<IReadOnlyList<CompraResumen>> BuscarAsync(FiltroCompras filtro, CancellationToken cancellationToken = default)
         {
@@ -214,23 +220,23 @@ public sealed class CompraViewModelsTests
             return pendiente.Task;
         }
 
-        public Task<CompraDetalle?> ObtenerAsync(int id, CancellationToken cancellationToken = default) =>
+        public Task<CompraDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult<CompraDetalle?>(new CompraDetalle(
                 id, new DateOnly(2026, 12, 3), "Temu", null, null, 2_000m, false, null, null,
                 [new LineaDetalle("Libreta larga", "LIB-01", 4, 15_000m, 15_500m)]));
 
-        public Task<Resultado<int>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default)
+        public Task<Resultado<Guid>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default)
         {
             if (Error is not null)
             {
-                return Task.FromResult(Resultado.Fallo<int>(Error));
+                return Task.FromResult(Resultado.Fallo<Guid>(Error));
             }
 
             Registrada = datos;
-            return Task.FromResult(Resultado.Exito(1));
+            return Task.FromResult(Resultado.Exito(Guid.CreateVersion7()));
         }
 
-        public Task<Resultado> AnularAsync(int id, string? motivo, CancellationToken cancellationToken = default)
+        public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default)
         {
             Anulada = (id, motivo);
             return Task.FromResult(Resultado.Exito());
@@ -242,17 +248,17 @@ public sealed class CompraViewModelsTests
         public Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<ProductoResumen>>(
             [
-                new(1, "LIB-01", "Libreta larga", "Libretas", 14_900m, 48_000m, 3, null, null, true),
-                new(2, null, "Termo nylon", "Termos", 7_000m, 18_000m, 0, null, null, true),
+                new(Libreta, "LIB-01", "Libreta larga", "Libretas", 14_900m, 48_000m, 3, null, null, true),
+                new(Termo, null, "Termo nylon", "Termos", 7_000m, 18_000m, 0, null, null, true),
             ]);
 
-        public Task<ProductoDetalle?> ObtenerAsync(int id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado<int>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado<Guid>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado> EditarAsync(int id, ProductoEditado datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> EditarAsync(Guid id, ProductoEditado datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

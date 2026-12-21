@@ -6,25 +6,25 @@ namespace Ledger.Application.Ventas;
 public interface IServicioDeCobros
 {
     Task<Resultado> RegistrarAbonoAsync(
-        int ventaId, decimal monto, int metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default);
+        Guid ventaId, decimal monto, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default);
 
-    Task<Resultado> SaldarAsync(int ventaId, int metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default);
+    Task<Resultado> SaldarAsync(Guid ventaId, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default);
 
-    Task<Resultado> AnularAbonoAsync(int ventaId, int pagoId, string? motivo, CancellationToken cancellationToken = default);
+    Task<Resultado> AnularAbonoAsync(Guid ventaId, Guid pagoId, string? motivo, CancellationToken cancellationToken = default);
 }
 
 public sealed class ServicioDeCobros(IVentaRepository repositorio, TimeProvider reloj) : IServicioDeCobros
 {
     public Task<Resultado> RegistrarAbonoAsync(
-        int ventaId, decimal monto, int metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) =>
+        Guid ventaId, decimal monto, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) =>
         CobrarAsync(ventaId, metodoPagoId, (venta, ahora) => venta.RegistrarAbono(Money.De(monto), metodoPagoId, fecha, ahora), cancellationToken);
 
     public Task<Resultado> SaldarAsync(
-        int ventaId, int metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) =>
+        Guid ventaId, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) =>
         CobrarAsync(ventaId, metodoPagoId, (venta, ahora) => venta.Saldar(metodoPagoId, fecha, ahora), cancellationToken);
 
     public async Task<Resultado> AnularAbonoAsync(
-        int ventaId, int pagoId, string? motivo, CancellationToken cancellationToken = default)
+        Guid ventaId, Guid pagoId, string? motivo, CancellationToken cancellationToken = default)
     {
         var venta = await repositorio.ObtenerAsync(ventaId, cancellationToken);
         if (venta is null)
@@ -42,7 +42,7 @@ public sealed class ServicioDeCobros(IVentaRepository repositorio, TimeProvider 
     }
 
     private async Task<Resultado> CobrarAsync(
-        int ventaId, int metodoPagoId, Func<Venta, DateTime, Resultado<Pago>> cobrar, CancellationToken cancellationToken)
+        Guid ventaId, Guid metodoPagoId, Func<Venta, DateTime, Resultado<Pago>> cobrar, CancellationToken cancellationToken)
     {
         if ((await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).All(m => m.Id != metodoPagoId))
         {

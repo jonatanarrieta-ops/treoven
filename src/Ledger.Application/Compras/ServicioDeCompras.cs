@@ -10,11 +10,11 @@ public interface IServicioDeCompras
 
     Task<IReadOnlyList<CompraResumen>> BuscarAsync(FiltroCompras filtro, CancellationToken cancellationToken = default);
 
-    Task<CompraDetalle?> ObtenerAsync(int id, CancellationToken cancellationToken = default);
+    Task<CompraDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default);
 
-    Task<Resultado<int>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default);
+    Task<Resultado<Guid>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default);
 
-    Task<Resultado> AnularAsync(int id, string? motivo, CancellationToken cancellationToken = default);
+    Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default);
 }
 
 public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvider reloj) : IServicioDeCompras
@@ -31,24 +31,24 @@ public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvide
             : repositorio.BuscarAsync(filtro, cancellationToken);
     }
 
-    public Task<CompraDetalle?> ObtenerAsync(int id, CancellationToken cancellationToken = default) =>
+    public Task<CompraDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
         repositorio.ObtenerDetalleAsync(id, cancellationToken);
 
-    public async Task<Resultado<int>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default)
+    public async Task<Resultado<Guid>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(datos);
 
         var proveedor = await ObtenerOCrearProveedorAsync(datos.Proveedor, datos.Contacto, cancellationToken);
         if (!proveedor.EsExitoso)
         {
-            return Resultado.Fallo<int>(proveedor.Error!);
+            return Resultado.Fallo<Guid>(proveedor.Error!);
         }
 
         var productos = await repositorio.ObtenerProductosAsync(
             datos.Lineas.Select(l => l.ProductoId).Distinct(), cancellationToken);
         if (datos.Lineas.Any(l => !productos.ContainsKey(l.ProductoId)))
         {
-            return Resultado.Fallo<int>("Uno de los productos de la compra ya no existe.");
+            return Resultado.Fallo<Guid>("Uno de los productos de la compra ya no existe.");
         }
 
         var lineas = datos.Lineas
@@ -59,7 +59,7 @@ public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvide
             reloj.GetLocalNow().DateTime);
         if (!registro.EsExitoso)
         {
-            return Resultado.Fallo<int>(registro.Error!);
+            return Resultado.Fallo<Guid>(registro.Error!);
         }
 
         var (compra, movimientos) = registro.Valor;
@@ -67,7 +67,7 @@ public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvide
         return Resultado.Exito(compra.Id);
     }
 
-    public async Task<Resultado> AnularAsync(int id, string? motivo, CancellationToken cancellationToken = default)
+    public async Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default)
     {
         var compra = await repositorio.ObtenerAsync(id, cancellationToken);
         if (compra is null)

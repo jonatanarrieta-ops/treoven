@@ -20,7 +20,7 @@ public sealed class ServicioDeInventarioTests
     [Fact]
     public async Task Ajustar_GuardaElProductoYElMovimiento()
     {
-        int id = await CrearProductoAsync(stock: 5);
+        Guid id = await CrearProductoAsync(stock: 5);
 
         var resultado = await _servicio.AjustarAsync(id, -2, "Daño", Cancelacion);
 
@@ -34,7 +34,7 @@ public sealed class ServicioDeInventarioTests
     [Fact]
     public async Task Ajustar_Invalido_NoGuardaNada()
     {
-        int id = await CrearProductoAsync(stock: 1);
+        Guid id = await CrearProductoAsync(stock: 1);
 
         var resultado = await _servicio.AjustarAsync(id, -5, "Pérdida", Cancelacion);
 
@@ -45,13 +45,13 @@ public sealed class ServicioDeInventarioTests
     [Fact]
     public async Task Ajustar_ProductoInexistente_Falla()
     {
-        (await _servicio.AjustarAsync(99, 1, "Conteo", Cancelacion)).Error.ShouldBe("El producto no existe.");
+        (await _servicio.AjustarAsync(Guid.CreateVersion7(), 1, "Conteo", Cancelacion)).Error.ShouldBe("El producto no existe.");
     }
 
     [Fact]
     public async Task ConsultarKardex_TraeElProductoYSusMovimientos()
     {
-        int id = await CrearProductoAsync(stock: 5);
+        Guid id = await CrearProductoAsync(stock: 5);
 
         var kardex = (await _servicio.ConsultarKardexAsync(id, cancellationToken: Cancelacion))!;
 
@@ -63,7 +63,7 @@ public sealed class ServicioDeInventarioTests
     [Fact]
     public async Task ConsultarKardex_FechasAlReves_LasOrdena()
     {
-        int id = await CrearProductoAsync(stock: 1);
+        Guid id = await CrearProductoAsync(stock: 1);
         var desde = new DateOnly(2026, 12, 31);
         var hasta = new DateOnly(2026, 12, 1);
 
@@ -75,10 +75,10 @@ public sealed class ServicioDeInventarioTests
     [Fact]
     public async Task ConsultarKardex_ProductoInexistente_DevuelveNulo()
     {
-        (await _servicio.ConsultarKardexAsync(99, cancellationToken: Cancelacion)).ShouldBeNull();
+        (await _servicio.ConsultarKardexAsync(Guid.CreateVersion7(), cancellationToken: Cancelacion)).ShouldBeNull();
     }
 
-    private async Task<int> CrearProductoAsync(int stock)
+    private async Task<Guid> CrearProductoAsync(int stock)
     {
         var servicio = new ServicioDeProductos(_productos, new AlmacenDeImagenesFalso(), TimeProvider.System);
         var datos = new ProductoEditado(null, "Libreta larga", null, 15_600m, 48_000m, null);
@@ -89,7 +89,7 @@ public sealed class ServicioDeInventarioTests
     {
         public List<MovimientoInventario> Registrados { get; } = [];
 
-        public (int, DateOnly?, DateOnly?)? UltimaConsulta { get; private set; }
+        public (Guid, DateOnly?, DateOnly?)? UltimaConsulta { get; private set; }
 
         public Task RegistrarMovimientoAsync(
             Producto producto, MovimientoInventario movimiento, CancellationToken cancellationToken)
@@ -99,7 +99,7 @@ public sealed class ServicioDeInventarioTests
         }
 
         public Task<IReadOnlyList<MovimientoDeKardex>> ListarMovimientosAsync(
-            int productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken)
+            Guid productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken)
         {
             UltimaConsulta = (productoId, desde, hasta);
             return Task.FromResult<IReadOnlyList<MovimientoDeKardex>>([]);

@@ -7,16 +7,15 @@ namespace Ledger.Domain.Tests.Ventas;
 
 public sealed class VentaTests
 {
-    private const int TiendaFisica = 1;
-    private const int Efectivo = 1;
+    private static readonly Guid TiendaFisica = Guid.CreateVersion7();
+    private static readonly Guid Efectivo = Guid.CreateVersion7();
     private static readonly DateTime Ahora = new(2026, 12, 3, 10, 0, 0);
     private readonly Cliente _laura = Cliente.Crear("Laura", "3001234567", Ahora).Valor;
 
-    private static Producto Producto(int id, decimal costo, decimal precio, int stock)
+    private static Producto Producto(int numero, decimal costo, decimal precio, int stock)
     {
         var producto = Domain.Productos.Producto.Crear(
-            new DatosDeProducto(null, $"Producto {id}", null, Money.De(costo), Money.De(precio), null), Ahora).Valor;
-        typeof(Entidad).GetProperty(nameof(Entidad.Id))!.SetValue(producto, id);
+            new DatosDeProducto(null, $"Producto {numero}", null, Money.De(costo), Money.De(precio), null), Ahora).Valor;
         producto.RegistrarStockInicial(stock, Ahora);
         return producto;
     }

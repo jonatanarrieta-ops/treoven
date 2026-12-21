@@ -103,7 +103,7 @@ public sealed partial class ComprasViewModel(
 
     private async Task CargarProveedoresAsync()
     {
-        int? seleccionado = ProveedorSeleccionado?.Id;
+        Guid? seleccionado = ProveedorSeleccionado?.Id;
         bool cargadoAntes = _cargado;
         _cargado = false;
 

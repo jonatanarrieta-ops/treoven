@@ -10,6 +10,10 @@ namespace Ledger.Desktop.Tests.Ventas;
 
 public sealed class ClientesViewModelTests
 {
+    private static readonly Guid Laura = Guid.CreateVersion7();
+    private static readonly Guid Marta = Guid.CreateVersion7();
+    private static readonly Guid VentaDeLaura = Guid.CreateVersion7();
+
     private readonly ClientesFalsos _clientes = new();
     private readonly HistorialFalso _historial = new();
     private readonly DialogosFalsos _dialogos = new();
@@ -46,7 +50,7 @@ public sealed class ClientesViewModelTests
         _vm.Contacto.ShouldBe("300");
         _vm.Debe.ShouldBe("$ 70.000");
         _vm.Resumen.ShouldBe("2 compras por $ 120.000");
-        _historial.UltimoFiltro!.ClienteId.ShouldBe(1);
+        _historial.UltimoFiltro!.ClienteId.ShouldBe(Laura);
         _vm.Historial.Count.ShouldBe(1);
     }
 
@@ -60,7 +64,7 @@ public sealed class ClientesViewModelTests
         _vm.AbrirVentaCommand.Execute(_vm.Historial[0]);
 
         _navegador.Pagina.ShouldBe(typeof(VerVentasPage));
-        _ventaPorAbrir.Tomar().ShouldBe(9);
+        _ventaPorAbrir.Tomar().ShouldBe(VentaDeLaura);
         _ventaPorAbrir.Tomar().ShouldBeNull();
     }
 
@@ -112,16 +116,16 @@ public sealed class ClientesViewModelTests
     {
         var consulta = new HistorialFalso();
         var detalle = new DetalleVentaViewModel(consulta, new VentasSinUso(), new CobrosSinUso(), new ImagenesSinUso(), _dialogos, TimeProvider.System);
-        _ventaPorAbrir.Pedir(9);
+        _ventaPorAbrir.Pedir(VentaDeLaura);
         var verVentas = new VerVentasViewModel(consulta, detalle, _ventaPorAbrir, TimeProvider.System);
 
         await verVentas.CargarAsync();
 
         consulta.UltimoFiltro!.ShouldSatisfyAllConditions(
-            f => f.Texto.ShouldBe("#9"),
+            f => f.Texto.ShouldBe($"#{VentaDeLaura}"),
             f => f.Desde.ShouldBeNull(),
             f => f.Hasta.ShouldBeNull());
-        verVentas.VentaSeleccionada!.Id.ShouldBe(9);
+        verVentas.VentaSeleccionada!.Id.ShouldBe(VentaDeLaura);
     }
 
     [Fact]
@@ -136,7 +140,7 @@ public sealed class ClientesViewModelTests
         _vm.SoloQueDeben = false;
         await Task.Yield();
 
-        _vm.ClienteSeleccionado!.Id.ShouldBe(1);
+        _vm.ClienteSeleccionado!.Id.ShouldBe(Laura);
         _vm.Nombre.ShouldBe("Laura Gómez");
         _vm.Historial.Count.ShouldBe(1);
     }
@@ -151,7 +155,7 @@ public sealed class ClientesViewModelTests
 
         await _vm.GuardarCommand.ExecuteAsync(null);
 
-        _vm.ClienteSeleccionado!.Id.ShouldBe(1);
+        _vm.ClienteSeleccionado!.Id.ShouldBe(Laura);
         _vm.Aviso.Mensaje.ShouldBe("Datos del cliente guardados.");
     }
 
@@ -159,14 +163,14 @@ public sealed class ClientesViewModelTests
     {
         private readonly List<ClienteConSaldo> _todos =
         [
-            new(1, "Laura", "300", 2, 120_000m, 70_000m, new DateTime(2026, 12, 2)),
+            new(Laura, "Laura", "300", 2, 120_000m, 70_000m, new DateTime(2026, 12, 2)),
         ];
 
         public FiltroClientes? UltimoFiltro { get; private set; }
 
         public (string?, string?)? Creado { get; private set; }
 
-        public int? Eliminado { get; private set; }
+        public Guid? Eliminado { get; private set; }
 
         public string? Error { get; set; }
 
@@ -177,17 +181,17 @@ public sealed class ClientesViewModelTests
             return Task.FromResult(new ResultadoDeClientes(lista, 70_000m, 1));
         }
 
-        public Task<Resultado<int>> CrearAsync(string? nombre, string? contacto, CancellationToken cancellationToken = default)
+        public Task<Resultado<Guid>> CrearAsync(string? nombre, string? contacto, CancellationToken cancellationToken = default)
         {
             Creado = (nombre, contacto);
-            _todos.Add(new ClienteConSaldo(2, nombre!, null, 0, 0m, 0m, null));
-            return Task.FromResult(Resultado.Exito(2));
+            _todos.Add(new ClienteConSaldo(Marta, nombre!, null, 0, 0m, 0m, null));
+            return Task.FromResult(Resultado.Exito(Marta));
         }
 
-        public Task<Resultado> EditarAsync(int id, string? nombre, string? contacto, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> EditarAsync(Guid id, string? nombre, string? contacto, CancellationToken cancellationToken = default) =>
             Task.FromResult(Error is null ? Resultado.Exito() : Resultado.Fallo(Error));
 
-        public Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default)
+        public Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
         {
             Eliminado = id;
             return Task.FromResult(Resultado.Exito());
@@ -202,12 +206,12 @@ public sealed class ClientesViewModelTests
         {
             UltimoFiltro = filtro;
             return Task.FromResult(new ResultadoDeVentas(
-                [new VentaResumen(9, new DateTime(2026, 12, 2), "Laura", "Tienda física", CondicionDePago.Credito,
+                [new VentaResumen(VentaDeLaura, new DateTime(2026, 12, 2), "Laura", "Tienda física", CondicionDePago.Credito,
                     "1 × Libreta", 80_000m, 0m, 70_000m, false)],
                 80_000m, 70_000m, 1));
         }
 
-        public Task<VentaDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken = default) =>
+        public Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult<VentaDetalle?>(null);
     }
 
@@ -223,22 +227,22 @@ public sealed class ClientesViewModelTests
         public Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(new OpcionesDeVenta([], [], []));
 
-        public Task<Resultado<int>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado<Guid>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado> AnularAsync(int id, string? motivo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado> CorregirComisionAsync(int id, decimal? porcentaje, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> CorregirComisionAsync(Guid id, decimal? porcentaje, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado> EditarAsync(int id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> EditarAsync(Guid id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     private sealed class CobrosSinUso : IServicioDeCobros
     {
-        public Task<Resultado> RegistrarAbonoAsync(int ventaId, decimal monto, int metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> RegistrarAbonoAsync(Guid ventaId, decimal monto, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado> SaldarAsync(int ventaId, int metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> SaldarAsync(Guid ventaId, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-        public Task<Resultado> AnularAbonoAsync(int ventaId, int pagoId, string? motivo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado> AnularAbonoAsync(Guid ventaId, Guid pagoId, string? motivo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     }
 
     private sealed class ImagenesSinUso : Ledger.Application.Productos.IAlmacenDeImagenes

@@ -12,6 +12,12 @@ namespace Ledger.Desktop.Tests.Ventas;
 public sealed class VerVentasViewModelTests
 {
     private static readonly DateTimeOffset Ahora = new(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5));
+    private static readonly Guid VentaUno = Guid.CreateVersion7();
+    private static readonly Guid VentaDos = Guid.CreateVersion7();
+    private static readonly Guid PagoCinco = Guid.CreateVersion7();
+    private static readonly Guid Tienda = Guid.CreateVersion7();
+    private static readonly Guid Efectivo = Guid.CreateVersion7();
+    private static readonly Guid Transferencia = Guid.CreateVersion7();
 
     private readonly ConsultaFalsa _consulta = new();
     private readonly VentasFalsas _ventas = new();
@@ -79,7 +85,7 @@ public sealed class VerVentasViewModelTests
         await Task.Yield();
 
         var detalle = _vm.Detalle;
-        detalle.Titulo.ShouldBe("Venta N° 2");
+        detalle.Titulo.ShouldBe($"Venta N° {VentaDos}");
         detalle.Lineas.Single().RutaImagen.ShouldBe("detalle/abc.jpg");
         detalle.Saldo.ShouldBe("$ 70.000");
         detalle.PuedeCobrar.ShouldBeTrue();
@@ -101,7 +107,7 @@ public sealed class VerVentasViewModelTests
 
         await detalle.RegistrarAbonoCommand.ExecuteAsync(null);
 
-        _cobros.Abono.ShouldBe((2, 20_000m, 2, new DateOnly(2026, 12, 15)));
+        _cobros.Abono.ShouldBe((VentaDos, 20_000m, Transferencia, new DateOnly(2026, 12, 15)));
         detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
         _consulta.Busquedas.ShouldBe(busquedas + 1);
     }
@@ -129,7 +135,7 @@ public sealed class VerVentasViewModelTests
         _dialogos.TextoEscrito = "Se registró dos veces";
         await _vm.Detalle.AnularAbonoCommand.ExecuteAsync(pago);
 
-        _cobros.AbonoAnulado.ShouldBe((2, 5, "Se registró dos veces"));
+        _cobros.AbonoAnulado.ShouldBe((VentaDos, PagoCinco, "Se registró dos veces"));
     }
 
     [Fact]
@@ -140,7 +146,7 @@ public sealed class VerVentasViewModelTests
 
         await _vm.Detalle.GuardarComisionCommand.ExecuteAsync(null);
 
-        _ventas.ComisionCorregida.ShouldBe((2, (decimal?)null));
+        _ventas.ComisionCorregida.ShouldBe((VentaDos, (decimal?)null));
     }
 
     [Fact]
@@ -163,7 +169,7 @@ public sealed class VerVentasViewModelTests
         await _vm.Detalle.AnularCommand.ExecuteAsync(null);
 
         _dialogos.UltimoMensaje!.ShouldContain("ya había pagado $ 26.000");
-        _ventas.Anulada.ShouldBe((2, "Devolvió el producto"));
+        _ventas.Anulada.ShouldBe((VentaDos, "Devolvió el producto"));
     }
 
     [Fact]
@@ -188,8 +194,8 @@ public sealed class VerVentasViewModelTests
 
         await _vm.Detalle.RegistrarAbonoCommand.ExecuteAsync(null);
 
-        _vm.VentaSeleccionada!.Id.ShouldBe(2);
-        _vm.Detalle.Venta!.Id.ShouldBe(2);
+        _vm.VentaSeleccionada!.Id.ShouldBe(VentaDos);
+        _vm.Detalle.Venta!.Id.ShouldBe(VentaDos);
         _vm.Detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
         _consulta.Detalles.ShouldBe(detalles + 1);
     }
@@ -213,7 +219,7 @@ public sealed class VerVentasViewModelTests
     public async Task VentaPedida_SeEligeYCargaSuDetalleCuandoLlegaLaBusqueda()
     {
         TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
-        _ventaPorAbrir.Pedir(1);
+        _ventaPorAbrir.Pedir(VentaUno);
         _consulta.Retener = true;
 
         var carga = _vm.CargarAsync();
@@ -221,8 +227,8 @@ public sealed class VerVentasViewModelTests
         _consulta.Responder(0, soloUna: false);
         await carga;
 
-        _vm.VentaSeleccionada!.Id.ShouldBe(1);
-        _vm.Detalle.Venta!.Id.ShouldBe(1);
+        _vm.VentaSeleccionada!.Id.ShouldBe(VentaUno);
+        _vm.Detalle.Venta!.Id.ShouldBe(VentaUno);
         _consulta.Detalles.ShouldBe(1);
     }
 
@@ -231,8 +237,10 @@ public sealed class VerVentasViewModelTests
     {
         _consulta.Pagos =
         [
-            new PagoRegistrado(5, new DateTime(2026, 12, 14, 9, 0, 0), 96_000m, "Efectivo", 1, true, "Se registró mal"),
-            new PagoRegistrado(6, new DateTime(2026, 12, 14, 9, 5, 0), 96_000m, "Transferencia", 2, false, null),
+            new PagoRegistrado(
+                PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), 96_000m, "Efectivo", Efectivo, true, "Se registró mal"),
+            new PagoRegistrado(
+                Guid.CreateVersion7(), new DateTime(2026, 12, 14, 9, 5, 0), 96_000m, "Transferencia", Transferencia, false, null),
         ];
 
         await ElegirLaPrimeraAsync();
@@ -287,7 +295,7 @@ public sealed class VerVentasViewModelTests
         public bool SinResultados { get; set; }
 
         public IReadOnlyList<PagoRegistrado> Pagos { get; set; } =
-            [new PagoRegistrado(5, new DateTime(2026, 12, 14, 9, 0, 0), 26_000m, "Efectivo", 1, false, null)];
+            [new PagoRegistrado(PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), 26_000m, "Efectivo", Efectivo, false, null)];
 
         public Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken = default)
         {
@@ -305,13 +313,13 @@ public sealed class VerVentasViewModelTests
 
         public void Responder(int busqueda, bool soloUna) => _pendientes[busqueda].SetResult(Resultado(soloUna));
 
-        public Task<VentaDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken = default)
+        public Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken = default)
         {
             Detalles++;
             return Task.FromResult<VentaDetalle?>(new VentaDetalle(
-                id, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", null, "Tienda física", 1, CondicionDePago.Credito,
+                id, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", null, "Tienda física", Tienda, CondicionDePago.Credito,
                 96_000m, 10m, 9_600m, 70_000m, false, null, null,
-                [new LineaVendida(1, "Libreta larga", 2, 48_000m, "abc")],
+                [new LineaVendida(Guid.CreateVersion7(), "Libreta larga", 2, 48_000m, "abc")],
                 Pagos));
         }
 
@@ -319,9 +327,9 @@ public sealed class VerVentasViewModelTests
         {
             List<VentaResumen> ventas =
             [
-                new VentaResumen(2, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", "Tienda física", CondicionDePago.Credito,
+                new VentaResumen(VentaDos, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", "Tienda física", CondicionDePago.Credito,
                     "2 × Libreta larga", 96_000m, 9_600m, 70_000m, false),
-                new VentaResumen(1, new DateTime(2026, 12, 10, 9, 0, 0), null, "WhatsApp", CondicionDePago.Contado,
+                new VentaResumen(VentaUno, new DateTime(2026, 12, 10, 9, 0, 0), null, "WhatsApp", CondicionDePago.Contado,
                     "1 × Termo", 48_000m, 0m, 0m, false),
             ];
             return soloUna ? new ResultadoDeVentas(ventas[..1], 96_000m, 70_000m, 1) : new ResultadoDeVentas(ventas, 144_000m, 70_000m, 1);
@@ -330,26 +338,26 @@ public sealed class VerVentasViewModelTests
 
     private sealed class VentasFalsas : IServicioDeVentas
     {
-        public (int, decimal?)? ComisionCorregida { get; private set; }
+        public (Guid, decimal?)? ComisionCorregida { get; private set; }
 
-        public (int, string?)? Anulada { get; private set; }
+        public (Guid, string?)? Anulada { get; private set; }
 
         public Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(new OpcionesDeVenta(
-                [new CanalResumen(1, "Tienda física", false)],
-                [new OpcionDeLista(1, "Efectivo"), new OpcionDeLista(2, "Transferencia")],
-                [new ClienteResumen(1, "Laura", null)]));
+                [new CanalResumen(Tienda, "Tienda física", false)],
+                [new OpcionDeLista(Efectivo, "Efectivo"), new OpcionDeLista(Transferencia, "Transferencia")],
+                [new ClienteResumen(Guid.CreateVersion7(), "Laura", null)]));
 
-        public Task<Resultado<int>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) =>
+        public Task<Resultado<Guid>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
-        public Task<Resultado> AnularAsync(int id, string? motivo, CancellationToken cancellationToken = default)
+        public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default)
         {
             Anulada = (id, motivo);
             return Task.FromResult(Resultado.Exito());
         }
 
-        public Task<Resultado> CorregirComisionAsync(int id, decimal? porcentaje, CancellationToken cancellationToken = default)
+        public Task<Resultado> CorregirComisionAsync(Guid id, decimal? porcentaje, CancellationToken cancellationToken = default)
         {
             ComisionCorregida = (id, porcentaje);
             return Task.FromResult(Resultado.Exito());
@@ -357,7 +365,7 @@ public sealed class VerVentasViewModelTests
 
         public bool Editada { get; private set; }
 
-        public Task<Resultado> EditarAsync(int id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default)
+        public Task<Resultado> EditarAsync(Guid id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default)
         {
             Editada = true;
             return Task.FromResult(Resultado.Exito());
@@ -366,14 +374,14 @@ public sealed class VerVentasViewModelTests
 
     private sealed class CobrosFalsos : IServicioDeCobros
     {
-        public (int, decimal, int, DateOnly)? Abono { get; private set; }
+        public (Guid, decimal, Guid, DateOnly)? Abono { get; private set; }
 
-        public (int, int, string?)? AbonoAnulado { get; private set; }
+        public (Guid, Guid, string?)? AbonoAnulado { get; private set; }
 
         public string? Error { get; set; }
 
         public Task<Resultado> RegistrarAbonoAsync(
-            int ventaId, decimal monto, int metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default)
+            Guid ventaId, decimal monto, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default)
         {
             if (Error is not null)
             {
@@ -384,10 +392,10 @@ public sealed class VerVentasViewModelTests
             return Task.FromResult(Resultado.Exito());
         }
 
-        public Task<Resultado> SaldarAsync(int ventaId, int metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> SaldarAsync(Guid ventaId, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) =>
             Task.FromResult(Resultado.Exito());
 
-        public Task<Resultado> AnularAbonoAsync(int ventaId, int pagoId, string? motivo, CancellationToken cancellationToken = default)
+        public Task<Resultado> AnularAbonoAsync(Guid ventaId, Guid pagoId, string? motivo, CancellationToken cancellationToken = default)
         {
             AbonoAnulado = (ventaId, pagoId, motivo);
             return Task.FromResult(Resultado.Exito());

@@ -6,6 +6,7 @@ using Ledger.Domain.Compras;
 using Ledger.Domain.Gastos;
 using Ledger.Domain.Productos;
 using Ledger.Domain.Ventas;
+using Ledger.Infrastructure.Persistencia.Configuraciones;
 using Ledger.Infrastructure.Persistencia.Repositorios;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,18 +14,18 @@ namespace Ledger.Infrastructure.Tests.Persistencia;
 
 public sealed class BalanceTests : IAsyncLifetime
 {
-    private const int Tienda = 1;
-    private const int WhatsApp = 2;
-    private const int Efectivo = 1;
-    private const int Transferencia = 4;
+    private static readonly Guid Tienda = CatalogosIniciales.Tienda;
+    private static readonly Guid WhatsApp = CatalogosIniciales.WhatsApp;
+    private static readonly Guid Efectivo = CatalogosIniciales.Efectivo;
+    private static readonly Guid Transferencia = CatalogosIniciales.Transferencia;
     private static readonly DateOnly Inicio = new(2026, 12, 1);
     private static readonly DateOnly Fin = new(2026, 12, 31);
 
     private BaseDeDatosEnMemoria _baseDeDatos = null!;
     private VentaRepository _ventas = null!;
     private ServicioDeBalance _balance = null!;
-    private int _libreta;
-    private int _termo;
+    private Guid _libreta;
+    private Guid _termo;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
@@ -36,7 +37,7 @@ public sealed class BalanceTests : IAsyncLifetime
         _balance = new ServicioDeBalance(new ConsultaDeBalance(fabrica), new BalanceRepository(fabrica), TimeProvider.System);
 
         var productos = new ProductoRepository(fabrica);
-        int libretas = await _baseDeDatos.CrearCategoriaAsync("Libretas");
+        Guid libretas = await _baseDeDatos.CrearCategoriaAsync("Libretas");
         _libreta = await CrearProductoAsync(productos, "Libreta", categoriaId: libretas, costo: 15_000m, precio: 48_000m);
         _termo = await CrearProductoAsync(productos, "Termo", categoriaId: null, costo: 7_000m, precio: 18_000m);
     }
@@ -48,7 +49,7 @@ public sealed class BalanceTests : IAsyncLifetime
     {
         await VenderAsync(new DateTime(2026, 12, 3, 10, 0, 0), Tienda, contado: true, comision: null, (_libreta, 2));
         await VenderAsync(new DateTime(2026, 12, 3, 15, 0, 0), WhatsApp, contado: false, comision: 10m, (_termo, 1), (_libreta, 1));
-        int anulada = await VenderAsync(new DateTime(2026, 12, 5, 9, 0, 0), Tienda, contado: true, comision: null, (_termo, 1));
+        Guid anulada = await VenderAsync(new DateTime(2026, 12, 5, 9, 0, 0), Tienda, contado: true, comision: null, (_termo, 1));
         await AnularAsync(anulada);
         await VenderAsync(new DateTime(2026, 11, 20, 9, 0, 0), Tienda, contado: true, comision: null, (_termo, 1));
         var gastos = new ServicioDeGastos(new GastoRepository(_baseDeDatos.ComoFabrica()), TimeProvider.System);
@@ -92,8 +93,8 @@ public sealed class BalanceTests : IAsyncLifetime
     [Fact]
     public async Task PorCobrar_DeUnMesPasado_EsLoQueSeDebiaAlCierre()
     {
-        int fiada = await VenderAsync(new DateTime(2026, 11, 10, 9, 0, 0), WhatsApp, contado: false, comision: null, (_libreta, 1));
-        int anuladaEnDiciembre = await VenderAsync(new DateTime(2026, 11, 12, 9, 0, 0), WhatsApp, contado: false, comision: null, (_termo, 1));
+        Guid fiada = await VenderAsync(new DateTime(2026, 11, 10, 9, 0, 0), WhatsApp, contado: false, comision: null, (_libreta, 1));
+        Guid anuladaEnDiciembre = await VenderAsync(new DateTime(2026, 11, 12, 9, 0, 0), WhatsApp, contado: false, comision: null, (_termo, 1));
         await AnularAsync(anuladaEnDiciembre);
         await AbonarAsync(fiada, 20_000m, new DateOnly(2026, 12, 5));
 
@@ -167,8 +168,8 @@ public sealed class BalanceTests : IAsyncLifetime
 
     private static DateOnly Fecha(string texto) => DateOnly.Parse(texto, System.Globalization.CultureInfo.InvariantCulture);
 
-    private static async Task<int> CrearProductoAsync(
-        ProductoRepository repositorio, string nombre, int? categoriaId, decimal costo, decimal precio)
+    private static async Task<Guid> CrearProductoAsync(
+        ProductoRepository repositorio, string nombre, Guid? categoriaId, decimal costo, decimal precio)
     {
         var fecha = new DateTime(2026, 10, 1);
         var producto = Producto.Crear(
@@ -177,8 +178,8 @@ public sealed class BalanceTests : IAsyncLifetime
         return producto.Id;
     }
 
-    private async Task<int> VenderAsync(
-        DateTime fecha, int canal, bool contado, decimal? comision, params (int Producto, int Cantidad)[] lineas)
+    private async Task<Guid> VenderAsync(
+        DateTime fecha, Guid canal, bool contado, decimal? comision, params (Guid Producto, int Cantidad)[] lineas)
     {
         var productos = await _ventas.ObtenerProductosAsync(lineas.Select(l => l.Producto), Cancelacion);
         var cliente = contado ? null : Cliente.Crear($"Cliente {fecha.Ticks}", null, fecha).Valor;
@@ -195,7 +196,7 @@ public sealed class BalanceTests : IAsyncLifetime
         return venta.Id;
     }
 
-    private async Task AnularAsync(int ventaId)
+    private async Task AnularAsync(Guid ventaId)
     {
         var venta = (await _ventas.ObtenerAsync(ventaId, Cancelacion))!;
         var productos = await _ventas.ObtenerProductosAsync(venta.Lineas.Select(l => l.ProductoId), Cancelacion);
@@ -206,14 +207,14 @@ public sealed class BalanceTests : IAsyncLifetime
     private async Task<IndicadoresDeBalance> IndicadoresAsync(DateOnly desde, DateOnly hasta) =>
         (await _balance.CalcularAsync(desde, hasta, Cancelacion)).Datos.Indicadores;
 
-    private async Task AbonarAsync(int ventaId, decimal monto, DateOnly fecha)
+    private async Task AbonarAsync(Guid ventaId, decimal monto, DateOnly fecha)
     {
         var venta = (await _ventas.ObtenerAsync(ventaId, Cancelacion))!;
         venta.RegistrarAbono(Money.De(monto), Efectivo, fecha, new DateTime(2026, 12, 20)).EsExitoso.ShouldBeTrue();
         await _ventas.GuardarCambiosAsync(venta, [], [], Cancelacion);
     }
 
-    private async Task CambiarPrecioRealAsync(int productoId, decimal costo, DateTime fecha)
+    private async Task CambiarPrecioRealAsync(Guid productoId, decimal costo, DateTime fecha)
     {
         var repositorio = new ProductoRepository(_baseDeDatos.ComoFabrica());
         var producto = (await repositorio.ObtenerAsync(productoId, Cancelacion))!;

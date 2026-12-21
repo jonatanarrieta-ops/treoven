@@ -6,20 +6,20 @@ namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
 public sealed class ClienteRepository(IDbContextFactory<LedgerDbContext> fabrica) : IClienteRepository
 {
-    public async Task<Cliente?> ObtenerAsync(int id, CancellationToken cancellationToken)
+    public async Task<Cliente?> ObtenerAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.Clientes.AsNoTracking().SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
-    public async Task<bool> ExisteNombreAsync(string nombreBusqueda, int? exceptoId, CancellationToken cancellationToken)
+    public async Task<bool> ExisteNombreAsync(string nombreBusqueda, Guid? exceptoId, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.Clientes.AnyAsync(
             c => c.NombreBusqueda == nombreBusqueda && c.Id != exceptoId, cancellationToken);
     }
 
-    public async Task<bool> TieneVentasAsync(int id, CancellationToken cancellationToken)
+    public async Task<bool> TieneVentasAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.Ventas.AnyAsync(v => v.ClienteId == id, cancellationToken);

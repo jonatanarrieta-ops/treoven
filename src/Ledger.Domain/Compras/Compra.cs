@@ -9,7 +9,7 @@ public sealed record LineaDeCompra(Producto Producto, int Cantidad, Money CostoU
 public sealed class CompraLinea : Entidad
 {
     internal CompraLinea(
-        int productoId, int cantidad, Money costoUnitario, Money costoUnitarioFinal, Money costoAnterior, Money costoResultante)
+        Guid productoId, int cantidad, Money costoUnitario, Money costoUnitarioFinal, Money costoAnterior, Money costoResultante)
     {
         ProductoId = productoId;
         Cantidad = cantidad;
@@ -23,9 +23,9 @@ public sealed class CompraLinea : Entidad
     {
     }
 
-    public int CompraId { get; private set; }
+    public Guid CompraId { get; private set; }
 
-    public int ProductoId { get; private set; }
+    public Guid ProductoId { get; private set; }
 
     public int Cantidad { get; private set; }
 
@@ -55,7 +55,7 @@ public sealed class Compra : Entidad
         Proveedor = null!;
     }
 
-    public int ProveedorId { get; private set; }
+    public Guid ProveedorId { get; private set; }
 
     public Proveedor Proveedor { get; private set; }
 
@@ -124,7 +124,7 @@ public sealed class Compra : Entidad
 
     // Saca del stock lo que entró con la compra. Si alguna parte ya se vendió o ajustó, no se anula nada.
     public Resultado<IReadOnlyList<MovimientoInventario>> Anular(
-        string? motivo, IReadOnlyDictionary<int, Producto> productos, DateTime ahora)
+        string? motivo, IReadOnlyDictionary<Guid, Producto> productos, DateTime ahora)
     {
         ArgumentNullException.ThrowIfNull(productos);
 

@@ -9,6 +9,7 @@ using Ledger.Domain.Seguridad;
 using Ledger.Domain.Ventas;
 using Ledger.Infrastructure.Persistencia.Conversiones;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Ledger.Infrastructure.Persistencia;
 
@@ -55,16 +56,24 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
         AplicarConvencionesDelProyecto(modelBuilder);
     }
 
-    // Reglas para todas las tablas: nombre en singular, sufijo Centavos / PuntosBasicos en las columnas
-    // de dinero y porcentaje, y nada se borra en cascada (el historial contable no se pierde).
+    // Reglas para todas las tablas: nombre en singular, clave asignada por el dominio (EF nunca la genera), sufijo
+    // Centavos / PuntosBasicos en las columnas de dinero y porcentaje, y nada se borra en cascada (el historial
+    // contable no se pierde).
     private static void AplicarConvencionesDelProyecto(ModelBuilder modelBuilder)
     {
         foreach (var entidad in modelBuilder.Model.GetEntityTypes())
         {
-            // Un tipo propio (como los indicadores de un balance) vive en la tabla de su dueño.
+            // Un tipo propio (como los indicadores de un balance) vive en la tabla de su dueño y usa su clave.
             if (!entidad.IsOwned())
             {
                 entidad.SetTableName(entidad.ClrType.Name);
+
+                // Aquí aún aparecen tipos sin clave (SecretoProtegido) que EF termina guardando como propiedades
+                // compuestas.
+                if (entidad.FindPrimaryKey() is { } clave)
+                {
+                    clave.Properties.Single().ValueGenerated = ValueGenerated.Never;
+                }
             }
 
             foreach (var propiedad in entidad.GetProperties())

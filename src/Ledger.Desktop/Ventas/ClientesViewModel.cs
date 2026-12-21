@@ -177,7 +177,7 @@ public sealed partial class ClientesViewModel(
         navegador.IrA(typeof(VerVentasPage));
     }
 
-    private async Task RefrescarYElegirAsync(int id, string exito)
+    private async Task RefrescarYElegirAsync(Guid id, string exito)
     {
         CreandoCliente = false;
         await BuscarAsync();
@@ -246,7 +246,7 @@ public sealed partial class ClientesViewModel(
 
     private async Task MostrarClientesAsync(IReadOnlyList<ClienteConSaldo> encontrados)
     {
-        int? elegido = ClienteSeleccionado?.Id;
+        Guid? elegido = ClienteSeleccionado?.Id;
         _recarga.Hacer(() =>
         {
             Clientes.Reemplazar(encontrados);

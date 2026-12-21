@@ -11,13 +11,13 @@ public enum TipoDeLista
 }
 
 // Usos: en cuántas ventas, pagos o productos aparece. Un elemento usado no se borra, solo se desactiva (RF-CFG-02).
-public sealed record ElementoDeLista(int Id, string Nombre, bool Activo, bool EsVirtual, int Orden, int Usos);
+public sealed record ElementoDeLista(Guid Id, string Nombre, bool Activo, bool EsVirtual, int Orden, int Usos);
 
 public interface IListasRepository
 {
     Task<IReadOnlyList<ElementoDeLista>> ListarAsync(TipoDeLista tipo, CancellationToken cancellationToken);
 
-    Task<ElementoDeCatalogo?> ObtenerAsync(TipoDeLista tipo, int id, CancellationToken cancellationToken);
+    Task<ElementoDeCatalogo?> ObtenerAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken);
 
     Task AgregarAsync(ElementoDeCatalogo elemento, CancellationToken cancellationToken);
 
@@ -32,16 +32,16 @@ public interface IServicioDeListas
 
     Task<Resultado> CrearAsync(TipoDeLista tipo, string? nombre, bool esVirtual, CancellationToken cancellationToken = default);
 
-    Task<Resultado> RenombrarAsync(TipoDeLista tipo, int id, string? nombre, CancellationToken cancellationToken = default);
+    Task<Resultado> RenombrarAsync(TipoDeLista tipo, Guid id, string? nombre, CancellationToken cancellationToken = default);
 
-    Task<Resultado> CambiarActivoAsync(TipoDeLista tipo, int id, bool activo, CancellationToken cancellationToken = default);
+    Task<Resultado> CambiarActivoAsync(TipoDeLista tipo, Guid id, bool activo, CancellationToken cancellationToken = default);
 
-    Task<Resultado> CambiarVirtualAsync(int canalId, bool esVirtual, CancellationToken cancellationToken = default);
+    Task<Resultado> CambiarVirtualAsync(Guid canalId, bool esVirtual, CancellationToken cancellationToken = default);
 
     // Sube (-1) o baja (+1) el elemento en el orden en que aparece al vender.
-    Task<Resultado> MoverAsync(TipoDeLista tipo, int id, int direccion, CancellationToken cancellationToken = default);
+    Task<Resultado> MoverAsync(TipoDeLista tipo, Guid id, int direccion, CancellationToken cancellationToken = default);
 
-    Task<Resultado> EliminarAsync(TipoDeLista tipo, int id, CancellationToken cancellationToken = default);
+    Task<Resultado> EliminarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default);
 }
 
 public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioDeListas
@@ -73,7 +73,7 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
     }
 
     public async Task<Resultado> RenombrarAsync(
-        TipoDeLista tipo, int id, string? nombre, CancellationToken cancellationToken = default)
+        TipoDeLista tipo, Guid id, string? nombre, CancellationToken cancellationToken = default)
     {
         var validacion = ValidarNombre(nombre, await repositorio.ListarAsync(tipo, cancellationToken), id);
         if (!validacion.EsExitoso)
@@ -93,7 +93,7 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
     }
 
     public async Task<Resultado> CambiarActivoAsync(
-        TipoDeLista tipo, int id, bool activo, CancellationToken cancellationToken = default)
+        TipoDeLista tipo, Guid id, bool activo, CancellationToken cancellationToken = default)
     {
         var elemento = await repositorio.ObtenerAsync(tipo, id, cancellationToken);
         if (elemento is null)
@@ -125,7 +125,7 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
         return Resultado.Exito();
     }
 
-    public async Task<Resultado> CambiarVirtualAsync(int canalId, bool esVirtual, CancellationToken cancellationToken = default)
+    public async Task<Resultado> CambiarVirtualAsync(Guid canalId, bool esVirtual, CancellationToken cancellationToken = default)
     {
         if (await repositorio.ObtenerAsync(TipoDeLista.CanalesDeVenta, canalId, cancellationToken) is not CanalVenta canal)
         {
@@ -138,7 +138,7 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
     }
 
     public async Task<Resultado> MoverAsync(
-        TipoDeLista tipo, int id, int direccion, CancellationToken cancellationToken = default)
+        TipoDeLista tipo, Guid id, int direccion, CancellationToken cancellationToken = default)
     {
         var ordenados = (await repositorio.ListarAsync(tipo, cancellationToken)).OrderBy(e => e.Orden).ThenBy(e => e.Id).ToList();
         int posicion = ordenados.FindIndex(e => e.Id == id);
@@ -169,7 +169,7 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
         return Resultado.Exito();
     }
 
-    public async Task<Resultado> EliminarAsync(TipoDeLista tipo, int id, CancellationToken cancellationToken = default)
+    public async Task<Resultado> EliminarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default)
     {
         var lista = await repositorio.ListarAsync(tipo, cancellationToken);
         var resumen = lista.FirstOrDefault(e => e.Id == id);
@@ -193,7 +193,7 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
         return Resultado.Exito();
     }
 
-    private static Resultado ValidarNombre(string? nombre, IReadOnlyList<ElementoDeLista> lista, int? exceptoId)
+    private static Resultado ValidarNombre(string? nombre, IReadOnlyList<ElementoDeLista> lista, Guid? exceptoId)
     {
         var validacion = ElementoDeCatalogo.ValidarNombre(nombre);
         if (!validacion.EsExitoso)

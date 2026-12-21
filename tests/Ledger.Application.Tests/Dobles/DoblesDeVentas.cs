@@ -9,13 +9,13 @@ namespace Ledger.Application.Tests.Dobles;
 
 internal sealed class VentasEnMemoria : IVentaRepository
 {
-    public const int TiendaFisica = 1;
-    public const int Efectivo = 1;
-    public const int Transferencia = 2;
+    public static readonly Guid TiendaFisica = Guid.CreateVersion7();
+    public static readonly Guid Efectivo = Guid.CreateVersion7();
+    public static readonly Guid Transferencia = Guid.CreateVersion7();
 
     private readonly List<Cliente> _clientes = [];
 
-    public Dictionary<int, Producto> Productos { get; } = [];
+    public Dictionary<Guid, Producto> Productos { get; } = [];
 
     public List<Venta> Ventas { get; } = [];
 
@@ -23,14 +23,14 @@ internal sealed class VentasEnMemoria : IVentaRepository
 
     public int Guardados { get; private set; }
 
-    public void AgregarProducto(int id, decimal costo, int stock)
+    public Guid AgregarProducto(decimal costo, int stock)
     {
         var producto = Producto.Crear(
-            new DatosDeProducto(null, $"Producto {id}", null, Money.De(costo), Money.De(costo * 3), null),
+            new DatosDeProducto(null, "Libreta", null, Money.De(costo), Money.De(costo * 3), null),
             DateTime.Now).Valor;
-        AsignarId(producto, id);
         producto.RegistrarStockInicial(stock, DateTime.Now);
-        Productos[id] = producto;
+        Productos[producto.Id] = producto;
+        return producto.Id;
     }
 
     public Task<IReadOnlyList<CanalResumen>> ListarCanalesActivosAsync(CancellationToken cancellationToken) =>
@@ -46,34 +46,22 @@ internal sealed class VentasEnMemoria : IVentaRepository
     public Task<Cliente?> BuscarClienteAsync(string nombreBusqueda, CancellationToken cancellationToken) =>
         Task.FromResult(_clientes.FirstOrDefault(c => c.NombreBusqueda == nombreBusqueda));
 
-    public Task<IReadOnlyDictionary<int, Producto>> ObtenerProductosAsync(
-        IEnumerable<int> ids, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyDictionary<int, Producto>>(
+    public Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosAsync(
+        IEnumerable<Guid> ids, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, Producto>>(
             ids.Where(Productos.ContainsKey).ToDictionary(id => id, id => Productos[id]));
 
     public Task RegistrarAsync(
         Venta venta, IReadOnlyCollection<Producto> productos, IReadOnlyList<MovimientoInventario> movimientos,
         CancellationToken cancellationToken)
     {
-        if (venta.Cliente is { Id: 0 } nuevo)
-        {
-            AsignarId(nuevo, _clientes.Count + 1);
-            _clientes.Add(nuevo);
-        }
-
-        AsignarId(venta, Ventas.Count + 1);
-        int pagoId = 1;
-        foreach (var pago in venta.Pagos)
-        {
-            AsignarId(pago, pagoId++);
-        }
-
+        AgregarClienteNuevo(venta);
         Ventas.Add(venta);
         Movimientos.AddRange(movimientos);
         return Task.CompletedTask;
     }
 
-    public Task<Venta?> ObtenerAsync(int id, CancellationToken cancellationToken) =>
+    public Task<Venta?> ObtenerAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(Ventas.FirstOrDefault(v => v.Id == id));
 
     public Task GuardarCambiosAsync(
@@ -81,22 +69,16 @@ internal sealed class VentasEnMemoria : IVentaRepository
         CancellationToken cancellationToken)
     {
         Guardados++;
-        if (venta.Cliente is { Id: 0 } nuevo)
-        {
-            AsignarId(nuevo, _clientes.Count + 1);
-            _clientes.Add(nuevo);
-        }
-
-        int siguiente = venta.Pagos.Count == 0 ? 1 : venta.Pagos.Max(p => p.Id) + 1;
-        foreach (var pago in venta.Pagos.Where(p => p.Id == 0))
-        {
-            AsignarId(pago, siguiente++);
-        }
-
+        AgregarClienteNuevo(venta);
         Movimientos.AddRange(movimientos);
         return Task.CompletedTask;
     }
 
-    private static void AsignarId(Entidad entidad, int id) =>
-        typeof(Entidad).GetProperty(nameof(Entidad.Id))!.SetValue(entidad, id);
+    private void AgregarClienteNuevo(Venta venta)
+    {
+        if (venta.Cliente is { } cliente && !_clientes.Contains(cliente))
+        {
+            _clientes.Add(cliente);
+        }
+    }
 }

@@ -45,8 +45,8 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
             .SingleOrDefaultAsync(c => c.NombreBusqueda == nombreBusqueda, cancellationToken);
     }
 
-    public async Task<IReadOnlyDictionary<int, Producto>> ObtenerProductosAsync(
-        IEnumerable<int> ids, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosAsync(
+        IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         var lista = ids.ToList();
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
@@ -67,14 +67,7 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
         // para que EF no intente insertarlos de nuevo al recorrer las relaciones.
         if (venta.Cliente is { } cliente)
         {
-            if (cliente.Id == 0)
-            {
-                contexto.Clientes.Add(cliente);
-            }
-            else
-            {
-                contexto.Clientes.Update(cliente);
-            }
+            await contexto.AgregarOActualizarAsync(cliente, cancellationToken);
         }
 
         contexto.Productos.UpdateRange(productos);
@@ -83,7 +76,7 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
         await contexto.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<Venta?> ObtenerAsync(int id, CancellationToken cancellationToken)
+    public async Task<Venta?> ObtenerAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.Ventas.AsNoTracking()
@@ -102,9 +95,15 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
 
-        // Update recorre la venta: lo que ya existe queda modificado y lo nuevo (abonos, cliente) se inserta.
+        // Update recorre la venta y marca todo como modificado; lo nuevo (cliente, abonos) se inserta.
+        if (venta.Cliente is { } cliente)
+        {
+            await contexto.AgregarOActualizarAsync(cliente, cancellationToken);
+        }
+
         contexto.Productos.UpdateRange(productos);
         contexto.Ventas.Update(venta);
+        await contexto.InsertarLasNuevasAsync(venta.Pagos, cancellationToken);
         contexto.MovimientosInventario.AddRange(movimientos);
         await contexto.SaveChangesAsync(cancellationToken);
     }

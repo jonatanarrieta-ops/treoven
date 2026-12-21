@@ -29,7 +29,7 @@ public sealed class ListasRepository(IDbContextFactory<LedgerDbContext> fabrica)
         return [.. lista.OrderBy(e => e.Orden).ThenBy(e => e.Id)];
     }
 
-    public async Task<ElementoDeCatalogo?> ObtenerAsync(TipoDeLista tipo, int id, CancellationToken cancellationToken)
+    public async Task<ElementoDeCatalogo?> ObtenerAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return tipo switch

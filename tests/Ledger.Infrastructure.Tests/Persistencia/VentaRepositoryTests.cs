@@ -2,6 +2,7 @@ using Ledger.Domain.Common;
 using Ledger.Domain.Inventario;
 using Ledger.Domain.Productos;
 using Ledger.Domain.Ventas;
+using Ledger.Infrastructure.Persistencia.Configuraciones;
 using Ledger.Infrastructure.Persistencia.Repositorios;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,15 +10,15 @@ namespace Ledger.Infrastructure.Tests.Persistencia;
 
 public sealed class VentaRepositoryTests : IAsyncLifetime
 {
-    private const int Tienda = 1;
-    private const int Efectivo = 1;
+    private static readonly Guid Tienda = CatalogosIniciales.Tienda;
+    private static readonly Guid Efectivo = CatalogosIniciales.Efectivo;
     private static readonly DateTime Ahora = new(2026, 12, 3, 10, 0, 0);
 
     private BaseDeDatosEnMemoria _baseDeDatos = null!;
     private VentaRepository _ventas = null!;
     private ProductoRepository _productos = null!;
     private InventarioRepository _inventario = null!;
-    private int _libreta;
+    private Guid _libreta;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
@@ -40,7 +41,7 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task Registrar_GuardaVentaLineasPagoClienteStockYKardex()
     {
-        int id = await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Credito, abono: 10_000m, cantidad: 2);
+        Guid id = await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Credito, abono: 10_000m, cantidad: 2);
 
         (await _productos.ObtenerAsync(_libreta, Cancelacion))!.StockActual.ShouldBe(3);
         var kardex = await _inventario.ListarMovimientosAsync(_libreta, null, null, Cancelacion);
@@ -74,6 +75,23 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task GuardarCambios_InsertaElClienteYElAbonoNuevosYActualizaLaVenta()
+    {
+        Guid id = await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Credito, abono: 10_000m);
+        var venta = (await _ventas.ObtenerAsync(id, Cancelacion))!;
+        venta.CambiarDatos(ClienteNuevo("Marta"), Tienda, null).EsExitoso.ShouldBeTrue();
+        venta.RegistrarAbono(Money.De(6_000m), Efectivo, DateOnly.FromDateTime(Ahora), Ahora).EsExitoso.ShouldBeTrue();
+
+        await _ventas.GuardarCambiosAsync(venta, [], [], Cancelacion);
+
+        var guardada = (await _ventas.ObtenerAsync(id, Cancelacion))!;
+        guardada.Cliente!.Nombre.ShouldBe("Marta");
+        guardada.Pagos.Select(p => p.Monto).ShouldBe([Money.De(10_000m), Money.De(6_000m)], ignoreOrder: true);
+        guardada.Saldo.ShouldBe(Money.De(32_000m));
+        (await _ventas.ListarClientesAsync(Cancelacion)).Count.ShouldBe(2);
+    }
+
+    [Fact]
     public async Task ClienteRepetido_LoRechazaLaBaseDeDatos()
     {
         await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Contado);
@@ -99,7 +117,7 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
 
     private static Cliente ClienteNuevo(string nombre) => Cliente.Crear(nombre, null, Ahora).Valor;
 
-    private async Task<int> RegistrarAsync(
+    private async Task<Guid> RegistrarAsync(
         Cliente? cliente, CondicionDePago condicion, decimal abono = 0m, int cantidad = 1)
     {
         var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);

@@ -9,7 +9,7 @@ public sealed class Pago : Entidad
     public const int LongitudMaximaNota = 200;
     public const int LongitudMaximaMotivo = 200;
 
-    internal Pago(Money monto, int metodoPagoId, DateTime fecha)
+    internal Pago(Money monto, Guid metodoPagoId, DateTime fecha)
     {
         Monto = monto;
         MetodoPagoId = metodoPagoId;
@@ -20,13 +20,13 @@ public sealed class Pago : Entidad
     {
     }
 
-    public int VentaId { get; private set; }
+    public Guid VentaId { get; private set; }
 
     public DateTime Fecha { get; private set; }
 
     public Money Monto { get; private set; }
 
-    public int MetodoPagoId { get; private set; }
+    public Guid MetodoPagoId { get; private set; }
 
     public string? Nota { get; private set; }
 
@@ -43,5 +43,5 @@ public sealed class Pago : Entidad
         MotivoAnulacion = motivo;
     }
 
-    internal void CambiarMetodo(int metodoPagoId) => MetodoPagoId = metodoPagoId;
+    internal void CambiarMetodo(Guid metodoPagoId) => MetodoPagoId = metodoPagoId;
 }

@@ -12,7 +12,7 @@ public sealed record FiltroGastos(
     string? Texto = null, TipoGasto? Tipo = null, DateOnly? Desde = null, DateOnly? Hasta = null);
 
 public sealed record GastoResumen(
-    int Id, TipoGasto Tipo, string Concepto, DateOnly Fecha, decimal Valor, string? Proveedor, string? Contacto, string? Nota);
+    Guid Id, TipoGasto Tipo, string Concepto, DateOnly Fecha, decimal Valor, string? Proveedor, string? Contacto, string? Nota);
 
 public sealed record ResultadoDeGastos(IReadOnlyList<GastoResumen> Gastos, decimal TotalFijos, decimal TotalVariables)
 {
@@ -30,7 +30,7 @@ public interface IGastoRepository
 
     Task<Proveedor?> BuscarProveedorAsync(string nombreBusqueda, CancellationToken cancellationToken);
 
-    Task<Gasto?> ObtenerAsync(int id, CancellationToken cancellationToken);
+    Task<Gasto?> ObtenerAsync(Guid id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Gasto>> ListarFijosAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken);
 

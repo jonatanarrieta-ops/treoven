@@ -5,25 +5,25 @@ using Ledger.Domain.Ventas;
 
 namespace Ledger.Application.Ventas;
 
-public sealed record LineaVentaNueva(int ProductoId, int Cantidad, decimal PrecioUnitario);
+public sealed record LineaVentaNueva(Guid ProductoId, int Cantidad, decimal PrecioUnitario);
 
 // PorcentajeComision nulo = la casilla "Aplicar comisión" no está marcada.
 public sealed record NuevaVenta(
     string? Cliente,
     string? Contacto,
-    int CanalVentaId,
+    Guid CanalVentaId,
     bool EsCredito,
     decimal? PorcentajeComision,
-    int? MetodoPagoId,
+    Guid? MetodoPagoId,
     decimal AbonoInicial,
     IReadOnlyList<LineaVentaNueva> Lineas);
 
 // Lo que se puede cambiar de una venta ya hecha (RF-CON-04). El método solo aplica a ventas de contado.
-public sealed record DatosDeVentaEditados(string? Cliente, string? Contacto, int CanalVentaId, int? MetodoPagoDeContado);
+public sealed record DatosDeVentaEditados(string? Cliente, string? Contacto, Guid CanalVentaId, Guid? MetodoPagoDeContado);
 
-public sealed record ClienteResumen(int Id, string Nombre, string? Contacto);
+public sealed record ClienteResumen(Guid Id, string Nombre, string? Contacto);
 
-public sealed record CanalResumen(int Id, string Nombre, bool EsVirtual);
+public sealed record CanalResumen(Guid Id, string Nombre, bool EsVirtual);
 
 public sealed record OpcionesDeVenta(
     IReadOnlyList<CanalResumen> Canales,
@@ -40,8 +40,8 @@ public interface IVentaRepository
 
     Task<Cliente?> BuscarClienteAsync(string nombreBusqueda, CancellationToken cancellationToken);
 
-    Task<IReadOnlyDictionary<int, Producto>> ObtenerProductosAsync(
-        IEnumerable<int> ids, CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosAsync(
+        IEnumerable<Guid> ids, CancellationToken cancellationToken);
 
     // Venta, cliente, productos y movimientos en una sola transacción.
     Task RegistrarAsync(
@@ -51,7 +51,7 @@ public interface IVentaRepository
         CancellationToken cancellationToken);
 
     // Con sus líneas, pagos y cliente.
-    Task<Venta?> ObtenerAsync(int id, CancellationToken cancellationToken);
+    Task<Venta?> ObtenerAsync(Guid id, CancellationToken cancellationToken);
 
     // Guarda los cambios de una venta existente (y, al anularla, productos y movimientos) en una transacción.
     Task GuardarCambiosAsync(

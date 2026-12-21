@@ -11,10 +11,10 @@ public enum EstadoVenta
 
 // Estado nulo = todas, también las anuladas (los totales nunca las cuentan). Texto = número de venta o parte del nombre del cliente.
 public sealed record FiltroVentas(
-    string? Texto = null, EstadoVenta? Estado = null, DateOnly? Desde = null, DateOnly? Hasta = null, int? ClienteId = null);
+    string? Texto = null, EstadoVenta? Estado = null, DateOnly? Desde = null, DateOnly? Hasta = null, Guid? ClienteId = null);
 
 public sealed record VentaResumen(
-    int Id,
+    Guid Id,
     DateTime Fecha,
     string? Cliente,
     string Canal,
@@ -34,21 +34,21 @@ public sealed record VentaResumen(
 public sealed record ResultadoDeVentas(
     IReadOnlyList<VentaResumen> Ventas, decimal TotalVendido, decimal PorCobrar, int ClientesQueDeben);
 
-public sealed record LineaVendida(int ProductoId, string Producto, int Cantidad, decimal PrecioUnitario, string? ImagenId)
+public sealed record LineaVendida(Guid ProductoId, string Producto, int Cantidad, decimal PrecioUnitario, string? ImagenId)
 {
     public decimal Subtotal => PrecioUnitario * Cantidad;
 }
 
 public sealed record PagoRegistrado(
-    int Id, DateTime Fecha, decimal Monto, string Metodo, int MetodoId, bool Anulado, string? MotivoAnulacion);
+    Guid Id, DateTime Fecha, decimal Monto, string Metodo, Guid MetodoId, bool Anulado, string? MotivoAnulacion);
 
 public sealed record VentaDetalle(
-    int Id,
+    Guid Id,
     DateTime Fecha,
     string? Cliente,
     string? Contacto,
     string Canal,
-    int CanalId,
+    Guid CanalId,
     CondicionDePago Condicion,
     decimal Bruto,
     decimal PorcentajeComision,
@@ -71,14 +71,14 @@ public interface IConsultaDeVentas
 {
     Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken);
 
-    Task<VentaDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken);
+    Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken);
 }
 
 public interface IServicioDeConsultaDeVentas
 {
     Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken = default);
 
-    Task<VentaDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken = default);
+    Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken = default);
 }
 
 public sealed class ServicioDeConsultaDeVentas(IConsultaDeVentas consulta) : IServicioDeConsultaDeVentas
@@ -91,6 +91,6 @@ public sealed class ServicioDeConsultaDeVentas(IConsultaDeVentas consulta) : ISe
             cancellationToken);
     }
 
-    public Task<VentaDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken = default) =>
+    public Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken = default) =>
         consulta.ObtenerDetalleAsync(id, cancellationToken);
 }

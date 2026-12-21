@@ -16,12 +16,12 @@ public sealed record ProductoFila(ProductoResumen Producto, string? RutaMiniatur
 public interface IEditorDeProductos
 {
     // Devuelve true si se guardó o eliminó algo y hay que refrescar la lista.
-    Task<bool> EditarAsync(int? productoId);
+    Task<bool> EditarAsync(Guid? productoId);
 }
 
 public sealed class EditorDeProductos(IServiceProvider servicios) : IEditorDeProductos
 {
-    public Task<bool> EditarAsync(int? productoId) =>
+    public Task<bool> EditarAsync(Guid? productoId) =>
         servicios.GetRequiredService<VentanaProducto>().EditarAsync(productoId);
 }
 

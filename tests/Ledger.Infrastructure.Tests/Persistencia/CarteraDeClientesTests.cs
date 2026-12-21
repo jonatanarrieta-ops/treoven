@@ -2,6 +2,7 @@ using Ledger.Application.Ventas;
 using Ledger.Domain.Common;
 using Ledger.Domain.Productos;
 using Ledger.Domain.Ventas;
+using Ledger.Infrastructure.Persistencia.Configuraciones;
 using Ledger.Infrastructure.Persistencia.Repositorios;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
@@ -14,7 +15,7 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
     private VentaRepository _ventas = null!;
     private ServicioDeClientes _clientes = null!;
     private ConsultaDeVentas _consultaDeVentas = null!;
-    private int _libreta;
+    private Guid _libreta;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
@@ -37,13 +38,13 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
     [Fact]
     public async Task Cartera_SumaPorClienteSinContarAnuladas()
     {
-        int laura = (await _clientes.CrearAsync("Laura", "300", Cancelacion)).Valor;
-        int marta = (await _clientes.CrearAsync("Marta", null, Cancelacion)).Valor;
+        Guid laura = (await _clientes.CrearAsync("Laura", "300", Cancelacion)).Valor;
+        Guid marta = (await _clientes.CrearAsync("Marta", null, Cancelacion)).Valor;
         await _clientes.CrearAsync("Sin compras", null, Cancelacion);
         await VenderAsync(laura, abono: 10_000m);
         await VenderAsync(laura, abono: 40_000m);
         await VenderAsync(marta, abono: 0m);
-        int anulada = await VenderAsync(marta, abono: 0m);
+        Guid anulada = await VenderAsync(marta, abono: 0m);
         await AnularAsync(anulada);
 
         var todos = await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion);
@@ -68,8 +69,8 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
     [Fact]
     public async Task Clientes_NoSeRepitenYSoloSeBorranSinVentas()
     {
-        int laura = (await _clientes.CrearAsync("Laura", null, Cancelacion)).Valor;
-        int otra = (await _clientes.CrearAsync("Laura Pérez", null, Cancelacion)).Valor;
+        Guid laura = (await _clientes.CrearAsync("Laura", null, Cancelacion)).Valor;
+        Guid otra = (await _clientes.CrearAsync("Laura Pérez", null, Cancelacion)).Valor;
         await VenderAsync(laura, abono: 0m);
 
         (await _clientes.CrearAsync(" laura ", null, Cancelacion)).Error!.ShouldContain("Ya existe un cliente llamado");
@@ -84,20 +85,20 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
             c => c.Contacto.ShouldBe("3001234567"));
     }
 
-    private async Task<int> VenderAsync(int clienteId, decimal abono)
+    private async Task<Guid> VenderAsync(Guid clienteId, decimal abono)
     {
         await using var contexto = _baseDeDatos.NuevoContexto();
         var cliente = await contexto.Clientes.FindAsync([clienteId], Cancelacion);
         var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
         var datos = new DatosDeVenta(
-            cliente, 1, CondicionDePago.Credito, null, 1, Money.De(abono),
+            cliente, CatalogosIniciales.Tienda, CondicionDePago.Credito, null, CatalogosIniciales.Efectivo, Money.De(abono),
             [new LineaDeVenta(productos[_libreta], 1, Money.De(40_000m))]);
         var (venta, movimientos) = Venta.Registrar(datos, Ahora).Valor;
         await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);
         return venta.Id;
     }
 
-    private async Task AnularAsync(int ventaId)
+    private async Task AnularAsync(Guid ventaId)
     {
         var venta = (await _ventas.ObtenerAsync(ventaId, Cancelacion))!;
         var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);

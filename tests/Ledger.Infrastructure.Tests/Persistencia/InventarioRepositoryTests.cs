@@ -29,7 +29,7 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task RegistrarAjuste_ActualizaElStockYGuardaElMovimiento()
     {
-        int id = await CrearConMovimientosAsync();
+        Guid id = await CrearConMovimientosAsync();
 
         var producto = (await _productos.ObtenerAsync(id, Cancelacion))!;
         producto.StockActual.ShouldBe(6);
@@ -40,7 +40,7 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task Listar_DelMasRecienteAlMasAntiguoConSaldo()
     {
-        int id = await CrearConMovimientosAsync();
+        Guid id = await CrearConMovimientosAsync();
 
         var kardex = await _inventario.ListarMovimientosAsync(id, null, null, Cancelacion);
 
@@ -57,7 +57,7 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task Listar_ConRangoDeFechas_IncluyeElDiaCompleto()
     {
-        int id = await CrearConMovimientosAsync();
+        Guid id = await CrearConMovimientosAsync();
 
         var soloDia2 = await _inventario.ListarMovimientosAsync(
             id, new DateOnly(2026, 12, 2), new DateOnly(2026, 12, 2), Cancelacion);
@@ -72,23 +72,23 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task Listar_SoloDelProductoPedido()
     {
-        int id = await CrearConMovimientosAsync();
-        int otro = await CrearProductoAsync("Termo nylon", 3);
+        Guid id = await CrearConMovimientosAsync();
+        Guid otro = await CrearProductoAsync("Termo nylon", 3);
 
         (await _inventario.ListarMovimientosAsync(otro, null, null, Cancelacion)).Count.ShouldBe(1);
         (await _inventario.ListarMovimientosAsync(id, null, null, Cancelacion)).Count.ShouldBe(3);
     }
 
     // Stock inicial 5 (día 1), entra 2 por conteo (día 2) y sale 1 por daño (día 3).
-    private async Task<int> CrearConMovimientosAsync()
+    private async Task<Guid> CrearConMovimientosAsync()
     {
-        int id = await CrearProductoAsync("Libreta larga", 5);
+        Guid id = await CrearProductoAsync("Libreta larga", 5);
         await AjustarAsync(id, 2, "Conteo físico", Dia2);
         await AjustarAsync(id, -1, "Daño", Dia3);
         return id;
     }
 
-    private async Task<int> CrearProductoAsync(string nombre, int stock)
+    private async Task<Guid> CrearProductoAsync(string nombre, int stock)
     {
         var producto = Producto.Crear(
             new DatosDeProducto(null, nombre, null, Money.De(15_600m), Money.De(48_000m), null), Dia1).Valor;
@@ -96,7 +96,7 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
         return producto.Id;
     }
 
-    private async Task AjustarAsync(int id, int cantidad, string motivo, DateTime fecha)
+    private async Task AjustarAsync(Guid id, int cantidad, string motivo, DateTime fecha)
     {
         var producto = (await _productos.ObtenerAsync(id, Cancelacion))!;
         var movimiento = producto.Ajustar(cantidad, motivo, fecha).Valor;

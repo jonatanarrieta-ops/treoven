@@ -81,7 +81,7 @@ public sealed class ListasViewModelTests
             UltimoTipo = tipo;
             Lecturas++;
             return Task.FromResult<IReadOnlyList<ElementoDeLista>>(
-                [new(1, "Efectivo", true, false, 1, 5), new(2, "Transferencia", true, false, 2, 0)]);
+                [new(Guid.CreateVersion7(), "Efectivo", true, false, 1, 5), new(Guid.CreateVersion7(), "Transferencia", true, false, 2, 0)]);
         }
 
         public Task<Resultado> CrearAsync(TipoDeLista tipo, string? nombre, bool esVirtual, CancellationToken cancellationToken = default)
@@ -95,19 +95,19 @@ public sealed class ListasViewModelTests
             return Task.FromResult(Resultado.Exito());
         }
 
-        public Task<Resultado> RenombrarAsync(TipoDeLista tipo, int id, string? nombre, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> RenombrarAsync(TipoDeLista tipo, Guid id, string? nombre, CancellationToken cancellationToken = default) =>
             Task.FromResult(Resultado.Exito());
 
-        public Task<Resultado> CambiarActivoAsync(TipoDeLista tipo, int id, bool activo, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> CambiarActivoAsync(TipoDeLista tipo, Guid id, bool activo, CancellationToken cancellationToken = default) =>
             Task.FromResult(ErrorAlCambiarActivo is null ? Resultado.Exito() : Resultado.Fallo(ErrorAlCambiarActivo));
 
-        public Task<Resultado> CambiarVirtualAsync(int canalId, bool esVirtual, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> CambiarVirtualAsync(Guid canalId, bool esVirtual, CancellationToken cancellationToken = default) =>
             Task.FromResult(Resultado.Exito());
 
-        public Task<Resultado> MoverAsync(TipoDeLista tipo, int id, int direccion, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> MoverAsync(TipoDeLista tipo, Guid id, int direccion, CancellationToken cancellationToken = default) =>
             Task.FromResult(Resultado.Exito());
 
-        public Task<Resultado> EliminarAsync(TipoDeLista tipo, int id, CancellationToken cancellationToken = default) =>
+        public Task<Resultado> EliminarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(Resultado.Exito());
     }
 }

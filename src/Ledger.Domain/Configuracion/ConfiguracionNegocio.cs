@@ -12,7 +12,11 @@ public sealed class ConfiguracionNegocio : Entidad
 
     public const int LongitudMaximaDireccion = 200;
 
-    private ConfiguracionNegocio(string nombreNegocio) => NombreNegocio = nombreNegocio;
+    // Hay una sola configuración por base: su Id es fijo y la base no admite otra.
+    public static readonly Guid IdUnico = new("019b4000-0000-7000-8000-000000000102");
+
+    private ConfiguracionNegocio(string nombreNegocio)
+        : base(IdUnico) => NombreNegocio = nombreNegocio;
 
     public string NombreNegocio { get; private set; }
 

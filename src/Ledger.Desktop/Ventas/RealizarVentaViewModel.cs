@@ -14,7 +14,7 @@ public sealed record ProductoVendible(ProductoResumen Producto, string? RutaMini
     public bool SinStock => Producto.StockActual <= 0;
 }
 
-public sealed record LineaCarrito(int ProductoId, string Producto, int Cantidad, decimal PrecioUnitario, decimal Costo)
+public sealed record LineaCarrito(Guid ProductoId, string Producto, int Cantidad, decimal PrecioUnitario, decimal Costo)
 {
     public decimal Subtotal => PrecioUnitario * Cantidad;
 }
@@ -22,7 +22,7 @@ public sealed record LineaCarrito(int ProductoId, string Producto, int Cantidad,
 public sealed partial class RealizarVentaViewModel(
     IServicioDeVentas ventas, IServicioDeProductos productos, IAlmacenDeImagenes imagenes) : ObservableObject
 {
-    private static readonly OpcionDeLista TodasLasCategorias = new(0, "Todas las categorías");
+    private static readonly OpcionDeLista TodasLasCategorias = new(Guid.Empty, "Todas las categorías");
 
     private List<ProductoVendible> _todos = [];
 
@@ -280,9 +280,9 @@ public sealed partial class RealizarVentaViewModel(
     private void Filtrar()
     {
         string texto = TextoDeBusqueda.Normalizar(Texto);
-        int? categoria = CategoriaSeleccionada is { Id: > 0 } c ? c.Id : null;
+        Guid? categoria = CategoriaSeleccionada is { } c && c != TodasLasCategorias ? c.Id : null;
         string? nombreCategoria = categoria is null ? null : CategoriaSeleccionada!.Nombre;
-        int? seleccionado = ProductoSeleccionado?.Producto.Id;
+        Guid? seleccionado = ProductoSeleccionado?.Producto.Id;
 
         Productos.Clear();
         foreach (var producto in _todos.Where(p =>

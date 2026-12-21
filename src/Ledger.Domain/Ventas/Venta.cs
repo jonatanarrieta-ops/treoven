@@ -15,10 +15,10 @@ public sealed record LineaDeVenta(Producto Producto, int Cantidad, Money PrecioU
 // Comision nula = la casilla "Aplicar comisión" no está marcada.
 public sealed record DatosDeVenta(
     Cliente? Cliente,
-    int CanalVentaId,
+    Guid CanalVentaId,
     CondicionDePago Condicion,
     Percentage? Comision,
-    int? MetodoPagoId,
+    Guid? MetodoPagoId,
     Money AbonoInicial,
     IReadOnlyList<LineaDeVenta> Lineas);
 
@@ -35,11 +35,11 @@ public sealed partial class Venta : Entidad
 
     public DateTime Fecha { get; private set; }
 
-    public int? ClienteId { get; private set; }
+    public Guid? ClienteId { get; private set; }
 
     public Cliente? Cliente { get; private set; }
 
-    public int CanalVentaId { get; private set; }
+    public Guid CanalVentaId { get; private set; }
 
     public CondicionDePago Condicion { get; private set; }
 
@@ -81,7 +81,7 @@ public sealed partial class Venta : Entidad
         {
             Fecha = ahora,
             Cliente = datos.Cliente,
-            ClienteId = datos.Cliente?.Id is > 0 ? datos.Cliente.Id : null,
+            ClienteId = datos.Cliente?.Id,
             CanalVentaId = datos.CanalVentaId,
             Condicion = datos.Condicion,
             TotalBruto = bruto,

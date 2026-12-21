@@ -81,7 +81,7 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
             .SingleOrDefaultAsync(p => p.NombreBusqueda == nombreBusqueda, cancellationToken);
     }
 
-    public async Task<Gasto?> ObtenerAsync(int id, CancellationToken cancellationToken)
+    public async Task<Gasto?> ObtenerAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.Gastos.AsNoTracking()
@@ -104,7 +104,7 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         foreach (var gasto in gastos)
         {
-            MarcarProveedor(contexto, gasto);
+            await MarcarProveedorAsync(contexto, gasto, cancellationToken);
             contexto.Gastos.Add(gasto);
         }
 
@@ -114,7 +114,7 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
     public async Task ActualizarAsync(Gasto gasto, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-        MarcarProveedor(contexto, gasto);
+        await MarcarProveedorAsync(contexto, gasto, cancellationToken);
         contexto.Gastos.Update(gasto);
         await contexto.SaveChangesAsync(cancellationToken);
     }
@@ -127,20 +127,12 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
     }
 
     // El proveedor nuevo se inserta; uno existente solo se actualiza (por ejemplo, si cambió su contacto).
-    private static void MarcarProveedor(LedgerDbContext contexto, Gasto gasto)
+    private static async Task MarcarProveedorAsync(
+        LedgerDbContext contexto, Gasto gasto, CancellationToken cancellationToken)
     {
-        if (gasto.Proveedor is not { } proveedor)
+        if (gasto.Proveedor is { } proveedor)
         {
-            return;
-        }
-
-        if (proveedor.Id == 0)
-        {
-            contexto.Proveedores.Add(proveedor);
-        }
-        else
-        {
-            contexto.Proveedores.Update(proveedor);
+            await contexto.AgregarOActualizarAsync(proveedor, cancellationToken);
         }
     }
 }

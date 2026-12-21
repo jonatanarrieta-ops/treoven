@@ -13,8 +13,8 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
 
     private BaseDeDatosEnMemoria _baseDeDatos = null!;
     private ProductoRepository _repositorio = null!;
-    private int _libretas;
-    private int _termos;
+    private Guid _libretas;
+    private Guid _termos;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
@@ -145,8 +145,8 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
         {
             await contexto.Database.ExecuteSqlAsync(
                 $"""
-                INSERT INTO MovimientoInventario (ProductoId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante, Fecha)
-                VALUES ({producto.Id}, 6, 1, 1490000, 6, '2026-12-03 10:00:00')
+                INSERT INTO MovimientoInventario (Id, ProductoId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante, Fecha)
+                VALUES ({Guid.CreateVersion7()}, {producto.Id}, 6, 1, 1490000, 6, '2026-12-03 10:00:00')
                 """,
                 Cancelacion);
         }
@@ -200,7 +200,7 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
         categorias.Select(c => c.Nombre).ShouldBe(["Libretas", "Termos", "Sobres", "Esferos", "Cuadernos"]);
     }
 
-    private async Task<Producto> AgregarAsync(string nombre, string? codigo, int? categoriaId, int stockInicial = 0)
+    private async Task<Producto> AgregarAsync(string nombre, string? codigo, Guid? categoriaId, int stockInicial = 0)
     {
         var producto = Producto.Crear(
             new DatosDeProducto(codigo, nombre, categoriaId, Money.De(14_900m), Money.De(35_000m), null), Fecha).Valor;

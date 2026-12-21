@@ -16,7 +16,7 @@ public sealed partial class VerVentasViewModel : ObservableObject
     private readonly TurnoDeConsulta _turnos = new();
     private bool _cargado;
     private readonly RecargaDeLista _recarga = new();
-    private int? _ventaPorElegir;
+    private Guid? _ventaPorElegir;
 
     public VerVentasViewModel(
         IServicioDeConsultaDeVentas consulta, DetalleVentaViewModel detalle, VentaPorAbrir ventaPorAbrir, TimeProvider reloj)
@@ -90,7 +90,7 @@ public sealed partial class VerVentasViewModel : ObservableObject
         }
 
         // Si se llegó desde otra pantalla con una venta elegida, se muestra esa venta sin importar su fecha.
-        if (_ventaPorAbrir.Tomar() is int id)
+        if (_ventaPorAbrir.Tomar() is Guid id)
         {
             _cargado = false;
             EstadoSeleccionado = Estados[0];
@@ -166,7 +166,7 @@ public sealed partial class VerVentasViewModel : ObservableObject
 
     private async Task MostrarVentasAsync(IReadOnlyList<VentaResumen> ventas)
     {
-        int? elegida = _ventaPorElegir ?? VentaSeleccionada?.Id;
+        Guid? elegida = _ventaPorElegir ?? VentaSeleccionada?.Id;
         _ventaPorElegir = null;
         _recarga.Hacer(() =>
         {

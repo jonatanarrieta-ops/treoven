@@ -8,6 +8,8 @@ namespace Ledger.Desktop.Tests.Inventario;
 
 public sealed class KardexViewModelTests
 {
+    private static readonly Guid Libreta = Guid.CreateVersion7();
+
     private readonly InventarioFalso _servicio = new();
     private readonly DialogosFalsos _dialogos = new();
     private readonly KardexViewModel _viewModel;
@@ -17,7 +19,7 @@ public sealed class KardexViewModelTests
     [Fact]
     public async Task Cargar_MuestraProductoStockYMovimientos()
     {
-        await _viewModel.CargarAsync(1);
+        await _viewModel.CargarAsync(Libreta);
 
         _viewModel.Producto.ShouldBe("Libreta larga (LIB-01)");
         _viewModel.StockActual.ShouldBe(5);
@@ -32,7 +34,7 @@ public sealed class KardexViewModelTests
     {
         _servicio.Existe = false;
 
-        (await _viewModel.CargarAsync(99)).ShouldBeFalse();
+        (await _viewModel.CargarAsync(Guid.CreateVersion7())).ShouldBeFalse();
 
         _dialogos.UltimoAviso.ShouldBe("Ese producto ya no existe. La lista se va a actualizar.");
     }
@@ -42,14 +44,14 @@ public sealed class KardexViewModelTests
     [InlineData(false, -2)]
     public async Task Ajustar_EnviaLaCantidadConElSentidoElegido(bool entra, int esperado)
     {
-        await _viewModel.CargarAsync(1);
+        await _viewModel.CargarAsync(Libreta);
         _viewModel.EsEntrada = entra;
         _viewModel.Cantidad = " 2 ";
         _viewModel.Motivo = "Conteo físico";
 
         await _viewModel.AjustarCommand.ExecuteAsync(null);
 
-        _servicio.UltimoAjuste.ShouldBe((1, esperado, "Conteo físico"));
+        _servicio.UltimoAjuste.ShouldBe((Libreta, esperado, "Conteo físico"));
         _viewModel.HuboCambios.ShouldBeTrue();
         _viewModel.Cantidad.ShouldBeEmpty();
         _viewModel.Motivo.ShouldBeEmpty();
@@ -63,7 +65,7 @@ public sealed class KardexViewModelTests
     [InlineData("dos")]
     public async Task Ajustar_CantidadInvalida_AvisaSinLlamarAlServicio(string cantidad)
     {
-        await _viewModel.CargarAsync(1);
+        await _viewModel.CargarAsync(Libreta);
         _viewModel.Cantidad = cantidad;
         _viewModel.Motivo = "Daño";
 
@@ -77,7 +79,7 @@ public sealed class KardexViewModelTests
     [Fact]
     public async Task Ajustar_ErrorDelServicio_SeMuestraYConservaLoEscrito()
     {
-        await _viewModel.CargarAsync(1);
+        await _viewModel.CargarAsync(Libreta);
         _viewModel.EsEntrada = false;
         _viewModel.Cantidad = "9";
         _viewModel.Motivo = "Pérdida";
@@ -93,7 +95,7 @@ public sealed class KardexViewModelTests
     [Fact]
     public async Task Filtrar_EnviaLasFechasComoDias()
     {
-        await _viewModel.CargarAsync(1);
+        await _viewModel.CargarAsync(Libreta);
         _viewModel.Desde = new DateTime(2026, 12, 1, 15, 30, 0);
         _viewModel.Hasta = new DateTime(2026, 12, 2);
 
@@ -105,7 +107,7 @@ public sealed class KardexViewModelTests
     [Fact]
     public async Task QuitarFiltro_ConsultaTodo()
     {
-        await _viewModel.CargarAsync(1);
+        await _viewModel.CargarAsync(Libreta);
         _viewModel.Desde = new DateTime(2026, 12, 1);
 
         await _viewModel.QuitarFiltroCommand.ExecuteAsync(null);
@@ -116,7 +118,7 @@ public sealed class KardexViewModelTests
 
     private sealed class InventarioFalso : IServicioDeInventario
     {
-        public (int, int, string?)? UltimoAjuste { get; private set; }
+        public (Guid, int, string?)? UltimoAjuste { get; private set; }
 
         public (DateOnly?, DateOnly?)? UltimaConsulta { get; private set; }
 
@@ -125,7 +127,7 @@ public sealed class KardexViewModelTests
         public bool Existe { get; set; } = true;
 
         public Task<KardexDeProducto?> ConsultarKardexAsync(
-            int productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default)
+            Guid productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default)
         {
             UltimaConsulta = (desde, hasta);
             if (!Existe)
@@ -135,11 +137,11 @@ public sealed class KardexViewModelTests
 
             MovimientoDeKardex inicial = new(
                 new DateTime(2026, 12, 1, 9, 0, 0), TipoMovimiento.StockInicial, 5, 15_600m, 5, null);
-            return Task.FromResult<KardexDeProducto?>(new KardexDeProducto(1, "LIB-01", "Libreta larga", 5, [inicial]));
+            return Task.FromResult<KardexDeProducto?>(new KardexDeProducto(productoId, "LIB-01", "Libreta larga", 5, [inicial]));
         }
 
         public Task<Resultado> AjustarAsync(
-            int productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default)
+            Guid productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default)
         {
             if (Error is not null)
             {

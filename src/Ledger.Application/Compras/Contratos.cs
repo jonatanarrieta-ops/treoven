@@ -5,7 +5,7 @@ using Ledger.Domain.Productos;
 
 namespace Ledger.Application.Compras;
 
-public sealed record LineaNueva(int ProductoId, int Cantidad, decimal CostoUnitario);
+public sealed record LineaNueva(Guid ProductoId, int Cantidad, decimal CostoUnitario);
 
 public sealed record NuevaCompra(
     string? Proveedor,
@@ -16,10 +16,10 @@ public sealed record NuevaCompra(
     IReadOnlyList<LineaNueva> Lineas);
 
 public sealed record FiltroCompras(
-    DateOnly? Desde = null, DateOnly? Hasta = null, int? ProveedorId = null, bool IncluirAnuladas = false);
+    DateOnly? Desde = null, DateOnly? Hasta = null, Guid? ProveedorId = null, bool IncluirAnuladas = false);
 
 public sealed record CompraResumen(
-    int Id, DateOnly Fecha, string Proveedor, int Unidades, decimal Total, bool Anulada, string? Nota);
+    Guid Id, DateOnly Fecha, string Proveedor, int Unidades, decimal Total, bool Anulada, string? Nota);
 
 public sealed record LineaDetalle(string Producto, string? Codigo, int Cantidad, decimal CostoUnitario, decimal CostoUnitarioFinal)
 {
@@ -27,7 +27,7 @@ public sealed record LineaDetalle(string Producto, string? Codigo, int Cantidad,
 }
 
 public sealed record CompraDetalle(
-    int Id,
+    Guid Id,
     DateOnly Fecha,
     string Proveedor,
     string? Contacto,
@@ -49,8 +49,8 @@ public interface ICompraRepository
 
     Task<Proveedor?> BuscarProveedorAsync(string nombreBusqueda, CancellationToken cancellationToken);
 
-    Task<IReadOnlyDictionary<int, Producto>> ObtenerProductosAsync(
-        IEnumerable<int> ids, CancellationToken cancellationToken);
+    Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosAsync(
+        IEnumerable<Guid> ids, CancellationToken cancellationToken);
 
     // Compra, proveedor, productos y movimientos en una sola transacción.
     Task RegistrarAsync(
@@ -61,9 +61,9 @@ public interface ICompraRepository
 
     Task<IReadOnlyList<CompraResumen>> BuscarAsync(FiltroCompras filtro, CancellationToken cancellationToken);
 
-    Task<CompraDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken);
+    Task<CompraDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<Compra?> ObtenerAsync(int id, CancellationToken cancellationToken);
+    Task<Compra?> ObtenerAsync(Guid id, CancellationToken cancellationToken);
 
     Task AnularAsync(
         Compra compra,

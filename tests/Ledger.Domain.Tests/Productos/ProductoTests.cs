@@ -14,7 +14,7 @@ public sealed class ProductoTests
         decimal precio = 35_000m,
         string? codigo = null,
         int? stockMinimo = null) =>
-        new(codigo, nombre, CategoriaId: 1, Money.De(costo), Money.De(precio), stockMinimo);
+        new(codigo, nombre, CategoriaId: Guid.CreateVersion7(), Money.De(costo), Money.De(precio), stockMinimo);
 
     [Fact]
     public void Crear_QuedaActivoSinStockYConNombreDeBusqueda()

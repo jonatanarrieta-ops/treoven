@@ -6,7 +6,7 @@ namespace Ledger.Application.Ventas;
 public sealed record FiltroClientes(string? Texto = null, bool SoloQueDeben = false);
 
 public sealed record ClienteConSaldo(
-    int Id, string Nombre, string? Contacto, int Compras, decimal TotalComprado, decimal Debe, DateTime? UltimaCompra);
+    Guid Id, string Nombre, string? Contacto, int Compras, decimal TotalComprado, decimal Debe, DateTime? UltimaCompra);
 
 public sealed record ResultadoDeClientes(IReadOnlyList<ClienteConSaldo> Clientes, decimal PorCobrar, int ClientesQueDeben);
 
@@ -18,11 +18,11 @@ public interface IConsultaDeClientes
 
 public interface IClienteRepository
 {
-    Task<Cliente?> ObtenerAsync(int id, CancellationToken cancellationToken);
+    Task<Cliente?> ObtenerAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<bool> ExisteNombreAsync(string nombreBusqueda, int? exceptoId, CancellationToken cancellationToken);
+    Task<bool> ExisteNombreAsync(string nombreBusqueda, Guid? exceptoId, CancellationToken cancellationToken);
 
-    Task<bool> TieneVentasAsync(int id, CancellationToken cancellationToken);
+    Task<bool> TieneVentasAsync(Guid id, CancellationToken cancellationToken);
 
     Task AgregarAsync(Cliente cliente, CancellationToken cancellationToken);
 
@@ -35,11 +35,11 @@ public interface IServicioDeClientes
 {
     Task<ResultadoDeClientes> BuscarAsync(FiltroClientes filtro, CancellationToken cancellationToken = default);
 
-    Task<Resultado<int>> CrearAsync(string? nombre, string? contacto, CancellationToken cancellationToken = default);
+    Task<Resultado<Guid>> CrearAsync(string? nombre, string? contacto, CancellationToken cancellationToken = default);
 
-    Task<Resultado> EditarAsync(int id, string? nombre, string? contacto, CancellationToken cancellationToken = default);
+    Task<Resultado> EditarAsync(Guid id, string? nombre, string? contacto, CancellationToken cancellationToken = default);
 
-    Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default);
+    Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default);
 }
 
 public sealed class ServicioDeClientes(
@@ -51,25 +51,25 @@ public sealed class ServicioDeClientes(
         return consulta.BuscarAsync(filtro, cancellationToken);
     }
 
-    public async Task<Resultado<int>> CrearAsync(string? nombre, string? contacto, CancellationToken cancellationToken = default)
+    public async Task<Resultado<Guid>> CrearAsync(string? nombre, string? contacto, CancellationToken cancellationToken = default)
     {
         var creado = Cliente.Crear(nombre, contacto, reloj.GetLocalNow().DateTime);
         if (!creado.EsExitoso)
         {
-            return Resultado.Fallo<int>(creado.Error!);
+            return Resultado.Fallo<Guid>(creado.Error!);
         }
 
         var cliente = creado.Valor;
         if (await repositorio.ExisteNombreAsync(cliente.NombreBusqueda, null, cancellationToken))
         {
-            return Resultado.Fallo<int>(NombreRepetido(cliente.Nombre));
+            return Resultado.Fallo<Guid>(NombreRepetido(cliente.Nombre));
         }
 
         await repositorio.AgregarAsync(cliente, cancellationToken);
         return Resultado.Exito(cliente.Id);
     }
 
-    public async Task<Resultado> EditarAsync(int id, string? nombre, string? contacto, CancellationToken cancellationToken = default)
+    public async Task<Resultado> EditarAsync(Guid id, string? nombre, string? contacto, CancellationToken cancellationToken = default)
     {
         var cliente = await repositorio.ObtenerAsync(id, cancellationToken);
         if (cliente is null)
@@ -93,7 +93,7 @@ public sealed class ServicioDeClientes(
     }
 
     // Solo se borra un cliente sin ventas (por ejemplo, uno creado por error); el historial nunca se pierde.
-    public async Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var cliente = await repositorio.ObtenerAsync(id, cancellationToken);
         if (cliente is null)

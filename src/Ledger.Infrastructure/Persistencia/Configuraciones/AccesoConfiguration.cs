@@ -8,8 +8,8 @@ public sealed class AccesoConfiguration : IEntityTypeConfiguration<Acceso>
 {
     public void Configure(EntityTypeBuilder<Acceso> builder)
     {
-        // La base misma impide una segunda fila: el primer registro recibe Id 1 y cualquier otro fallaría.
-        builder.ToTable(tabla => tabla.HasCheckConstraint("CK_Acceso_FilaUnica", "\"Id\" = 1"));
+        // La base misma impide una segunda fila: el único Id admitido es el fijo del dominio.
+        builder.ToTable(tabla => tabla.HasCheckConstraint("CK_Acceso_FilaUnica", Sqlite.IdIgualA(Acceso.IdUnico)));
 
         builder.ComplexProperty(a => a.Contrasena, secreto =>
         {

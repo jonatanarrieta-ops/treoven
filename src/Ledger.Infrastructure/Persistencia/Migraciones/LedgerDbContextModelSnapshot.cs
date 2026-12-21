@@ -20,9 +20,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Balance.BalanceGuardado", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<DateOnly>("Desde")
                         .HasColumnType("TEXT");
@@ -43,9 +42,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Compras.Compra", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool>("Anulada")
                         .HasColumnType("INTEGER");
@@ -71,8 +69,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("ProveedorId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("ProveedorId")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -88,15 +86,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Compras.CompraLinea", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Cantidad")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("CompraId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("CompraId")
+                        .HasColumnType("TEXT");
 
                     b.Property<long>("CostoAnterior")
                         .HasColumnType("INTEGER")
@@ -114,8 +111,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasColumnType("INTEGER")
                         .HasColumnName("CostoUnitarioFinalCentavos");
 
-                    b.Property<int>("ProductoId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -133,9 +130,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Compras.Proveedor", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Contacto")
                         .HasMaxLength(120)
@@ -161,9 +157,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Configuracion.CanalVenta", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
@@ -190,7 +185,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.HasData(
                         new
                         {
-                            Id = 1,
+                            Id = new Guid("019b4000-0000-7000-8000-000000000011"),
                             Activo = true,
                             EsVirtual = false,
                             Nombre = "Tienda",
@@ -198,7 +193,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         },
                         new
                         {
-                            Id = 2,
+                            Id = new Guid("019b4000-0000-7000-8000-000000000012"),
                             Activo = true,
                             EsVirtual = true,
                             Nombre = "WhatsApp",
@@ -206,7 +201,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         },
                         new
                         {
-                            Id = 3,
+                            Id = new Guid("019b4000-0000-7000-8000-000000000013"),
                             Activo = true,
                             EsVirtual = true,
                             Nombre = "Redes sociales",
@@ -216,9 +211,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Configuracion.Categoria", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
@@ -242,9 +236,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Configuracion.ConfiguracionNegocio", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Direccion")
                         .HasMaxLength(200)
@@ -271,15 +264,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
                     b.ToTable("ConfiguracionNegocio", t =>
                         {
-                            t.HasCheckConstraint("CK_ConfiguracionNegocio_FilaUnica", "\"Id\" = 1");
+                            t.HasCheckConstraint("CK_ConfiguracionNegocio_FilaUnica", "\"Id\" = '019B4000-0000-7000-8000-000000000102'");
                         });
                 });
 
             modelBuilder.Entity("Ledger.Domain.Configuracion.MetodoPago", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
@@ -303,35 +295,35 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.HasData(
                         new
                         {
-                            Id = 1,
+                            Id = new Guid("019b4000-0000-7000-8000-000000000001"),
                             Activo = true,
                             Nombre = "Efectivo",
                             Orden = 1
                         },
                         new
                         {
-                            Id = 2,
+                            Id = new Guid("019b4000-0000-7000-8000-000000000002"),
                             Activo = true,
                             Nombre = "Nequi",
                             Orden = 2
                         },
                         new
                         {
-                            Id = 3,
+                            Id = new Guid("019b4000-0000-7000-8000-000000000003"),
                             Activo = true,
                             Nombre = "Daviplata",
                             Orden = 3
                         },
                         new
                         {
-                            Id = 4,
+                            Id = new Guid("019b4000-0000-7000-8000-000000000004"),
                             Activo = true,
                             Nombre = "Transferencia",
                             Orden = 4
                         },
                         new
                         {
-                            Id = 5,
+                            Id = new Guid("019b4000-0000-7000-8000-000000000005"),
                             Activo = true,
                             Nombre = "Tarjeta",
                             Orden = 5
@@ -340,9 +332,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Gastos.Gasto", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Concepto")
                         .IsRequired()
@@ -356,8 +347,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("ProveedorId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid?>("ProveedorId")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Tipo")
                         .HasColumnType("INTEGER");
@@ -382,15 +373,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Inventario.MovimientoInventario", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Cantidad")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("CompraId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid?>("CompraId")
+                        .HasColumnType("TEXT");
 
                     b.Property<long?>("CostoPromedioResultante")
                         .HasColumnType("INTEGER")
@@ -407,8 +397,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("ProductoId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("StockResultante")
                         .HasColumnType("INTEGER");
@@ -416,8 +406,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.Property<int>("Tipo")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("VentaId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid?>("VentaId")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -432,15 +422,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Productos.Producto", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int?>("CategoriaId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid?>("CategoriaId")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Codigo")
                         .HasMaxLength(30)
@@ -502,9 +491,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Seguridad.Acceso", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("TEXT");
@@ -554,15 +542,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
                     b.ToTable("Acceso", t =>
                         {
-                            t.HasCheckConstraint("CK_Acceso_FilaUnica", "\"Id\" = 1");
+                            t.HasCheckConstraint("CK_Acceso_FilaUnica", "\"Id\" = '019B4000-0000-7000-8000-000000000101'");
                         });
                 });
 
             modelBuilder.Entity("Ledger.Domain.Ventas.Cliente", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Contacto")
                         .HasMaxLength(120)
@@ -591,9 +578,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Ventas.Pago", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool>("Anulado")
                         .HasColumnType("INTEGER");
@@ -604,8 +590,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.Property<DateTime?>("FechaAnulacion")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("MetodoPagoId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("MetodoPagoId")
+                        .HasColumnType("TEXT");
 
                     b.Property<long>("Monto")
                         .HasColumnType("INTEGER")
@@ -619,8 +605,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("VentaId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("VentaId")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -638,18 +624,17 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Ventas.Venta", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<bool>("Anulada")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("CanalVentaId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("CanalVentaId")
+                        .HasColumnType("TEXT");
 
-                    b.Property<int?>("ClienteId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid?>("ClienteId")
+                        .HasColumnType("TEXT");
 
                     b.Property<long>("Comision")
                         .HasColumnType("INTEGER")
@@ -700,9 +685,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Ventas.VentaLinea", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Cantidad")
                         .HasColumnType("INTEGER");
@@ -720,11 +704,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasColumnType("INTEGER")
                         .HasColumnName("PrecioUnitarioCentavos");
 
-                    b.Property<int>("ProductoId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("TEXT");
 
-                    b.Property<int>("VentaId")
-                        .HasColumnType("INTEGER");
+                    b.Property<Guid>("VentaId")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
@@ -744,8 +728,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 {
                     b.OwnsOne("Ledger.Domain.Balance.IndicadoresDeBalance", "Indicadores", b1 =>
                         {
-                            b1.Property<int>("BalanceGuardadoId")
-                                .HasColumnType("INTEGER");
+                            b1.Property<Guid>("BalanceGuardadoId")
+                                .HasColumnType("TEXT");
 
                             b1.Property<long>("Comisiones")
                                 .HasColumnType("INTEGER")

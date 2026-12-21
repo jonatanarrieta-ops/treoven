@@ -5,7 +5,7 @@ namespace Ledger.Domain.Ventas;
 // Abonos de las ventas a crédito (RF-CRE-01 a 03, 07 y 08). El saldo siempre es bruto − pagos vigentes.
 public sealed partial class Venta
 {
-    public Resultado<Pago> RegistrarAbono(Money monto, int metodoPagoId, DateOnly fecha, DateTime ahora)
+    public Resultado<Pago> RegistrarAbono(Money monto, Guid metodoPagoId, DateOnly fecha, DateTime ahora)
     {
         if (Anulada)
         {
@@ -46,10 +46,10 @@ public sealed partial class Venta
     }
 
     // Registra de una vez lo que falta (equivale a pasar de "Fiada" a "Pagada" en el sistema viejo).
-    public Resultado<Pago> Saldar(int metodoPagoId, DateOnly fecha, DateTime ahora) =>
+    public Resultado<Pago> Saldar(Guid metodoPagoId, DateOnly fecha, DateTime ahora) =>
         RegistrarAbono(Saldo, metodoPagoId, fecha, ahora);
 
-    public Resultado AnularAbono(int pagoId, string? motivo, DateTime ahora)
+    public Resultado AnularAbono(Guid pagoId, string? motivo, DateTime ahora)
     {
         if (Anulada)
         {

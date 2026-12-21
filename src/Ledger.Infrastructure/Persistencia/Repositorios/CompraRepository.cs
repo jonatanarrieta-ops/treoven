@@ -25,8 +25,8 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             .SingleOrDefaultAsync(p => p.NombreBusqueda == nombreBusqueda, cancellationToken);
     }
 
-    public async Task<IReadOnlyDictionary<int, Producto>> ObtenerProductosAsync(
-        IEnumerable<int> ids, CancellationToken cancellationToken)
+    public async Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosAsync(
+        IEnumerable<Guid> ids, CancellationToken cancellationToken)
     {
         var lista = ids.ToList();
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
@@ -45,14 +45,7 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
 
         // El orden importa: proveedor y productos ya existentes se marcan antes de agregar la compra,
         // para que EF no intente insertarlos de nuevo al recorrer las relaciones.
-        if (compra.Proveedor.Id == 0)
-        {
-            contexto.Proveedores.Add(compra.Proveedor);
-        }
-        else
-        {
-            contexto.Proveedores.Update(compra.Proveedor);
-        }
+        await contexto.AgregarOActualizarAsync(compra.Proveedor, cancellationToken);
 
         contexto.Productos.UpdateRange(productos);
         contexto.Compras.Add(compra);
@@ -72,7 +65,7 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             compras = compras.Where(c => !c.Anulada);
         }
 
-        if (filtro.ProveedorId is int proveedorId)
+        if (filtro.ProveedorId is Guid proveedorId)
         {
             compras = compras.Where(c => c.ProveedorId == proveedorId);
         }
@@ -107,7 +100,7 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             f.Nota))];
     }
 
-    public async Task<CompraDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken)
+    public async Task<CompraDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         var compra = await contexto.Compras.AsNoTracking()
@@ -142,7 +135,7 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
                 l.CostoUnitarioFinal.Valor))]);
     }
 
-    public async Task<Compra?> ObtenerAsync(int id, CancellationToken cancellationToken)
+    public async Task<Compra?> ObtenerAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.Compras.AsNoTracking()

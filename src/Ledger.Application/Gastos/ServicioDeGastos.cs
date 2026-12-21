@@ -15,11 +15,11 @@ public interface IServicioDeGastos
 
     Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken = default);
 
-    Task<Resultado<int>> CrearAsync(GastoEditado datos, CancellationToken cancellationToken = default);
+    Task<Resultado<Guid>> CrearAsync(GastoEditado datos, CancellationToken cancellationToken = default);
 
-    Task<Resultado> EditarAsync(int id, GastoEditado datos, CancellationToken cancellationToken = default);
+    Task<Resultado> EditarAsync(Guid id, GastoEditado datos, CancellationToken cancellationToken = default);
 
-    Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default);
+    Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default);
 
     // RF-GAS-04: devuelve cuántos se copiaron.
     Task<Resultado<int>> CopiarFijosDelMesAnteriorAsync(CancellationToken cancellationToken = default);
@@ -43,25 +43,25 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
     public Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken = default) =>
         repositorio.ListarProveedoresAsync(cancellationToken);
 
-    public async Task<Resultado<int>> CrearAsync(GastoEditado datos, CancellationToken cancellationToken = default)
+    public async Task<Resultado<Guid>> CrearAsync(GastoEditado datos, CancellationToken cancellationToken = default)
     {
         var armado = await ArmarAsync(datos, cancellationToken);
         if (!armado.EsExitoso)
         {
-            return Resultado.Fallo<int>(armado.Error!);
+            return Resultado.Fallo<Guid>(armado.Error!);
         }
 
         var creado = Gasto.Crear(armado.Valor);
         if (!creado.EsExitoso)
         {
-            return Resultado.Fallo<int>(creado.Error!);
+            return Resultado.Fallo<Guid>(creado.Error!);
         }
 
         await repositorio.AgregarAsync([creado.Valor], cancellationToken);
         return Resultado.Exito(creado.Valor.Id);
     }
 
-    public async Task<Resultado> EditarAsync(int id, GastoEditado datos, CancellationToken cancellationToken = default)
+    public async Task<Resultado> EditarAsync(Guid id, GastoEditado datos, CancellationToken cancellationToken = default)
     {
         var gasto = await repositorio.ObtenerAsync(id, cancellationToken);
         if (gasto is null)
@@ -85,7 +85,7 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
     }
 
     // Un gasto no mueve inventario ni saldos: si se registró por error se puede borrar.
-    public async Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default)
+    public async Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var gasto = await repositorio.ObtenerAsync(id, cancellationToken);
         if (gasto is null)

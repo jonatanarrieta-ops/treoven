@@ -105,10 +105,10 @@ public sealed partial class DetalleVentaViewModel(
 
     public string TextoSaldar => $"Saldar {Saldo}";
 
-    public async Task CargarAsync(int? ventaId)
+    public async Task CargarAsync(Guid? ventaId)
     {
         Aviso.Ocultar();
-        if (ventaId is not int id)
+        if (ventaId is not Guid id)
         {
             Mostrar(null);
             return;
@@ -224,7 +224,7 @@ public sealed partial class DetalleVentaViewModel(
         await AplicarAsync(ventas.AnularAsync(venta.Id, MotivoAnulacion), "Venta anulada. El stock volvió al inventario.");
     }
 
-    private Task CobrarAsync(Func<int, int, DateOnly, Task<Resultado>> cobrar, string exito)
+    private Task CobrarAsync(Func<Guid, Guid, DateOnly, Task<Resultado>> cobrar, string exito)
     {
         if (Venta is not { } venta)
         {
@@ -249,7 +249,7 @@ public sealed partial class DetalleVentaViewModel(
             return;
         }
 
-        int id = Venta!.Id;
+        Guid id = Venta!.Id;
         _opcionesCargadas = false;
         await CargarAsync(id);
         Aviso.MostrarExito(exito);
@@ -301,7 +301,7 @@ public sealed partial class DetalleVentaViewModel(
         Cliente = venta.Cliente ?? string.Empty;
         Contacto = venta.Contacto ?? string.Empty;
         Canal = Canales.FirstOrDefault(c => c.Id == venta.CanalId);
-        int? metodoActual = venta.Pagos.FirstOrDefault(p => !p.Anulado)?.MetodoId;
+        Guid? metodoActual = venta.Pagos.FirstOrDefault(p => !p.Anulado)?.MetodoId;
         MetodoContado = MetodosPago.FirstOrDefault(m => m.Id == metodoActual) ?? MetodosPago.FirstOrDefault();
         MotivoAnulacion = string.Empty;
     }

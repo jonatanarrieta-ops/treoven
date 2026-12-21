@@ -17,7 +17,7 @@ public sealed partial class ProductoViewModel(
 {
     private const string ProductoNoExiste = "Ese producto ya no existe. La lista se va a actualizar.";
 
-    private int? _id;
+    private Guid? _id;
     private string? _imagenNueva;
     private bool _quitarImagen;
     private bool _guardado;
@@ -95,7 +95,7 @@ public sealed partial class ProductoViewModel(
     }
 
     // Devuelve false si el producto ya no existe (por ejemplo, se eliminó mientras la lista seguía abierta).
-    public async Task<bool> CargarAsync(int? id)
+    public async Task<bool> CargarAsync(Guid? id)
     {
         var categorias = await servicio.ListarCategoriasAsync();
         Categorias.Clear();
@@ -106,7 +106,7 @@ public sealed partial class ProductoViewModel(
         }
 
         CategoriaSeleccionada = Categorias[0];
-        return id is not int productoId || await CargarProductoAsync(productoId);
+        return id is not Guid productoId || await CargarProductoAsync(productoId);
     }
 
     public void DescartarSiNoSeGuardo()
@@ -195,7 +195,7 @@ public sealed partial class ProductoViewModel(
             return;
         }
 
-        var resultado = _id is int id
+        var resultado = _id is Guid id
             ? await servicio.EditarAsync(id, datos)
             : await servicio.CrearAsync(datos, stockInicial);
         if (!resultado.EsExitoso)
@@ -211,7 +211,7 @@ public sealed partial class ProductoViewModel(
     [RelayCommand]
     private async Task EliminarAsync()
     {
-        if (_id is not int id
+        if (_id is not Guid id
             || !await dialogos.ConfirmarAsync(
                 "Eliminar producto", $"¿Eliminar \"{Nombre}\"? Esta acción no se puede deshacer.", "Eliminar"))
         {
@@ -233,7 +233,7 @@ public sealed partial class ProductoViewModel(
     [RelayCommand]
     private async Task VerInventarioAsync()
     {
-        if (_id is int id && await inventario.AbrirAsync(id))
+        if (_id is Guid id && await inventario.AbrirAsync(id))
         {
             HuboAjustesDeStock = true;
             var producto = await servicio.ObtenerAsync(id);
@@ -245,7 +245,7 @@ public sealed partial class ProductoViewModel(
     [RelayCommand]
     private void Cancelar() => CerrarSolicitado?.Invoke(this, false);
 
-    private async Task<bool> CargarProductoAsync(int id)
+    private async Task<bool> CargarProductoAsync(Guid id)
     {
         var producto = await servicio.ObtenerAsync(id);
         if (producto is null)
@@ -272,7 +272,7 @@ public sealed partial class ProductoViewModel(
     }
 
     // Una categoría desactivada después de asignarla debe seguir viéndose en el producto que la tiene.
-    private Opcion AgregarCategoriaInactiva(int? categoriaId)
+    private Opcion AgregarCategoriaInactiva(Guid? categoriaId)
     {
         if (categoriaId is null)
         {

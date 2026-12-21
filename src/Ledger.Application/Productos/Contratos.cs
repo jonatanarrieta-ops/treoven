@@ -5,10 +5,10 @@ using Ledger.Domain.Productos;
 
 namespace Ledger.Application.Productos;
 
-public sealed record FiltroProductos(string? Texto = null, int? CategoriaId = null, bool IncluirInactivos = false);
+public sealed record FiltroProductos(string? Texto = null, Guid? CategoriaId = null, bool IncluirInactivos = false);
 
 public sealed record ProductoResumen(
-    int Id,
+    Guid Id,
     string? Codigo,
     string Nombre,
     string? Categoria,
@@ -25,10 +25,10 @@ public sealed record ProductoResumen(
 }
 
 public sealed record ProductoDetalle(
-    int Id,
+    Guid Id,
     string? Codigo,
     string Nombre,
-    int? CategoriaId,
+    Guid? CategoriaId,
     decimal Costo,
     decimal PrecioVenta,
     int StockActual,
@@ -40,7 +40,7 @@ public sealed record ProductoDetalle(
 public sealed record ProductoEditado(
     string? Codigo,
     string? Nombre,
-    int? CategoriaId,
+    Guid? CategoriaId,
     decimal Costo,
     decimal PrecioVenta,
     int? StockMinimo,
@@ -48,20 +48,20 @@ public sealed record ProductoEditado(
     string? ImagenNueva = null,
     bool QuitarImagen = false);
 
-public sealed record OpcionDeLista(int Id, string Nombre);
+public sealed record OpcionDeLista(Guid Id, string Nombre);
 
 public interface IProductoRepository
 {
     Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken);
 
-    Task<ProductoDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken);
+    Task<ProductoDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<Producto?> ObtenerAsync(int id, CancellationToken cancellationToken);
+    Task<Producto?> ObtenerAsync(Guid id, CancellationToken cancellationToken);
 
-    Task<bool> ExisteCodigoAsync(string codigo, int? exceptoId, CancellationToken cancellationToken);
+    Task<bool> ExisteCodigoAsync(string codigo, Guid? exceptoId, CancellationToken cancellationToken);
 
     // Historial = ventas, compras o ajustes de unidades. El stock inicial y los cambios de precio real no cuentan.
-    Task<bool> TieneHistorialAsync(int id, CancellationToken cancellationToken);
+    Task<bool> TieneHistorialAsync(Guid id, CancellationToken cancellationToken);
 
     Task AgregarAsync(Producto producto, MovimientoInventario? stockInicial, CancellationToken cancellationToken);
 
