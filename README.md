@@ -3,6 +3,11 @@
 Punto de venta y contabilidad de escritorio para pequeños negocios. Funciona 100 % en el equipo del negocio: no
 necesita servidores ni conexión a internet.
 
+## Qué hace
+
+Ventas, inventario con kardex, compras, gastos, cartera de clientes, balance, respaldos y acceso con contraseña. El
+detalle, con lo que ya hace y lo planeado para la 1.0, está en [docs/requisitos-funcionales.md](docs/requisitos-funcionales.md).
+
 ## Tecnologías
 
 | Uso | Tecnología |

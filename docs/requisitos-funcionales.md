@@ -1,0 +1,230 @@
+# Ledger — Requisitos funcionales (versión 0.1)
+
+Ledger es un programa de escritorio para Windows que lleva las ventas, el inventario, las compras, los gastos, la
+cartera y la ganancia de una tienda local. Funciona sin internet y sin servidor, en el computador del negocio.
+
+Este documento dice **qué hace el programa**. Cada requisito tiene un identificador (`RF-<módulo>-<número>`) que
+también se cita en los comentarios del código cuando explican una regla de fondo.
+
+**Estado de cada requisito**
+- **Hecho:** ya está en el programa (versión 0.1).
+- **1.0:** planeado para la primera versión pública.
+- **2.ª versión:** fuera de alcance por ahora (ver la sección final).
+
+Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes, en puntos básicos (10,5 % = 1050).
+
+## 1. General
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-GEN-01 | Todo el dinero se calcula con una sola representación exacta (centavos enteros), sin errores de redondeo. | Hecho |
+| RF-GEN-02 | Cada registro tiene un identificador `Guid` versión 7, asignado por el dominio al crearlo (nunca por la base de datos), ordenado por tiempo. | Hecho |
+| RF-GEN-03 | Las ventas y las compras tienen un número consecutivo que es el que ve la persona usuaria; el identificador interno nunca se muestra. | Hecho |
+| RF-GEN-04 | Los datos viven en `%LOCALAPPDATA%\Ledger`, fuera de la carpeta del programa. La variable `LEDGER_CARPETA_DATOS` permite usar otra carpeta (por ejemplo, para pruebas). | Hecho |
+| RF-GEN-05 | Solo se puede abrir una copia del programa por carpeta de datos. | Hecho |
+| RF-GEN-06 | La búsqueda de texto ignora tildes y mayúsculas. | Hecho |
+| RF-GEN-07 | Los errores esperados (validaciones) se muestran como avisos claros; los inesperados se anotan en un registro diario de errores. | Hecho |
+
+## 2. Acceso y seguridad
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-SEG-01 | La primera vez se crea la contraseña de acceso (mínimo 8 caracteres, máximo 128) y se entrega un código de recuperación de 20 símbolos, legible, que se muestra una sola vez. | Hecho |
+| RF-SEG-02 | Cada vez que se abre el programa se pide la contraseña. Contraseña y código se guardan con derivación PBKDF2, nunca en claro. | Hecho |
+| RF-SEG-03 | Con el código de recuperación se puede definir una contraseña nueva. | Hecho |
+| RF-SEG-04 | Desde Configuración se cambia la contraseña y se genera un código de recuperación nuevo. | Hecho |
+| RF-SEG-05 | Al cerrar la ventana con la X se pide confirmación. | Hecho |
+| RF-SEG-06 | El acceso y la recuperación toman el estilo y la identidad del negocio. | 1.0 |
+
+## 3. Productos e inventario
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-PRO-01 | Crear, editar y desactivar productos con código (único sin importar mayúsculas), nombre, categoría, precio real (costo), precio de venta y stock mínimo. Se avisa si el precio de venta queda por debajo del costo. | Hecho |
+| RF-PRO-02 | Un producto con stock inicial deja un movimiento de entrada en el kardex. El stock solo cambia mediante movimientos de inventario; nunca se edita directo y nunca queda negativo. | Hecho |
+| RF-PRO-03 | Cada producto puede tener una foto. Se guarda en dos tamaños (detalle y miniatura, JPEG), con la orientación corregida y la transparencia sobre fondo blanco; la original no se conserva. | Hecho |
+| RF-PRO-04 | Cambiar a mano el precio real de un producto con unidades en la tienda queda en el kardex como un movimiento sin unidades. | Hecho |
+| RF-PRO-05 | Cada producto tiene una o más presentaciones; en la 0.1 tiene exactamente una, creada con él y oculta en pantalla. Stock, precio real, kardex y líneas de venta y de compra apuntan a la presentación. | Hecho |
+| RF-PRO-06 | Ajuste manual de stock (daño, pérdida, conteo físico) con motivo; positivo entra, negativo sale. | Hecho |
+| RF-PRO-07 | Kardex: historial de movimientos de un producto, del más reciente al más antiguo, con saldo y filtro por fechas. | Hecho |
+| RF-PRO-08 | Categorías creables desde el propio formulario del producto; una categoría repetida (sin importar tildes ni mayúsculas) se reutiliza y se reactiva si estaba desactivada. | Hecho |
+| RF-PRO-09 | Productos "por reponer" cuando el stock llega al mínimo; el aviso aparece en Inicio y en la lista. | Hecho |
+| RF-PRO-10 | Lista de productos agrupada por categoría con valor del inventario, avisos que filtran (por reponer, sin vender en 60 días, ganancia menor al 25 %), foto pequeña, barra de stock y detalle al lado. | 1.0 |
+
+## 4. Compras
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-COM-01 | Registrar una compra de mercancía con proveedor, fecha, líneas (producto, cantidad, costo por unidad) y cargos adicionales (envío, impuestos). Sube el stock y deja movimientos en el kardex, todo en una sola transacción. | Hecho |
+| RF-COM-02 | El precio real del producto pasa a ser el costo promedio ponderado: (stock × costo actual + entra × costo que entra) ÷ stock nuevo. Los cargos adicionales se reparten en proporción al valor de cada línea y la última línea recibe el sobrante del redondeo. | Hecho |
+| RF-COM-03 | Anular una compra saca del stock lo que entró y devuelve el precio real al de antes. Si alguna parte ya se vendió o se ajustó, no se anula nada. | Hecho |
+| RF-COM-04 | Los proveedores se guardan una vez (sin importar tildes ni mayúsculas) y se comparten entre compras y gastos; si se escribe un contacto nuevo, se actualiza. | Hecho |
+| RF-COM-05 | Lista de compras con filtro por fecha y detalle de cada una. | Hecho |
+| RF-COM-06 | Compras agrupadas por fecha, con las fotos de lo que llegó y el detalle al lado. | 1.0 |
+
+## 5. Ventas
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-VEN-01 | Realizar una venta con líneas (producto, cantidad y precio por línea, que por defecto es el precio de venta), de contado o a crédito. No se puede vender más que el stock. | Hecho |
+| RF-VEN-02 | Al cobrar, la venta, el cliente, el stock y los movimientos del kardex se guardan en una sola transacción. El costo de cada línea y su precio quedan tal como eran al vender. | Hecho |
+| RF-VEN-03 | Cada venta registra el método de pago, el canal de venta (presencial o virtual) y una comisión opcional del canal. La comisión no cambia lo que paga ni lo que debe el cliente: solo resta de la ganancia. | Hecho |
+| RF-VEN-04 | Atajos: F2 busca el producto y F12 cobra. | Hecho |
+| RF-VEN-05 | Al elegir un cliente guardado se propone su contacto; un cliente nuevo se crea al vender. | Hecho |
+| RF-VEN-06 | Vender con la vitrina: fichas con foto grande, filtros por categoría, aviso de lo que queda por agotarse y venta en curso a la derecha. | 1.0 |
+
+## 6. Consulta y gestión de ventas
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-CON-01 | Ver las ventas con filtro por periodo, estado (pagada, debe, anulada) y texto (número de venta o nombre del cliente). Los totales nunca cuentan las anuladas. | Hecho |
+| RF-CON-02 | El día final del filtro se incluye completo. | Hecho |
+| RF-CON-03 | Detalle de una venta: líneas, pagos, saldo, comisión y estado. | Hecho |
+| RF-CON-04 | Después de vender solo se corrigen datos que no cambian montos ni inventario: cliente, canal y, en ventas de contado, el método de pago. | Hecho |
+| RF-CON-05 | Anular una venta devuelve el stock con el costo con que salió, promediado con el del stock actual. | Hecho |
+| RF-CON-06 | Una venta anulada guarda el motivo; sus pagos dejan de contar. | Hecho |
+| RF-CON-07 | La comisión de una venta se puede cambiar o quitar sin alterar lo que debe el cliente. | Hecho |
+| RF-CON-08 | Lista de ventas agrupada por día con total diario, fotos de lo vendido y detalle al lado (línea de tiempo de abonos, barra de avance). | 1.0 |
+
+## 7. Crédito y clientes
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-CRE-01 | Una venta a crédito admite un abono inicial al venderla y abonos posteriores; el saldo siempre es el total menos los pagos vigentes. | Hecho |
+| RF-CRE-02 | Un abono debe ser mayor que cero, no puede superar el saldo ni tener fecha anterior a la venta o futura; al llegar a cero la venta queda pagada. | Hecho |
+| RF-CRE-03 | "Saldar" registra de una vez lo que falta. | Hecho |
+| RF-CRE-04 | Un abono de hoy guarda la hora real; uno de otra fecha, el inicio de ese día. | Hecho |
+| RF-CRE-05 | Cartera por cliente: cuánto debe cada uno, cuántas ventas debe y cuánto debe el negocio por cobrar en total. | Hecho |
+| RF-CRE-06 | Clientes guardados con nombre y contacto; dos clientes no pueden llamarse igual (sin importar tildes ni mayúsculas). | Hecho |
+| RF-CRE-07 | El pago de una venta de contado no se anula por separado: si hubo un error, se anula la venta. | Hecho |
+| RF-CRE-08 | Un abono registrado por error no se borra: se anula con motivo. | Hecho |
+| RF-CRE-09 | Solo se elimina un cliente sin ventas; el historial nunca se pierde. | Hecho |
+| RF-CRE-10 | Clientes en tarjetas, con resumen de lo que deben, fecha acordada de pago opcional en las ventas a crédito y aviso de quienes llevan más de 30 días sin abonar. | 1.0 |
+
+## 8. Gastos
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-GAS-01 | Registrar gastos fijos (arriendo, luz…) y variables (bolsas, empaques…) con concepto, fecha, valor mayor que cero, proveedor opcional y nota. | Hecho |
+| RF-GAS-02 | Editar y borrar un gasto: no mueve inventario ni saldos. | Hecho |
+| RF-GAS-03 | Filtrar por periodo, tipo y texto (concepto o proveedor); sugerir conceptos y proveedores ya usados al escribir. | Hecho |
+| RF-GAS-04 | Copiar al mes actual los gastos fijos del mes anterior que todavía no estén, el mismo día (o el último del mes si es más corto). Repetirlo no duplica. | Hecho |
+| RF-GAS-05 | Las compras de mercancía no son gastos: van al módulo de Compras porque además suben el stock. | Hecho |
+| RF-GAS-06 | Gastos agrupados por tipo con el total de cada grupo y del periodo; casilla "pagado con plata de la caja". | 1.0 |
+
+## 9. Balance
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-BAL-01 | Balance de un periodo elegido: ventas brutas, comisiones, ventas netas, costo de lo vendido, utilidad bruta, gastos fijos y variables, utilidad neta, dinero recibido, por cobrar, compras e inventario. Las ventas, compras y abonos anulados no cuentan. | Hecho |
+| RF-BAL-02 | Utilidad neta = ventas brutas − comisiones − costo de lo vendido − gastos. Las compras no se restan: son inventario. | Hecho |
+| RF-BAL-03 | Gráficas: ventas por día, ventas presenciales frente a virtuales, dinero recibido por método de pago y ventas por categoría. | Hecho |
+| RF-BAL-04 | Balances guardados: una copia de los indicadores de un periodo para consultarla después. No cierra nada; los datos se pueden seguir corrigiendo. | Hecho |
+| RF-BAL-05 | La cartera y el inventario se calculan **al cierre del periodo** (lo que se debía y lo que valía el inventario en esa fecha), no con el estado de hoy. El precio de venta del inventario solo se muestra para el periodo actual. | Hecho |
+| RF-BAL-06 | Comparación con el periodo anterior: un mes completo con el mes anterior completo, un año con el anterior y cualquier otro rango con los mismos días justo antes. | Hecho |
+| RF-BAL-07 | Inicio: saludo, vendido hoy y en el mes, ganancia del mes, por cobrar con clientes que deben, productos por reponer y accesos directos a vender, registrar un gasto y ver productos. | Hecho |
+| RF-BAL-08 | Inicio con tira de cifras (vendido hoy, ganancia contra el mes anterior, por cobrar, en caja), gráfica de 14 días y lista "Por reponer" con foto. | 1.0 |
+
+## 10. Configuración
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-CFG-01 | Datos del negocio (nombre y contacto) y logo propio opcional; sin logo se usa el que trae el programa. | Hecho |
+| RF-CFG-02 | Listas editables: métodos de pago, canales de venta (con marca de presencial o virtual) y categorías. Se pueden crear, renombrar, ordenar y desactivar; un elemento en uso no se borra, solo se desactiva. | Hecho |
+| RF-CFG-03 | Hay una sola configuración por base de datos. | Hecho |
+| RF-CFG-04 | El negocio elige entre seis paletas de color probadas (contraste AA); el cambio se ve al instante, sin reiniciar. Ninguna paleta es la de otra marca. | 1.0 |
+| RF-CFG-05 | Datos del recibo: NIT o cédula, dirección, teléfono, mensaje al pie y formato por defecto. | 1.0 |
+| RF-CFG-06 | Los métodos de pago llevan la marca "es efectivo". | 1.0 |
+
+## 11. Respaldos
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-RES-01 | Un respaldo automático por día al abrir el programa, conservado por niveles (diario, semanal, mensual) para poder volver a cualquier mes del último año. Los manuales nunca se borran solos. Si el respaldo nuevo no pasa la revisión, no se borra ninguno anterior. | Hecho |
+| RF-RES-02 | Un respaldo es un `.zip` con la base de datos y las fotos de los productos. | Hecho |
+| RF-RES-03 | Hacer un respaldo manual en una carpeta elegida. | Hecho |
+| RF-RES-04 | Restaurar desde un respaldo, pidiendo la contraseña: se revisa que sea de Ledger y que este programa sepa abrirlo, y se reemplazan la base y las fotos. Antes se guarda una copia para poder deshacerlo. | Hecho |
+| RF-RES-05 | Las copias de antes de restaurar o de actualizar se guardan aparte y se conservan solo un tiempo corto: sirven para deshacer algo reciente. | Hecho |
+
+## 12. Instalación
+
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-INS-01 | Instalador de Windows (Inno Setup) que conserva los datos al reinstalar o actualizar. | Hecho |
+| RF-INS-02 | Compatible con Windows 10 (1607 o posterior) y Windows 11, de 64 o 32 bits, también ARM. | 1.0 |
+
+## 13. Funciones nuevas de la 1.0
+
+Estas funciones no existen todavía y son las que completan la primera versión pública, además de los requisitos
+marcados "1.0" en las secciones anteriores.
+
+### 13.1 Interfaz y estilo (RF-UI)
+
+| Id | Requisito |
+|---|---|
+| RF-UI-01 | Estilo "libro de caja con menú de íconos": riel vertical oscuro a la izquierda con ícono y texto corto, el elemento activo pintado con el color del negocio, y arriba el logo del negocio o sus iniciales. Orden: Inicio, Vender, Ventas, Clientes, Productos, Compras, Gastos, Caja, Balance y, abajo, Ajustes. |
+| RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). |
+| RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. |
+| RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. |
+| RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa. |
+| RF-UI-06 | Accesible: foco visible con teclado y contraste suficiente en todas las paletas. |
+| RF-UI-07 | La barra de título lleva el nombre del negocio. |
+
+### 13.2 Identidad del negocio (RF-IDE)
+
+| Id | Requisito |
+|---|---|
+| RF-IDE-01 | El nombre del negocio aparece en la barra de título, el menú, los recibos y el saludo. |
+| RF-IDE-02 | Logo opcional (PNG, hasta 800 px); sin logo se muestran las iniciales del negocio sobre el color de la paleta. |
+
+### 13.3 Recibo de venta en PDF (RF-REC)
+
+| Id | Requisito |
+|---|---|
+| RF-REC-01 | Al cobrar una venta y al registrar un abono se genera un recibo en PDF; también se puede volver a generar desde el detalle de la venta. |
+| RF-REC-02 | El recibo **no es una factura**: se titula "Recibo de venta" o "Recibo de abono" y lleva al pie "Este documento no es una factura electrónica." |
+| RF-REC-03 | Contenido: logo y nombre del negocio; NIT o cédula, dirección y teléfono si se configuraron; número consecutivo propio; fecha y hora; cliente; líneas (producto, cantidad, precio, subtotal); total; forma de pago; si es a crédito, lo abonado y lo que falta; mensaje del pie. |
+| RF-REC-04 | El número se asigna y se guarda al registrar la venta o el abono; generar el PDF otra vez reutiliza ese número. |
+| RF-REC-05 | El recibo muestra la situación de ese momento: el saldo se calcula con los pagos registrados hasta el recibo. |
+| RF-REC-06 | El abono inicial de una venta a crédito va dentro del recibo de la venta, sin recibo aparte. |
+| RF-REC-07 | El recibo de una venta o abono anulado se puede volver a generar y sale marcado "ANULADO" con la fecha y el motivo. |
+| RF-REC-08 | Dos formatos: tirilla (angosto, para enviar por mensaje; por defecto) y media carta (para imprimir). El formato por defecto se elige en Ajustes y se puede cambiar al generar. |
+| RF-REC-09 | El PDF se guarda en una carpeta del negocio y se ofrece abrirlo o mostrarlo en su carpeta. |
+
+### 13.4 Caja diaria (RF-CAJ)
+
+| Id | Requisito |
+|---|---|
+| RF-CAJ-01 | Abrir caja con la base en efectivo, con la primera venta del día o desde la pantalla Caja. Si se descarta, se puede vender igual: el programa lo recuerda, no bloquea. |
+| RF-CAJ-02 | Una caja por día calendario. Lo esperado en el cajón suma las ventas y abonos pagados con un método de efectivo, resta los gastos marcados "pagado con plata de la caja" y suma o resta los movimientos manuales (retiros y entradas, siempre con motivo). Los pagos que no son efectivo se muestran aparte. |
+| RF-CAJ-03 | El efectivo cuenta el día en que se registra en el programa, no la fecha del documento; por eso cada pago, gasto y movimiento guarda su momento de registro. |
+| RF-CAJ-04 | Cerrar caja: se cuenta el efectivo (por denominación o solo el total) y el programa muestra si cuadra, sobra o falta; con diferencia pide una nota. Una caja cerrada no cambia: lo que se corrija después aparece como ajuste automático en la caja abierta, con referencia a lo que cambió. |
+| RF-CAJ-05 | Historial de cajas cerradas con su resumen, y generación en PDF. Un día con efectivo y sin caja abierta se muestra como "día sin caja", sin cuadre. |
+| RF-CAJ-06 | Una caja sin cerrar se avisa al día siguiente y debe cerrarse antes de abrir la nueva. |
+| RF-CAJ-07 | Las compras no tocan la caja; si se paga una compra con efectivo del cajón, se registra como retiro manual con motivo. |
+
+### 13.5 Asistente de primer uso (RF-ASI)
+
+| Id | Requisito |
+|---|---|
+| RF-ASI-01 | Paso a paso: nombre del negocio; contraseña y código de recuperación; logo y paleta con vista previa; tipo de tienda; datos del recibo (opcionales). |
+| RF-ASI-02 | Tipo de tienda: Ropa, Calzado, Ropa y calzado o General. Según el tipo se crean categorías iniciales, editables después. |
+| RF-ASI-03 | Se crean métodos de pago iniciales (Efectivo, Nequi, Daviplata, Transferencia y Tarjeta) y canales iniciales (Tienda presencial; WhatsApp y Redes sociales, virtuales). |
+
+### 13.6 Preparado por dentro, sin pantalla
+
+Presentaciones de producto (RF-PRO-05) con atributos de talla y color vacíos; la base queda lista para las pantallas
+de tallas y colores y para sincronizar con la nube de la segunda versión.
+
+## 14. Fuera de alcance de la 1.0 (segunda versión)
+
+- Código de barras: lector, códigos internos, etiquetas y conteo por escaneo.
+- Impresora térmica.
+- Pantallas de tallas y colores.
+- Sincronización con la nube (respaldo y abrir en otro equipo).
+- Cambios y devoluciones parciales.
+- Descuentos y promociones.
+- Cuentas por pagar a proveedores.
+- Exportar a Excel o PDF (más allá del recibo y de la caja).
+- Factura electrónica.
+- Varios usuarios o roles; varias cajas vendiendo a la vez.
