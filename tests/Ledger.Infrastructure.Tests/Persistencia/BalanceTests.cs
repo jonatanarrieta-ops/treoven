@@ -17,7 +17,6 @@ public sealed class BalanceTests : IAsyncLifetime
     private static readonly Guid Tienda = CatalogosIniciales.Tienda;
     private static readonly Guid WhatsApp = CatalogosIniciales.WhatsApp;
     private static readonly Guid Efectivo = CatalogosIniciales.Efectivo;
-    private static readonly Guid Transferencia = CatalogosIniciales.Transferencia;
     private static readonly DateOnly Inicio = new(2026, 12, 1);
     private static readonly DateOnly Fin = new(2026, 12, 31);
 
