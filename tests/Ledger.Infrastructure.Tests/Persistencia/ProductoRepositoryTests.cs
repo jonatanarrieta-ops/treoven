@@ -137,7 +137,8 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
     {
         await AgregarAsync("Libreta", "ABC-1", null);
 
-        await Should.ThrowAsync<DbUpdateException>(() => AgregarAsync("Otra libreta", "abc-1", null));
+        var excepcion = await Should.ThrowAsync<DbUpdateException>(() => AgregarAsync("Otra libreta", "abc-1", null));
+        excepcion.InnerException!.Message.ShouldContain("UNIQUE constraint failed: Presentacion.Codigo");
     }
 
     [Fact]
@@ -146,9 +147,10 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
         var producto = await AgregarAsync("Libreta", null, null, stockInicial: 2);
 
         await using var contexto = _baseDeDatos.NuevoContexto();
-        await Should.ThrowAsync<Microsoft.Data.Sqlite.SqliteException>(() => contexto.Database.ExecuteSqlAsync(
+        var excepcion = await Should.ThrowAsync<Microsoft.Data.Sqlite.SqliteException>(() => contexto.Database.ExecuteSqlAsync(
             $"UPDATE \"Presentacion\" SET \"StockActual\" = -1 WHERE \"Id\" = {producto.PresentacionUnica.Id}",
             Cancelacion));
+        excepcion.Message.ShouldContain("CK_Presentacion_StockActual");
     }
 
     [Fact]
