@@ -77,7 +77,7 @@ public sealed partial class DetalleVentaViewModel(
 
     public bool HayVenta => Venta is not null;
 
-    public string Titulo => Venta is null ? string.Empty : $"Venta N° {Venta.Id}";
+    public string Titulo => Venta is null ? string.Empty : $"Venta N° {Venta.Numero}";
 
     public bool EsCredito => Venta?.Condicion == CondicionDePago.Credito;
 
@@ -210,7 +210,7 @@ public sealed partial class DetalleVentaViewModel(
         }
 
         decimal abonado = Pagos.Where(p => !p.Anulado).Sum(p => p.Monto);
-        string mensaje = $"Los productos de la venta N° {venta.Id} volverán al inventario y la venta dejará de contar en los totales.";
+        string mensaje = $"Los productos de la venta N° {venta.Numero} volverán al inventario y la venta dejará de contar en los totales.";
         if (abonado > 0)
         {
             mensaje += $"\n\nEl cliente ya había pagado {FormatoMoneda.Formatear(abonado)}: recuerde devolvérselo si corresponde.";

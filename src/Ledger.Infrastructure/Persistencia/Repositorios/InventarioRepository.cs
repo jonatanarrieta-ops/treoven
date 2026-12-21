@@ -37,10 +37,15 @@ public sealed class InventarioRepository(IDbContextFactory<LedgerDbContext> fabr
         var filas = await movimientos
             .OrderByDescending(m => m.Fecha)
             .ThenByDescending(m => m.Id)
-            .Select(m => new { m.Fecha, m.Tipo, m.Cantidad, m.CostoUnitario, m.StockResultante, m.Motivo, m.CompraId, m.VentaId })
+            .Select(m => new
+            {
+                m.Fecha, m.Tipo, m.Cantidad, m.CostoUnitario, m.StockResultante, m.Motivo,
+                NumeroCompra = m.Compra == null ? (int?)null : m.Compra.Numero,
+                NumeroVenta = m.Venta == null ? (int?)null : m.Venta.Numero,
+            })
             .ToListAsync(cancellationToken);
 
         return [.. filas.Select(f => new MovimientoDeKardex(
-            f.Fecha, f.Tipo, f.Cantidad, f.CostoUnitario.Valor, f.StockResultante, f.Motivo, f.CompraId, f.VentaId))];
+            f.Fecha, f.Tipo, f.Cantidad, f.CostoUnitario.Valor, f.StockResultante, f.Motivo, f.NumeroCompra, f.NumeroVenta))];
     }
 }

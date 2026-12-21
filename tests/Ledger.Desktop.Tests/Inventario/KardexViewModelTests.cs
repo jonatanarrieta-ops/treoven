@@ -16,6 +16,19 @@ public sealed class KardexViewModelTests
 
     public KardexViewModelTests() => _viewModel = new KardexViewModel(_servicio, _dialogos);
 
+    [Theory]
+    [InlineData(TipoMovimiento.EntradaCompra, 3, null, "Compra N° 3")]
+    [InlineData(TipoMovimiento.ReversionAnulacionCompra, 3, null, "Compra N° 3 anulada")]
+    [InlineData(TipoMovimiento.SalidaVenta, null, 12, "Venta N° 12")]
+    [InlineData(TipoMovimiento.DevolucionAnulacionVenta, null, 12, "Venta N° 12 anulada")]
+    public void Fila_NombraLaCompraOLaVentaPorSuNumero(TipoMovimiento tipo, int? compra, int? venta, string esperado)
+    {
+        var fila = new FilaKardex(new MovimientoDeKardex(
+            new DateTime(2026, 12, 1, 9, 0, 0), tipo, 1, 15_600m, 5, null, compra, venta));
+
+        fila.Tipo.ShouldBe(esperado);
+    }
+
     [Fact]
     public async Task Cargar_MuestraProductoStockYMovimientos()
     {

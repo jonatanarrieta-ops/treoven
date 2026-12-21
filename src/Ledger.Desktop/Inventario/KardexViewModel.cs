@@ -12,10 +12,10 @@ public sealed record FilaKardex(MovimientoDeKardex Movimiento)
     public string Tipo => Movimiento.Tipo switch
     {
         TipoMovimiento.StockInicial => "Stock inicial",
-        TipoMovimiento.EntradaCompra => $"Compra N° {Movimiento.CompraId}",
-        TipoMovimiento.SalidaVenta => $"Venta N° {Movimiento.VentaId}",
-        TipoMovimiento.DevolucionAnulacionVenta => $"Venta N° {Movimiento.VentaId} anulada",
-        TipoMovimiento.ReversionAnulacionCompra => $"Compra N° {Movimiento.CompraId} anulada",
+        TipoMovimiento.EntradaCompra => $"Compra N° {Movimiento.NumeroCompra}",
+        TipoMovimiento.SalidaVenta => $"Venta N° {Movimiento.NumeroVenta}",
+        TipoMovimiento.DevolucionAnulacionVenta => $"Venta N° {Movimiento.NumeroVenta} anulada",
+        TipoMovimiento.ReversionAnulacionCompra => $"Compra N° {Movimiento.NumeroCompra} anulada",
         TipoMovimiento.AjustePositivo => "Ajuste (entra)",
         TipoMovimiento.AjusteNegativo => "Ajuste (sale)",
         TipoMovimiento.AjusteDeCosto => "Cambio de precio real",

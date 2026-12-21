@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ledger.Application.Ventas;
 using Ledger.Domain.Common;
 using Ledger.Domain.Ventas;
@@ -20,7 +21,7 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             .ThenByDescending(v => v.Id)
             .Select(v => new
             {
-                v.Id, v.Fecha, Cliente = v.Cliente == null ? null : v.Cliente.Nombre, v.CanalVentaId, v.Condicion,
+                v.Id, v.Numero, v.Fecha, Cliente = v.Cliente == null ? null : v.Cliente.Nombre, v.CanalVentaId, v.Condicion,
                 v.TotalBruto, v.Comision, v.Saldo, v.Anulada,
                 Lineas = v.Lineas.OrderBy(l => l.Id).Select(l => new { l.NombreProducto, l.Cantidad }).ToList(),
             })
@@ -29,6 +30,7 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
         var canales = await contexto.CanalesVenta.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Nombre, cancellationToken);
         var ventas = filas.Select(f => new VentaResumen(
             f.Id,
+            f.Numero,
             f.Fecha,
             f.Cliente,
             canales.GetValueOrDefault(f.CanalVentaId, string.Empty),
@@ -75,6 +77,7 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
 
         return new VentaDetalle(
             venta.Id,
+            venta.Numero,
             venta.Fecha,
             venta.Cliente?.Nombre,
             venta.Cliente?.Contacto,
@@ -127,8 +130,8 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
         if (texto.Length > 0)
         {
             string nombre = TextoDeBusqueda.Normalizar(texto);
-            ventas = Guid.TryParse(texto.TrimStart('#'), out Guid id)
-                ? ventas.Where(v => v.Id == id || (v.Cliente != null && v.Cliente.NombreBusqueda.Contains(nombre)))
+            ventas = int.TryParse(texto.TrimStart('#'), NumberStyles.None, CultureInfo.InvariantCulture, out int numero)
+                ? ventas.Where(v => v.Numero == numero || (v.Cliente != null && v.Cliente.NombreBusqueda.Contains(nombre)))
                 : ventas.Where(v => v.Cliente != null && v.Cliente.NombreBusqueda.Contains(nombre));
         }
 

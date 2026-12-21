@@ -64,7 +64,7 @@ public sealed class ClientesViewModelTests
         _vm.AbrirVentaCommand.Execute(_vm.Historial[0]);
 
         _navegador.Pagina.ShouldBe(typeof(VerVentasPage));
-        _ventaPorAbrir.Tomar().ShouldBe(VentaDeLaura);
+        _ventaPorAbrir.Tomar().ShouldBe(new VentaElegida(VentaDeLaura, 9));
         _ventaPorAbrir.Tomar().ShouldBeNull();
     }
 
@@ -116,13 +116,13 @@ public sealed class ClientesViewModelTests
     {
         var consulta = new HistorialFalso();
         var detalle = new DetalleVentaViewModel(consulta, new VentasSinUso(), new CobrosSinUso(), new ImagenesSinUso(), _dialogos, TimeProvider.System);
-        _ventaPorAbrir.Pedir(VentaDeLaura);
+        _ventaPorAbrir.Pedir(VentaDeLaura, 9);
         var verVentas = new VerVentasViewModel(consulta, detalle, _ventaPorAbrir, TimeProvider.System);
 
         await verVentas.CargarAsync();
 
         consulta.UltimoFiltro!.ShouldSatisfyAllConditions(
-            f => f.Texto.ShouldBe($"#{VentaDeLaura}"),
+            f => f.Texto.ShouldBe("#9"),
             f => f.Desde.ShouldBeNull(),
             f => f.Hasta.ShouldBeNull());
         verVentas.VentaSeleccionada!.Id.ShouldBe(VentaDeLaura);
@@ -206,7 +206,7 @@ public sealed class ClientesViewModelTests
         {
             UltimoFiltro = filtro;
             return Task.FromResult(new ResultadoDeVentas(
-                [new VentaResumen(VentaDeLaura, new DateTime(2026, 12, 2), "Laura", "Tienda física", CondicionDePago.Credito,
+                [new VentaResumen(VentaDeLaura, 9, new DateTime(2026, 12, 2), "Laura", "Tienda física", CondicionDePago.Credito,
                     "1 × Libreta", 80_000m, 0m, 70_000m, false)],
                 80_000m, 70_000m, 1));
         }
@@ -227,7 +227,7 @@ public sealed class ClientesViewModelTests
         public Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(new OpcionesDeVenta([], [], []));
 
-        public Task<Resultado<Guid>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

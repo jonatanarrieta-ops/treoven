@@ -19,7 +19,7 @@ public sealed record FiltroCompras(
     DateOnly? Desde = null, DateOnly? Hasta = null, Guid? ProveedorId = null, bool IncluirAnuladas = false);
 
 public sealed record CompraResumen(
-    Guid Id, DateOnly Fecha, string Proveedor, int Unidades, decimal Total, bool Anulada, string? Nota);
+    Guid Id, int Numero, DateOnly Fecha, string Proveedor, int Unidades, decimal Total, bool Anulada, string? Nota);
 
 public sealed record LineaDetalle(string Producto, string? Codigo, int Cantidad, decimal CostoUnitario, decimal CostoUnitarioFinal)
 {
@@ -28,6 +28,7 @@ public sealed record LineaDetalle(string Producto, string? Codigo, int Cantidad,
 
 public sealed record CompraDetalle(
     Guid Id,
+    int Numero,
     DateOnly Fecha,
     string Proveedor,
     string? Contacto,

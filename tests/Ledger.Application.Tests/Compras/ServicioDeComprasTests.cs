@@ -157,6 +157,7 @@ public sealed class ServicioDeComprasTests
                 _proveedores.Add(compra.Proveedor);
             }
 
+            compra.AsignarNumero(Compras.Count == 0 ? 1 : Compras.Max(c => c.Numero) + 1);
             Compras.Add(compra);
             Movimientos.AddRange(movimientos);
             return Task.CompletedTask;

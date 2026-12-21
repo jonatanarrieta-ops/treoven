@@ -34,12 +34,13 @@ public sealed class ServicioDeVentasTests
     {
         var resultado = await _servicio.RegistrarAsync(Venta(), Cancelacion);
 
-        resultado.Valor.ShouldBe(_repositorio.Ventas.Single().Id);
         var venta = _repositorio.Ventas.Single();
+        resultado.Valor.ShouldBe(new VentaRegistrada(venta.Id, 1));
         venta.Cliente.ShouldBeNull();
         venta.TotalBruto.ShouldBe(Money.De(90_000m));
         _repositorio.Productos[_libreta].StockActual.ShouldBe(3);
         _repositorio.Movimientos.Single().Tipo.ShouldBe(TipoMovimiento.SalidaVenta);
+        (await _servicio.RegistrarAsync(Venta(), Cancelacion)).Valor.Numero.ShouldBe(2);
     }
 
     [Fact]

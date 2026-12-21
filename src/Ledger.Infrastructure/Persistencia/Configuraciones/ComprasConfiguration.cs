@@ -20,8 +20,13 @@ public sealed class CompraConfiguration : IEntityTypeConfiguration<Compra>
 {
     public void Configure(EntityTypeBuilder<Compra> builder)
     {
-        builder.ToTable(tabla => tabla.HasCheckConstraint("CK_Compra_Cargos", "\"CargosAdicionalesCentavos\" >= 0"));
+        builder.ToTable(tabla =>
+        {
+            tabla.HasCheckConstraint("CK_Compra_Cargos", "\"CargosAdicionalesCentavos\" >= 0");
+            tabla.HasCheckConstraint("CK_Compra_Numero", "\"Numero\" > 0");
+        });
 
+        builder.HasIndex(c => c.Numero).IsUnique();
         builder.HasOne(c => c.Proveedor).WithMany().HasForeignKey(c => c.ProveedorId);
         builder.HasMany(c => c.Lineas).WithOne().HasForeignKey(l => l.CompraId);
         builder.HasIndex(c => c.Fecha);

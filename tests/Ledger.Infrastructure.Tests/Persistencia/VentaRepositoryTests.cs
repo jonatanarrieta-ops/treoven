@@ -47,7 +47,7 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
         var kardex = await _inventario.ListarMovimientosAsync(_libreta, null, null, Cancelacion);
         kardex[0].ShouldSatisfyAllConditions(
             m => m.Tipo.ShouldBe(TipoMovimiento.SalidaVenta),
-            m => m.VentaId.ShouldBe(id),
+            m => m.NumeroVenta.ShouldBe(1),
             m => m.CostoUnitario.ShouldBe(15_000m));
 
         await using var contexto = _baseDeDatos.NuevoContexto();
@@ -92,6 +92,46 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Numero_EsConsecutivoYNoCambiaAlEditarNiAlAnular()
+    {
+        Guid primera = await RegistrarAsync(null, CondicionDePago.Contado);
+        Guid segunda = await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Credito);
+
+        var editada = (await _ventas.ObtenerAsync(primera, Cancelacion))!;
+        editada.Numero.ShouldBe(1);
+        editada.CambiarDatos(ClienteNuevo("Marta"), Tienda, null).EsExitoso.ShouldBeTrue();
+        await _ventas.GuardarCambiosAsync(editada, [], [], Cancelacion);
+
+        var anulada = (await _ventas.ObtenerAsync(segunda, Cancelacion))!;
+        anulada.Numero.ShouldBe(2);
+        var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
+        var devolucion = anulada.Anular("Error", productos, Ahora).Valor;
+        await _ventas.GuardarCambiosAsync(anulada, [.. productos.Values], devolucion, Cancelacion);
+
+        Guid tercera = await RegistrarAsync(null, CondicionDePago.Contado);
+
+        (await _ventas.ObtenerAsync(primera, Cancelacion))!.Numero.ShouldBe(1);
+        (await _ventas.ObtenerAsync(segunda, Cancelacion))!.ShouldSatisfyAllConditions(
+            v => v.Anulada.ShouldBeTrue(), v => v.Numero.ShouldBe(2));
+        (await _ventas.ObtenerAsync(tercera, Cancelacion))!.Numero.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task NumeroRepetidoOSinAsignar_LoRechazaLaBaseDeDatos()
+    {
+        await RegistrarAsync(null, CondicionDePago.Contado);
+
+        var repetida = await VentaSinGuardarAsync();
+        repetida.AsignarNumero(1);
+        var excepcion = await Should.ThrowAsync<DbUpdateException>(() => InsertarDirectoAsync(repetida));
+        excepcion.InnerException!.Message.ShouldContain("UNIQUE");
+
+        var sinNumero = await VentaSinGuardarAsync();
+        excepcion = await Should.ThrowAsync<DbUpdateException>(() => InsertarDirectoAsync(sinNumero));
+        excepcion.InnerException!.Message.ShouldContain("CK_Venta_Numero");
+    }
+
+    [Fact]
     public async Task ClienteRepetido_LoRechazaLaBaseDeDatos()
     {
         await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Contado);
@@ -116,6 +156,23 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
     }
 
     private static Cliente ClienteNuevo(string nombre) => Cliente.Crear(nombre, null, Ahora).Valor;
+
+    private async Task<Venta> VentaSinGuardarAsync()
+    {
+        var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
+        var datos = new DatosDeVenta(
+            null, Tienda, CondicionDePago.Contado, null, Efectivo, Money.Cero,
+            [new LineaDeVenta(productos[_libreta], 1, Money.De(48_000m))]);
+        return Venta.Registrar(datos, Ahora).Valor.Venta;
+    }
+
+    // Sin pasar por el repositorio, que es el que da el número.
+    private async Task InsertarDirectoAsync(Venta venta)
+    {
+        await using var contexto = _baseDeDatos.NuevoContexto();
+        contexto.Ventas.Add(venta);
+        await contexto.SaveChangesAsync(Cancelacion);
+    }
 
     private async Task<Guid> RegistrarAsync(
         Cliente? cliente, CondicionDePago condicion, decimal abono = 0m, int cantidad = 1)

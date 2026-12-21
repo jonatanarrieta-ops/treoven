@@ -3,11 +3,14 @@ using Ledger.Domain.Ventas;
 
 namespace Ledger.Application.Ventas;
 
+// Numero es el que se le muestra a la persona usuaria.
+public sealed record VentaRegistrada(Guid Id, int Numero);
+
 public interface IServicioDeVentas
 {
     Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default);
 
-    Task<Resultado<Guid>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default);
+    Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default);
 
     Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default);
 
@@ -24,26 +27,26 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             await repositorio.ListarMetodosPagoActivosAsync(cancellationToken),
             await repositorio.ListarClientesAsync(cancellationToken));
 
-    public async Task<Resultado<Guid>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
+    public async Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(datos);
         var ahora = reloj.GetLocalNow().DateTime;
 
         if (datos.PorcentajeComision is decimal porcentaje && !Percentage.EstaEnRango(porcentaje))
         {
-            return Resultado.Fallo<Guid>("La comisión debe estar entre 0 % y 100 %.");
+            return Resultado.Fallo<VentaRegistrada>("La comisión debe estar entre 0 % y 100 %.");
         }
 
         var canales = await repositorio.ListarCanalesActivosAsync(cancellationToken);
         if (canales.All(c => c.Id != datos.CanalVentaId))
         {
-            return Resultado.Fallo<Guid>("Elija el canal de venta.");
+            return Resultado.Fallo<VentaRegistrada>("Elija el canal de venta.");
         }
 
         if (datos.MetodoPagoId is Guid metodo
             && (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).All(m => m.Id != metodo))
         {
-            return Resultado.Fallo<Guid>("Elija el método de pago.");
+            return Resultado.Fallo<VentaRegistrada>("Elija el método de pago.");
         }
 
         Cliente? cliente = null;
@@ -52,7 +55,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             var resultado = await ObtenerOCrearClienteAsync(datos.Cliente, datos.Contacto, ahora, cancellationToken);
             if (!resultado.EsExitoso)
             {
-                return Resultado.Fallo<Guid>(resultado.Error!);
+                return Resultado.Fallo<VentaRegistrada>(resultado.Error!);
             }
 
             cliente = resultado.Valor;
@@ -62,7 +65,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             datos.Lineas.Select(l => l.ProductoId).Distinct(), cancellationToken);
         if (datos.Lineas.Any(l => !productos.ContainsKey(l.ProductoId)))
         {
-            return Resultado.Fallo<Guid>("Uno de los productos de la venta ya no existe.");
+            return Resultado.Fallo<VentaRegistrada>("Uno de los productos de la venta ya no existe.");
         }
 
         var registro = Venta.Registrar(
@@ -77,12 +80,12 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             ahora);
         if (!registro.EsExitoso)
         {
-            return Resultado.Fallo<Guid>(registro.Error!);
+            return Resultado.Fallo<VentaRegistrada>(registro.Error!);
         }
 
         var (venta, movimientos) = registro.Valor;
         await repositorio.RegistrarAsync(venta, [.. productos.Values], movimientos, cancellationToken);
-        return Resultado.Exito(venta.Id);
+        return Resultado.Exito(new VentaRegistrada(venta.Id, venta.Numero));
     }
 
     public async Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default)

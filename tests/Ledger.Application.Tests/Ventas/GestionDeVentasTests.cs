@@ -28,7 +28,7 @@ public sealed class GestionDeVentasTests
         (await _ventas.RegistrarAsync(
             new NuevaVenta("Laura", null, VentasEnMemoria.TiendaFisica, true, null, VentasEnMemoria.Efectivo, abono,
                 [new LineaVentaNueva(_libreta, 2, 45_000m)]),
-            Cancelacion)).Valor;
+            Cancelacion)).Valor.Id;
 
     [Fact]
     public async Task Abonar_YSaldar_DejanLaVentaPagada()

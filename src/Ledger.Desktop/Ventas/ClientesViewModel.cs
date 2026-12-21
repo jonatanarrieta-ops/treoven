@@ -173,7 +173,7 @@ public sealed partial class ClientesViewModel(
             return;
         }
 
-        ventaPorAbrir.Pedir(venta.Id);
+        ventaPorAbrir.Pedir(venta.Id, venta.Numero);
         navegador.IrA(typeof(VerVentasPage));
     }
 

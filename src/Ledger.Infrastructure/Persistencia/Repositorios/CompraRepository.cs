@@ -45,12 +45,16 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
 
         // El orden importa: proveedor y productos ya existentes se marcan antes de agregar la compra,
         // para que EF no intente insertarlos de nuevo al recorrer las relaciones.
+        await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
         await contexto.AgregarOActualizarAsync(compra.Proveedor, cancellationToken);
 
+        // El número que ve la persona usuaria: uno más que el mayor, dentro de la misma transacción.
+        compra.AsignarNumero((await contexto.Compras.MaxAsync(c => (int?)c.Numero, cancellationToken) ?? 0) + 1);
         contexto.Productos.UpdateRange(productos);
         contexto.Compras.Add(compra);
         contexto.MovimientosInventario.AddRange(movimientos);
         await contexto.SaveChangesAsync(cancellationToken);
+        await transaccion.CommitAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<CompraResumen>> BuscarAsync(
@@ -85,13 +89,14 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             .ThenByDescending(c => c.Id)
             .Select(c => new
             {
-                c.Id, c.Fecha, Proveedor = c.Proveedor.Nombre, c.CargosAdicionales, c.Anulada, c.Nota,
+                c.Id, c.Numero, c.Fecha, Proveedor = c.Proveedor.Nombre, c.CargosAdicionales, c.Anulada, c.Nota,
                 Lineas = c.Lineas.Select(l => new { l.Cantidad, l.CostoUnitario }).ToList(),
             })
             .ToListAsync(cancellationToken);
 
         return [.. filas.Select(f => new CompraResumen(
             f.Id,
+            f.Numero,
             f.Fecha,
             f.Proveedor,
             f.Lineas.Sum(l => l.Cantidad),
@@ -119,6 +124,7 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
 
         return new CompraDetalle(
             compra.Id,
+            compra.Numero,
             compra.Fecha,
             compra.Proveedor.Nombre,
             compra.Proveedor.Contacto,

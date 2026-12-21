@@ -129,7 +129,7 @@
                 <TextBlock
                   VerticalAlignment="Center"
                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                  Text="{Binding Id, StringFormat=#{0}}" />
+                  Text="{Binding Numero, StringFormat=#{0}}" />
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>

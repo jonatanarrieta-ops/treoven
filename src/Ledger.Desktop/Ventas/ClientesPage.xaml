@@ -207,7 +207,7 @@
                       </Grid.ColumnDefinitions>
                       <StackPanel>
                         <TextBlock>
-                          <Run FontWeight="SemiBold" Text="{Binding Id, StringFormat={}N° {0}, Mode=OneWay}" />
+                          <Run FontWeight="SemiBold" Text="{Binding Numero, StringFormat={}N° {0}, Mode=OneWay}" />
                           <Run Text="{Binding Fecha, StringFormat={}· {0:d}, Mode=OneWay}" />
                         </TextBlock>
                         <ui:TextBlock

@@ -33,6 +33,9 @@ public sealed partial class Venta : Entidad
     {
     }
 
+    // 0 mientras no se ha guardado.
+    public int Numero { get; private set; }
+
     public DateTime Fecha { get; private set; }
 
     public Guid? ClienteId { get; private set; }
@@ -63,6 +66,19 @@ public sealed partial class Venta : Entidad
     public IReadOnlyList<VentaLinea> Lineas => _lineas;
 
     public IReadOnlyList<Pago> Pagos => _pagos;
+
+    // El número que ve la persona usuaria (nunca el Id). Lo da la base al guardar por primera vez:
+    // no cambia al editar ni al anular.
+    public void AsignarNumero(int numero)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(numero);
+        if (Numero != 0)
+        {
+            throw new InvalidOperationException($"Ya tiene el número {Numero}.");
+        }
+
+        Numero = numero;
+    }
 
     public static Resultado<(Venta Venta, IReadOnlyList<MovimientoInventario> Movimientos)> Registrar(
         DatosDeVenta datos, DateTime ahora)

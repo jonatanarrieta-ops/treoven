@@ -27,8 +27,10 @@ public sealed class VentaConfiguration : IEntityTypeConfiguration<Venta>
             tabla.HasCheckConstraint(
                 "CK_Venta_Saldo", "\"SaldoCentavos\" >= 0 AND \"SaldoCentavos\" <= \"TotalBrutoCentavos\"");
             tabla.HasCheckConstraint("CK_Venta_Condicion", "\"Condicion\" IN (1, 2)");
+            tabla.HasCheckConstraint("CK_Venta_Numero", "\"Numero\" > 0");
         });
 
+        builder.HasIndex(v => v.Numero).IsUnique();
         builder.Ignore(v => v.Neto);
         builder.HasOne(v => v.Cliente).WithMany().HasForeignKey(v => v.ClienteId);
         builder.HasOne<CanalVenta>().WithMany().HasForeignKey(v => v.CanalVentaId);

@@ -60,7 +60,7 @@ public sealed partial class DetalleCompraViewModel(IServicioDeCompras compras, I
             return false;
         }
 
-        Titulo = $"Compra N° {compra.Id}";
+        Titulo = $"Compra N° {compra.Numero}";
         Proveedor = compra.Contacto is null ? compra.Proveedor : $"{compra.Proveedor} · {compra.Contacto}";
         Fecha = compra.Fecha.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.CurrentCulture);
         Nota = compra.Nota;

@@ -58,7 +58,11 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
         (await _consulta.BuscarAsync(new FiltroVentas(Estado: EstadoVenta.ConSaldo), Cancelacion)).Ventas
             .Single().Id.ShouldBe(conSaldo);
         (await _consulta.BuscarAsync(new FiltroVentas("MARIA"), Cancelacion)).Ventas.Single().Id.ShouldBe(conSaldo);
-        (await _consulta.BuscarAsync(new FiltroVentas($"#{pagada}"), Cancelacion)).Ventas.Single().Id.ShouldBe(pagada);
+        todas.Ventas.Select(v => v.Numero).ShouldBe([3, 2, 1]);
+        (await _consulta.BuscarAsync(new FiltroVentas("#2"), Cancelacion)).Ventas.Single().Id.ShouldBe(conSaldo);
+        (await _consulta.BuscarAsync(new FiltroVentas(" 1 "), Cancelacion)).Ventas.Single().Id.ShouldBe(pagada);
+        (await _consulta.BuscarAsync(new FiltroVentas($"#{pagada}"), Cancelacion)).Ventas.ShouldBeEmpty();
+        (await _consulta.ObtenerDetalleAsync(otra, Cancelacion))!.Numero.ShouldBe(3);
         var diciembre = await _consulta.BuscarAsync(
             new FiltroVentas(Desde: new DateOnly(2026, 12, 1), Hasta: new DateOnly(2026, 12, 2)), Cancelacion);
         diciembre.Ventas.Select(v => v.Id).ShouldBe([otra, conSaldo]);

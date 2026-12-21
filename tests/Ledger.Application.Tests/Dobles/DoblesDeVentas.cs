@@ -56,6 +56,7 @@ internal sealed class VentasEnMemoria : IVentaRepository
         CancellationToken cancellationToken)
     {
         AgregarClienteNuevo(venta);
+        venta.AsignarNumero(Ventas.Count == 0 ? 1 : Ventas.Max(v => v.Numero) + 1);
         Ventas.Add(venta);
         Movimientos.AddRange(movimientos);
         return Task.CompletedTask;

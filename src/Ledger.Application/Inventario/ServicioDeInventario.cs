@@ -12,8 +12,8 @@ public sealed record MovimientoDeKardex(
     decimal CostoUnitario,
     int StockResultante,
     string? Motivo,
-    Guid? CompraId = null,
-    Guid? VentaId = null);
+    int? NumeroCompra = null,
+    int? NumeroVenta = null);
 
 public sealed record KardexDeProducto(
     Guid ProductoId, string? Codigo, string Nombre, int StockActual, IReadOnlyList<MovimientoDeKardex> Movimientos);

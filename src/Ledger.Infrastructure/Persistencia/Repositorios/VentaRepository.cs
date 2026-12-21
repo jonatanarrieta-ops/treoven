@@ -62,6 +62,7 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
         CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
 
         // Cliente y productos ya existentes se marcan antes de agregar la venta,
         // para que EF no intente insertarlos de nuevo al recorrer las relaciones.
@@ -70,10 +71,13 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
             await contexto.AgregarOActualizarAsync(cliente, cancellationToken);
         }
 
+        // El número que ve la persona usuaria: uno más que el mayor, dentro de la misma transacción.
+        venta.AsignarNumero((await contexto.Ventas.MaxAsync(v => (int?)v.Numero, cancellationToken) ?? 0) + 1);
         contexto.Productos.UpdateRange(productos);
         contexto.Ventas.Add(venta);
         contexto.MovimientosInventario.AddRange(movimientos);
         await contexto.SaveChangesAsync(cancellationToken);
+        await transaccion.CommitAsync(cancellationToken);
     }
 
     public async Task<Venta?> ObtenerAsync(Guid id, CancellationToken cancellationToken)

@@ -15,7 +15,7 @@ using Ledger.Desktop.Ventas;
 
 namespace Ledger.Desktop.Inicio;
 
-public sealed record VentaReciente(Guid Id, string Hora, string Cliente, string Productos, string Total, EstadoVenta Estado);
+public sealed record VentaReciente(Guid Id, int Numero, string Hora, string Cliente, string Productos, string Total, EstadoVenta Estado);
 
 public sealed record ClienteQueDebe(string Nombre, string Debe);
 
@@ -118,6 +118,7 @@ public sealed partial class InicioViewModel(
             .Take(MaximoPorLista)
             .Select(v => new VentaReciente(
                 v.Id,
+                v.Numero,
                 CuandoFue(v.Fecha, hoy),
                 v.Cliente ?? "Cliente de contado",
                 v.Productos,
@@ -165,7 +166,7 @@ public sealed partial class InicioViewModel(
             return;
         }
 
-        ventaPorAbrir.Pedir(venta.Id);
+        ventaPorAbrir.Pedir(venta.Id, venta.Numero);
         navegador.IrA(typeof(VerVentasPage));
     }
 

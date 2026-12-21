@@ -55,6 +55,9 @@ public sealed class Compra : Entidad
         Proveedor = null!;
     }
 
+    // 0 mientras no se ha guardado.
+    public int Numero { get; private set; }
+
     public Guid ProveedorId { get; private set; }
 
     public Proveedor Proveedor { get; private set; }
@@ -79,6 +82,19 @@ public sealed class Compra : Entidad
     public Money Subtotal => _lineas.Aggregate(Money.Cero, (total, linea) => total + linea.Subtotal);
 
     public Money Total => Subtotal + CargosAdicionales;
+
+    // El número que ve la persona usuaria (nunca el Id). Lo da la base al guardar por primera vez:
+    // no cambia al editar ni al anular.
+    public void AsignarNumero(int numero)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(numero);
+        if (Numero != 0)
+        {
+            throw new InvalidOperationException($"Ya tiene el número {Numero}.");
+        }
+
+        Numero = numero;
+    }
 
     public static Resultado<(Compra Compra, IReadOnlyList<MovimientoInventario> Movimientos)> Registrar(
         Proveedor proveedor,

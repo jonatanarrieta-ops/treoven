@@ -27,6 +27,19 @@ public sealed class CompraTests
         Compra.Registrar(_temu, Hoy, null, Money.De(cargos), lineas, Ahora).Valor.Compra;
 
     [Fact]
+    public void Numero_SeAsignaUnaSolaVezYDebeSerPositivo()
+    {
+        var compra = Registrar(0m, new LineaDeCompra(Producto(1, 2_000m), 1, Money.De(2_000m)));
+
+        compra.Numero.ShouldBe(0);
+        Should.Throw<ArgumentOutOfRangeException>(() => compra.AsignarNumero(-1));
+        compra.AsignarNumero(3);
+        compra.Numero.ShouldBe(3);
+        Should.Throw<InvalidOperationException>(() => compra.AsignarNumero(4));
+        compra.Numero.ShouldBe(3);
+    }
+
+    [Fact]
     public void Registrar_SubeElStockYCalculaElCostoPromedio()
     {
         // Ejemplo de RF-COM-02: 10 unidades a $2.000 y llegan 10 a $2.400 -> $2.200.

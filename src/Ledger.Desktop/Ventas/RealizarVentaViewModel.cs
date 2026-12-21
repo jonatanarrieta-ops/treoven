@@ -264,7 +264,7 @@ public sealed partial class RealizarVentaViewModel(
 
         LimpiarVenta();
         await CargarAsync();
-        Aviso.MostrarExito($"Venta N° {resultado.Valor} registrada.");
+        Aviso.MostrarExito($"Venta N° {resultado.Valor.Numero} registrada.");
         VentaRegistrada?.Invoke(this, EventArgs.Empty);
     }
 

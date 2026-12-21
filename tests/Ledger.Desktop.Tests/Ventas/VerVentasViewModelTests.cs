@@ -85,7 +85,7 @@ public sealed class VerVentasViewModelTests
         await Task.Yield();
 
         var detalle = _vm.Detalle;
-        detalle.Titulo.ShouldBe($"Venta N° {VentaDos}");
+        detalle.Titulo.ShouldBe("Venta N° 2");
         detalle.Lineas.Single().RutaImagen.ShouldBe("detalle/abc.jpg");
         detalle.Saldo.ShouldBe("$ 70.000");
         detalle.PuedeCobrar.ShouldBeTrue();
@@ -219,7 +219,7 @@ public sealed class VerVentasViewModelTests
     public async Task VentaPedida_SeEligeYCargaSuDetalleCuandoLlegaLaBusqueda()
     {
         TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
-        _ventaPorAbrir.Pedir(VentaUno);
+        _ventaPorAbrir.Pedir(VentaUno, 1);
         _consulta.Retener = true;
 
         var carga = _vm.CargarAsync();
@@ -227,6 +227,7 @@ public sealed class VerVentasViewModelTests
         _consulta.Responder(0, soloUna: false);
         await carga;
 
+        _consulta.UltimoFiltro!.Texto.ShouldBe("#1");
         _vm.VentaSeleccionada!.Id.ShouldBe(VentaUno);
         _vm.Detalle.Venta!.Id.ShouldBe(VentaUno);
         _consulta.Detalles.ShouldBe(1);
@@ -317,7 +318,7 @@ public sealed class VerVentasViewModelTests
         {
             Detalles++;
             return Task.FromResult<VentaDetalle?>(new VentaDetalle(
-                id, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", null, "Tienda física", Tienda, CondicionDePago.Credito,
+                id, id == VentaUno ? 1 : 2, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", null, "Tienda física", Tienda, CondicionDePago.Credito,
                 96_000m, 10m, 9_600m, 70_000m, false, null, null,
                 [new LineaVendida(Guid.CreateVersion7(), "Libreta larga", 2, 48_000m, "abc")],
                 Pagos));
@@ -327,9 +328,9 @@ public sealed class VerVentasViewModelTests
         {
             List<VentaResumen> ventas =
             [
-                new VentaResumen(VentaDos, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", "Tienda física", CondicionDePago.Credito,
+                new VentaResumen(VentaDos, 2, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", "Tienda física", CondicionDePago.Credito,
                     "2 × Libreta larga", 96_000m, 9_600m, 70_000m, false),
-                new VentaResumen(VentaUno, new DateTime(2026, 12, 10, 9, 0, 0), null, "WhatsApp", CondicionDePago.Contado,
+                new VentaResumen(VentaUno, 1, new DateTime(2026, 12, 10, 9, 0, 0), null, "WhatsApp", CondicionDePago.Contado,
                     "1 × Termo", 48_000m, 0m, 0m, false),
             ];
             return soloUna ? new ResultadoDeVentas(ventas[..1], 96_000m, 70_000m, 1) : new ResultadoDeVentas(ventas, 144_000m, 70_000m, 1);
@@ -348,7 +349,7 @@ public sealed class VerVentasViewModelTests
                 [new OpcionDeLista(Efectivo, "Efectivo"), new OpcionDeLista(Transferencia, "Transferencia")],
                 [new ClienteResumen(Guid.CreateVersion7(), "Laura", null)]));
 
-        public Task<Resultado<Guid>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) =>
+        public Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default)

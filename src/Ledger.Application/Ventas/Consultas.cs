@@ -15,6 +15,7 @@ public sealed record FiltroVentas(
 
 public sealed record VentaResumen(
     Guid Id,
+    int Numero,
     DateTime Fecha,
     string? Cliente,
     string Canal,
@@ -44,6 +45,7 @@ public sealed record PagoRegistrado(
 
 public sealed record VentaDetalle(
     Guid Id,
+    int Numero,
     DateTime Fecha,
     string? Cliente,
     string? Contacto,

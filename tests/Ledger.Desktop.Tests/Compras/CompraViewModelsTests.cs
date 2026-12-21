@@ -151,7 +151,7 @@ public sealed class CompraViewModelsTests
 
         _compras.Anulada.ShouldBe((CompraTres, "Se registró dos veces"));
         detalle.HuboCambios.ShouldBeTrue();
-        detalle.Titulo.ShouldBe($"Compra N° {CompraTres}");
+        detalle.Titulo.ShouldBe("Compra N° 3");
         detalle.Total.ShouldBe(62_000m);
     }
 
@@ -181,7 +181,7 @@ public sealed class CompraViewModelsTests
         lista.Compras.Select(c => c.Id).ShouldBe([segunda]);
     }
 
-    private static CompraResumen Compra(Guid id) => new(id, new DateOnly(2026, 12, 3), "Temu", 4, 60_000m, false, null);
+    private static CompraResumen Compra(Guid id) => new(id, 1, new DateOnly(2026, 12, 3), "Temu", 4, 60_000m, false, null);
 
     private sealed class VentanasSinUso : IVentanasDeCompras
     {
@@ -222,7 +222,7 @@ public sealed class CompraViewModelsTests
 
         public Task<CompraDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult<CompraDetalle?>(new CompraDetalle(
-                id, new DateOnly(2026, 12, 3), "Temu", null, null, 2_000m, false, null, null,
+                id, 3, new DateOnly(2026, 12, 3), "Temu", null, null, 2_000m, false, null, null,
                 [new LineaDetalle("Libreta larga", "LIB-01", 4, 15_000m, 15_500m)]));
 
         public Task<Resultado<Guid>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default)

@@ -143,7 +143,7 @@ public sealed class RealizarVentaViewModelTests
         datos.PorcentajeComision.ShouldBe(7.5m);
         datos.MetodoPagoId.ShouldBe(Efectivo);
         datos.Lineas.Single().ShouldBe(new LineaVentaNueva(Termo, 2, 15_000m));
-        _vm.Aviso.Mensaje.ShouldBe($"Venta N° {VentaSiete} registrada.");
+        _vm.Aviso.Mensaje.ShouldBe("Venta N° 7 registrada.");
         _vm.SinLineas.ShouldBeTrue();
         _vm.Cliente.ShouldBeEmpty();
         _vm.EsCredito.ShouldBeFalse();
@@ -200,15 +200,15 @@ public sealed class RealizarVentaViewModelTests
                 [new OpcionDeLista(Efectivo, "Efectivo"), new OpcionDeLista(Guid.CreateVersion7(), "Transferencia")],
                 [new ClienteResumen(Guid.CreateVersion7(), "Laura", "3001234567")]));
 
-        public Task<Resultado<Guid>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
+        public Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
         {
             if (Error is not null)
             {
-                return Task.FromResult(Resultado.Fallo<Guid>(Error));
+                return Task.FromResult(Resultado.Fallo<VentaRegistrada>(Error));
             }
 
             Registrada = datos;
-            return Task.FromResult(Resultado.Exito(VentaSiete));
+            return Task.FromResult(Resultado.Exito(new VentaRegistrada(VentaSiete, 7)));
         }
 
         public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default) =>

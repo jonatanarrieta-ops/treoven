@@ -183,6 +183,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Numero = table.Column<int>(type: "INTEGER", nullable: false),
                     Fecha = table.Column<DateTime>(type: "TEXT", nullable: false),
                     ClienteId = table.Column<Guid>(type: "TEXT", nullable: true),
                     CanalVentaId = table.Column<Guid>(type: "TEXT", nullable: false),
@@ -200,6 +201,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     table.PrimaryKey("PK_Venta", x => x.Id);
                     table.CheckConstraint("CK_Venta_Condicion", "\"Condicion\" IN (1, 2)");
                     table.CheckConstraint("CK_Venta_Montos", "\"TotalBrutoCentavos\" >= 0 AND \"ComisionCentavos\" >= 0");
+                    table.CheckConstraint("CK_Venta_Numero", "\"Numero\" > 0");
                     table.CheckConstraint("CK_Venta_Saldo", "\"SaldoCentavos\" >= 0 AND \"SaldoCentavos\" <= \"TotalBrutoCentavos\"");
                     table.ForeignKey(
                         name: "FK_Venta_CanalVenta_CanalVentaId",
@@ -220,6 +222,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Numero = table.Column<int>(type: "INTEGER", nullable: false),
                     ProveedorId = table.Column<Guid>(type: "TEXT", nullable: false),
                     Fecha = table.Column<DateOnly>(type: "TEXT", nullable: false),
                     Nota = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
@@ -233,6 +236,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 {
                     table.PrimaryKey("PK_Compra", x => x.Id);
                     table.CheckConstraint("CK_Compra_Cargos", "\"CargosAdicionalesCentavos\" >= 0");
+                    table.CheckConstraint("CK_Compra_Numero", "\"Numero\" > 0");
                     table.ForeignKey(
                         name: "FK_Compra_Proveedor_ProveedorId",
                         column: x => x.ProveedorId,
@@ -452,6 +456,12 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 column: "Fecha");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Compra_Numero",
+                table: "Compra",
+                column: "Numero",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Compra_ProveedorId",
                 table: "Compra",
                 column: "ProveedorId");
@@ -553,6 +563,12 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "IX_Venta_Fecha",
                 table: "Venta",
                 column: "Fecha");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Venta_Numero",
+                table: "Venta",
+                column: "Numero",
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_VentaLinea_ProductoId",

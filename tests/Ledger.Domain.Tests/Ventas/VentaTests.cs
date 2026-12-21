@@ -30,6 +30,19 @@ public sealed class VentaTests
         new(producto, cantidad, Money.De(precio));
 
     [Fact]
+    public void Numero_SeAsignaUnaSolaVezYDebeSerPositivo()
+    {
+        var venta = Venta.Registrar(Contado(Linea(Producto(1, 1_000m, 2_000m, stock: 2), 1, 2_000m)), Ahora).Valor.Venta;
+
+        venta.Numero.ShouldBe(0);
+        Should.Throw<ArgumentOutOfRangeException>(() => venta.AsignarNumero(0));
+        venta.AsignarNumero(7);
+        venta.Numero.ShouldBe(7);
+        Should.Throw<InvalidOperationException>(() => venta.AsignarNumero(8));
+        venta.Numero.ShouldBe(7);
+    }
+
+    [Fact]
     public void Contado_DescuentaStockGuardaCostoYQuedaPagada()
     {
         var libreta = Producto(1, 15_000m, 48_000m, stock: 5);

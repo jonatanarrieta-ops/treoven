@@ -90,15 +90,15 @@ public sealed partial class VerVentasViewModel : ObservableObject
         }
 
         // Si se llegó desde otra pantalla con una venta elegida, se muestra esa venta sin importar su fecha.
-        if (_ventaPorAbrir.Tomar() is Guid id)
+        if (_ventaPorAbrir.Tomar() is { } elegida)
         {
             _cargado = false;
             EstadoSeleccionado = Estados[0];
             PeriodoSeleccionado = Periodos.Opciones.First(p => p.Periodo == Periodo.Todo);
-            Texto = $"#{id}";
+            Texto = $"#{elegida.Numero}";
 
             // Se elige en la primera búsqueda que sí se muestre, aunque otra más nueva le gane a esta.
-            _ventaPorElegir = id;
+            _ventaPorElegir = elegida.Id;
             await BuscarAsync();
             return;
         }

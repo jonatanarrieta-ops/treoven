@@ -69,6 +69,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Numero")
+                        .HasColumnType("INTEGER");
+
                     b.Property<Guid>("ProveedorId")
                         .HasColumnType("TEXT");
 
@@ -76,11 +79,16 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
                     b.HasIndex("Fecha");
 
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
                     b.HasIndex("ProveedorId");
 
                     b.ToTable("Compra", t =>
                         {
                             t.HasCheckConstraint("CK_Compra_Cargos", "\"CargosAdicionalesCentavos\" >= 0");
+
+                            t.HasCheckConstraint("CK_Compra_Numero", "\"Numero\" > 0");
                         });
                 });
 
@@ -653,6 +661,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Numero")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("PorcentajeComision")
                         .HasColumnType("INTEGER")
                         .HasColumnName("PorcentajeComisionPuntosBasicos");
@@ -673,11 +684,16 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
                     b.HasIndex("Fecha");
 
+                    b.HasIndex("Numero")
+                        .IsUnique();
+
                     b.ToTable("Venta", t =>
                         {
                             t.HasCheckConstraint("CK_Venta_Condicion", "\"Condicion\" IN (1, 2)");
 
                             t.HasCheckConstraint("CK_Venta_Montos", "\"TotalBrutoCentavos\" >= 0 AND \"ComisionCentavos\" >= 0");
+
+                            t.HasCheckConstraint("CK_Venta_Numero", "\"Numero\" > 0");
 
                             t.HasCheckConstraint("CK_Venta_Saldo", "\"SaldoCentavos\" >= 0 AND \"SaldoCentavos\" <= \"TotalBrutoCentavos\"");
                         });
