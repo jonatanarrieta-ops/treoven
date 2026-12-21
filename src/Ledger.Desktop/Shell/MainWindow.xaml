@@ -1,0 +1,105 @@
+<ui:FluentWindow
+  x:Class="Ledger.Desktop.Shell.MainWindow"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:shell="clr-namespace:Ledger.Desktop.Shell"
+  xmlns:inicio="clr-namespace:Ledger.Desktop.Inicio"
+  xmlns:productos="clr-namespace:Ledger.Desktop.Productos"
+  xmlns:balance="clr-namespace:Ledger.Desktop.Balance"
+  xmlns:compras="clr-namespace:Ledger.Desktop.Compras"
+  xmlns:gastos="clr-namespace:Ledger.Desktop.Gastos"
+  xmlns:ventas="clr-namespace:Ledger.Desktop.Ventas"
+  xmlns:configuracion="clr-namespace:Ledger.Desktop.Configuracion"
+  xmlns:respaldos="clr-namespace:Ledger.Desktop.Respaldos"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=shell:MainWindowViewModel}"
+  Title="{Binding Titulo}"
+  Icon="pack://application:,,,/Tema/Ledger.ico"
+  Width="1100"
+  Height="700"
+  MinWidth="900"
+  MinHeight="600"
+  WindowStartupLocation="CenterScreen"
+  ExtendsContentIntoTitleBar="True"
+  WindowBackdropType="None">
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <ui:TitleBar Grid.Row="0" Title="{Binding Titulo}">
+      <ui:TitleBar.Icon>
+        <ui:ImageIcon Source="{StaticResource Isotipo}" />
+      </ui:TitleBar.Icon>
+    </ui:TitleBar>
+
+    <ui:NavigationView
+      x:Name="Navegacion"
+      Grid.Row="1"
+      IsBackButtonVisible="Collapsed"
+      OpenPaneLength="220"
+      PaneDisplayMode="Left">
+      <ui:NavigationView.PaneHeader>
+        <Image
+          Height="64"
+          Margin="12,4,12,12"
+          HorizontalAlignment="Left"
+          RenderOptions.BitmapScalingMode="HighQuality"
+          Source="{Binding Logo, Source={StaticResource MarcaDelNegocio}}" />
+      </ui:NavigationView.PaneHeader>
+      <ui:NavigationView.MenuItems>
+        <ui:NavigationViewItem
+          Content="Inicio"
+          Icon="{ui:SymbolIcon Home24}"
+          TargetPageType="{x:Type inicio:InicioPage}" />
+        <ui:NavigationViewItem Content="Ventas" Icon="{ui:SymbolIcon Money24}">
+          <ui:NavigationViewItem.MenuItems>
+            <ui:NavigationViewItem
+              Content="Realizar venta"
+              Icon="{ui:SymbolIcon Add24}"
+              TargetPageType="{x:Type ventas:RealizarVentaPage}" />
+            <ui:NavigationViewItem
+              Content="Ver ventas"
+              Icon="{ui:SymbolIcon List24}"
+              TargetPageType="{x:Type ventas:VerVentasPage}" />
+            <ui:NavigationViewItem
+              Content="Clientes"
+              Icon="{ui:SymbolIcon ContactCardGroup24}"
+              TargetPageType="{x:Type ventas:ClientesPage}" />
+          </ui:NavigationViewItem.MenuItems>
+        </ui:NavigationViewItem>
+        <ui:NavigationViewItem
+          Content="Productos"
+          Icon="{ui:SymbolIcon Box24}"
+          TargetPageType="{x:Type productos:ProductosPage}" />
+        <ui:NavigationViewItem
+          Content="Compras"
+          Icon="{ui:SymbolIcon Cart24}"
+          TargetPageType="{x:Type compras:ComprasPage}" />
+        <ui:NavigationViewItem
+          Content="Gastos"
+          Icon="{ui:SymbolIcon Receipt24}"
+          TargetPageType="{x:Type gastos:GastosPage}" />
+        <ui:NavigationViewItem
+          Content="Balance"
+          Icon="{ui:SymbolIcon DataBarVertical24}"
+          TargetPageType="{x:Type balance:BalancePage}" />
+      </ui:NavigationView.MenuItems>
+      <ui:NavigationView.FooterMenuItems>
+        <ui:NavigationViewItem
+          Content="Respaldos"
+          Icon="{ui:SymbolIcon ShieldCheckmark24}"
+          TargetPageType="{x:Type respaldos:RespaldosPage}" />
+        <ui:NavigationViewItem
+          Content="Configuración"
+          Icon="{ui:SymbolIcon Settings24}"
+          TargetPageType="{x:Type configuracion:ConfiguracionPage}" />
+      </ui:NavigationView.FooterMenuItems>
+    </ui:NavigationView>
+  </Grid>
+</ui:FluentWindow>

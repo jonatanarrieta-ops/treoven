@@ -1,0 +1,77 @@
+using Ledger.Domain.Common;
+using Ledger.Domain.Inventario;
+using Ledger.Domain.Productos;
+
+namespace Ledger.Domain.Ventas;
+
+// Cambios después de vender. Los productos y el total no se editan: si hubo un error se anula y se vende de nuevo.
+public sealed partial class Venta
+{
+    // RF-CON-05 y 06: devuelve el stock. Sus pagos dejan de contar porque la venta queda anulada.
+    public Resultado<IReadOnlyList<MovimientoInventario>> Anular(
+        string? motivo, IReadOnlyDictionary<int, Producto> productos, DateTime ahora)
+    {
+        ArgumentNullException.ThrowIfNull(productos);
+
+        if (Anulada)
+        {
+            return Resultado.Fallo<IReadOnlyList<MovimientoInventario>>("La venta ya está anulada.");
+        }
+
+        var validacion = ValidarMotivo(motivo, LongitudMaximaMotivo);
+        if (!validacion.EsExitoso)
+        {
+            return Resultado.Fallo<IReadOnlyList<MovimientoInventario>>(validacion.Error!);
+        }
+
+        string motivoLimpio = motivo!.Trim();
+        var movimientos = _lineas
+            .Select(l => productos[l.ProductoId].RegistrarDevolucionDeVenta(l, this, ahora, $"Venta anulada: {motivoLimpio}"))
+            .ToList();
+
+        Anulada = true;
+        FechaAnulacion = ahora;
+        MotivoAnulacion = motivoLimpio;
+        return Resultado.Exito<IReadOnlyList<MovimientoInventario>>(movimientos);
+    }
+
+    // RF-CON-07: nula = sin comisión. No cambia lo que debe el cliente (P-01).
+    public Resultado CorregirComision(Percentage? porcentaje)
+    {
+        if (Anulada)
+        {
+            return Resultado.Fallo("La venta está anulada.");
+        }
+
+        PorcentajeComision = porcentaje ?? Percentage.Cero;
+        Comision = PorcentajeComision.AplicarA(TotalBruto);
+        return Resultado.Exito();
+    }
+
+    // RF-CON-04: solo datos que no cambian montos ni inventario.
+    public Resultado CambiarDatos(Cliente? cliente, int canalVentaId, int? metodoPagoDeContado)
+    {
+        if (Anulada)
+        {
+            return Resultado.Fallo("La venta está anulada.");
+        }
+
+        if (Condicion == CondicionDePago.Credito && cliente is null)
+        {
+            return Resultado.Fallo("Una venta a crédito necesita el cliente: escriba su nombre.");
+        }
+
+        Cliente = cliente;
+        ClienteId = cliente?.Id is > 0 ? cliente.Id : null;
+        CanalVentaId = canalVentaId;
+        if (Condicion == CondicionDePago.Contado && metodoPagoDeContado is int metodo)
+        {
+            foreach (var pago in _pagos)
+            {
+                pago.CambiarMetodo(metodo);
+            }
+        }
+
+        return Resultado.Exito();
+    }
+}

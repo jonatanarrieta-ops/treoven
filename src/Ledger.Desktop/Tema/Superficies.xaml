@@ -1,0 +1,32 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!--
+    Reemplaza brochas del tema claro de WPF-UI con las de la marca. Va después de ThemesDictionary en App.xaml para
+    que estas ganen.
+  -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Marca.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <SolidColorBrush x:Key="ApplicationBackgroundBrush" Color="{StaticResource ColorSuperficie}" />
+  <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{StaticResource ColorFondoContenido}" />
+  <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="{StaticResource ColorBordeSuave}" />
+  <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="{StaticResource ColorFilaResaltada}" />
+  <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{StaticResource ColorFilaElegida}" />
+  <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedLeftFluent" Color="{StaticResource ColorFilaElegida}" />
+  <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="{StaticResource ColorFilaPresionada}" />
+
+  <SolidColorBrush x:Key="CardBackground" Color="{StaticResource ColorSuperficie}" />
+  <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="{StaticResource ColorSuperficie}" />
+  <SolidColorBrush x:Key="CardBorderBrush" Color="{StaticResource ColorBordeSuave}" />
+  <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="{StaticResource ColorBordeSuave}" />
+
+  <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="{StaticResource ColorSuperficie}" />
+  <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="{StaticResource ColorControlSecundario}" />
+  <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="{StaticResource ColorControlTerciario}" />
+
+  <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+  <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
+</ResourceDictionary>

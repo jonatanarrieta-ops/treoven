@@ -1,0 +1,42 @@
+# Ledger
+
+Punto de venta y contabilidad de escritorio para pequeños negocios. Funciona 100 % en el equipo del negocio: no
+necesita servidores ni conexión a internet.
+
+## Tecnologías
+
+| Uso | Tecnología |
+|---|---|
+| Lenguaje y plataforma | C# sobre .NET 10 |
+| Interfaz | WPF con MVVM ([CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)) y [WPF-UI](https://github.com/lepoco/wpfui) |
+| Base de datos | SQLite embebida, con Entity Framework Core y migraciones |
+| Registro de errores | [Serilog](https://serilog.net/) en archivos diarios |
+| Pruebas | xUnit v3 sobre Microsoft Testing Platform y [Shouldly](https://github.com/shouldly/shouldly) |
+| Instalador | Inno Setup 6 |
+
+## Compilar y probar
+
+Requisito: [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) en Windows.
+
+```powershell
+dotnet tool restore
+dotnet build Ledger.slnx
+dotnet test --solution Ledger.slnx
+dotnet run --project src/Ledger.Desktop
+```
+
+Para crear el instalador (requiere Inno Setup 6): `.\instalador\crear-instalador.ps1`. Deja en
+`artefactos\instalador\` el archivo `Ledger-Instalador-<versión>.exe` y una copia `Ledger-Instalador.exe`. La versión
+se cambia en `Directory.Build.props`.
+
+## Datos
+
+Los datos se guardan en `%LOCALAPPDATA%\Ledger`, fuera de la carpeta del programa, para que reinstalar o actualizar no
+los toque: la base `ledger.db`, las imágenes, los respaldos y los registros.
+
+Para probar sin tocar los datos reales, se abre el programa con otra carpeta mediante la variable
+`LEDGER_CARPETA_DATOS`:
+
+```powershell
+$env:LEDGER_CARPETA_DATOS = "C:\temp\ledger-pruebas"; dotnet run --project src/Ledger.Desktop
+```

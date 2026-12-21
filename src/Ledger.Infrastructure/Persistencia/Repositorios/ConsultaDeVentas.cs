@@ -1,0 +1,147 @@
+using System.Globalization;
+using Ledger.Application.Ventas;
+using Ledger.Domain.Common;
+using Ledger.Domain.Ventas;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ledger.Infrastructure.Persistencia.Repositorios;
+
+// Lecturas de "Ver ventas": listado con filtros, totales y detalle.
+public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica) : IConsultaDeVentas
+{
+    private const int MaximoProductosEnResumen = 3;
+
+    public async Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filtro);
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+
+        var filas = await Filtrar(contexto.Ventas.AsNoTracking(), filtro)
+            .OrderByDescending(v => v.Fecha)
+            .ThenByDescending(v => v.Id)
+            .Select(v => new
+            {
+                v.Id, v.Fecha, Cliente = v.Cliente == null ? null : v.Cliente.Nombre, v.CanalVentaId, v.Condicion,
+                v.TotalBruto, v.Comision, v.Saldo, v.Anulada,
+                Lineas = v.Lineas.OrderBy(l => l.Id).Select(l => new { l.NombreProducto, l.Cantidad }).ToList(),
+            })
+            .ToListAsync(cancellationToken);
+
+        var canales = await contexto.CanalesVenta.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Nombre, cancellationToken);
+        var ventas = filas.Select(f => new VentaResumen(
+            f.Id,
+            f.Fecha,
+            f.Cliente,
+            canales.GetValueOrDefault(f.CanalVentaId, string.Empty),
+            f.Condicion,
+            ResumirProductos(f.Lineas.Select(l => (l.NombreProducto, l.Cantidad)).ToList()),
+            f.TotalBruto.Valor,
+            f.Comision.Valor,
+            f.Saldo.Valor,
+            f.Anulada)).ToList();
+
+        var cartera = await contexto.Ventas.AsNoTracking()
+            .Where(v => !v.Anulada && v.Saldo != Money.Cero)
+            .Select(v => new { v.ClienteId, v.Saldo })
+            .ToListAsync(cancellationToken);
+
+        return new ResultadoDeVentas(
+            ventas,
+            ventas.Where(v => !v.Anulada).Sum(v => v.Bruto),
+            cartera.Sum(v => v.Saldo.Valor),
+            cartera.Select(v => v.ClienteId).Distinct().Count());
+    }
+
+    public async Task<VentaDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        var venta = await contexto.Ventas.AsNoTracking()
+            .Include(v => v.Lineas)
+            .Include(v => v.Pagos)
+            .Include(v => v.Cliente)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(v => v.Id == id, cancellationToken);
+        if (venta is null)
+        {
+            return null;
+        }
+
+        var ids = venta.Lineas.Select(l => l.ProductoId).ToList();
+        var imagenes = await contexto.Productos.AsNoTracking()
+            .Where(p => ids.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, p => p.ImagenId, cancellationToken);
+        var canal = await contexto.CanalesVenta.AsNoTracking()
+            .Where(c => c.Id == venta.CanalVentaId).Select(c => c.Nombre).SingleAsync(cancellationToken);
+        var metodos = await contexto.MetodosPago.AsNoTracking().ToDictionaryAsync(m => m.Id, m => m.Nombre, cancellationToken);
+
+        return new VentaDetalle(
+            venta.Id,
+            venta.Fecha,
+            venta.Cliente?.Nombre,
+            venta.Cliente?.Contacto,
+            canal,
+            venta.CanalVentaId,
+            venta.Condicion,
+            venta.TotalBruto.Valor,
+            venta.PorcentajeComision.Valor,
+            venta.Comision.Valor,
+            venta.Saldo.Valor,
+            venta.Anulada,
+            venta.FechaAnulacion,
+            venta.MotivoAnulacion,
+            [.. venta.Lineas.OrderBy(l => l.Id).Select(l => new LineaVendida(
+                l.ProductoId, l.NombreProducto, l.Cantidad, l.PrecioUnitario.Valor, imagenes.GetValueOrDefault(l.ProductoId)))],
+            [.. venta.Pagos.OrderBy(p => p.Fecha).ThenBy(p => p.Id).Select(p => new PagoRegistrado(
+                p.Id, p.Fecha, p.Monto.Valor, metodos.GetValueOrDefault(p.MetodoPagoId, string.Empty), p.MetodoPagoId,
+                p.Anulado, p.MotivoAnulacion))]);
+    }
+
+    private static IQueryable<Venta> Filtrar(IQueryable<Venta> ventas, FiltroVentas filtro)
+    {
+        ventas = filtro.Estado switch
+        {
+            EstadoVenta.Pagada => ventas.Where(v => !v.Anulada && v.Saldo == Money.Cero),
+            EstadoVenta.ConSaldo => ventas.Where(v => !v.Anulada && v.Saldo != Money.Cero),
+            EstadoVenta.Anulada => ventas.Where(v => v.Anulada),
+            _ => ventas,
+        };
+
+        if (filtro.ClienteId is int clienteId)
+        {
+            ventas = ventas.Where(v => v.ClienteId == clienteId);
+        }
+
+        if (filtro.Desde is DateOnly desde)
+        {
+            var inicio = desde.ToDateTime(TimeOnly.MinValue);
+            ventas = ventas.Where(v => v.Fecha >= inicio);
+        }
+
+        // El día "hasta" se incluye completo (el sistema viejo dejaba fuera las ventas de ese día).
+        if (filtro.Hasta is DateOnly hasta)
+        {
+            var fin = hasta.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            ventas = ventas.Where(v => v.Fecha < fin);
+        }
+
+        string texto = filtro.Texto?.Trim() ?? string.Empty;
+        if (texto.Length > 0)
+        {
+            string nombre = TextoDeBusqueda.Normalizar(texto);
+            ventas = int.TryParse(texto.TrimStart('#'), NumberStyles.None, CultureInfo.InvariantCulture, out int numero)
+                ? ventas.Where(v => v.Id == numero || (v.Cliente != null && v.Cliente.NombreBusqueda.Contains(nombre)))
+                : ventas.Where(v => v.Cliente != null && v.Cliente.NombreBusqueda.Contains(nombre));
+        }
+
+        return ventas;
+    }
+
+    // "2 × Libreta larga, 1 × Termo acero y 2 más".
+    private static string ResumirProductos(List<(string Nombre, int Cantidad)> lineas)
+    {
+        var primeras = lineas.Take(MaximoProductosEnResumen).Select(l => $"{l.Cantidad} × {l.Nombre}");
+        string resumen = string.Join(", ", primeras);
+        int resto = lineas.Count - MaximoProductosEnResumen;
+        return resto > 0 ? $"{resumen} y {resto} más" : resumen;
+    }
+}

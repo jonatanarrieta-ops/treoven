@@ -1,0 +1,89 @@
+using Ledger.Domain.Common;
+using Ledger.Domain.Configuracion;
+using Ledger.Domain.Inventario;
+using Ledger.Domain.Productos;
+
+namespace Ledger.Application.Productos;
+
+public sealed record FiltroProductos(string? Texto = null, int? CategoriaId = null, bool IncluirInactivos = false);
+
+public sealed record ProductoResumen(
+    int Id,
+    string? Codigo,
+    string Nombre,
+    string? Categoria,
+    decimal Costo,
+    decimal PrecioVenta,
+    int StockActual,
+    int? StockMinimo,
+    string? ImagenId,
+    bool Activo)
+{
+    public bool PrecioMenorQueCosto => Producto.EsPrecioMenorQueCosto(Money.De(Costo), Money.De(PrecioVenta));
+
+    public bool StockBajo => Producto.EsStockBajo(StockActual, StockMinimo);
+}
+
+public sealed record ProductoDetalle(
+    int Id,
+    string? Codigo,
+    string Nombre,
+    int? CategoriaId,
+    decimal Costo,
+    decimal PrecioVenta,
+    int StockActual,
+    int? StockMinimo,
+    string? ImagenId,
+    bool Activo,
+    bool PuedeEliminarse);
+
+public sealed record ProductoEditado(
+    string? Codigo,
+    string? Nombre,
+    int? CategoriaId,
+    decimal Costo,
+    decimal PrecioVenta,
+    int? StockMinimo,
+    bool Activo = true,
+    string? ImagenNueva = null,
+    bool QuitarImagen = false);
+
+public sealed record OpcionDeLista(int Id, string Nombre);
+
+public interface IProductoRepository
+{
+    Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken);
+
+    Task<ProductoDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken);
+
+    Task<Producto?> ObtenerAsync(int id, CancellationToken cancellationToken);
+
+    Task<bool> ExisteCodigoAsync(string codigo, int? exceptoId, CancellationToken cancellationToken);
+
+    // Historial = ventas, compras o ajustes de unidades. El stock inicial y los cambios de precio real no cuentan.
+    Task<bool> TieneHistorialAsync(int id, CancellationToken cancellationToken);
+
+    Task AgregarAsync(Producto producto, MovimientoInventario? stockInicial, CancellationToken cancellationToken);
+
+    Task ActualizarAsync(Producto producto, MovimientoInventario? ajusteDeCosto, CancellationToken cancellationToken);
+
+    Task EliminarAsync(Producto producto, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasActivasAsync(CancellationToken cancellationToken);
+
+    // Todas, también las desactivadas, para no crear una categoría repetida.
+    Task<IReadOnlyList<Categoria>> ListarTodasLasCategoriasAsync(CancellationToken cancellationToken);
+
+    Task GuardarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken);
+}
+
+public interface IAlmacenDeImagenes
+{
+    Task<Resultado<string>> GuardarAsync(string rutaOrigen, CancellationToken cancellationToken);
+
+    void Eliminar(string imagenId);
+
+    string RutaDetalle(string imagenId);
+
+    string RutaMiniatura(string imagenId);
+}

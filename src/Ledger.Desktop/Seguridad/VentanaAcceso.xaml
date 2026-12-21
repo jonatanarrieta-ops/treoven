@@ -1,0 +1,187 @@
+<ui:FluentWindow
+  x:Class="Ledger.Desktop.Seguridad.VentanaAcceso"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:seguridad="clr-namespace:Ledger.Desktop.Seguridad"
+  xmlns:dominio="clr-namespace:Ledger.Domain.Configuracion;assembly=Ledger.Domain"
+  xmlns:politica="clr-namespace:Ledger.Domain.Seguridad;assembly=Ledger.Domain"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=seguridad:VentanaAccesoViewModel}"
+  Title="Ledger"
+  Icon="pack://application:,,,/Tema/Ledger.ico"
+  Width="460"
+  SizeToContent="Height"
+  ResizeMode="NoResize"
+  WindowStartupLocation="CenterScreen"
+  ExtendsContentIntoTitleBar="True"
+  WindowBackdropType="None">
+
+  <StackPanel>
+    <ui:TitleBar Title="Ledger" ShowMaximize="False" ShowMinimize="False">
+      <ui:TitleBar.Icon>
+        <ui:ImageIcon Source="{StaticResource Isotipo}" />
+      </ui:TitleBar.Icon>
+    </ui:TitleBar>
+    <Border Height="4" Background="{StaticResource DegradadoMarca}" />
+
+    <StackPanel Margin="32,20,32,32">
+      <Image
+        Height="110"
+        HorizontalAlignment="Center"
+        RenderOptions.BitmapScalingMode="HighQuality"
+        Source="{Binding Logo, Source={StaticResource MarcaDelNegocio}}" />
+      <ui:TextBlock
+        Margin="0,16,0,20"
+        HorizontalAlignment="Center"
+        TextAlignment="Center"
+        Appearance="Secondary"
+        Text="{Binding Subtitulo}"
+        TextWrapping="Wrap" />
+
+      <ui:InfoBar
+        Margin="0,0,0,16"
+        IsClosable="True"
+        IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+        Message="{Binding Aviso.Mensaje}"
+        Severity="{Binding Aviso.Severidad}" />
+
+      <!-- Primer uso, paso 1: nombre del negocio -->
+      <StackPanel Visibility="{Binding EsNombreNegocio, Converter={StaticResource BoolAVisibilidad}}">
+        <Label Content="Nombre del negocio" Target="{Binding ElementName=CampoNombreNegocio}" />
+        <ui:TextBox
+          x:Name="CampoNombreNegocio"
+          MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaNombre}"
+          PlaceholderText="Por ejemplo: Miscelánea La Esquina"
+          Text="{Binding NombreNegocio, UpdateSourceTrigger=PropertyChanged}" />
+        <ui:TextBlock
+          Margin="0,6,0,0"
+          Appearance="Secondary"
+          FontTypography="Caption"
+          Text="Podrá cambiarlo y completar los demás datos después, en Configuración."
+          TextWrapping="Wrap" />
+        <ui:Button
+          Margin="0,24,0,0"
+          HorizontalAlignment="Stretch"
+          Appearance="Primary"
+          Command="{Binding ContinuarCommand}"
+          Content="Continuar"
+          IsDefault="{Binding EsNombreNegocio}" />
+      </StackPanel>
+
+      <!-- Primer uso, paso 2: crear contraseña -->
+      <StackPanel Visibility="{Binding EsCrearContrasena, Converter={StaticResource BoolAVisibilidad}}">
+        <Label Content="Contraseña" />
+        <ui:PasswordBox
+          MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
+          Password="{Binding Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <Label Margin="0,12,0,0" Content="Repita la contraseña" />
+        <ui:PasswordBox
+          MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
+          Password="{Binding Confirmacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <ui:TextBlock
+          Margin="0,6,0,0"
+          Appearance="Secondary"
+          FontTypography="Caption"
+          Text="Mínimo 8 caracteres. Una frase fácil de recordar es más segura que una palabra corta con símbolos."
+          TextWrapping="Wrap" />
+        <Grid Margin="0,24,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="2*" />
+          </Grid.ColumnDefinitions>
+          <ui:Button HorizontalAlignment="Stretch" Command="{Binding VolverCommand}" Content="Atrás" />
+          <ui:Button
+            Grid.Column="2"
+            HorizontalAlignment="Stretch"
+            Appearance="Primary"
+            Command="{Binding CrearAccesoCommand}"
+            Content="Crear contraseña"
+            IsDefault="{Binding EsCrearContrasena}" />
+        </Grid>
+      </StackPanel>
+
+      <!-- Código de recuperación -->
+      <StackPanel Visibility="{Binding EsMostrarCodigo, Converter={StaticResource BoolAVisibilidad}}">
+        <ui:TextBlock
+          Text="Si algún día olvida la contraseña, con este código podrá crear una nueva sin perder sus datos. Anótelo en papel y guárdelo en un lugar seguro: no se volverá a mostrar."
+          TextWrapping="Wrap" />
+        <ui:TextBox
+          Margin="0,16,0,0"
+          HorizontalContentAlignment="Center"
+          FontFamily="Consolas"
+          FontSize="22"
+          IsReadOnly="True"
+          Text="{Binding CodigoMostrado, Mode=OneWay}" />
+        <CheckBox
+          Margin="0,16,0,0"
+          Content="Ya anoté el código en un lugar seguro"
+          IsChecked="{Binding CodigoAnotado}" />
+        <ui:Button
+          Margin="0,24,0,0"
+          HorizontalAlignment="Stretch"
+          Appearance="Primary"
+          Command="{Binding EntrarCommand}"
+          Content="Entrar"
+          IsDefault="{Binding EsMostrarCodigo}" />
+      </StackPanel>
+
+      <!-- Inicio de sesión -->
+      <StackPanel Visibility="{Binding EsIniciarSesion, Converter={StaticResource BoolAVisibilidad}}">
+        <Label Content="Contraseña" />
+        <ui:PasswordBox
+          x:Name="CampoContrasena"
+          MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
+          Password="{Binding Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <ui:Button
+          Margin="0,24,0,0"
+          HorizontalAlignment="Stretch"
+          Appearance="Primary"
+          Command="{Binding IniciarSesionCommand}"
+          Content="Entrar"
+          IsDefault="{Binding EsIniciarSesion}" />
+        <ui:HyperlinkButton
+          Margin="0,12,0,0"
+          HorizontalAlignment="Center"
+          Command="{Binding OlvideContrasenaCommand}"
+          Content="Olvidé mi contraseña" />
+      </StackPanel>
+
+      <!-- Recuperación -->
+      <StackPanel Visibility="{Binding EsRecuperar, Converter={StaticResource BoolAVisibilidad}}">
+        <Label Content="Código de recuperación" />
+        <ui:TextBox
+          CharacterCasing="Upper"
+          FontFamily="Consolas"
+          PlaceholderText="XXXXX-XXXXX-XXXXX-XXXXX"
+          Text="{Binding CodigoEscrito, UpdateSourceTrigger=PropertyChanged}" />
+        <Label Margin="0,12,0,0" Content="Contraseña nueva" />
+        <ui:PasswordBox
+          MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
+          Password="{Binding Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <Label Margin="0,12,0,0" Content="Repita la contraseña nueva" />
+        <ui:PasswordBox
+          MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
+          Password="{Binding Confirmacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <Grid Margin="0,24,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="2*" />
+          </Grid.ColumnDefinitions>
+          <ui:Button HorizontalAlignment="Stretch" Command="{Binding VolverCommand}" Content="Volver" />
+          <ui:Button
+            Grid.Column="2"
+            HorizontalAlignment="Stretch"
+            Appearance="Primary"
+            Command="{Binding RecuperarCommand}"
+            Content="Cambiar contraseña"
+            IsDefault="{Binding EsRecuperar}" />
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </StackPanel>
+</ui:FluentWindow>

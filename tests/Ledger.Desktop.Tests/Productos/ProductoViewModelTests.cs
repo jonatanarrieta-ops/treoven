@@ -1,0 +1,320 @@
+using System.Globalization;
+using Ledger.Application.Productos;
+using Ledger.Desktop.Common;
+using Ledger.Desktop.Inventario;
+using Ledger.Desktop.Productos;
+using Ledger.Domain.Common;
+using Ledger.Desktop.Tests.Dobles;
+
+namespace Ledger.Desktop.Tests.Productos;
+
+public sealed class ProductoViewModelTests
+{
+    private readonly ServicioFalso _servicio = new();
+    private readonly DialogosFalsos _dialogos = new();
+    private readonly VisorFalso _visor = new();
+    private readonly ProductoViewModel _viewModel;
+    private bool? _cerradoConGuardado;
+
+    public ProductoViewModelTests()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
+        _viewModel = new ProductoViewModel(_servicio, new RutasFalsas(), _dialogos, _visor);
+        _viewModel.CerrarSolicitado += (_, guardado) => _cerradoConGuardado = guardado;
+    }
+
+    [Fact]
+    public async Task Cargar_ProductoQueYaNoExiste_AvisaSinFallar()
+    {
+        _servicio.Existe = false;
+
+        (await _viewModel.CargarAsync(7)).ShouldBeFalse();
+
+        _dialogos.UltimoAviso.ShouldBe("Ese producto ya no existe. La lista se va a actualizar.");
+    }
+
+    [Fact]
+    public async Task Guardar_Nuevo_EnviaLosValoresInterpretadosYCierra()
+    {
+        await _viewModel.CargarAsync(null);
+        Llenar(costo: "14.900", precio: "$ 35.000", stockInicial: "9", minimo: "2");
+        _viewModel.CategoriaSeleccionada = _viewModel.Categorias[1];
+
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+
+        var (datos, stock) = _servicio.Creado!.Value;
+        datos.Costo.ShouldBe(14_900m);
+        datos.PrecioVenta.ShouldBe(35_000m);
+        datos.StockMinimo.ShouldBe(2);
+        datos.CategoriaId.ShouldBe(1);
+        stock.ShouldBe(9);
+        _cerradoConGuardado.ShouldBe(true);
+    }
+
+    [Theory]
+    [InlineData("", "35.000", "precio real")]
+    [InlineData("14.900", "abc", "precio de venta")]
+    public async Task Guardar_PrecioInvalido_AvisaYNoGuarda(string costo, string precio, string mensaje)
+    {
+        await _viewModel.CargarAsync(null);
+        Llenar(costo: costo, precio: precio);
+
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+
+        _viewModel.Aviso.Mensaje.ShouldContain(mensaje);
+        _servicio.Creado.ShouldBeNull();
+        _cerradoConGuardado.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Guardar_ErrorDelServicio_SeMuestraYNoCierra()
+    {
+        await _viewModel.CargarAsync(null);
+        Llenar();
+        _servicio.ErrorAlGuardar = "Ya existe otro producto con el código LIB-01.";
+
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+
+        _viewModel.Aviso.Mensaje.ShouldBe("Ya existe otro producto con el código LIB-01.");
+        _cerradoConGuardado.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task NuevaCategoria_SeAgregaYQuedaElegida()
+    {
+        await _viewModel.CargarAsync(null);
+        _dialogos.TextoEscrito = "  Marcadores ";
+
+        await _viewModel.NuevaCategoriaCommand.ExecuteAsync(null);
+
+        _viewModel.Categorias.Count.ShouldBe(4);
+        _viewModel.CategoriaSeleccionada.ShouldBe(new Opcion(7, "Marcadores"));
+    }
+
+    [Fact]
+    public async Task NuevaCategoria_SiCancelaNoCambiaNada()
+    {
+        await _viewModel.CargarAsync(null);
+        _dialogos.TextoEscrito = null;
+
+        await _viewModel.NuevaCategoriaCommand.ExecuteAsync(null);
+
+        _viewModel.Categorias.Count.ShouldBe(3);
+        _viewModel.CategoriaSeleccionada!.Id.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task PrecioPorDebajoDelCosto_YMargen()
+    {
+        await _viewModel.CargarAsync(null);
+
+        Llenar(costo: "20.000", precio: "35.000");
+        _viewModel.PrecioPorDebajoDelCosto.ShouldBeFalse();
+        _viewModel.Margen.ShouldBe("Ganancia por unidad: $ 15.000 (75 %)");
+
+        _viewModel.PrecioVenta = "15.000";
+        _viewModel.PrecioPorDebajoDelCosto.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task ElegirOtraImagen_DescartaLaQueSeHabiaPreparado()
+    {
+        await _viewModel.CargarAsync(null);
+        _dialogos.Archivo = "foto1.jpg";
+        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+        _dialogos.Archivo = "foto2.jpg";
+        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+
+        _servicio.Descartadas.ShouldBe(["img1"]);
+        _viewModel.RutaVistaPrevia.ShouldBe("detalle/img2");
+    }
+
+    [Fact]
+    public async Task ElegirArchivoQueNoEsImagen_AvisaYConservaLaAnterior()
+    {
+        await _viewModel.CargarAsync(null);
+        _dialogos.Archivo = "foto1.jpg";
+        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+        _dialogos.Archivo = "notas.txt";
+        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+
+        _viewModel.Aviso.Mensaje.ShouldBe("El archivo no es una imagen válida.");
+        _viewModel.RutaVistaPrevia.ShouldBe("detalle/img1");
+        _servicio.Descartadas.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task CerrarSinGuardar_DescartaLaImagenPreparada()
+    {
+        await _viewModel.CargarAsync(null);
+        _dialogos.Archivo = "foto1.jpg";
+        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+
+        _viewModel.CancelarCommand.Execute(null);
+        _viewModel.DescartarSiNoSeGuardo();
+
+        _servicio.Descartadas.ShouldBe(["img1"]);
+        _cerradoConGuardado.ShouldBe(false);
+    }
+
+    [Fact]
+    public async Task GuardarConImagen_NoLaDescartaAlCerrar()
+    {
+        await _viewModel.CargarAsync(null);
+        Llenar();
+        _dialogos.Archivo = "foto1.jpg";
+        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+        _viewModel.DescartarSiNoSeGuardo();
+
+        _servicio.Creado!.Value.Datos.ImagenNueva.ShouldBe("img1");
+        _servicio.Descartadas.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Editar_CargaLosDatosParaEditar()
+    {
+        await _viewModel.CargarAsync(7);
+
+        _viewModel.EsNuevo.ShouldBeFalse();
+        _viewModel.Titulo.ShouldBe("Editar producto");
+        _viewModel.Costo.ShouldBe("14.900");
+        _viewModel.PrecioVenta.ShouldBe("35.000");
+        _viewModel.StockActual.ShouldBe(9);
+        _viewModel.CategoriaSeleccionada!.Nombre.ShouldBe("Libretas");
+        _viewModel.RutaVistaPrevia.ShouldBe("detalle/imgExistente");
+    }
+
+    [Fact]
+    public async Task Eliminar_SiNoConfirma_NoElimina()
+    {
+        await _viewModel.CargarAsync(7);
+        _dialogos.Confirmar = false;
+
+        await _viewModel.EliminarCommand.ExecuteAsync(null);
+
+        _servicio.Eliminado.ShouldBeNull();
+        _cerradoConGuardado.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Eliminar_Confirmado_EliminaYCierra()
+    {
+        await _viewModel.CargarAsync(7);
+
+        await _viewModel.EliminarCommand.ExecuteAsync(null);
+
+        _servicio.Eliminado.ShouldBe(7);
+        _cerradoConGuardado.ShouldBe(true);
+    }
+
+    [Fact]
+    public async Task VerInventario_ConAjustes_LoRecuerdaAunqueSeCancele()
+    {
+        await _viewModel.CargarAsync(7);
+        _visor.Ajustar = true;
+
+        await _viewModel.VerInventarioCommand.ExecuteAsync(null);
+        _viewModel.CancelarCommand.Execute(null);
+
+        _viewModel.HuboAjustesDeStock.ShouldBeTrue();
+        _cerradoConGuardado.ShouldBe(false);
+    }
+
+    [Fact]
+    public async Task VerInventario_SinAjustes_NoMarcaCambios()
+    {
+        await _viewModel.CargarAsync(7);
+
+        await _viewModel.VerInventarioCommand.ExecuteAsync(null);
+
+        _viewModel.HuboAjustesDeStock.ShouldBeFalse();
+    }
+
+    private void Llenar(
+        string costo = "14.900", string precio = "35.000", string stockInicial = "0", string minimo = "")
+    {
+        _viewModel.Nombre = "Libreta larga con pasta";
+        _viewModel.Costo = costo;
+        _viewModel.PrecioVenta = precio;
+        _viewModel.StockInicial = stockInicial;
+        _viewModel.StockMinimo = minimo;
+    }
+
+    private sealed class ServicioFalso : IServicioDeProductos
+    {
+        private int _imagenes;
+
+        public (ProductoEditado Datos, int Stock)? Creado { get; private set; }
+
+        public bool Existe { get; set; } = true;
+
+        public int? Eliminado { get; private set; }
+
+        public string? ErrorAlGuardar { get; set; }
+
+        public List<string> Descartadas { get; } = [];
+
+        public Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<ProductoDetalle?> ObtenerAsync(int id, CancellationToken cancellationToken = default) =>
+            Task.FromResult<ProductoDetalle?>(!Existe ? null : new ProductoDetalle(
+                id, "LIB-01", "Libreta larga con pasta", 1, 14_900m, 35_000m, 9, 2, "imgExistente", true, true));
+
+        public Task<Resultado<int>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default)
+        {
+            if (ErrorAlGuardar is not null)
+            {
+                return Task.FromResult(Resultado.Fallo<int>(ErrorAlGuardar));
+            }
+
+            Creado = (datos, stockInicial);
+            return Task.FromResult(Resultado.Exito(1));
+        }
+
+        public Task<Resultado> EditarAsync(int id, ProductoEditado datos, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Resultado.Exito());
+
+        public Task<Resultado> EliminarAsync(int id, CancellationToken cancellationToken = default)
+        {
+            Eliminado = id;
+            return Task.FromResult(Resultado.Exito());
+        }
+
+        public Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(1, "Libretas"), new(2, "Termos")]);
+
+        public Task<Resultado<OpcionDeLista>> CrearCategoriaAsync(string? nombre, CancellationToken cancellationToken = default) =>
+            Task.FromResult(string.IsNullOrWhiteSpace(nombre)
+                ? Resultado.Fallo<OpcionDeLista>("Escriba el nombre de la categoría.")
+                : Resultado.Exito(new OpcionDeLista(7, nombre.Trim())));
+
+        public Task<Resultado<string>> PrepararImagenAsync(string rutaOrigen, CancellationToken cancellationToken = default) =>
+            Task.FromResult(rutaOrigen.EndsWith(".txt", StringComparison.Ordinal)
+                ? Resultado.Fallo<string>("El archivo no es una imagen válida.")
+                : Resultado.Exito($"img{++_imagenes}"));
+
+        public void DescartarImagen(string imagenId) => Descartadas.Add(imagenId);
+    }
+
+    private sealed class RutasFalsas : IAlmacenDeImagenes
+    {
+        public Task<Resultado<string>> GuardarAsync(string rutaOrigen, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public void Eliminar(string imagenId) => throw new NotSupportedException();
+
+        public string RutaDetalle(string imagenId) => $"detalle/{imagenId}";
+
+        public string RutaMiniatura(string imagenId) => $"miniatura/{imagenId}";
+    }
+
+    private sealed class VisorFalso : IVisorDeInventario
+    {
+        public bool Ajustar { get; set; }
+
+        public Task<bool> AbrirAsync(int productoId) => Task.FromResult(Ajustar);
+    }
+}

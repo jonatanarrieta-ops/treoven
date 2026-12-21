@@ -1,0 +1,114 @@
+using Ledger.Domain.Common;
+using Ledger.Domain.Inventario;
+using Ledger.Domain.Productos;
+using Ledger.Domain.Ventas;
+using Ledger.Infrastructure.Persistencia.Repositorios;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ledger.Infrastructure.Tests.Persistencia;
+
+public sealed class VentaRepositoryTests : IAsyncLifetime
+{
+    private const int Tienda = 1;
+    private const int Efectivo = 1;
+    private static readonly DateTime Ahora = new(2026, 12, 3, 10, 0, 0);
+
+    private BaseDeDatosEnMemoria _baseDeDatos = null!;
+    private VentaRepository _ventas = null!;
+    private ProductoRepository _productos = null!;
+    private InventarioRepository _inventario = null!;
+    private int _libreta;
+
+    private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        _baseDeDatos = await BaseDeDatosEnMemoria.CrearAsync();
+        _ventas = new VentaRepository(_baseDeDatos.ComoFabrica());
+        _productos = new ProductoRepository(_baseDeDatos.ComoFabrica());
+        _inventario = new InventarioRepository(_baseDeDatos.ComoFabrica());
+
+        var producto = Producto.Crear(
+            new DatosDeProducto("LIB-01", "Libreta larga", null, Money.De(15_000m), Money.De(48_000m), null), Ahora).Valor;
+        var stockInicial = producto.RegistrarStockInicial(5, Ahora).Valor;
+        await _productos.AgregarAsync(producto, stockInicial, Cancelacion);
+        _libreta = producto.Id;
+    }
+
+    public ValueTask DisposeAsync() => _baseDeDatos.DisposeAsync();
+
+    [Fact]
+    public async Task Registrar_GuardaVentaLineasPagoClienteStockYKardex()
+    {
+        int id = await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Credito, abono: 10_000m, cantidad: 2);
+
+        (await _productos.ObtenerAsync(_libreta, Cancelacion))!.StockActual.ShouldBe(3);
+        var kardex = await _inventario.ListarMovimientosAsync(_libreta, null, null, Cancelacion);
+        kardex[0].ShouldSatisfyAllConditions(
+            m => m.Tipo.ShouldBe(TipoMovimiento.SalidaVenta),
+            m => m.VentaId.ShouldBe(id),
+            m => m.CostoUnitario.ShouldBe(15_000m));
+
+        await using var contexto = _baseDeDatos.NuevoContexto();
+        var venta = await contexto.Ventas.AsNoTracking()
+            .Include(v => v.Lineas).Include(v => v.Pagos).Include(v => v.Cliente)
+            .SingleAsync(v => v.Id == id, Cancelacion);
+        venta.Cliente!.Nombre.ShouldBe("Laura");
+        venta.TotalBruto.ShouldBe(Money.De(96_000m));
+        venta.Saldo.ShouldBe(Money.De(86_000m));
+        venta.Lineas.Single().ShouldSatisfyAllConditions(
+            l => l.NombreProducto.ShouldBe("Libreta larga"),
+            l => l.CostoUnitario.ShouldBe(Money.De(15_000m)));
+        venta.Pagos.Single().Monto.ShouldBe(Money.De(10_000m));
+    }
+
+    [Fact]
+    public async Task Registrar_ConClienteExistente_NoLoDuplica()
+    {
+        await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Contado);
+        var existente = await _ventas.BuscarClienteAsync("laura", Cancelacion);
+
+        await RegistrarAsync(existente, CondicionDePago.Contado);
+
+        (await _ventas.ListarClientesAsync(Cancelacion)).Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task ClienteRepetido_LoRechazaLaBaseDeDatos()
+    {
+        await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Contado);
+
+        await Should.ThrowAsync<DbUpdateException>(() => RegistrarAsync(ClienteNuevo("LAURA"), CondicionDePago.Contado));
+    }
+
+    [Fact]
+    public async Task Opciones_TraeSoloCanalesYMetodosActivos()
+    {
+        await using (var contexto = _baseDeDatos.NuevoContexto())
+        {
+            (await contexto.CanalesVenta.SingleAsync(c => c.Nombre == "Redes sociales", Cancelacion)).Desactivar();
+            await contexto.SaveChangesAsync(Cancelacion);
+        }
+
+        var canales = await _ventas.ListarCanalesActivosAsync(Cancelacion);
+        var metodos = await _ventas.ListarMetodosPagoActivosAsync(Cancelacion);
+
+        canales.Select(c => c.Nombre).ShouldBe(["Tienda", "WhatsApp"]);
+        metodos.Select(m => m.Nombre).ShouldBe(["Efectivo", "Nequi", "Daviplata", "Transferencia", "Tarjeta"]);
+    }
+
+    private static Cliente ClienteNuevo(string nombre) => Cliente.Crear(nombre, null, Ahora).Valor;
+
+    private async Task<int> RegistrarAsync(
+        Cliente? cliente, CondicionDePago condicion, decimal abono = 0m, int cantidad = 1)
+    {
+        var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
+        var datos = new DatosDeVenta(
+            cliente, Tienda, condicion, null, Efectivo, Money.De(abono),
+            [new LineaDeVenta(productos[_libreta], cantidad, Money.De(48_000m))]);
+        var (venta, movimientos) = Venta.Registrar(datos, Ahora).Valor;
+
+        await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);
+        return venta.Id;
+    }
+}

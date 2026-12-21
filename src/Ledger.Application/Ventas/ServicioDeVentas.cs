@@ -1,0 +1,195 @@
+using Ledger.Domain.Common;
+using Ledger.Domain.Ventas;
+
+namespace Ledger.Application.Ventas;
+
+public interface IServicioDeVentas
+{
+    Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default);
+
+    Task<Resultado<int>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default);
+
+    Task<Resultado> AnularAsync(int id, string? motivo, CancellationToken cancellationToken = default);
+
+    Task<Resultado> CorregirComisionAsync(int id, decimal? porcentaje, CancellationToken cancellationToken = default);
+
+    Task<Resultado> EditarAsync(int id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default);
+}
+
+public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider reloj) : IServicioDeVentas
+{
+    public async Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
+        new(
+            await repositorio.ListarCanalesActivosAsync(cancellationToken),
+            await repositorio.ListarMetodosPagoActivosAsync(cancellationToken),
+            await repositorio.ListarClientesAsync(cancellationToken));
+
+    public async Task<Resultado<int>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(datos);
+        var ahora = reloj.GetLocalNow().DateTime;
+
+        if (datos.PorcentajeComision is decimal porcentaje && !Percentage.EstaEnRango(porcentaje))
+        {
+            return Resultado.Fallo<int>("La comisión debe estar entre 0 % y 100 %.");
+        }
+
+        var canales = await repositorio.ListarCanalesActivosAsync(cancellationToken);
+        if (canales.All(c => c.Id != datos.CanalVentaId))
+        {
+            return Resultado.Fallo<int>("Elija el canal de venta.");
+        }
+
+        if (datos.MetodoPagoId is int metodo
+            && (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).All(m => m.Id != metodo))
+        {
+            return Resultado.Fallo<int>("Elija el método de pago.");
+        }
+
+        Cliente? cliente = null;
+        if (!string.IsNullOrWhiteSpace(datos.Cliente))
+        {
+            var resultado = await ObtenerOCrearClienteAsync(datos.Cliente, datos.Contacto, ahora, cancellationToken);
+            if (!resultado.EsExitoso)
+            {
+                return Resultado.Fallo<int>(resultado.Error!);
+            }
+
+            cliente = resultado.Valor;
+        }
+
+        var productos = await repositorio.ObtenerProductosAsync(
+            datos.Lineas.Select(l => l.ProductoId).Distinct(), cancellationToken);
+        if (datos.Lineas.Any(l => !productos.ContainsKey(l.ProductoId)))
+        {
+            return Resultado.Fallo<int>("Uno de los productos de la venta ya no existe.");
+        }
+
+        var registro = Venta.Registrar(
+            new DatosDeVenta(
+                cliente,
+                datos.CanalVentaId,
+                datos.EsCredito ? CondicionDePago.Credito : CondicionDePago.Contado,
+                datos.PorcentajeComision is decimal p ? Percentage.De(p) : null,
+                datos.MetodoPagoId,
+                Money.De(datos.AbonoInicial),
+                [.. datos.Lineas.Select(l => new LineaDeVenta(productos[l.ProductoId], l.Cantidad, Money.De(l.PrecioUnitario)))]),
+            ahora);
+        if (!registro.EsExitoso)
+        {
+            return Resultado.Fallo<int>(registro.Error!);
+        }
+
+        var (venta, movimientos) = registro.Valor;
+        await repositorio.RegistrarAsync(venta, [.. productos.Values], movimientos, cancellationToken);
+        return Resultado.Exito(venta.Id);
+    }
+
+    public async Task<Resultado> AnularAsync(int id, string? motivo, CancellationToken cancellationToken = default)
+    {
+        var venta = await repositorio.ObtenerAsync(id, cancellationToken);
+        if (venta is null)
+        {
+            return Resultado.Fallo("La venta no existe.");
+        }
+
+        var productos = await repositorio.ObtenerProductosAsync(venta.Lineas.Select(l => l.ProductoId), cancellationToken);
+        var anulacion = venta.Anular(motivo, productos, reloj.GetLocalNow().DateTime);
+        if (!anulacion.EsExitoso)
+        {
+            return Resultado.Fallo(anulacion.Error!);
+        }
+
+        await repositorio.GuardarCambiosAsync(venta, [.. productos.Values], anulacion.Valor, cancellationToken);
+        return Resultado.Exito();
+    }
+
+    public async Task<Resultado> CorregirComisionAsync(
+        int id, decimal? porcentaje, CancellationToken cancellationToken = default)
+    {
+        if (porcentaje is decimal valor && !Percentage.EstaEnRango(valor))
+        {
+            return Resultado.Fallo("La comisión debe estar entre 0 % y 100 %.");
+        }
+
+        var venta = await repositorio.ObtenerAsync(id, cancellationToken);
+        if (venta is null)
+        {
+            return Resultado.Fallo("La venta no existe.");
+        }
+
+        var resultado = venta.CorregirComision(porcentaje is decimal p ? Percentage.De(p) : null);
+        if (resultado.EsExitoso)
+        {
+            await repositorio.GuardarCambiosAsync(venta, [], [], cancellationToken);
+        }
+
+        return resultado;
+    }
+
+    public async Task<Resultado> EditarAsync(
+        int id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(datos);
+
+        if ((await repositorio.ListarCanalesActivosAsync(cancellationToken)).All(c => c.Id != datos.CanalVentaId))
+        {
+            return Resultado.Fallo("Elija el canal de venta.");
+        }
+
+        if (datos.MetodoPagoDeContado is int metodo
+            && (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).All(m => m.Id != metodo))
+        {
+            return Resultado.Fallo("Elija el método de pago.");
+        }
+
+        var venta = await repositorio.ObtenerAsync(id, cancellationToken);
+        if (venta is null)
+        {
+            return Resultado.Fallo("La venta no existe.");
+        }
+
+        Cliente? cliente = null;
+        if (!string.IsNullOrWhiteSpace(datos.Cliente))
+        {
+            var buscado = await ObtenerOCrearClienteAsync(
+                datos.Cliente, datos.Contacto, reloj.GetLocalNow().DateTime, cancellationToken);
+            if (!buscado.EsExitoso)
+            {
+                return Resultado.Fallo(buscado.Error!);
+            }
+
+            cliente = buscado.Valor;
+        }
+
+        var resultado = venta.CambiarDatos(cliente, datos.CanalVentaId, datos.MetodoPagoDeContado);
+        if (resultado.EsExitoso)
+        {
+            await repositorio.GuardarCambiosAsync(venta, [], [], cancellationToken);
+        }
+
+        return resultado;
+    }
+
+    // "laura", "Laura" y "LAURA " son la misma clienta. Si ya existe y se escribe un contacto, se actualiza.
+    private async Task<Resultado<Cliente>> ObtenerOCrearClienteAsync(
+        string nombre, string? contacto, DateTime ahora, CancellationToken cancellationToken)
+    {
+        var existente = await repositorio.BuscarClienteAsync(TextoDeBusqueda.Normalizar(nombre), cancellationToken);
+        if (existente is null)
+        {
+            return Cliente.Crear(nombre, contacto, ahora);
+        }
+
+        if (!string.IsNullOrWhiteSpace(contacto))
+        {
+            var actualizacion = existente.Actualizar(existente.Nombre, contacto);
+            if (!actualizacion.EsExitoso)
+            {
+                return Resultado.Fallo<Cliente>(actualizacion.Error!);
+            }
+        }
+
+        return Resultado.Exito(existente);
+    }
+}

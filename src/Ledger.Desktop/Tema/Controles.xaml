@@ -1,0 +1,95 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Marca.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <DropShadowEffect
+    x:Key="SombraSuave"
+    BlurRadius="18"
+    Direction="270"
+    Opacity="0.07"
+    ShadowDepth="3"
+    Color="{StaticResource ColorSombra}" />
+
+  <!--
+    Tarjeta: blanca, esquinas de 12 y sombra suave. La sombra va en un borde de fondo aparte para que el texto no se
+    rasterice borroso.
+  -->
+  <Style TargetType="ui:Card">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+    <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="20" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ui:Card">
+          <Grid>
+            <Border Background="{TemplateBinding Background}" CornerRadius="12" Effect="{StaticResource SombraSuave}" />
+            <Border
+              Padding="{TemplateBinding Padding}"
+              Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}"
+              BorderThickness="{TemplateBinding BorderThickness}"
+              CornerRadius="12">
+              <ContentPresenter
+                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </Border>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Marco de las tablas: la tabla va dentro, sin borde propio. -->
+  <Style x:Key="MarcoDeTabla" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type DataGrid}}" TargetType="DataGrid">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="RowBackground" Value="Transparent" />
+    <Setter Property="AlternatingRowBackground" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="GridLinesVisibility" Value="Horizontal" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BrochaBordeSuave}" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="DataGridColumnHeader">
+    <Setter Property="Foreground" Value="{StaticResource BrochaTextoEncabezadoTabla}" />
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Padding" Value="10,11,10,11" />
+    <Setter Property="Background" Value="{StaticResource BrochaEncabezadoTabla}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrochaEncabezadoTabla}" />
+    <Setter Property="BorderThickness" Value="0" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{StaticResource BrochaFilaResaltada}" />
+      </Trigger>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="{StaticResource BrochaFilaElegida}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="TituloDeTarjeta" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+  </Style>
+</ResourceDictionary>

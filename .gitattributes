@@ -1,0 +1,18 @@
+# Normalización de finales de línea: LF dentro del repositorio, CRLF al trabajar en Windows
+* text=auto eol=crlf
+
+# Scripts que deben conservar LF
+*.sh text eol=lf
+
+# Archivos binarios: nunca se convierten
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.db binary
+*.sqlite binary
+*.dll binary
+*.exe binary

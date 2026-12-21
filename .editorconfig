@@ -1,0 +1,124 @@
+# =========================================================
+# Ledger - Reglas de estilo de código
+# https://learn.microsoft.com/dotnet/fundamentals/code-analysis/code-style-rule-options
+# =========================================================
+
+root = true
+
+# ---------- Todos los archivos ----------
+[*]
+charset = utf-8
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+# ---------- XML / XAML / proyectos ----------
+[*.{xml,xaml,csproj,props,targets,config,nuspec,resx}]
+indent_size = 2
+
+# ---------- JSON / YAML ----------
+[*.{json,yml,yaml}]
+indent_size = 2
+
+# ---------- Markdown ----------
+[*.md]
+trim_trailing_whitespace = false
+
+# ---------- C# ----------
+[*.cs]
+
+# Namespaces con alcance de archivo (namespace X;)
+csharp_style_namespace_declarations = file_scoped:warning
+
+# usings fuera del namespace, System primero
+csharp_using_directive_placement = outside_namespace:warning
+dotnet_sort_system_directives_first = true
+dotnet_separate_import_directive_groups = false
+
+# var solo cuando el tipo es evidente
+csharp_style_var_for_built_in_types = false:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = false:suggestion
+
+# Llaves siempre, en línea nueva (estilo Allman)
+csharp_prefer_braces = true:warning
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+# Expresiones y patrones modernos
+csharp_style_expression_bodied_methods = when_on_single_line:suggestion
+csharp_style_expression_bodied_properties = true:suggestion
+csharp_style_pattern_matching_over_is_with_cast_check = true:suggestion
+csharp_style_prefer_switch_expression = true:suggestion
+csharp_prefer_simple_using_statement = true:suggestion
+csharp_style_prefer_primary_constructors = true:suggestion
+dotnet_style_prefer_collection_expression = when_types_loosely_match:suggestion
+
+# Null checks
+dotnet_style_coalesce_expression = true:suggestion
+dotnet_style_null_propagation = true:suggestion
+csharp_style_throw_expression = true:suggestion
+
+# Calificadores this. innecesarios
+dotnet_style_qualification_for_field = false:suggestion
+dotnet_style_qualification_for_property = false:suggestion
+dotnet_style_qualification_for_method = false:suggestion
+dotnet_style_qualification_for_event = false:suggestion
+
+# Modificadores de acceso siempre explícitos
+dotnet_style_require_accessibility_modifiers = for_non_interface_members:warning
+dotnet_style_readonly_field = true:warning
+
+# ---------- Convenciones de nombres ----------
+# Interfaces: IAlgo
+dotnet_naming_rule.interfaces_should_start_with_i.severity = warning
+dotnet_naming_rule.interfaces_should_start_with_i.symbols = interface_symbols
+dotnet_naming_rule.interfaces_should_start_with_i.style = prefix_i_style
+dotnet_naming_symbols.interface_symbols.applicable_kinds = interface
+dotnet_naming_style.prefix_i_style.required_prefix = I
+dotnet_naming_style.prefix_i_style.capitalization = pascal_case
+
+# Tipos y miembros públicos: PascalCase
+dotnet_naming_rule.types_and_members_pascal.severity = warning
+dotnet_naming_rule.types_and_members_pascal.symbols = types_and_members
+dotnet_naming_rule.types_and_members_pascal.style = pascal_style
+dotnet_naming_symbols.types_and_members.applicable_kinds = class, struct, enum, delegate, method, property, event
+dotnet_naming_style.pascal_style.capitalization = pascal_case
+
+# Campos privados: _camelCase
+dotnet_naming_rule.private_fields_underscore.severity = warning
+dotnet_naming_rule.private_fields_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_underscore.style = underscore_camel_style
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private, private_protected
+dotnet_naming_style.underscore_camel_style.required_prefix = _
+dotnet_naming_style.underscore_camel_style.capitalization = camel_case
+
+# Constantes: PascalCase
+dotnet_naming_rule.constants_pascal.severity = warning
+dotnet_naming_rule.constants_pascal.symbols = constant_fields
+dotnet_naming_rule.constants_pascal.style = pascal_style
+dotnet_naming_symbols.constant_fields.applicable_kinds = field
+dotnet_naming_symbols.constant_fields.required_modifiers = const
+
+# Parámetros y variables locales: camelCase
+dotnet_naming_rule.locals_camel.severity = warning
+dotnet_naming_rule.locals_camel.symbols = locals_and_parameters
+dotnet_naming_rule.locals_camel.style = camel_style
+dotnet_naming_symbols.locals_and_parameters.applicable_kinds = parameter, local
+dotnet_naming_style.camel_style.capitalization = camel_case
+
+# ---------- Pruebas ----------
+# Los nombres de prueba usan guiones bajos: Metodo_Escenario_Resultado.
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none
+dotnet_naming_rule.types_and_members_pascal.severity = none
+
+# ---------- Migraciones de EF Core ----------
+# Código generado por la herramienta: no se edita a mano, así que no se le aplican las reglas de estilo.
+[src/Ledger.Infrastructure/Persistencia/Migraciones/**.cs]
+generated_code = true

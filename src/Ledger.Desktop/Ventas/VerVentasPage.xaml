@@ -1,0 +1,484 @@
+<Page
+  x:Class="Ledger.Desktop.Ventas.VerVentasPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:ventas="clr-namespace:Ledger.Desktop.Ventas"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  xmlns:aplicacion="clr-namespace:Ledger.Application.Ventas;assembly=Ledger.Application"
+  mc:Ignorable="d"
+  ScrollViewer.CanContentScroll="False"
+  d:DataContext="{d:DesignInstance Type=ventas:VerVentasViewModel}"
+  Title="Ver ventas">
+
+  <Grid Margin="32,24,32,16">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="20" />
+      <ColumnDefinition Width="400" />
+    </Grid.ColumnDefinitions>
+
+    <!-- Resumen, filtros y lista -->
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <comun:EncabezadoDePagina Icono="ReceiptMoney24" Titulo="Ver ventas" Subtitulo="Historial, abonos y anulaciones" />
+
+      <UniformGrid Grid.Row="1" Margin="-6,10,-6,0" Columns="2">
+        <comun:TarjetaIndicador
+          Margin="6"
+          Detalle="{Binding CantidadDeVentas}"
+          Etiqueta="Vendido en el periodo"
+          Icono="ShoppingBag24"
+          Tono="Marca"
+          Valor="{Binding TotalVendido}" />
+        <comun:TarjetaIndicador
+          Margin="6"
+          ColorValor="{DynamicResource SystemFillColorCautionBrush}"
+          Detalle="{Binding ClientesQueDeben}"
+          Etiqueta="Por cobrar (todas las fechas)"
+          Icono="PeopleMoney24"
+          Tono="Advertencia"
+          Valor="{Binding PorCobrar}" />
+      </UniformGrid>
+
+      <StackPanel Grid.Row="2" Margin="0,16,0,10">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="140" />
+            <ColumnDefinition Width="10" />
+            <ColumnDefinition Width="170" />
+          </Grid.ColumnDefinitions>
+          <ui:TextBox
+            Icon="{ui:SymbolIcon Search24}"
+            PlaceholderText="N° de venta o cliente"
+            Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" />
+          <ComboBox
+            Grid.Column="2"
+            HorizontalAlignment="Stretch"
+            DisplayMemberPath="Nombre"
+            ItemsSource="{Binding Estados}"
+            SelectedItem="{Binding EstadoSeleccionado}" />
+          <ComboBox
+            Grid.Column="4"
+            HorizontalAlignment="Stretch"
+            DisplayMemberPath="Nombre"
+            ItemsSource="{Binding OpcionesDePeriodo}"
+            SelectedItem="{Binding PeriodoSeleccionado}" />
+        </Grid>
+        <StackPanel
+          Margin="0,10,0,0"
+          HorizontalAlignment="Right"
+          Orientation="Horizontal"
+          Visibility="{Binding EligeFechas, Converter={StaticResource BoolAVisibilidad}}">
+          <Label VerticalAlignment="Center" Content="Desde" />
+          <DatePicker Width="150" Margin="8,0,16,0" SelectedDate="{Binding Desde}" SelectedDateFormat="Short" />
+          <Label VerticalAlignment="Center" Content="Hasta" />
+          <DatePicker Width="150" Margin="8,0,0,0" SelectedDate="{Binding Hasta}" SelectedDateFormat="Short" />
+        </StackPanel>
+      </StackPanel>
+
+      <Grid Grid.Row="3">
+        <Border Style="{StaticResource MarcoDeTabla}">
+          <DataGrid
+            AutoGenerateColumns="False"
+            CanUserAddRows="False"
+            CanUserDeleteRows="False"
+            CanUserReorderColumns="False"
+            CanUserResizeRows="False"
+            EnableRowVirtualization="True"
+            HeadersVisibility="Column"
+            IsReadOnly="True"
+            ItemsSource="{Binding Ventas}"
+            RowHeight="44"
+            SelectedItem="{Binding VentaSeleccionada}"
+            SelectionMode="Single"
+            VirtualizingPanel.IsVirtualizing="True"
+            VirtualizingPanel.VirtualizationMode="Recycling">
+            <DataGrid.RowStyle>
+              <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Anulada}" Value="True">
+                    <Setter Property="Opacity" Value="0.55" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </DataGrid.RowStyle>
+            <DataGrid.Columns>
+              <DataGridTextColumn Width="60" Binding="{Binding Id}" Header="N°" />
+              <DataGridTextColumn Width="150" Binding="{Binding Fecha, StringFormat={}{0:dd/MM/yy h:mm tt}}" Header="Fecha" />
+              <DataGridTextColumn
+                Width="130"
+                Binding="{Binding Cliente, TargetNullValue=—}"
+                Header="Cliente" />
+              <DataGridTextColumn Width="*" MinWidth="160" Binding="{Binding Productos}" Header="Productos" />
+              <DataGridTextColumn
+                Width="105"
+                Binding="{Binding Bruto, Converter={StaticResource Moneda}}"
+                Header="Total"
+                SortMemberPath="Bruto" />
+              <DataGridTemplateColumn Width="105" Header="Estado" SortMemberPath="Estado">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate>
+                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InsigniaEstado}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+        </Border>
+        <ui:TextBlock
+          HorizontalAlignment="Center"
+          VerticalAlignment="Center"
+          Appearance="Tertiary"
+          Text="No hay ventas con estos filtros."
+          Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
+      </Grid>
+    </Grid>
+
+    <!-- Detalle de la venta elegida -->
+    <Grid Grid.Column="2" DataContext="{Binding Detalle}">
+      <comun:EstadoVacio
+        Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidadInverso}}"
+        Mensaje="Elija una venta para ver su detalle." />
+
+      <ScrollViewer
+        x:Name="PanelDetalle"
+        VerticalScrollBarVisibility="Auto"
+        Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidad}}">
+        <StackPanel Margin="0,0,8,0">
+          <Grid>
+            <ui:TextBlock FontTypography="Subtitle" Text="{Binding Titulo}" />
+            <ContentControl
+              HorizontalAlignment="Right"
+              Content="{Binding Venta}"
+              ContentTemplate="{StaticResource InsigniaEstado}" />
+          </Grid>
+          <ui:TextBlock Margin="0,4,0,0" Appearance="Secondary">
+            <Run Text="{Binding Venta.Fecha, StringFormat={}{0:dddd d \'de\' MMMM, h:mm tt}, Mode=OneWay}" />
+            <Run Text="·" />
+            <Run Text="{Binding Venta.Canal, Mode=OneWay}" />
+          </ui:TextBlock>
+          <ui:TextBlock Margin="0,2,0,0" Appearance="Secondary">
+            <Run Text="{Binding Venta.Cliente, TargetNullValue=Sin cliente, Mode=OneWay}" />
+            <Run Text="{Binding Venta.Contacto, Mode=OneWay}" />
+          </ui:TextBlock>
+
+          <ui:InfoBar
+            Margin="0,12,0,0"
+            IsClosable="True"
+            IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+            Message="{Binding Aviso.Mensaje}"
+            Severity="{Binding Aviso.Severidad}" />
+
+          <Border
+            Margin="0,12,0,0"
+            Padding="12"
+            Background="{DynamicResource ControlFillColorSecondaryBrush}"
+            CornerRadius="6"
+            Visibility="{Binding Venta.Anulada, Converter={StaticResource BoolAVisibilidad}, FallbackValue=Collapsed}">
+            <ui:TextBlock TextWrapping="Wrap">
+              <Run FontWeight="SemiBold" Text="Anulada" />
+              <Run Text="{Binding Venta.FechaAnulacion, StringFormat={}el {0:d}, Mode=OneWay}" />
+              <Run Text="{Binding Venta.MotivoAnulacion, StringFormat={}· {0}, Mode=OneWay}" />
+            </ui:TextBlock>
+          </Border>
+
+          <!-- Productos -->
+          <ui:Card Margin="0,12,0,0" Padding="14">
+            <ItemsControl ItemsSource="{Binding Lineas}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type ventas:LineaConImagen}">
+                  <Grid Margin="0,4">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border
+                      Width="44"
+                      Height="44"
+                      comun:AmpliarImagen.Ruta="{Binding RutaImagen}"
+                      comun:AmpliarImagen.Titulo="{Binding Linea.Producto}"
+                      Background="{DynamicResource ControlFillColorSecondaryBrush}"
+                      CornerRadius="4">
+                      <Grid>
+                        <Image
+                          RenderOptions.BitmapScalingMode="HighQuality"
+                          Source="{Binding RutaMiniatura, Converter={StaticResource ImagenDesdeArchivo}}"
+                          Stretch="Uniform" />
+                        <ui:SymbolIcon
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center"
+                          Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+                          Symbol="Image24"
+                          Visibility="{Binding RutaMiniatura, Converter={StaticResource NuloAVisible}}" />
+                      </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Linea.Producto}" TextTrimming="CharacterEllipsis" />
+                      <ui:TextBlock Appearance="Secondary" FontTypography="Caption">
+                        <Run Text="{Binding Linea.Cantidad, Mode=OneWay}" />
+                        <Run Text="×" />
+                        <Run Text="{Binding Linea.PrecioUnitario, Converter={StaticResource Moneda}, Mode=OneWay}" />
+                      </ui:TextBlock>
+                    </StackPanel>
+                    <TextBlock
+                      Grid.Column="2"
+                      VerticalAlignment="Center"
+                      Text="{Binding Linea.Subtotal, Converter={StaticResource Moneda}}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ui:Card>
+
+          <!-- Totales -->
+          <ui:Card Margin="0,8,0,0" Padding="14">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <ui:TextBlock FontTypography="BodyStrong" Text="Total" />
+              <ui:TextBlock Grid.Column="1" FontTypography="BodyStrong" Text="{Binding Bruto}" />
+              <ui:TextBlock Grid.Row="1" Margin="0,4,0,0" Appearance="Secondary" Text="{Binding TextoComision}" />
+              <ui:TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Appearance="Secondary" Text="{Binding ComisionValor}" />
+              <ui:TextBlock Grid.Row="2" Margin="0,2,0,0" Appearance="Secondary" Text="Neto" />
+              <ui:TextBlock Grid.Row="2" Grid.Column="1" Margin="0,2,0,0" Appearance="Secondary" Text="{Binding Neto}" />
+              <ui:TextBlock Grid.Row="3" Margin="0,8,0,0" Text="Pagado" />
+              <ui:TextBlock Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" Text="{Binding Abonado}" />
+              <TextBlock
+                Grid.Row="4"
+                Margin="0,2,0,0"
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                Text="Debe"
+                Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}" />
+              <TextBlock
+                Grid.Row="4"
+                Grid.Column="1"
+                Margin="0,2,0,0"
+                FontWeight="SemiBold"
+                Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                Text="{Binding Saldo}"
+                Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}" />
+            </Grid>
+          </ui:Card>
+
+          <!-- Pagos -->
+          <ui:Card Margin="0,8,0,0" Padding="14">
+            <StackPanel>
+              <ui:TextBlock FontTypography="BodyStrong" Text="Pagos" />
+              <ui:TextBlock
+                Margin="0,6,0,0"
+                Appearance="Tertiary"
+                Text="Todavía no ha pagado nada."
+                Visibility="{Binding Pagos.Count, Converter={StaticResource CeroAVisible}}" />
+              <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Pagos}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type aplicacion:PagoRegistrado}">
+                    <Grid x:Name="Fila" Margin="0,4">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock>
+                          <Run Text="{Binding Fecha, StringFormat={}{0:d}, Mode=OneWay}" />
+                          <Run Text="·" />
+                          <Run Text="{Binding Metodo, Mode=OneWay}" />
+                        </TextBlock>
+                        <ui:TextBlock
+                          x:Name="Motivo"
+                          Appearance="Tertiary"
+                          FontTypography="Caption"
+                          Text="{Binding MotivoAnulacion, StringFormat={}Anulado: {0}}"
+                          TextWrapping="Wrap"
+                          Visibility="Collapsed" />
+                      </StackPanel>
+                      <TextBlock
+                        x:Name="Monto"
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Text="{Binding Monto, Converter={StaticResource Moneda}}" />
+                      <ui:Button
+                        x:Name="BotonAnular"
+                        Grid.Column="2"
+                        Margin="6,0,0,0"
+                        Padding="4"
+                        Appearance="Transparent"
+                        Command="{Binding DataContext.AnularAbonoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                        CommandParameter="{Binding}"
+                        Icon="{ui:SymbolIcon Dismiss16}"
+                        ToolTip="Anular este abono"
+                        Visibility="{Binding DataContext.EsCreditoModificable, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolAVisibilidad}}" />
+                    </Grid>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding Anulado}" Value="True">
+                        <Setter TargetName="Fila" Property="Opacity" Value="0.6" />
+                        <Setter TargetName="Monto" Property="TextDecorations" Value="Strikethrough" />
+                        <Setter TargetName="Motivo" Property="Visibility" Value="Visible" />
+                        <Setter TargetName="BotonAnular" Property="Visibility" Value="Collapsed" />
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ui:Card>
+
+          <!-- Acciones -->
+          <ui:CardExpander
+            Margin="0,8,0,0"
+            Header="Registrar abono"
+            Icon="{ui:SymbolIcon Money24}"
+            IsExpanded="True"
+            Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}">
+            <StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="10" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                  <Label Content="Cuánto abona" />
+                  <ui:TextBox Text="{Binding MontoAbono, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                  <Label Content="Fecha" />
+                  <DatePicker SelectedDate="{Binding FechaAbono}" SelectedDateFormat="Short" />
+                </StackPanel>
+              </Grid>
+              <Label Margin="0,8,0,0" Content="Método de pago" />
+              <ComboBox
+                HorizontalAlignment="Stretch"
+                DisplayMemberPath="Nombre"
+                ItemsSource="{Binding MetodosPago}"
+                SelectedItem="{Binding MetodoAbono}" />
+              <UniformGrid Margin="0,12,0,0" Columns="2">
+                <ui:Button
+                  Margin="0,0,5,0"
+                  HorizontalAlignment="Stretch"
+                  Appearance="Primary"
+                  Command="{Binding RegistrarAbonoCommand}"
+                  Content="Registrar abono" />
+                <ui:Button
+                  Margin="5,0,0,0"
+                  HorizontalAlignment="Stretch"
+                  Command="{Binding SaldarCommand}"
+                  Content="{Binding TextoSaldar}" />
+              </UniformGrid>
+            </StackPanel>
+          </ui:CardExpander>
+
+          <ui:CardExpander
+            Margin="0,8,0,0"
+            Header="Corregir comisión"
+            Icon="{ui:SymbolIcon Calculator24}"
+            Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
+            <StackPanel>
+              <StackPanel Orientation="Horizontal">
+                <CheckBox
+                  VerticalAlignment="Center"
+                  Content="Aplicar comisión (%)"
+                  IsChecked="{Binding AplicarComision}" />
+                <ui:TextBox
+                  Width="80"
+                  Margin="12,0,0,0"
+                  IsEnabled="{Binding AplicarComision}"
+                  Text="{Binding Comision, UpdateSourceTrigger=PropertyChanged}" />
+              </StackPanel>
+              <ui:TextBlock
+                Margin="0,6,0,0"
+                Appearance="Tertiary"
+                FontTypography="Caption"
+                Text="Cambia el neto de la venta; lo que debe el cliente no cambia."
+                TextWrapping="Wrap" />
+              <ui:Button
+                Margin="0,10,0,0"
+                Command="{Binding GuardarComisionCommand}"
+                Content="Guardar comisión" />
+            </StackPanel>
+          </ui:CardExpander>
+
+          <ui:CardExpander
+            Margin="0,8,0,0"
+            Header="Cliente, canal y método"
+            Icon="{ui:SymbolIcon Person24}"
+            Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
+            <StackPanel>
+              <Label Content="Cliente" />
+              <ComboBox
+                DisplayMemberPath="Nombre"
+                IsEditable="True"
+                IsTextSearchEnabled="True"
+                ItemsSource="{Binding Clientes}"
+                Text="{Binding Cliente, UpdateSourceTrigger=PropertyChanged}" />
+              <Label Margin="0,8,0,0" Content="Contacto (opcional)" />
+              <ui:TextBox Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" />
+              <Label Margin="0,8,0,0" Content="Canal de venta" />
+              <ComboBox
+                HorizontalAlignment="Stretch"
+                DisplayMemberPath="Nombre"
+                ItemsSource="{Binding Canales}"
+                SelectedItem="{Binding Canal}" />
+              <StackPanel Visibility="{Binding EsContadoModificable, Converter={StaticResource BoolAVisibilidad}}">
+                <Label Margin="0,8,0,0" Content="Método de pago" />
+                <ComboBox
+                  HorizontalAlignment="Stretch"
+                  DisplayMemberPath="Nombre"
+                  ItemsSource="{Binding MetodosPago}"
+                  SelectedItem="{Binding MetodoContado}" />
+              </StackPanel>
+              <ui:Button
+                Margin="0,10,0,0"
+                Command="{Binding GuardarDatosCommand}"
+                Content="Guardar cambios" />
+            </StackPanel>
+          </ui:CardExpander>
+
+          <ui:CardExpander
+            Margin="0,8,0,12"
+            Header="Anular venta"
+            Icon="{ui:SymbolIcon DeleteDismiss24}"
+            Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
+            <StackPanel>
+              <ui:TextBlock
+                Appearance="Secondary"
+                Text="Los productos vuelven al inventario y la venta deja de contar. Queda en el historial como anulada."
+                TextWrapping="Wrap" />
+              <Label Margin="0,8,0,0" Content="Motivo" />
+              <ui:TextBox
+                PlaceholderText="Por ejemplo: el cliente devolvió el producto"
+                Text="{Binding MotivoAnulacion, UpdateSourceTrigger=PropertyChanged}" />
+              <ui:Button
+                Margin="0,10,0,0"
+                Appearance="Danger"
+                Command="{Binding AnularCommand}"
+                Content="Anular venta" />
+            </StackPanel>
+          </ui:CardExpander>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</Page>

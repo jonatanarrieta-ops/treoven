@@ -1,0 +1,108 @@
+using Ledger.Application.Inventario;
+using Ledger.Application.Productos;
+using Ledger.Application.Tests.Dobles;
+using Ledger.Domain.Inventario;
+using Ledger.Domain.Productos;
+
+namespace Ledger.Application.Tests.Inventario;
+
+public sealed class ServicioDeInventarioTests
+{
+    private readonly ProductosEnMemoria _productos = new();
+    private readonly InventarioEnMemoria _inventario = new();
+    private readonly ServicioDeInventario _servicio;
+
+    public ServicioDeInventarioTests() =>
+        _servicio = new ServicioDeInventario(_productos, _inventario, TimeProvider.System);
+
+    private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task Ajustar_GuardaElProductoYElMovimiento()
+    {
+        int id = await CrearProductoAsync(stock: 5);
+
+        var resultado = await _servicio.AjustarAsync(id, -2, "Daño", Cancelacion);
+
+        resultado.EsExitoso.ShouldBeTrue();
+        _productos.Unico.StockActual.ShouldBe(3);
+        var movimiento = _inventario.Registrados.Single();
+        movimiento.Tipo.ShouldBe(TipoMovimiento.AjusteNegativo);
+        movimiento.Motivo.ShouldBe("Daño");
+    }
+
+    [Fact]
+    public async Task Ajustar_Invalido_NoGuardaNada()
+    {
+        int id = await CrearProductoAsync(stock: 1);
+
+        var resultado = await _servicio.AjustarAsync(id, -5, "Pérdida", Cancelacion);
+
+        resultado.Error.ShouldBe("No se pueden sacar 5 unidades: solo hay 1.");
+        _inventario.Registrados.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Ajustar_ProductoInexistente_Falla()
+    {
+        (await _servicio.AjustarAsync(99, 1, "Conteo", Cancelacion)).Error.ShouldBe("El producto no existe.");
+    }
+
+    [Fact]
+    public async Task ConsultarKardex_TraeElProductoYSusMovimientos()
+    {
+        int id = await CrearProductoAsync(stock: 5);
+
+        var kardex = (await _servicio.ConsultarKardexAsync(id, cancellationToken: Cancelacion))!;
+
+        kardex.Nombre.ShouldBe("Libreta larga");
+        kardex.StockActual.ShouldBe(5);
+        _inventario.UltimaConsulta.ShouldBe((id, null, null));
+    }
+
+    [Fact]
+    public async Task ConsultarKardex_FechasAlReves_LasOrdena()
+    {
+        int id = await CrearProductoAsync(stock: 1);
+        var desde = new DateOnly(2026, 12, 31);
+        var hasta = new DateOnly(2026, 12, 1);
+
+        await _servicio.ConsultarKardexAsync(id, desde, hasta, Cancelacion);
+
+        _inventario.UltimaConsulta.ShouldBe((id, hasta, desde));
+    }
+
+    [Fact]
+    public async Task ConsultarKardex_ProductoInexistente_DevuelveNulo()
+    {
+        (await _servicio.ConsultarKardexAsync(99, cancellationToken: Cancelacion)).ShouldBeNull();
+    }
+
+    private async Task<int> CrearProductoAsync(int stock)
+    {
+        var servicio = new ServicioDeProductos(_productos, new AlmacenDeImagenesFalso(), TimeProvider.System);
+        var datos = new ProductoEditado(null, "Libreta larga", null, 15_600m, 48_000m, null);
+        return (await servicio.CrearAsync(datos, stock, Cancelacion)).Valor;
+    }
+
+    private sealed class InventarioEnMemoria : IInventarioRepository
+    {
+        public List<MovimientoInventario> Registrados { get; } = [];
+
+        public (int, DateOnly?, DateOnly?)? UltimaConsulta { get; private set; }
+
+        public Task RegistrarMovimientoAsync(
+            Producto producto, MovimientoInventario movimiento, CancellationToken cancellationToken)
+        {
+            Registrados.Add(movimiento);
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<MovimientoDeKardex>> ListarMovimientosAsync(
+            int productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken)
+        {
+            UltimaConsulta = (productoId, desde, hasta);
+            return Task.FromResult<IReadOnlyList<MovimientoDeKardex>>([]);
+        }
+    }
+}

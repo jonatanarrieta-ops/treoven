@@ -1,0 +1,153 @@
+using Ledger.Application.Inventario;
+using Ledger.Desktop.Inventario;
+using Ledger.Desktop.Tests.Dobles;
+using Ledger.Domain.Common;
+using Ledger.Domain.Inventario;
+
+namespace Ledger.Desktop.Tests.Inventario;
+
+public sealed class KardexViewModelTests
+{
+    private readonly InventarioFalso _servicio = new();
+    private readonly DialogosFalsos _dialogos = new();
+    private readonly KardexViewModel _viewModel;
+
+    public KardexViewModelTests() => _viewModel = new KardexViewModel(_servicio, _dialogos);
+
+    [Fact]
+    public async Task Cargar_MuestraProductoStockYMovimientos()
+    {
+        await _viewModel.CargarAsync(1);
+
+        _viewModel.Producto.ShouldBe("Libreta larga (LIB-01)");
+        _viewModel.StockActual.ShouldBe(5);
+        var fila = _viewModel.Movimientos.Single();
+        fila.Tipo.ShouldBe("Stock inicial");
+        fila.Entrada.ShouldBe(5);
+        fila.Salida.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Cargar_ProductoQueYaNoExiste_AvisaSinFallar()
+    {
+        _servicio.Existe = false;
+
+        (await _viewModel.CargarAsync(99)).ShouldBeFalse();
+
+        _dialogos.UltimoAviso.ShouldBe("Ese producto ya no existe. La lista se va a actualizar.");
+    }
+
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(false, -2)]
+    public async Task Ajustar_EnviaLaCantidadConElSentidoElegido(bool entra, int esperado)
+    {
+        await _viewModel.CargarAsync(1);
+        _viewModel.EsEntrada = entra;
+        _viewModel.Cantidad = " 2 ";
+        _viewModel.Motivo = "Conteo físico";
+
+        await _viewModel.AjustarCommand.ExecuteAsync(null);
+
+        _servicio.UltimoAjuste.ShouldBe((1, esperado, "Conteo físico"));
+        _viewModel.HuboCambios.ShouldBeTrue();
+        _viewModel.Cantidad.ShouldBeEmpty();
+        _viewModel.Motivo.ShouldBeEmpty();
+        _viewModel.Aviso.Mensaje.ShouldStartWith("Ajuste registrado.");
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("0")]
+    [InlineData("-3")]
+    [InlineData("dos")]
+    public async Task Ajustar_CantidadInvalida_AvisaSinLlamarAlServicio(string cantidad)
+    {
+        await _viewModel.CargarAsync(1);
+        _viewModel.Cantidad = cantidad;
+        _viewModel.Motivo = "Daño";
+
+        await _viewModel.AjustarCommand.ExecuteAsync(null);
+
+        _servicio.UltimoAjuste.ShouldBeNull();
+        _viewModel.Aviso.Mensaje.ShouldContain("número entero mayor que cero");
+        _viewModel.HuboCambios.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Ajustar_ErrorDelServicio_SeMuestraYConservaLoEscrito()
+    {
+        await _viewModel.CargarAsync(1);
+        _viewModel.EsEntrada = false;
+        _viewModel.Cantidad = "9";
+        _viewModel.Motivo = "Pérdida";
+        _servicio.Error = "No se pueden sacar 9 unidades: solo hay 5.";
+
+        await _viewModel.AjustarCommand.ExecuteAsync(null);
+
+        _viewModel.Aviso.Mensaje.ShouldBe("No se pueden sacar 9 unidades: solo hay 5.");
+        _viewModel.Cantidad.ShouldBe("9");
+        _viewModel.HuboCambios.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Filtrar_EnviaLasFechasComoDias()
+    {
+        await _viewModel.CargarAsync(1);
+        _viewModel.Desde = new DateTime(2026, 12, 1, 15, 30, 0);
+        _viewModel.Hasta = new DateTime(2026, 12, 2);
+
+        await _viewModel.FiltrarCommand.ExecuteAsync(null);
+
+        _servicio.UltimaConsulta.ShouldBe((new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 2)));
+    }
+
+    [Fact]
+    public async Task QuitarFiltro_ConsultaTodo()
+    {
+        await _viewModel.CargarAsync(1);
+        _viewModel.Desde = new DateTime(2026, 12, 1);
+
+        await _viewModel.QuitarFiltroCommand.ExecuteAsync(null);
+
+        _viewModel.Desde.ShouldBeNull();
+        _servicio.UltimaConsulta.ShouldBe((null, null));
+    }
+
+    private sealed class InventarioFalso : IServicioDeInventario
+    {
+        public (int, int, string?)? UltimoAjuste { get; private set; }
+
+        public (DateOnly?, DateOnly?)? UltimaConsulta { get; private set; }
+
+        public string? Error { get; set; }
+
+        public bool Existe { get; set; } = true;
+
+        public Task<KardexDeProducto?> ConsultarKardexAsync(
+            int productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default)
+        {
+            UltimaConsulta = (desde, hasta);
+            if (!Existe)
+            {
+                return Task.FromResult<KardexDeProducto?>(null);
+            }
+
+            MovimientoDeKardex inicial = new(
+                new DateTime(2026, 12, 1, 9, 0, 0), TipoMovimiento.StockInicial, 5, 15_600m, 5, null);
+            return Task.FromResult<KardexDeProducto?>(new KardexDeProducto(1, "LIB-01", "Libreta larga", 5, [inicial]));
+        }
+
+        public Task<Resultado> AjustarAsync(
+            int productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default)
+        {
+            if (Error is not null)
+            {
+                return Task.FromResult(Resultado.Fallo(Error));
+            }
+
+            UltimoAjuste = (productoId, cantidad, motivo);
+            return Task.FromResult(Resultado.Exito());
+        }
+    }
+}

@@ -1,0 +1,24 @@
+<Project>
+  <!-- Opciones de compilación comunes a todos los proyectos de la solución. -->
+  <PropertyGroup>
+    <!-- Versión del programa: la usan el ejecutable, la pantalla de Configuración y el instalador. -->
+    <Version>0.1.0</Version>
+
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Calidad: advertencias como errores, analizadores recomendados y estilo del .editorconfig al compilar. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Solo los recursos en español de las bibliotecas: salida más liviana. -->
+    <SatelliteResourceLanguages>es</SatelliteResourceLanguages>
+    <NeutralLanguage>es-CO</NeutralLanguage>
+
+    <Deterministic>true</Deterministic>
+    <Company>Ledger</Company>
+    <Product>Ledger</Product>
+  </PropertyGroup>
+</Project>

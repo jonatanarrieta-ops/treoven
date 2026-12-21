@@ -1,0 +1,123 @@
+using Ledger.Application.Ventas;
+using Ledger.Domain.Common;
+using Ledger.Domain.Inventario;
+using Ledger.Domain.Productos;
+using Ledger.Domain.Ventas;
+using Ledger.Infrastructure.Persistencia.Repositorios;
+
+namespace Ledger.Infrastructure.Tests.Persistencia;
+
+public sealed class ConsultaDeVentasTests : IAsyncLifetime
+{
+    private const int Tienda = 1;
+    private const int Efectivo = 1;
+    private const int Nequi = 2;
+
+    private BaseDeDatosEnMemoria _baseDeDatos = null!;
+    private VentaRepository _ventas = null!;
+    private ConsultaDeVentas _consulta = null!;
+    private InventarioRepository _inventario = null!;
+    private int _libreta;
+    private int _termo;
+
+    private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        _baseDeDatos = await BaseDeDatosEnMemoria.CrearAsync();
+        _ventas = new VentaRepository(_baseDeDatos.ComoFabrica());
+        _consulta = new ConsultaDeVentas(_baseDeDatos.ComoFabrica());
+        _inventario = new InventarioRepository(_baseDeDatos.ComoFabrica());
+        var productos = new ProductoRepository(_baseDeDatos.ComoFabrica());
+        _libreta = await CrearProductoAsync(productos, "Libreta larga");
+        _termo = await CrearProductoAsync(productos, "Termo acero");
+    }
+
+    public ValueTask DisposeAsync() => _baseDeDatos.DisposeAsync();
+
+    [Fact]
+    public async Task Buscar_FiltraPorEstadoFechasYTextoYCalculaTotales()
+    {
+        int pagada = await VenderAsync("Laura", new DateTime(2026, 11, 30, 18, 0, 0), credito: false);
+        int conSaldo = await VenderAsync("María José", new DateTime(2026, 12, 2, 9, 0, 0), credito: true, abono: 10_000m);
+        int otra = await VenderAsync(null, new DateTime(2026, 12, 2, 23, 59, 0), credito: false);
+
+        var todas = await _consulta.BuscarAsync(new FiltroVentas(), Cancelacion);
+        todas.Ventas.Select(v => v.Id).ShouldBe([otra, conSaldo, pagada]);
+        todas.TotalVendido.ShouldBe(3 * 66_000m);
+        todas.PorCobrar.ShouldBe(56_000m);
+        todas.ClientesQueDeben.ShouldBe(1);
+
+        var resumen = todas.Ventas[1];
+        resumen.Productos.ShouldBe("1 × Libreta larga, 1 × Termo acero");
+        resumen.Canal.ShouldBe("Tienda");
+        resumen.Abonado.ShouldBe(10_000m);
+        resumen.Estado.ShouldBe(EstadoVenta.ConSaldo);
+
+        (await _consulta.BuscarAsync(new FiltroVentas(Estado: EstadoVenta.ConSaldo), Cancelacion)).Ventas
+            .Single().Id.ShouldBe(conSaldo);
+        (await _consulta.BuscarAsync(new FiltroVentas("MARIA"), Cancelacion)).Ventas.Single().Id.ShouldBe(conSaldo);
+        (await _consulta.BuscarAsync(new FiltroVentas($"#{pagada}"), Cancelacion)).Ventas.Single().Id.ShouldBe(pagada);
+        var diciembre = await _consulta.BuscarAsync(
+            new FiltroVentas(Desde: new DateOnly(2026, 12, 1), Hasta: new DateOnly(2026, 12, 2)), Cancelacion);
+        diciembre.Ventas.Select(v => v.Id).ShouldBe([otra, conSaldo]);
+        diciembre.TotalVendido.ShouldBe(2 * 66_000m);
+        diciembre.PorCobrar.ShouldBe(56_000m);
+    }
+
+    [Fact]
+    public async Task AbonoYAnulacion_SeGuardanYSeVenEnElDetalle()
+    {
+        int id = await VenderAsync("Laura", new DateTime(2026, 12, 1, 10, 0, 0), credito: true, abono: 6_000m);
+
+        var venta = (await _ventas.ObtenerAsync(id, Cancelacion))!;
+        venta.RegistrarAbono(Money.De(20_000m), Nequi, new DateOnly(2026, 12, 2), new DateTime(2026, 12, 3, 9, 0, 0));
+        venta.AnularAbono(venta.Pagos[0].Id, "Error al digitar", new DateTime(2026, 12, 3, 9, 5, 0));
+        await _ventas.GuardarCambiosAsync(venta, [], [], Cancelacion);
+
+        var detalle = (await _consulta.ObtenerDetalleAsync(id, Cancelacion))!;
+        detalle.Saldo.ShouldBe(46_000m);
+        detalle.Pagos.Select(p => (p.Monto, p.Metodo, p.Anulado)).ShouldBe(
+            [(6_000m, "Efectivo", true), (20_000m, "Nequi", false)]);
+        detalle.Pagos[0].MotivoAnulacion.ShouldBe("Error al digitar");
+        detalle.Lineas.Select(l => l.Producto).ShouldBe(["Libreta larga", "Termo acero"]);
+
+        var paraAnular = (await _ventas.ObtenerAsync(id, Cancelacion))!;
+        var productos = await _ventas.ObtenerProductosAsync([_libreta, _termo], Cancelacion);
+        var movimientos = paraAnular.Anular("Devolución", productos, new DateTime(2026, 12, 3, 10, 0, 0)).Valor;
+        await _ventas.GuardarCambiosAsync(paraAnular, [.. productos.Values], movimientos, Cancelacion);
+
+        (await _consulta.ObtenerDetalleAsync(id, Cancelacion))!.ShouldSatisfyAllConditions(
+            d => d.Anulada.ShouldBeTrue(),
+            d => d.MotivoAnulacion.ShouldBe("Devolución"));
+        (await _inventario.ListarMovimientosAsync(_libreta, null, null, Cancelacion))[0].Tipo
+            .ShouldBe(TipoMovimiento.DevolucionAnulacionVenta);
+        var resultado = await _consulta.BuscarAsync(new FiltroVentas(), Cancelacion);
+        resultado.Ventas.Single().Estado.ShouldBe(EstadoVenta.Anulada);
+        resultado.TotalVendido.ShouldBe(0m);
+        resultado.PorCobrar.ShouldBe(0m);
+        (await _consulta.BuscarAsync(new FiltroVentas(Estado: EstadoVenta.Anulada), Cancelacion)).Ventas.Count.ShouldBe(1);
+    }
+
+    private static async Task<int> CrearProductoAsync(ProductoRepository repositorio, string nombre)
+    {
+        var producto = Producto.Crear(
+            new DatosDeProducto(null, nombre, null, Money.De(10_000m), Money.De(33_000m), null), new DateTime(2026, 11, 1)).Valor;
+        await repositorio.AgregarAsync(producto, producto.RegistrarStockInicial(10, new DateTime(2026, 11, 1)).Valor, Cancelacion);
+        return producto.Id;
+    }
+
+    private async Task<int> VenderAsync(string? cliente, DateTime fecha, bool credito, decimal abono = 0m)
+    {
+        var existente = cliente is null ? null : await _ventas.BuscarClienteAsync(TextoDeBusqueda.Normalizar(cliente), Cancelacion);
+        var elegido = cliente is null ? null : existente ?? Cliente.Crear(cliente, null, fecha).Valor;
+        var productos = await _ventas.ObtenerProductosAsync([_libreta, _termo], Cancelacion);
+        var datos = new DatosDeVenta(
+            elegido, Tienda, credito ? CondicionDePago.Credito : CondicionDePago.Contado, null, Efectivo,
+            Money.De(abono),
+            [new LineaDeVenta(productos[_libreta], 1, Money.De(33_000m)), new LineaDeVenta(productos[_termo], 1, Money.De(33_000m))]);
+        var (venta, movimientos) = Venta.Registrar(datos, fecha).Valor;
+        await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);
+        return venta.Id;
+    }
+}

@@ -1,0 +1,262 @@
+<Page
+  x:Class="Ledger.Desktop.Inicio.InicioPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:inicio="clr-namespace:Ledger.Desktop.Inicio"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  mc:Ignorable="d"
+  ScrollViewer.CanContentScroll="False"
+  d:DataContext="{d:DesignInstance Type=inicio:InicioViewModel}"
+  Title="Inicio">
+
+  <Page.Resources>
+    <Style x:Key="BotonDelBanner" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+      <Setter Property="Margin" Value="8,0,0,0" />
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Background" Value="{StaticResource BlancoTranslucido}" />
+      <Setter Property="MouseOverBackground" Value="{StaticResource BlancoTranslucidoResaltado}" />
+      <Setter Property="PressedBackground" Value="{StaticResource BlancoTranslucidoPresionado}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BlancoTranslucidoBorde}" />
+    </Style>
+  </Page.Resources>
+
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="32,24,32,32">
+
+      <!-- Banner de bienvenida -->
+      <Border Padding="28,24" Background="{StaticResource DegradadoMarca}" CornerRadius="12">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock
+              FontSize="26"
+              FontWeight="SemiBold"
+              Foreground="White"
+              Text="{Binding Saludo}"
+              TextTrimming="CharacterEllipsis" />
+            <TextBlock
+              Margin="0,4,0,0"
+              FontSize="14"
+              Foreground="White"
+              Opacity="0.9"
+              Text="{Binding Fecha}" />
+          </StackPanel>
+          <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+            <ui:Button
+              Command="{Binding RealizarVentaCommand}"
+              Content="Realizar venta"
+              Foreground="{StaticResource BrochaMarcaOscuro}"
+              Background="{StaticResource BrochaSuperficie}"
+              MouseOverBackground="{StaticResource BrochaMarcaSuave}"
+              Padding="16,8"
+              FontWeight="SemiBold"
+              Icon="{ui:SymbolIcon Add24}" />
+            <ui:Button
+              Command="{Binding RegistrarGastoCommand}"
+              Content="Registrar gasto"
+              Icon="{ui:SymbolIcon Receipt24}"
+              Style="{StaticResource BotonDelBanner}" />
+            <ui:Button
+              Command="{Binding VerProductosCommand}"
+              Content="Productos"
+              Icon="{ui:SymbolIcon Box24}"
+              Style="{StaticResource BotonDelBanner}" />
+          </WrapPanel>
+        </Grid>
+      </Border>
+
+      <!-- Indicadores -->
+      <UniformGrid Margin="-6,16,-6,0" Columns="4">
+        <comun:TarjetaIndicador
+          Margin="6"
+          Detalle="{Binding VentasDeHoy}"
+          Etiqueta="Vendido hoy"
+          Icono="ShoppingBag24"
+          Tono="Marca"
+          Valor="{Binding VendidoHoy}" />
+        <comun:TarjetaIndicador
+          Margin="6"
+          Command="{Binding VerBalanceCommand}"
+          Detalle="{Binding GananciaDelMes}"
+          Etiqueta="Vendido este mes"
+          Icono="ArrowTrendingLines24"
+          Tono="Informacion"
+          Valor="{Binding VendidoDelMes}">
+          <comun:TarjetaIndicador.Style>
+            <Style TargetType="comun:TarjetaIndicador">
+              <Setter Property="ColorDetalle" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding MesConPerdida}" Value="True">
+                  <Setter Property="ColorDetalle" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </comun:TarjetaIndicador.Style>
+        </comun:TarjetaIndicador>
+        <comun:TarjetaIndicador
+          Margin="6"
+          ColorValor="{DynamicResource SystemFillColorCautionBrush}"
+          Command="{Binding VerClientesCommand}"
+          Detalle="{Binding ClientesQueDeben}"
+          Etiqueta="Por cobrar"
+          Icono="PeopleMoney24"
+          Tono="Advertencia"
+          Valor="{Binding PorCobrar}" />
+        <comun:TarjetaIndicador
+          Margin="6"
+          Command="{Binding VerProductosCommand}"
+          Detalle="{Binding ProductosPorReponer}"
+          Etiqueta="Inventario"
+          Valor="{Binding EstadoInventario}">
+          <comun:TarjetaIndicador.Style>
+            <Style TargetType="comun:TarjetaIndicador">
+              <Setter Property="Icono" Value="BoxCheckmark24" />
+              <Setter Property="Tono" Value="Exito" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding HayQueReponer}" Value="True">
+                  <Setter Property="Icono" Value="ErrorCircle24" />
+                  <Setter Property="Tono" Value="Advertencia" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </comun:TarjetaIndicador.Style>
+        </comun:TarjetaIndicador>
+      </UniformGrid>
+
+      <!-- Listas -->
+      <Grid Margin="0,10,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="3*" />
+          <ColumnDefinition Width="12" />
+          <ColumnDefinition Width="2*" />
+        </Grid.ColumnDefinitions>
+
+        <ui:Card VerticalAlignment="Stretch" VerticalContentAlignment="Top">
+          <StackPanel>
+            <Grid>
+              <TextBlock Style="{StaticResource TituloDeTarjeta}" Text="Últimas ventas" />
+              <ui:HyperlinkButton
+                Padding="4,0"
+                HorizontalAlignment="Right"
+                Command="{Binding VerVentasCommand}"
+                Content="Ver todas" />
+            </Grid>
+            <TextBlock
+              Margin="0,16,0,4"
+              Style="{StaticResource Etiqueta}"
+              Text="No hay ventas en los últimos 30 días."
+              Visibility="{Binding UltimasVentas.Count, Converter={StaticResource CeroAVisible}}" />
+            <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding UltimasVentas}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type inicio:VentaReciente}">
+                  <ui:Button
+                    Margin="0,2"
+                    Padding="10,8"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    Appearance="Transparent"
+                    BorderThickness="0"
+                    Command="{Binding DataContext.AbrirVentaCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                    CommandParameter="{Binding}">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="96" />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel>
+                        <TextBlock FontWeight="SemiBold" Text="{Binding Cliente}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Style="{StaticResource Etiqueta}" TextTrimming="CharacterEllipsis">
+                          <Run Text="{Binding Hora, Mode=OneWay}" />
+                          <Run Text=" · " />
+                          <Run Text="{Binding Productos, Mode=OneWay}" />
+                        </TextBlock>
+                      </StackPanel>
+                      <TextBlock
+                        Grid.Column="1"
+                        Margin="12,0"
+                        VerticalAlignment="Center"
+                        FontWeight="SemiBold"
+                        Text="{Binding Total}" />
+                      <ContentControl
+                        Grid.Column="2"
+                        Content="{Binding}"
+                        ContentTemplate="{StaticResource InsigniaEstado}" />
+                    </Grid>
+                  </ui:Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ui:Card>
+
+        <StackPanel Grid.Column="2">
+          <ui:Card VerticalContentAlignment="Top">
+            <StackPanel>
+              <TextBlock Style="{StaticResource TituloDeTarjeta}" Text="Quién le debe" />
+              <TextBlock
+                Margin="0,12,0,0"
+                Style="{StaticResource Etiqueta}"
+                Text="Nadie le debe en este momento."
+                Visibility="{Binding QuienesDeben.Count, Converter={StaticResource CeroAVisible}}" />
+              <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding QuienesDeben}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type inicio:ClienteQueDebe}">
+                    <Grid Margin="0,5">
+                      <TextBlock Margin="0,0,90,0" Text="{Binding Nombre}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock
+                        HorizontalAlignment="Right"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource SystemFillColorCautionBrush}"
+                        Text="{Binding Debe}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ui:Card>
+
+          <ui:Card Margin="0,12,0,0" VerticalContentAlignment="Top">
+            <StackPanel>
+              <TextBlock Style="{StaticResource TituloDeTarjeta}" Text="Por reponer" />
+              <TextBlock
+                Margin="0,12,0,0"
+                Style="{StaticResource Etiqueta}"
+                Text="Ningún producto está agotado ni por debajo de su mínimo."
+                TextWrapping="Wrap"
+                Visibility="{Binding PorReponer.Count, Converter={StaticResource CeroAVisible}}" />
+              <ItemsControl Margin="0,8,0,0" ItemsSource="{Binding PorReponer}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type inicio:ProductoPorReponer}">
+                    <Grid Margin="0,5">
+                      <TextBlock Margin="0,0,90,0" Text="{Binding Nombre}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock HorizontalAlignment="Right" FontWeight="SemiBold" Text="{Binding Stock}">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Agotado}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ui:Card>
+        </StackPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</Page>

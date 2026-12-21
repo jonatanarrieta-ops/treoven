@@ -1,0 +1,41 @@
+using Ledger.Domain.Balance;
+using Ledger.Domain.Common;
+
+namespace Ledger.Domain.Tests.Balance;
+
+public sealed class BalanceGuardadoTests
+{
+    private static readonly IndicadoresDeBalance Ejemplo = new(
+        VentasBrutas: Money.De(1_000_000m),
+        Comisiones: Money.De(50_000m),
+        CostoVendido: Money.De(300_000m),
+        GastosFijos: Money.De(400_000m),
+        GastosVariables: Money.De(30_000m),
+        Compras: Money.De(900_000m),
+        DineroRecibido: Money.De(800_000m),
+        PorCobrar: Money.De(200_000m),
+        UnidadesEnStock: 40,
+        InventarioACosto: Money.De(500_000m),
+        InventarioAPrecioDeVenta: Money.De(1_400_000m));
+
+    [Fact]
+    public void Indicadores_LasComprasNoSeRestanDeLaUtilidad()
+    {
+        Ejemplo.VentasNetas.ShouldBe(Money.De(950_000m));
+        Ejemplo.UtilidadBruta.ShouldBe(Money.De(650_000m));
+        Ejemplo.Gastos.ShouldBe(Money.De(430_000m));
+        Ejemplo.UtilidadNeta.ShouldBe(Money.De(220_000m));
+    }
+
+    [Fact]
+    public void Crear_ValidaElRango()
+    {
+        var ahora = new DateTime(2026, 12, 31, 18, 0, 0);
+
+        BalanceGuardado.Crear(new DateOnly(2026, 12, 31), new DateOnly(2026, 12, 1), Ejemplo, ahora).Error
+            .ShouldBe("La fecha \"Desde\" no puede ser posterior a \"Hasta\".");
+        var guardado = BalanceGuardado.Crear(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), Ejemplo, ahora).Valor;
+        guardado.FechaGuardado.ShouldBe(ahora);
+        guardado.Indicadores.UtilidadNeta.ShouldBe(Money.De(220_000m));
+    }
+}

@@ -1,0 +1,94 @@
+# =========================================================
+# Ledger - .gitignore
+# =========================================================
+
+# ---------- Compilación .NET ----------
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]64/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+publish/
+*.nupkg
+*.snupkg
+
+# ---------- Visual Studio / Rider ----------
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+.idea/
+*.DotSettings.user
+
+# ---------- VS Code ----------
+# Se comparten solo los archivos de configuración útiles para el equipo
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# ---------- Pruebas y cobertura ----------
+TestResults/
+[Tt]est[Rr]esult*/
+coverage/
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+coverage*.info
+
+# ---------- NuGet ----------
+packages/
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.fragment.lock.json
+
+# ---------- Datos locales de la aplicación ----------
+# Nunca se suben bases de datos, respaldos ni imágenes de productos reales
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+*.bak
+/data/
+/backups/
+/imagenes/
+
+# ---------- Secretos y configuración local ----------
+*.env
+.env.*
+appsettings.*.local.json
+*.pfx
+*.snk
+
+# ---------- Sistema operativo ----------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ---------- Varios ----------
+*.tmp
+*.cache
+*.log
+
+# ---------- Documentación interna (solo local) ----------
+docs/interno/
+
+# Publicaciones e instaladores generados
+artefactos/
+
+# Espacio de trabajo local de los agentes
+.superpowers/

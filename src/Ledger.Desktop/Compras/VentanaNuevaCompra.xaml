@@ -1,0 +1,215 @@
+<ui:FluentWindow
+  x:Class="Ledger.Desktop.Compras.VentanaNuevaCompra"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:compras="clr-namespace:Ledger.Desktop.Compras"
+  xmlns:dominio="clr-namespace:Ledger.Domain.Compras;assembly=Ledger.Domain"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=compras:NuevaCompraViewModel}"
+  Title="Nueva compra"
+  Width="900"
+  Height="760"
+  MinWidth="820"
+  MinHeight="620"
+  ShowInTaskbar="False"
+  WindowStartupLocation="CenterOwner"
+  ExtendsContentIntoTitleBar="True"
+  WindowBackdropType="None">
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <ui:TitleBar Title="Nueva compra" ShowMinimize="False" />
+
+    <Grid Grid.Row="1" Margin="32,0,32,24">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <ui:InfoBar
+        Margin="0,0,0,12"
+        IsClosable="True"
+        IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+        Message="{Binding Aviso.Mensaje}"
+        Severity="{Binding Aviso.Severidad}" />
+
+      <!-- Datos de la compra -->
+      <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="2*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="2*" />
+          <ColumnDefinition Width="16" />
+          <ColumnDefinition Width="160" />
+        </Grid.ColumnDefinitions>
+        <StackPanel>
+          <Label Content="Proveedor" />
+          <ComboBox
+            AutomationProperties.Name="Proveedor"
+            IsEditable="True"
+            ItemsSource="{Binding Proveedores}"
+            Text="{Binding Proveedor, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
+          <Label Content="Contacto (opcional)" />
+          <ui:TextBox
+            MaxLength="{x:Static dominio:Proveedor.LongitudMaximaContacto}"
+            Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" />
+        </StackPanel>
+        <StackPanel Grid.Column="4">
+          <Label Content="Fecha" />
+          <DatePicker SelectedDateFormat="Short" AutomationProperties.Name="Fecha" SelectedDate="{Binding Fecha}" />
+        </StackPanel>
+      </Grid>
+      <StackPanel Grid.Row="2" Margin="0,12,0,0">
+        <Label Content="Nota (opcional)" />
+        <ui:TextBox
+          MaxLength="{x:Static dominio:Compra.LongitudMaximaNota}"
+          PlaceholderText="Número de pedido, observaciones..."
+          Text="{Binding Nota, UpdateSourceTrigger=PropertyChanged}" />
+      </StackPanel>
+
+      <!-- Productos -->
+      <Grid Grid.Row="3" Margin="0,20,0,0">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:TextBlock FontTypography="BodyStrong" Text="Productos que llegaron" />
+        <Grid Grid.Row="1" Margin="0,8,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="100" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="150" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel>
+            <Label Content="Producto" />
+            <ComboBox
+              AutomationProperties.Name="Producto"
+              DisplayMemberPath="Texto"
+              IsEditable="True"
+              IsTextSearchEnabled="True"
+              ItemsSource="{Binding Productos}"
+              SelectedItem="{Binding ProductoSeleccionado}"
+              TextSearch.TextPath="Texto" />
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <Label Content="Cantidad" />
+            <ui:TextBox Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}" />
+          </StackPanel>
+          <StackPanel Grid.Column="4">
+            <Label Content="Precio por unidad" />
+            <ui:TextBox Text="{Binding Costo, UpdateSourceTrigger=PropertyChanged}" />
+          </StackPanel>
+          <ui:Button
+            Grid.Column="6"
+            VerticalAlignment="Bottom"
+            Command="{Binding AgregarLineaCommand}"
+            Content="Agregar"
+            Icon="{ui:SymbolIcon Add24}" />
+        </Grid>
+        <DataGrid
+          Grid.Row="2"
+          AutoGenerateColumns="False"
+          CanUserAddRows="False"
+          CanUserDeleteRows="False"
+          HeadersVisibility="Column"
+          IsReadOnly="True"
+          ItemsSource="{Binding Lineas}">
+          <DataGrid.Columns>
+            <DataGridTextColumn Width="*" Binding="{Binding Producto}" Header="Producto" />
+            <DataGridTextColumn Width="90" Binding="{Binding Cantidad}" Header="Cantidad" />
+            <DataGridTextColumn
+              Width="140"
+              Binding="{Binding CostoUnitario, Converter={StaticResource Moneda}}"
+              Header="Precio por unidad" />
+            <DataGridTextColumn
+              Width="130"
+              Binding="{Binding Subtotal, Converter={StaticResource Moneda}}"
+              Header="Subtotal" />
+            <DataGridTemplateColumn Width="60">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate DataType="{x:Type compras:LineaEditable}">
+                  <ui:Button
+                    Appearance="Transparent"
+                    AutomationProperties.Name="Quitar"
+                    Command="{Binding DataContext.QuitarLineaCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                    CommandParameter="{Binding}"
+                    Icon="{ui:SymbolIcon Delete24}"
+                    ToolTip="Quitar" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+        <ui:TextBlock
+          Grid.Row="2"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Center"
+          Appearance="Secondary"
+          Text="Agregue los productos del pedido."
+          Visibility="{Binding SinLineas, Converter={StaticResource BoolAVisibilidad}}" />
+      </Grid>
+
+      <!-- Totales -->
+      <Grid Grid.Row="4" Margin="0,16,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel MaxWidth="420" HorizontalAlignment="Left">
+          <Label Content="Cargos adicionales (envío, IVA...)" />
+          <ui:TextBox
+            Width="160"
+            HorizontalAlignment="Left"
+            Text="{Binding Cargos, UpdateSourceTrigger=PropertyChanged}" />
+          <ui:TextBlock
+            Margin="0,4,0,0"
+            Appearance="Secondary"
+            FontTypography="Caption"
+            Text="Normalmente 0. Si hay, se reparten en el precio real de los productos según lo que vale cada uno."
+            TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" VerticalAlignment="Bottom">
+          <ui:TextBlock HorizontalAlignment="Right">
+            <Run Text="Subtotal:" />
+            <Run Text="{Binding Subtotal, Mode=OneWay}" />
+          </ui:TextBlock>
+          <ui:TextBlock HorizontalAlignment="Right" FontTypography="Subtitle">
+            <Run Text="Total:" />
+            <Run Text="{Binding Total, Mode=OneWay}" />
+          </ui:TextBlock>
+        </StackPanel>
+      </Grid>
+
+      <StackPanel
+        Grid.Row="5"
+        Margin="0,20,0,0"
+        HorizontalAlignment="Right"
+        Orientation="Horizontal">
+        <ui:Button Command="{Binding CancelarCommand}" Content="Cancelar" IsCancel="True" />
+        <ui:Button
+          Margin="8,0,0,0"
+          Appearance="Primary"
+          Command="{Binding GuardarCommand}"
+          Content="Guardar compra" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</ui:FluentWindow>

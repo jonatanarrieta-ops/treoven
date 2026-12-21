@@ -1,0 +1,32 @@
+﻿# Publica Ledger para Windows de 64 y 32 bits y arma el instalador con Inno Setup 6.
+# Uso: .\instalador\crear-instalador.ps1   ->   artefactos\instalador\Ledger-Instalador-<versión>.exe
+$ErrorActionPreference = 'Stop'
+$raiz = Split-Path $PSScriptRoot -Parent
+$proyecto = Join-Path $raiz 'src\Ledger.Desktop\Ledger.Desktop.csproj'
+$publicado = Join-Path $raiz 'artefactos\publicado'
+
+$iscc = @(
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $iscc) { throw 'No se encontró Inno Setup 6. Instálelo con: winget install JRSoftware.InnoSetup' }
+
+[xml]$propiedades = Get-Content (Join-Path $raiz 'Directory.Build.props')
+$version = ($propiedades.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
+
+foreach ($rid in 'win-x64', 'win-x86') {
+    $destino = Join-Path $publicado $rid
+    if (Test-Path $destino) { Remove-Item $destino -Recurse -Force }
+    # ReadyToRun precompila el código: el programa abre más rápido en equipos modestos.
+    dotnet publish $proyecto -c Release -r $rid --self-contained true -p:PublishReadyToRun=true -o $destino -nologo -v q
+    if ($LASTEXITCODE -ne 0) { throw "Falló la publicación para $rid" }
+}
+
+& $iscc "/DVersion=$version" (Join-Path $PSScriptRoot 'Ledger.iss')
+if ($LASTEXITCODE -ne 0) { throw 'Falló Inno Setup' }
+$conVersion = Join-Path $raiz "artefactos\instalador\Ledger-Instalador-$version.exe"
+# Copia con nombre fijo: es la que se sube al Release, así un mismo enlace de descarga sirve para todas las versiones.
+$fijo = Join-Path $raiz 'artefactos\instalador\Ledger-Instalador.exe'
+Copy-Item $conVersion $fijo -Force
+Get-Item $conVersion, $fijo

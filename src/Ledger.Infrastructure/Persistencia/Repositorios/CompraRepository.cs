@@ -1,0 +1,165 @@
+using Ledger.Application.Compras;
+using Ledger.Application.Productos;
+using Ledger.Domain.Compras;
+using Ledger.Domain.Inventario;
+using Ledger.Domain.Productos;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ledger.Infrastructure.Persistencia.Repositorios;
+
+public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica) : ICompraRepository
+{
+    public async Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Proveedores.AsNoTracking()
+            .OrderBy(p => p.NombreBusqueda)
+            .Select(p => new OpcionDeLista(p.Id, p.Nombre))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Proveedor?> BuscarProveedorAsync(string nombreBusqueda, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Proveedores.AsNoTracking()
+            .SingleOrDefaultAsync(p => p.NombreBusqueda == nombreBusqueda, cancellationToken);
+    }
+
+    public async Task<IReadOnlyDictionary<int, Producto>> ObtenerProductosAsync(
+        IEnumerable<int> ids, CancellationToken cancellationToken)
+    {
+        var lista = ids.ToList();
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Productos.AsNoTracking()
+            .Where(p => lista.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
+    }
+
+    public async Task RegistrarAsync(
+        Compra compra,
+        IReadOnlyCollection<Producto> productos,
+        IReadOnlyList<MovimientoInventario> movimientos,
+        CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+
+        // El orden importa: proveedor y productos ya existentes se marcan antes de agregar la compra,
+        // para que EF no intente insertarlos de nuevo al recorrer las relaciones.
+        if (compra.Proveedor.Id == 0)
+        {
+            contexto.Proveedores.Add(compra.Proveedor);
+        }
+        else
+        {
+            contexto.Proveedores.Update(compra.Proveedor);
+        }
+
+        contexto.Productos.UpdateRange(productos);
+        contexto.Compras.Add(compra);
+        contexto.MovimientosInventario.AddRange(movimientos);
+        await contexto.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<CompraResumen>> BuscarAsync(
+        FiltroCompras filtro, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(filtro);
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+
+        var compras = contexto.Compras.AsNoTracking();
+        if (!filtro.IncluirAnuladas)
+        {
+            compras = compras.Where(c => !c.Anulada);
+        }
+
+        if (filtro.ProveedorId is int proveedorId)
+        {
+            compras = compras.Where(c => c.ProveedorId == proveedorId);
+        }
+
+        if (filtro.Desde is DateOnly desde)
+        {
+            compras = compras.Where(c => c.Fecha >= desde);
+        }
+
+        if (filtro.Hasta is DateOnly hasta)
+        {
+            compras = compras.Where(c => c.Fecha <= hasta);
+        }
+
+        var filas = await compras
+            .OrderByDescending(c => c.Fecha)
+            .ThenByDescending(c => c.Id)
+            .Select(c => new
+            {
+                c.Id, c.Fecha, Proveedor = c.Proveedor.Nombre, c.CargosAdicionales, c.Anulada, c.Nota,
+                Lineas = c.Lineas.Select(l => new { l.Cantidad, l.CostoUnitario }).ToList(),
+            })
+            .ToListAsync(cancellationToken);
+
+        return [.. filas.Select(f => new CompraResumen(
+            f.Id,
+            f.Fecha,
+            f.Proveedor,
+            f.Lineas.Sum(l => l.Cantidad),
+            f.Lineas.Sum(l => l.CostoUnitario.Valor * l.Cantidad) + f.CargosAdicionales.Valor,
+            f.Anulada,
+            f.Nota))];
+    }
+
+    public async Task<CompraDetalle?> ObtenerDetalleAsync(int id, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        var compra = await contexto.Compras.AsNoTracking()
+            .Include(c => c.Proveedor)
+            .Include(c => c.Lineas)
+            .SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
+        if (compra is null)
+        {
+            return null;
+        }
+
+        var ids = compra.Lineas.Select(l => l.ProductoId).ToList();
+        var productos = await contexto.Productos.AsNoTracking()
+            .Where(p => ids.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, p => new { p.Nombre, p.Codigo }, cancellationToken);
+
+        return new CompraDetalle(
+            compra.Id,
+            compra.Fecha,
+            compra.Proveedor.Nombre,
+            compra.Proveedor.Contacto,
+            compra.Nota,
+            compra.CargosAdicionales.Valor,
+            compra.Anulada,
+            compra.FechaAnulacion,
+            compra.MotivoAnulacion,
+            [.. compra.Lineas.OrderBy(l => l.Id).Select(l => new LineaDetalle(
+                productos[l.ProductoId].Nombre,
+                productos[l.ProductoId].Codigo,
+                l.Cantidad,
+                l.CostoUnitario.Valor,
+                l.CostoUnitarioFinal.Valor))]);
+    }
+
+    public async Task<Compra?> ObtenerAsync(int id, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Compras.AsNoTracking()
+            .Include(c => c.Lineas)
+            .SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
+    }
+
+    public async Task AnularAsync(
+        Compra compra,
+        IReadOnlyCollection<Producto> productos,
+        IReadOnlyList<MovimientoInventario> movimientos,
+        CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        contexto.Compras.Update(compra);
+        contexto.Productos.UpdateRange(productos);
+        contexto.MovimientosInventario.AddRange(movimientos);
+        await contexto.SaveChangesAsync(cancellationToken);
+    }
+}

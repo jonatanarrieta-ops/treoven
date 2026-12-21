@@ -1,0 +1,121 @@
+<ui:FluentWindow
+  x:Class="Ledger.Desktop.Compras.VentanaDetalleCompra"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:compras="clr-namespace:Ledger.Desktop.Compras"
+  xmlns:dominio="clr-namespace:Ledger.Domain.Compras;assembly=Ledger.Domain"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=compras:DetalleCompraViewModel}"
+  Title="{Binding Titulo}"
+  Width="880"
+  Height="640"
+  MinWidth="760"
+  MinHeight="520"
+  ShowInTaskbar="False"
+  WindowStartupLocation="CenterOwner"
+  ExtendsContentIntoTitleBar="True"
+  WindowBackdropType="None">
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <ui:TitleBar Title="{Binding Titulo}" ShowMinimize="False" />
+
+    <Grid Grid.Row="1" Margin="32,0,32,24">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <StackPanel>
+        <ui:TextBlock FontTypography="Subtitle" Text="{Binding Proveedor}" />
+        <ui:TextBlock Appearance="Secondary" Text="{Binding Fecha}" />
+        <ui:TextBlock Appearance="Secondary" Text="{Binding Nota}" TextWrapping="Wrap" />
+      </StackPanel>
+
+      <ui:InfoBar
+        Grid.Row="1"
+        Margin="0,12,0,0"
+        IsClosable="False"
+        IsOpen="{Binding Anulada, Mode=OneWay}"
+        Message="{Binding EstadoAnulacion}"
+        Severity="Warning" />
+
+      <DataGrid
+        Grid.Row="2"
+        Margin="0,16,0,0"
+        AutoGenerateColumns="False"
+        CanUserAddRows="False"
+        HeadersVisibility="Column"
+        IsReadOnly="True"
+        ItemsSource="{Binding Lineas}">
+        <DataGrid.Columns>
+          <DataGridTextColumn Width="*" Binding="{Binding Producto}" Header="Producto" />
+          <DataGridTextColumn Width="90" Binding="{Binding Codigo}" Header="Código" />
+          <DataGridTextColumn Width="80" Binding="{Binding Cantidad}" Header="Cantidad" />
+          <DataGridTextColumn
+            Width="130"
+            Binding="{Binding CostoUnitario, Converter={StaticResource Moneda}}"
+            Header="Precio pagado" />
+          <DataGridTextColumn
+            Width="140"
+            Binding="{Binding CostoUnitarioFinal, Converter={StaticResource Moneda}}"
+            Header="Precio real final" />
+          <DataGridTextColumn
+            Width="120"
+            Binding="{Binding Subtotal, Converter={StaticResource Moneda}}"
+            Header="Subtotal" />
+        </DataGrid.Columns>
+      </DataGrid>
+
+      <StackPanel Grid.Row="3" Margin="0,12,0,0" HorizontalAlignment="Right">
+        <ui:TextBlock HorizontalAlignment="Right">
+          <Run Text="Subtotal:" />
+          <Run Text="{Binding Subtotal, Mode=OneWay, Converter={StaticResource Moneda}}" />
+        </ui:TextBlock>
+        <ui:TextBlock HorizontalAlignment="Right">
+          <Run Text="Cargos adicionales:" />
+          <Run Text="{Binding CargosAdicionales, Mode=OneWay, Converter={StaticResource Moneda}}" />
+        </ui:TextBlock>
+        <ui:TextBlock HorizontalAlignment="Right" FontTypography="Subtitle">
+          <Run Text="Total:" />
+          <Run Text="{Binding Total, Mode=OneWay, Converter={StaticResource Moneda}}" />
+        </ui:TextBlock>
+      </StackPanel>
+
+      <StackPanel Grid.Row="4" Margin="0,16,0,0">
+        <ui:InfoBar
+          Margin="0,0,0,8"
+          IsClosable="True"
+          IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+          Message="{Binding Aviso.Mensaje}"
+          Severity="{Binding Aviso.Severidad}" />
+        <Grid Visibility="{Binding PuedeAnularse, Converter={StaticResource BoolAVisibilidad}}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ui:TextBox
+            MaxLength="{x:Static dominio:Compra.LongitudMaximaMotivo}"
+            PlaceholderText="Motivo para anular (por ejemplo: se registró dos veces)"
+            Text="{Binding MotivoAnulacion, UpdateSourceTrigger=PropertyChanged}" />
+          <ui:Button
+            Grid.Column="2"
+            Appearance="Danger"
+            Command="{Binding AnularCommand}"
+            Content="Anular compra" />
+        </Grid>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</ui:FluentWindow>

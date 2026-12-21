@@ -1,0 +1,256 @@
+using Ledger.Application.Productos;
+using Ledger.Application.Tests.Dobles;
+using Ledger.Domain.Common;
+using Ledger.Domain.Configuracion;
+using Ledger.Domain.Inventario;
+
+namespace Ledger.Application.Tests.Productos;
+
+public sealed class ServicioDeProductosTests
+{
+    private readonly ProductosEnMemoria _repositorio = new();
+    private readonly AlmacenDeImagenesFalso _imagenes = new();
+    private readonly ServicioDeProductos _servicio;
+
+    public ServicioDeProductosTests() =>
+        _servicio = new ServicioDeProductos(_repositorio, _imagenes, TimeProvider.System);
+
+    private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
+
+    private static ProductoEditado Libreta(
+        string? codigo = "LIB-01", string? imagen = null, bool quitarImagen = false, bool activo = true) =>
+        new(codigo, "Libreta larga con pasta", 1, 14_900m, 35_000m, 2, activo, imagen, quitarImagen);
+
+    [Fact]
+    public async Task Crear_ConStockInicial_GuardaProductoYMovimiento()
+    {
+        var resultado = await _servicio.CrearAsync(Libreta(), stockInicial: 9, Cancelacion);
+
+        resultado.Valor.ShouldBe(1);
+        _repositorio.Unico.StockActual.ShouldBe(9);
+        _repositorio.Movimientos.Single().Tipo.ShouldBe(TipoMovimiento.StockInicial);
+    }
+
+    [Fact]
+    public async Task Crear_SinStockInicial_NoCreaMovimiento()
+    {
+        (await _servicio.CrearAsync(Libreta(), stockInicial: 0, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        _repositorio.Movimientos.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Crear_StockInicialNegativo_Falla()
+    {
+        var resultado = await _servicio.CrearAsync(Libreta(), stockInicial: -1, Cancelacion);
+
+        resultado.Error.ShouldBe("El stock inicial no puede ser negativo.");
+    }
+
+    [Fact]
+    public async Task Crear_CodigoRepetido_FallaSinImportarMayusculas()
+    {
+        await _servicio.CrearAsync(Libreta(codigo: "LIB-01"), 0, Cancelacion);
+
+        var resultado = await _servicio.CrearAsync(Libreta(codigo: "lib-01"), 0, Cancelacion);
+
+        resultado.Error.ShouldBe("Ya existe otro producto con el código lib-01.");
+    }
+
+    [Fact]
+    public async Task Crear_VariosSinCodigo_SePermite()
+    {
+        (await _servicio.CrearAsync(Libreta(codigo: null), 0, Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _servicio.CrearAsync(Libreta(codigo: " "), 0, Cancelacion)).EsExitoso.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task PrepararImagen_DevuelveElIdentificador()
+    {
+        (await _servicio.PrepararImagenAsync("foto.jpg", Cancelacion)).Valor.ShouldBe("img1");
+    }
+
+    [Fact]
+    public async Task PrepararImagen_ArchivoQueNoEsImagen_Falla()
+    {
+        var resultado = await _servicio.PrepararImagenAsync("notas.txt", Cancelacion);
+
+        resultado.Error.ShouldBe("El archivo no es una imagen válida.");
+    }
+
+    [Fact]
+    public void DescartarImagen_LaBorra()
+    {
+        _servicio.DescartarImagen("img7");
+
+        _imagenes.Eliminadas.ShouldBe(["img7"]);
+    }
+
+    [Fact]
+    public async Task Crear_ConImagen_LaAsigna()
+    {
+        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
+
+        _repositorio.Unico.ImagenId.ShouldBe("img1");
+    }
+
+    [Fact]
+    public async Task Crear_SiLaBaseFalla_BorraLaImagenRecienGuardada()
+    {
+        _repositorio.FallarAlGuardar = true;
+
+        await Should.ThrowAsync<InvalidOperationException>(
+            () => _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion));
+
+        _imagenes.Eliminadas.ShouldBe(["img1"]);
+    }
+
+    [Fact]
+    public async Task Crear_Inactivo_QuedaInactivo()
+    {
+        await _servicio.CrearAsync(Libreta(activo: false), 0, Cancelacion);
+
+        _repositorio.Unico.Activo.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Editar_CambiaDatosSinTocarElStock()
+    {
+        await _servicio.CrearAsync(Libreta(), 9, Cancelacion);
+
+        var editado = new ProductoEditado("LIB-02", "Libreta corta", null, 15_000m, 32_000m, null, Activo: false);
+        (await _servicio.EditarAsync(1, editado, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        var producto = _repositorio.Unico;
+        producto.Nombre.ShouldBe("Libreta corta");
+        producto.Codigo.ShouldBe("LIB-02");
+        producto.CategoriaId.ShouldBeNull();
+        producto.StockActual.ShouldBe(9);
+        producto.Activo.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Editar_ElPrecioRealConStock_GuardaElCambioEnElKardex()
+    {
+        await _servicio.CrearAsync(Libreta(), 9, Cancelacion);
+
+        var editado = new ProductoEditado("LIB-01", "Libreta larga con pasta", 1, 16_000m, 35_000m, 2, Activo: true);
+        (await _servicio.EditarAsync(1, editado, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        _repositorio.Movimientos.Select(m => m.Tipo).ShouldBe([TipoMovimiento.StockInicial, TipoMovimiento.AjusteDeCosto]);
+        _repositorio.Movimientos[^1].CostoUnitario.ShouldBe(Money.De(16_000m));
+    }
+
+    [Fact]
+    public async Task Editar_ConElMismoCodigo_NoChocaConsigoMismo()
+    {
+        await _servicio.CrearAsync(Libreta(codigo: "LIB-01"), 0, Cancelacion);
+
+        (await _servicio.EditarAsync(1, Libreta(codigo: "LIB-01"), Cancelacion)).EsExitoso.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Editar_ConImagenNueva_BorraLaAnteriorDespuesDeGuardar()
+    {
+        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
+
+        await _servicio.EditarAsync(1, Libreta(imagen: "img2"), Cancelacion);
+
+        _repositorio.Unico.ImagenId.ShouldBe("img2");
+        _imagenes.Eliminadas.ShouldBe(["img1"]);
+    }
+
+    [Fact]
+    public async Task Editar_QuitarImagen_LaBorra()
+    {
+        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
+
+        await _servicio.EditarAsync(1, Libreta(quitarImagen: true), Cancelacion);
+
+        _repositorio.Unico.ImagenId.ShouldBeNull();
+        _imagenes.Eliminadas.ShouldBe(["img1"]);
+    }
+
+    [Fact]
+    public async Task Editar_SinTocarLaImagen_LaConserva()
+    {
+        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
+
+        await _servicio.EditarAsync(1, Libreta(), Cancelacion);
+
+        _repositorio.Unico.ImagenId.ShouldBe("img1");
+        _imagenes.Eliminadas.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Editar_SiLaBaseFalla_ConservaLaImagenAnteriorYBorraLaNueva()
+    {
+        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
+        _repositorio.FallarAlGuardar = true;
+
+        await Should.ThrowAsync<InvalidOperationException>(
+            () => _servicio.EditarAsync(1, Libreta(imagen: "img2"), Cancelacion));
+
+        _imagenes.Eliminadas.ShouldBe(["img2"]);
+    }
+
+    [Fact]
+    public async Task Editar_ProductoInexistente_Falla()
+    {
+        (await _servicio.EditarAsync(99, Libreta(), Cancelacion)).Error.ShouldBe("El producto no existe.");
+    }
+
+    [Fact]
+    public async Task Eliminar_SinHistorial_LoBorraConSuImagen()
+    {
+        await _servicio.CrearAsync(Libreta(imagen: "img1"), 5, Cancelacion);
+
+        (await _servicio.EliminarAsync(1, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        (await _servicio.BuscarAsync(new FiltroProductos(), Cancelacion)).ShouldBeEmpty();
+        _imagenes.Eliminadas.ShouldBe(["img1"]);
+    }
+
+    [Fact]
+    public async Task Eliminar_ConHistorial_FallaYSugiereDesactivar()
+    {
+        await _servicio.CrearAsync(Libreta(), 5, Cancelacion);
+        _repositorio.ConHistorial.Add(1);
+
+        var resultado = await _servicio.EliminarAsync(1, Cancelacion);
+
+        resultado.Error!.ShouldContain("Puede desactivarlo");
+        (await _servicio.BuscarAsync(new FiltroProductos(), Cancelacion)).Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task CrearCategoria_LaAgregaAlFinal()
+    {
+        _repositorio.Categorias.Add(new Categoria("Libretas", 1));
+
+        var creada = await _servicio.CrearCategoriaAsync("  Marcadores ", Cancelacion);
+
+        creada.Valor.ShouldBe(new OpcionDeLista(2, "Marcadores"));
+        _repositorio.Categorias[1].Orden.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task CrearCategoria_QueYaExiste_LaReutilizaYLaReactiva()
+    {
+        var libretas = new Categoria("Libretas", 1);
+        libretas.Desactivar();
+        _repositorio.Categorias.Add(libretas);
+
+        var creada = await _servicio.CrearCategoriaAsync("LIBRETAS", Cancelacion);
+
+        creada.Valor.Nombre.ShouldBe("Libretas");
+        libretas.Activo.ShouldBeTrue();
+        _repositorio.Categorias.Count.ShouldBe(1);
+    }
+
+    [Theory]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public async Task CrearCategoria_SinNombre_Falla(string? nombre) =>
+        (await _servicio.CrearCategoriaAsync(nombre, Cancelacion)).EsExitoso.ShouldBeFalse();
+}
