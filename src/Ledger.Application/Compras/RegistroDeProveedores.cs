@@ -3,7 +3,7 @@ using Ledger.Domain.Compras;
 
 namespace Ledger.Application.Compras;
 
-// Compras y gastos usan los mismos proveedores: "temu", "Temu" y "TEMU " son el mismo.
+// Compras y gastos usan los mismos proveedores: "surtimax", "Surtimax" y "SURTIMAX " son el mismo.
 public static class RegistroDeProveedores
 {
     // Si ya existe y se escribe un contacto, se actualiza.

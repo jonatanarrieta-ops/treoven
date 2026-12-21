@@ -8,7 +8,6 @@
   -->
   <Color x:Key="ColorMarca">#0E7490</Color>
   <Color x:Key="ColorMarcaOscuro">#155E75</Color>
-  <Color x:Key="ColorAcento">#0891B2</Color>
   <Color x:Key="ColorAcentoClaro">#3BA3B8</Color>
   <Color x:Key="ColorMarcaSuave">#ECF7F9</Color>
 
@@ -50,7 +49,7 @@
   <SolidColorBrush x:Key="BrochaFilaElegida" Color="{StaticResource ColorFilaElegida}" />
   <SolidColorBrush x:Key="BrochaTextoTitulo" Color="{StaticResource ColorTextoTitulo}" />
 
-  <!-- Encabezado de las tablas: color sólido con letra blanca, como en el programa anterior. -->
+  <!-- Encabezado de las tablas: color sólido con letra blanca. -->
   <SolidColorBrush x:Key="BrochaEncabezadoTabla" Color="{StaticResource ColorMarca}" />
   <SolidColorBrush x:Key="BrochaTextoEncabezadoTabla" Color="White" />
 
@@ -68,7 +67,7 @@
   <SolidColorBrush x:Key="TonoInformacionFondo" Color="#E6EEFA" />
   <SolidColorBrush x:Key="TonoInformacionIcono" Color="#2D64B3" />
 
-  <!-- Provisional: el logo es el mismo isotipo hasta que exista la identidad definitiva. -->
+  <!-- Provisional: el logo es el mismo isotipo hasta que cada negocio pueda poner el suyo. -->
   <BitmapImage x:Key="Logo" UriSource="pack://application:,,,/Tema/Imagenes/isotipo.png" />
   <BitmapImage x:Key="Isotipo" UriSource="pack://application:,,,/Tema/Imagenes/isotipo.png" />
 </ResourceDictionary>

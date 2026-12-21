@@ -54,7 +54,7 @@ public sealed partial class RealizarVentaViewModel(
     [ObservableProperty]
     public partial string Cantidad { get; set; } = "1";
 
-    // Vacío = se cobra el precio de venta del producto (el "Precio (opcional)" del sistema viejo).
+    // Vacío = se cobra el precio de venta del producto.
     [ObservableProperty]
     public partial string Precio { get; set; } = string.Empty;
 
@@ -126,7 +126,7 @@ public sealed partial class RealizarVentaViewModel(
 
     partial void OnCategoriaSeleccionadaChanged(OpcionDeLista? value) => Filtrar();
 
-    // Al elegir una clienta guardada se propone su contacto.
+    // Al elegir un cliente guardado se propone su contacto.
     partial void OnClienteChanged(string value)
     {
         var guardado = Clientes.FirstOrDefault(c =>

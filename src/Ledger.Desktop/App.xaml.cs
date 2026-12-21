@@ -102,7 +102,7 @@ public partial class App : System.Windows.Application
 
             if (!await _host.Services.GetRequiredService<VentanaAcceso>().SolicitarAccesoAsync())
             {
-                // La dueña cerró la ventana de acceso sin entrar.
+                // Se cerró la ventana de acceso sin entrar.
                 Shutdown();
                 return;
             }

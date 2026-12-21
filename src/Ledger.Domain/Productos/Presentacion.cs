@@ -3,7 +3,7 @@ using Ledger.Domain.Compras;
 
 namespace Ledger.Domain.Productos;
 
-// Lo que se cuenta y se vende de un producto (ADR-0005): una talla, un color o, en la primera versión, el producto
+// Lo que se cuenta y se vende de un producto (RF-PRO-05): una talla, un color o, en la primera versión, el producto
 // mismo. El stock, el precio real y el kardex son de la presentación. Solo cambia a través de su producto.
 public sealed class Presentacion : Entidad
 {

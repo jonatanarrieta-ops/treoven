@@ -123,7 +123,7 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             ventas = ventas.Where(v => v.Fecha >= inicio);
         }
 
-        // El día "hasta" se incluye completo (el sistema viejo dejaba fuera las ventas de ese día).
+        // El día "hasta" se incluye completo.
         if (filtro.Hasta is DateOnly hasta)
         {
             var fin = hasta.AddDays(1).ToDateTime(TimeOnly.MinValue);

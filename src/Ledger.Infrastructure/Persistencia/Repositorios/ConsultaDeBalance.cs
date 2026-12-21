@@ -100,7 +100,7 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
                 .OrderByDescending(c => c.Monto)]);
     }
 
-    // Lo que se debía al cierre (ADR-0016): ventas a crédito hechas hasta esa fecha y no anuladas todavía, menos los
+    // Lo que se debía al cierre (RF-BAL-05): ventas a crédito hechas hasta esa fecha y no anuladas todavía, menos los
     // pagos recibidos hasta esa fecha y no anulados todavía. Una venta de contado nunca tiene saldo.
     private static async Task<List<Money>> SaldosAlCierreAsync(
         LedgerDbContext contexto, DateTime fin, CancellationToken cancellationToken)

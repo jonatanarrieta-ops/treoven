@@ -12,7 +12,7 @@ public enum TipoGasto
 public sealed record DatosDeGasto(
     TipoGasto Tipo, string? Concepto, DateOnly Fecha, Money Valor, Proveedor? Proveedor, string? Nota);
 
-// Fijos (arriendo, luz...) y otros (bolsas, stickers...) en una sola tabla. Las compras de mercancía no son gastos
+// Fijos (arriendo, luz...) y otros (bolsas, empaques...) en una sola tabla. Las compras de mercancía no son gastos
 // (RF-GAS-05): van al módulo de Compras porque además suben el stock.
 public sealed class Gasto : Entidad
 {
@@ -64,7 +64,7 @@ public sealed class Gasto : Entidad
             return Resultado.Fallo($"El concepto no puede tener más de {LongitudMaximaConcepto} caracteres.");
         }
 
-        // El sistema viejo aceptaba valores negativos.
+        // No se aceptan valores negativos.
         if (datos.Valor <= Money.Cero)
         {
             return Resultado.Fallo("El valor del gasto debe ser mayor que cero.");

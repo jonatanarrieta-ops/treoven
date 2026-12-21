@@ -101,7 +101,7 @@ public sealed partial class BalanceViewModel(IServicioDeBalance servicio, IDialo
     [ObservableProperty]
     public partial string CabeceraInventario { get; set; } = string.Empty;
 
-    // Solo se conoce el precio de venta de hoy: en un periodo pasado no se muestra (ADR-0016).
+    // Solo se conoce el precio de venta de hoy: en un periodo pasado no se muestra (RF-BAL-05).
     [ObservableProperty]
     public partial bool MuestraPrecioDeVenta { get; set; }
 

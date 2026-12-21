@@ -175,7 +175,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         return resultado;
     }
 
-    // "laura", "Laura" y "LAURA " son la misma clienta. Si ya existe y se escribe un contacto, se actualiza.
+    // "laura", "Laura" y "LAURA " son el mismo cliente. Si ya existe y se escribe un contacto, se actualiza.
     private async Task<Resultado<Cliente>> ObtenerOCrearClienteAsync(
         string nombre, string? contacto, DateTime ahora, CancellationToken cancellationToken)
     {

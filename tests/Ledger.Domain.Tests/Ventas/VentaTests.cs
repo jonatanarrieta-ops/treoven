@@ -96,7 +96,7 @@ public sealed class VentaTests
     [Fact]
     public void CreditoConAbono_ElSaldoEsBrutoMenosAbono()
     {
-        // P-01: con comisión el cliente sigue debiendo el bruto.
+        // Con comisión el cliente sigue debiendo el bruto.
         var libreta = Producto(1, 15_000m, 28_000m, stock: 5);
         var datos = Credito(1_600m, Linea(libreta, 1, 28_000m)) with { Comision = Percentage.De(10m) };
 

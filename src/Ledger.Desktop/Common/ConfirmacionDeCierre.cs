@@ -3,7 +3,7 @@ using System.Windows;
 
 namespace Ledger.Desktop.Common;
 
-// Pide confirmación antes de cerrar el programa con la X. El cierre se cancela mientras se pregunta y, si la dueña
+// Pide confirmación antes de cerrar el programa con la X. El cierre se cancela mientras se pregunta y, si se
 // confirma, la ventana se vuelve a cerrar sin preguntar.
 public static class ConfirmacionDeCierre
 {

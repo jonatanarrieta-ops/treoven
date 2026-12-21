@@ -1,6 +1,6 @@
 namespace Ledger.Domain.Common;
 
-// El Id lo asigna el dominio al crear la entidad (ADR-0004): Guid versión 7, ordenado por tiempo.
+// El Id lo asigna el dominio al crear la entidad (RF-GEN-02): Guid versión 7, ordenado por tiempo.
 public abstract class Entidad
 {
     private const int SecuenciaMaxima = 0xFFF;

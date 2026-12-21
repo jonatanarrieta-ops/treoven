@@ -56,7 +56,7 @@
           Valor="{Binding TotalFijos}" />
         <comun:TarjetaIndicador
           Margin="6"
-          Detalle="Bolsas, stickers..."
+          Detalle="Bolsas, empaques..."
           Etiqueta="Variables"
           Icono="Receipt24"
           Tono="Marca"
@@ -194,7 +194,7 @@
               Margin="0,4,0,0"
               Appearance="Tertiary"
               FontTypography="Caption"
-              Text="Fijo: se repite cada mes (arriendo, luz, internet). Variable: bolsas, stickers, publicidad..."
+              Text="Fijo: se repite cada mes (arriendo, luz, internet). Variable: bolsas, empaques, publicidad..."
               TextWrapping="Wrap" />
 
             <Label Margin="0,10,0,0" Content="Concepto" />

@@ -8,7 +8,7 @@ internal sealed class DialogosFalsos : IDialogos
 
     public bool Confirmar { get; set; } = true;
 
-    // Lo que "escribe" la dueña cuando se le pide un texto; null = cancela.
+    // Lo que "escribe" quien usa el programa cuando se le pide un texto; null = cancela.
     public string? TextoEscrito { get; set; }
 
     public string? ContrasenaEscrita { get; set; }

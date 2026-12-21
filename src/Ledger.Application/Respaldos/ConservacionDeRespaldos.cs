@@ -2,9 +2,9 @@ using System.Globalization;
 
 namespace Ledger.Application.Respaldos;
 
-// RF-RES-01 (ADR-0015): los automáticos se conservan por niveles, diario, semanal y mensual, para poder volver a
+// RF-RES-01: los automáticos se conservan por niveles, diario, semanal y mensual, para poder volver a
 // cualquier mes del último año y no solo a los últimos días. Las copias de antes de restaurar o de actualizar solo
-// sirven para deshacer algo reciente. Los manuales nunca se borran solos: los hizo la dueña a propósito.
+// sirven para deshacer algo reciente. Los manuales nunca se borran solos: se hicieron a propósito.
 public static class ConservacionDeRespaldos
 {
     public const int Diarios = 7;

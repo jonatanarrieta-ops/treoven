@@ -35,7 +35,7 @@ public sealed partial class Venta
         return Resultado.Exito<IReadOnlyList<MovimientoInventario>>(movimientos);
     }
 
-    // RF-CON-07: nula = sin comisión. No cambia lo que debe el cliente (P-01).
+    // RF-CON-07: nula = sin comisión. No cambia lo que debe el cliente.
     public Resultado CorregirComision(Percentage? porcentaje)
     {
         if (Anulada)

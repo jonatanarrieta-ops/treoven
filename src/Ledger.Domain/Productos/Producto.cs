@@ -8,7 +8,7 @@ namespace Ledger.Domain.Productos;
 public sealed record DatosDeProducto(
     string? Codigo, string? Nombre, Guid? CategoriaId, Money Costo, Money PrecioVenta, int? StockMinimo);
 
-// Un producto es un modelo con sus presentaciones (ADR-0005). En la primera versión tiene exactamente una, creada con
+// Un producto es un modelo con sus presentaciones (RF-PRO-05). En la primera versión tiene exactamente una, creada con
 // él y oculta en pantalla: su código, su stock y su precio real son los del producto.
 // El stock solo cambia con movimientos de inventario; nunca se edita directamente.
 public sealed class Producto : Entidad
@@ -75,7 +75,7 @@ public sealed class Producto : Entidad
     }
 
     // Con unidades en la tienda, cambiar el precio real a mano cambia lo que vale el inventario: queda en el kardex
-    // como un movimiento sin unidades, en vez de cambiar en silencio (ADR-0016).
+    // como un movimiento sin unidades, en vez de cambiar en silencio (RF-PRO-04).
     public Resultado<MovimientoInventario?> Actualizar(DatosDeProducto datos, DateTime fecha)
     {
         ArgumentNullException.ThrowIfNull(datos);

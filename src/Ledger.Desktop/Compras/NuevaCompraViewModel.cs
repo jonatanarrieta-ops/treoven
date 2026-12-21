@@ -76,7 +76,7 @@ public sealed partial class NuevaCompraViewModel(
         }
     }
 
-    // Se propone el precio real actual; lo normal es que la dueña lo cambie por el del pedido.
+    // Se propone el precio real actual; lo normal es que se cambie por el del pedido.
     partial void OnProductoSeleccionadoChanged(OpcionProducto? value)
     {
         if (value is not null)

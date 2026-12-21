@@ -23,7 +23,7 @@ public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepos
         (desde, hasta) = Ordenar(desde, hasta);
         var datos = await consulta.CalcularAsync(desde, hasta, cancellationToken);
 
-        // P-08: la utilidad del periodo anterior se calcula, no se lee de un balance guardado.
+        // La utilidad del periodo anterior se calcula, no se lee de un balance guardado.
         var (desdeAnterior, hastaAnterior) = PeriodoAnterior(desde, hasta);
         var anterior = await consulta.CalcularIndicadoresAsync(desdeAnterior, hastaAnterior, cancellationToken);
 

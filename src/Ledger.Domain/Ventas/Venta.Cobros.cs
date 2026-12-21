@@ -45,7 +45,7 @@ public sealed partial class Venta
         return Resultado.Exito(pago);
     }
 
-    // Registra de una vez lo que falta (equivale a pasar de "Fiada" a "Pagada" en el sistema viejo).
+    // Registra de una vez lo que falta (la venta queda pagada).
     public Resultado<Pago> Saldar(Guid metodoPagoId, DateOnly fecha, DateTime ahora) =>
         RegistrarAbono(Saldo, metodoPagoId, fecha, ahora);
 
