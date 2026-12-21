@@ -74,7 +74,9 @@ public interface IProductoRepository
     // Todas, también las desactivadas, para no crear una categoría repetida.
     Task<IReadOnlyList<Categoria>> ListarTodasLasCategoriasAsync(CancellationToken cancellationToken);
 
-    Task GuardarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken);
+    Task AgregarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken);
+
+    Task ActualizarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken);
 }
 
 public interface IAlmacenDeImagenes

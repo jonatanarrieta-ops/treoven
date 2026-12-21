@@ -78,13 +78,27 @@ internal sealed class ProductosEnMemoria : IProductoRepository
     public Task<IReadOnlyList<Categoria>> ListarTodasLasCategoriasAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Categoria>>([.. Categorias]);
 
-    public Task GuardarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken)
+    // Como la base: agregar una que ya está o actualizar una que no está falla.
+    public Task AgregarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken)
     {
-        if (!Categorias.Contains(categoria))
+        if (Categorias.Any(c => c.Id == categoria.Id))
         {
-            Categorias.Add(categoria);
+            throw new InvalidOperationException("La categoría ya está guardada.");
         }
 
+        Categorias.Add(categoria);
+        return Task.CompletedTask;
+    }
+
+    public Task ActualizarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken)
+    {
+        int indice = Categorias.FindIndex(c => c.Id == categoria.Id);
+        if (indice < 0)
+        {
+            throw new InvalidOperationException("La categoría no existe.");
+        }
+
+        Categorias[indice] = categoria;
         return Task.CompletedTask;
     }
 

@@ -200,6 +200,20 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
         categorias.Select(c => c.Nombre).ShouldBe(["Libretas", "Termos", "Sobres", "Esferos", "Cuadernos"]);
     }
 
+    [Fact]
+    public async Task AgregarYActualizarCategoria_LaGuardanYLaCambian()
+    {
+        var marcadores = new Categoria("Marcadores", 7);
+
+        await _repositorio.AgregarCategoriaAsync(marcadores, Cancelacion);
+        marcadores.Desactivar();
+        await _repositorio.ActualizarCategoriaAsync(marcadores, Cancelacion);
+
+        var guardada = (await _repositorio.ListarTodasLasCategoriasAsync(Cancelacion)).Single(c => c.Id == marcadores.Id);
+        guardada.Nombre.ShouldBe("Marcadores");
+        guardada.Activo.ShouldBeFalse();
+    }
+
     private async Task<Producto> AgregarAsync(string nombre, string? codigo, Guid? categoriaId, int stockInicial = 0)
     {
         var producto = Producto.Crear(

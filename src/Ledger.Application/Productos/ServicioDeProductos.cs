@@ -63,14 +63,14 @@ public sealed class ServicioDeProductos(
             if (!existente.Activo)
             {
                 existente.Activar();
-                await repositorio.GuardarCategoriaAsync(existente, cancellationToken);
+                await repositorio.ActualizarCategoriaAsync(existente, cancellationToken);
             }
 
             return Resultado.Exito(new OpcionDeLista(existente.Id, existente.Nombre));
         }
 
         var nueva = new Categoria(limpio, todas.Count == 0 ? 1 : todas.Max(c => c.Orden) + 1);
-        await repositorio.GuardarCategoriaAsync(nueva, cancellationToken);
+        await repositorio.AgregarCategoriaAsync(nueva, cancellationToken);
         return Resultado.Exito(new OpcionDeLista(nueva.Id, nueva.Nombre));
     }
 

@@ -141,7 +141,14 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
         return await contexto.Categorias.AsNoTracking().OrderBy(c => c.Orden).ToListAsync(cancellationToken);
     }
 
-    public async Task GuardarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken)
+    public async Task AgregarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        contexto.Categorias.Add(categoria);
+        await contexto.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task ActualizarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         contexto.Categorias.Update(categoria);
