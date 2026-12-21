@@ -62,6 +62,19 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Validar_UnRespaldoBueno_NoDejaArchivosEnLaCarpetaTemporal()
+    {
+        string temporal = Path.Combine(_rutas.CarpetaRaiz, "temporal");
+        Directory.CreateDirectory(temporal);
+        var almacen = new AlmacenDeRespaldos(_rutas, _fabrica, temporal);
+        await almacen.CrearAsync(Zip, Cancelacion);
+
+        (await almacen.ValidarAsync(Zip, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        Directory.GetFileSystemEntries(temporal).ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Validar_ArchivoQueNoEsRespaldo_LoRechaza()
     {
         string falso = Path.Combine(_rutas.CarpetaRaiz, "falso.zip");

@@ -10,8 +10,13 @@ namespace Ledger.Infrastructure.Respaldos;
 
 // La base se copia con la API de respaldo de SQLite, que da una copia consistente aunque el programa esté abierto.
 // Las fotos van tal cual: ya son JPEG y no ganan nada comprimiéndolas otra vez.
-public sealed class AlmacenDeRespaldos(RutasDeDatos rutas, IDbContextFactory<LedgerDbContext> fabrica) : IAlmacenDeRespaldos
+public sealed class AlmacenDeRespaldos(
+    RutasDeDatos rutas,
+    IDbContextFactory<LedgerDbContext> fabrica,
+    string? carpetaTemporal = null) : IAlmacenDeRespaldos
 {
+    private readonly string _carpetaTemporal = carpetaTemporal ?? Path.GetTempPath();
+
     private const string EntradaBase = "ledger.db";
     private const string PrefijoImagenes = "imagenes/";
     private const string NoEsRespaldo = "Ese archivo no es un respaldo de Ledger o está dañado.";
@@ -21,7 +26,7 @@ public sealed class AlmacenDeRespaldos(RutasDeDatos rutas, IDbContextFactory<Led
     public async Task CrearAsync(string archivoZip, CancellationToken cancellationToken)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(archivoZip)!);
-        string temporal = Path.Combine(Path.GetTempPath(), $"ledger-{Guid.NewGuid():N}.db");
+        string temporal = NuevoTemporal();
         string zipTemporal = archivoZip + ".tmp";
         try
         {
@@ -50,7 +55,7 @@ public sealed class AlmacenDeRespaldos(RutasDeDatos rutas, IDbContextFactory<Led
         }
         finally
         {
-            BorrarSiExiste(temporal);
+            BorrarBaseTemporal(temporal);
             BorrarSiExiste(zipTemporal);
         }
     }
@@ -65,7 +70,7 @@ public sealed class AlmacenDeRespaldos(RutasDeDatos rutas, IDbContextFactory<Led
 
     public async Task<Resultado> ValidarAsync(string archivoZip, CancellationToken cancellationToken)
     {
-        string temporal = Path.Combine(Path.GetTempPath(), $"ledger-{Guid.NewGuid():N}.db");
+        string temporal = NuevoTemporal();
         try
         {
             if (!ExtraerBase(archivoZip, temporal) || !await EstaIntegraAsync(temporal, cancellationToken))
@@ -92,13 +97,13 @@ public sealed class AlmacenDeRespaldos(RutasDeDatos rutas, IDbContextFactory<Led
         finally
         {
             SqliteConnection.ClearAllPools();
-            BorrarSiExiste(temporal);
+            BorrarBaseTemporal(temporal);
         }
     }
 
     public async Task RestaurarAsync(string archivoZip, CancellationToken cancellationToken)
     {
-        string temporal = Path.Combine(Path.GetTempPath(), $"ledger-{Guid.NewGuid():N}.db");
+        string temporal = NuevoTemporal();
         string carpetaImagenes = Path.GetDirectoryName(rutas.CarpetaImagenesProductos)!;
         string imagenesNuevas = carpetaImagenes + ".restaurando";
         string imagenesViejas = carpetaImagenes + ".anteriores";
@@ -142,10 +147,12 @@ public sealed class AlmacenDeRespaldos(RutasDeDatos rutas, IDbContextFactory<Led
         finally
         {
             SqliteConnection.ClearAllPools();
-            BorrarSiExiste(temporal);
+            BorrarBaseTemporal(temporal);
             BorrarCarpetaSiExiste(imagenesNuevas);
         }
     }
+
+    private string NuevoTemporal() => Path.Combine(_carpetaTemporal, $"ledger-{Guid.NewGuid():N}.db");
 
     public void Eliminar(string archivoZip) => BorrarSiExiste(archivoZip);
 
@@ -236,6 +243,15 @@ public sealed class AlmacenDeRespaldos(RutasDeDatos rutas, IDbContextFactory<Led
         }.ToString());
         await conexion.OpenAsync(cancellationToken);
         return conexion;
+    }
+
+    // Al abrir una base en modo WAL, SQLite deja al lado los archivos -wal y -shm; hay que borrarlos con ella.
+    private static void BorrarBaseTemporal(string archivo)
+    {
+        foreach (string sufijo in (string[])["", "-wal", "-shm", "-journal"])
+        {
+            BorrarSiExiste(archivo + sufijo);
+        }
     }
 
     private static void BorrarSiExiste(string archivo)
