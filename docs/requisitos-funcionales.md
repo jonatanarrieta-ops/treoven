@@ -205,11 +205,11 @@ marcados "1.0" en las secciones anteriores.
 
 ### 13.5 Asistente de primer uso (RF-ASI)
 
-| Id | Requisito |
-|---|---|
-| RF-ASI-01 | Paso a paso: nombre del negocio; contraseña y código de recuperación; logo y paleta con vista previa; tipo de tienda; datos del recibo (opcionales). |
-| RF-ASI-02 | Tipo de tienda: Ropa, Calzado, Ropa y calzado o General. Según el tipo se crean categorías iniciales, editables después. |
-| RF-ASI-03 | Se crean métodos de pago iniciales (Efectivo, Nequi, Daviplata, Transferencia y Tarjeta) y canales iniciales (Tienda presencial; WhatsApp y Redes sociales, virtuales). |
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-ASI-01 | Paso a paso: nombre del negocio; contraseña y código de recuperación; logo y paleta con vista previa; tipo de tienda; datos del recibo (opcionales). | 1.0 |
+| RF-ASI-02 | Tipo de tienda: Ropa, Calzado, Ropa y calzado o General. Según el tipo se crean categorías iniciales, editables después. | 1.0 |
+| RF-ASI-03 | Los métodos de pago iniciales (Efectivo, Nequi, Daviplata, Transferencia y Tarjeta) y los canales iniciales (Tienda presencial; WhatsApp y Redes sociales, virtuales) ya se crean con la base de datos; el asistente no los cambia. | Hecho |
 
 ### 13.6 Preparado por dentro, sin pantalla
 

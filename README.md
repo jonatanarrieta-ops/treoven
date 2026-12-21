@@ -45,3 +45,5 @@ Para probar sin tocar los datos reales, se abre el programa con otra carpeta med
 ```powershell
 $env:LEDGER_CARPETA_DATOS = "C:\temp\ledger-pruebas"; dotnet run --project src/Ledger.Desktop
 ```
+
+Antes de la 1.0 el modelo de datos aún cambia: use una carpeta nueva y vacía cada vez, porque las bases de compilaciones anteriores pueden no abrir.
