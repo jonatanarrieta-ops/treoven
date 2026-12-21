@@ -123,7 +123,7 @@
             Gesture="LeftDoubleClick" />
         </DataGrid.InputBindings>
         <DataGrid.Columns>
-          <DataGridTemplateColumn Width="70" Header="N°" SortMemberPath="Id">
+          <DataGridTemplateColumn Width="70" Header="N°" SortMemberPath="Numero">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate DataType="{x:Type app:CompraResumen}">
                 <TextBlock
