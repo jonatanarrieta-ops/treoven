@@ -242,5 +242,5 @@ public sealed class CompraTests
     }
 
     private static Dictionary<Guid, Producto> Diccionario(params Producto[] productos) =>
-        productos.ToDictionary(p => p.Id);
+        productos.ToDictionary(p => p.PresentacionUnica.Id);
 }

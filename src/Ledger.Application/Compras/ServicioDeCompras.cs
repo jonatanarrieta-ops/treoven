@@ -75,15 +75,15 @@ public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvide
             return Resultado.Fallo("La compra no existe.");
         }
 
-        var productos = await repositorio.ObtenerProductosAsync(
-            compra.Lineas.Select(l => l.ProductoId), cancellationToken);
+        var productos = await repositorio.ObtenerProductosPorPresentacionAsync(
+            compra.Lineas.Select(l => l.PresentacionId), cancellationToken);
         var anulacion = compra.Anular(motivo, productos, reloj.GetLocalNow().DateTime);
         if (!anulacion.EsExitoso)
         {
             return Resultado.Fallo(anulacion.Error!);
         }
 
-        await repositorio.AnularAsync(compra, [.. productos.Values], anulacion.Valor, cancellationToken);
+        await repositorio.AnularAsync(compra, [.. productos.Values.Distinct()], anulacion.Valor, cancellationToken);
         return Resultado.Exito();
     }
 

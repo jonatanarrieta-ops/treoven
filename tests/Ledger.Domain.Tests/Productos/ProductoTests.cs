@@ -123,7 +123,7 @@ public sealed class ProductoTests
         movimiento.Cantidad.ShouldBe(9);
         movimiento.StockResultante.ShouldBe(9);
         movimiento.CostoUnitario.ShouldBe(Money.De(14_900m));
-        movimiento.Producto.ShouldBeSameAs(producto);
+        movimiento.Presentacion.ShouldBeSameAs(producto.PresentacionUnica);
     }
 
     [Theory]

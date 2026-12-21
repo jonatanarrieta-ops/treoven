@@ -35,6 +35,13 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             .ToDictionaryAsync(p => p.Id, cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosPorPresentacionAsync(
+        IEnumerable<Guid> presentacionIds, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.ObtenerProductosPorPresentacionAsync(presentacionIds, cancellationToken);
+    }
+
     public async Task RegistrarAsync(
         Compra compra,
         IReadOnlyCollection<Producto> productos,
@@ -117,10 +124,13 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             return null;
         }
 
-        var ids = compra.Lineas.Select(l => l.ProductoId).ToList();
-        var productos = await contexto.Productos.AsNoTracking()
-            .Where(p => ids.Contains(p.Id))
-            .ToDictionaryAsync(p => p.Id, p => new { p.Nombre, p.Codigo }, cancellationToken);
+        var ids = compra.Lineas.Select(l => l.PresentacionId).ToList();
+        var productos = await (
+            from presentacion in contexto.Presentaciones.AsNoTracking()
+            join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
+            where ids.Contains(presentacion.Id)
+            select new { presentacion.Id, producto.Nombre, presentacion.Codigo })
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
 
         return new CompraDetalle(
             compra.Id,
@@ -134,8 +144,8 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             compra.FechaAnulacion,
             compra.MotivoAnulacion,
             [.. compra.Lineas.OrderBy(l => l.Id).Select(l => new LineaDetalle(
-                productos[l.ProductoId].Nombre,
-                productos[l.ProductoId].Codigo,
+                productos[l.PresentacionId].Nombre,
+                productos[l.PresentacionId].Codigo,
                 l.Cantidad,
                 l.CostoUnitario.Valor,
                 l.CostoUnitarioFinal.Valor))]);

@@ -7,7 +7,7 @@ public sealed class VentaLinea : Entidad
 {
     internal VentaLinea(Producto producto, int cantidad, Money precioUnitario)
     {
-        ProductoId = producto.Id;
+        PresentacionId = producto.PresentacionUnica.Id;
         NombreProducto = producto.Nombre;
         Cantidad = cantidad;
         PrecioUnitario = precioUnitario;
@@ -21,7 +21,7 @@ public sealed class VentaLinea : Entidad
 
     public Guid VentaId { get; private set; }
 
-    public Guid ProductoId { get; private set; }
+    public Guid PresentacionId { get; private set; }
 
     // Nombre, precio y costo tal como eran al vender: cambiar el producto después no altera el historial.
     public string NombreProducto { get; private set; }

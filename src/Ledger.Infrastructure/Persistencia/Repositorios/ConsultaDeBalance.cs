@@ -30,7 +30,7 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
                 v.CanalVentaId,
                 v.TotalBruto,
                 v.Comision,
-                Lineas = v.Lineas.Select(l => new { l.ProductoId, l.Cantidad, l.PrecioUnitario, l.CostoUnitario }).ToList(),
+                Lineas = v.Lineas.Select(l => new { l.PresentacionId, l.Cantidad, l.PrecioUnitario, l.CostoUnitario }).ToList(),
             })
             .ToListAsync(cancellationToken);
         var lineas = ventas.SelectMany(v => v.Lineas).ToList();
@@ -58,13 +58,15 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
         var metodos = await contexto.MetodosPago.AsNoTracking().ToDictionaryAsync(m => m.Id, m => m.Nombre, cancellationToken);
         var canales = await contexto.CanalesVenta.AsNoTracking()
             .ToDictionaryAsync(c => c.Id, c => new { c.Nombre, c.EsVirtual }, cancellationToken);
-        var idsVendidos = lineas.Select(l => l.ProductoId).Distinct().ToList();
-        var categoriaDe = await contexto.Productos.AsNoTracking()
-            .Where(p => idsVendidos.Contains(p.Id))
-            .Select(p => new
+        var idsVendidos = lineas.Select(l => l.PresentacionId).Distinct().ToList();
+        var categoriaDe = await (
+            from presentacion in contexto.Presentaciones.AsNoTracking()
+            join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
+            where idsVendidos.Contains(presentacion.Id)
+            select new
             {
-                p.Id,
-                Categoria = contexto.Categorias.Where(c => c.Id == p.CategoriaId).Select(c => c.Nombre).FirstOrDefault(),
+                presentacion.Id,
+                Categoria = contexto.Categorias.Where(c => c.Id == producto.CategoriaId).Select(c => c.Nombre).FirstOrDefault(),
             })
             .ToDictionaryAsync(p => p.Id, p => p.Categoria ?? SinCategoria, cancellationToken);
 
@@ -93,7 +95,7 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
             [.. ventas.GroupBy(v => DateOnly.FromDateTime(v.Fecha))
                 .Select(g => new VentasDelDia(g.Key, Sumar(g.Select(v => v.TotalBruto)).Valor))
                 .OrderBy(d => d.Dia)],
-            [.. lineas.GroupBy(l => categoriaDe.GetValueOrDefault(l.ProductoId, SinCategoria))
+            [.. lineas.GroupBy(l => categoriaDe.GetValueOrDefault(l.PresentacionId, SinCategoria))
                 .Select(g => new MontoPorEtiqueta(g.Key, Sumar(g.Select(l => l.PrecioUnitario * l.Cantidad)).Valor))
                 .OrderByDescending(c => c.Monto)]);
     }
@@ -117,30 +119,30 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
         return [.. ventas.Select(v => v.TotalBruto - Sumar(v.Pagos))];
     }
 
-    // El inventario al cierre sale del último movimiento del kardex de cada producto antes de esa fecha: su stock y su
-    // precio real promedio. Los movimientos anteriores a la migración KardexValorizado no lo guardaban; para esos se usa
-    // el de hoy. El precio de venta solo se conoce el de hoy.
+    // El inventario al cierre sale del último movimiento del kardex de cada presentación antes de esa fecha: su stock
+    // y su precio real promedio. El precio de venta, que es del producto, solo se conoce el de hoy.
     private static async Task<List<(int Unidades, Money Costo, Money PrecioVenta)>> InventarioAlCierreAsync(
         LedgerDbContext contexto, DateTime fin, CancellationToken cancellationToken)
     {
-        var productos = await contexto.Productos.AsNoTracking()
-            .Select(p => new
+        var presentaciones = await (
+            from presentacion in contexto.Presentaciones.AsNoTracking()
+            join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
+            select new
             {
                 Unidades = contexto.MovimientosInventario
-                    .Where(m => m.ProductoId == p.Id && m.Fecha < fin)
+                    .Where(m => m.PresentacionId == presentacion.Id && m.Fecha < fin)
                     .OrderByDescending(m => m.Fecha).ThenByDescending(m => m.Id)
                     .Select(m => m.StockResultante)
                     .FirstOrDefault(),
                 CostoAlCierre = contexto.MovimientosInventario
-                    .Where(m => m.ProductoId == p.Id && m.Fecha < fin)
+                    .Where(m => m.PresentacionId == presentacion.Id && m.Fecha < fin)
                     .OrderByDescending(m => m.Fecha).ThenByDescending(m => m.Id)
                     .Select(m => m.CostoPromedioResultante)
                     .FirstOrDefault(),
-                p.Costo,
-                p.PrecioVenta,
+                producto.PrecioVenta,
             })
             .ToListAsync(cancellationToken);
-        return [.. productos.Where(p => p.Unidades > 0).Select(p => (p.Unidades, p.CostoAlCierre ?? p.Costo, p.PrecioVenta))];
+        return [.. presentaciones.Where(p => p.Unidades > 0).Select(p => (p.Unidades, p.CostoAlCierre, p.PrecioVenta))];
     }
 
     private static Money Sumar(IEnumerable<Money> montos) => montos.Aggregate(Money.Cero, (total, monto) => total + monto);

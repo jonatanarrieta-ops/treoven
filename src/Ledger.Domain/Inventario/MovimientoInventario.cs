@@ -23,7 +23,7 @@ public sealed class MovimientoInventario : Entidad
     public const int LongitudMaximaMotivo = 200;
 
     internal MovimientoInventario(
-        Producto producto,
+        Presentacion presentacion,
         TipoMovimiento tipo,
         int cantidad,
         Money costoUnitario,
@@ -32,26 +32,27 @@ public sealed class MovimientoInventario : Entidad
         Compra? compra = null,
         Venta? venta = null)
     {
-        Producto = producto;
+        Presentacion = presentacion;
+        PresentacionId = presentacion.Id;
         Compra = compra;
         Venta = venta;
         Tipo = tipo;
         Cantidad = cantidad;
         CostoUnitario = costoUnitario;
-        StockResultante = producto.StockActual;
-        CostoPromedioResultante = producto.Costo;
+        StockResultante = presentacion.StockActual;
+        CostoPromedioResultante = presentacion.Costo;
         Fecha = fecha;
         Motivo = motivo;
     }
 
     private MovimientoInventario()
     {
-        Producto = null!;
+        Presentacion = null!;
     }
 
-    public Guid ProductoId { get; private set; }
+    public Guid PresentacionId { get; private set; }
 
-    public Producto Producto { get; private set; }
+    public Presentacion Presentacion { get; private set; }
 
     public Guid? CompraId { get; private set; }
 
@@ -70,8 +71,8 @@ public sealed class MovimientoInventario : Entidad
     public int StockResultante { get; private set; }
 
     // Precio real promedio que quedó después del movimiento: con él y el stock resultante se sabe cuánto valía el
-    // inventario en cualquier fecha (ADR-0016). Los anteriores a la migración KardexValorizado no lo tienen.
-    public Money? CostoPromedioResultante { get; private set; }
+    // inventario en cualquier fecha (ADR-0016).
+    public Money CostoPromedioResultante { get; private set; }
 
     public DateTime Fecha { get; private set; }
 

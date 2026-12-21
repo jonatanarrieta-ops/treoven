@@ -32,18 +32,19 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
             string patron = $"%{EscaparLike(texto)}%";
             productos = productos.Where(p =>
                 p.NombreBusqueda.Contains(texto)
-                || (p.Codigo != null && EF.Functions.Like(p.Codigo, patron, "\\")));
+                || p.Presentaciones.Any(x => x.Codigo != null && EF.Functions.Like(x.Codigo, patron, "\\")));
         }
 
         var filas = await (
             from p in productos
+            join presentacion in contexto.Presentaciones on p.Id equals presentacion.ProductoId
             join c in contexto.Categorias on p.CategoriaId equals c.Id into categorias
             from c in categorias.DefaultIfEmpty()
             orderby p.NombreBusqueda
             select new
             {
-                p.Id, p.Codigo, p.Nombre, Categoria = c != null ? c.Nombre : null, p.Costo, p.PrecioVenta,
-                p.StockActual, p.StockMinimo, p.ImagenId, p.Activo,
+                p.Id, presentacion.Codigo, p.Nombre, Categoria = c != null ? c.Nombre : null, presentacion.Costo,
+                p.PrecioVenta, presentacion.StockActual, p.StockMinimo, p.ImagenId, p.Activo,
             }).ToListAsync(cancellationToken);
 
         return [.. filas.Select(f => new ProductoResumen(
@@ -75,8 +76,8 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
     public async Task<bool> ExisteCodigoAsync(string codigo, Guid? exceptoId, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-        return await contexto.Productos.AnyAsync(
-            p => p.Codigo == codigo && (exceptoId == null || p.Id != exceptoId), cancellationToken);
+        return await contexto.Presentaciones.AnyAsync(
+            p => p.Codigo == codigo && (exceptoId == null || p.ProductoId != exceptoId), cancellationToken);
     }
 
     public async Task<bool> TieneHistorialAsync(Guid id, CancellationToken cancellationToken)
@@ -118,8 +119,9 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
 
         // Solo llega aquí sin historial: lo único que puede tener es el stock inicial y cambios de precio real.
         await contexto.MovimientosInventario
-            .Where(m => m.ProductoId == producto.Id)
+            .Where(m => m.Presentacion.ProductoId == producto.Id)
             .ExecuteDeleteAsync(cancellationToken);
+        await contexto.Presentaciones.Where(p => p.ProductoId == producto.Id).ExecuteDeleteAsync(cancellationToken);
         await contexto.Productos.Where(p => p.Id == producto.Id).ExecuteDeleteAsync(cancellationToken);
 
         await transaccion.CommitAsync(cancellationToken);
@@ -158,7 +160,7 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
     private static Task<bool> TieneHistorialAsync(
         LedgerDbContext contexto, Guid id, CancellationToken cancellationToken) =>
         contexto.MovimientosInventario.AnyAsync(
-            m => m.ProductoId == id && m.Tipo != TipoMovimiento.StockInicial && m.Tipo != TipoMovimiento.AjusteDeCosto,
+            m => m.Presentacion.ProductoId == id && m.Tipo != TipoMovimiento.StockInicial && m.Tipo != TipoMovimiento.AjusteDeCosto,
             cancellationToken);
 
     private static string EscaparLike(string texto) =>

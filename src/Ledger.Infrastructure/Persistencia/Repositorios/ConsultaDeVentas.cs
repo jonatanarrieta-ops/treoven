@@ -67,10 +67,13 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             return null;
         }
 
-        var ids = venta.Lineas.Select(l => l.ProductoId).ToList();
-        var imagenes = await contexto.Productos.AsNoTracking()
-            .Where(p => ids.Contains(p.Id))
-            .ToDictionaryAsync(p => p.Id, p => p.ImagenId, cancellationToken);
+        var ids = venta.Lineas.Select(l => l.PresentacionId).ToList();
+        var productos = await (
+            from presentacion in contexto.Presentaciones.AsNoTracking()
+            join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
+            where ids.Contains(presentacion.Id)
+            select new { presentacion.Id, ProductoId = producto.Id, producto.ImagenId })
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
         var canal = await contexto.CanalesVenta.AsNoTracking()
             .Where(c => c.Id == venta.CanalVentaId).Select(c => c.Nombre).SingleAsync(cancellationToken);
         var metodos = await contexto.MetodosPago.AsNoTracking().ToDictionaryAsync(m => m.Id, m => m.Nombre, cancellationToken);
@@ -92,7 +95,8 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             venta.FechaAnulacion,
             venta.MotivoAnulacion,
             [.. venta.Lineas.OrderBy(l => l.Id).Select(l => new LineaVendida(
-                l.ProductoId, l.NombreProducto, l.Cantidad, l.PrecioUnitario.Valor, imagenes.GetValueOrDefault(l.ProductoId)))],
+                productos[l.PresentacionId].ProductoId, l.NombreProducto, l.Cantidad, l.PrecioUnitario.Valor,
+                productos[l.PresentacionId].ImagenId))],
             [.. venta.Pagos.OrderBy(p => p.Fecha).ThenBy(p => p.Id).Select(p => new PagoRegistrado(
                 p.Id, p.Fecha, p.Monto.Valor, metodos.GetValueOrDefault(p.MetodoPagoId, string.Empty), p.MetodoPagoId,
                 p.Anulado, p.MotivoAnulacion))]);

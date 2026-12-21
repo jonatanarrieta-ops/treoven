@@ -53,6 +53,10 @@ public interface ICompraRepository
     Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosAsync(
         IEnumerable<Guid> ids, CancellationToken cancellationToken);
 
+    // Los productos de las líneas ya guardadas, por el Id de la presentación de cada línea.
+    Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosPorPresentacionAsync(
+        IEnumerable<Guid> presentacionIds, CancellationToken cancellationToken);
+
     // Compra, proveedor, productos y movimientos en una sola transacción.
     Task RegistrarAsync(
         Compra compra,

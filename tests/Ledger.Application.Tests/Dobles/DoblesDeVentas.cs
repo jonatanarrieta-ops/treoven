@@ -51,6 +51,11 @@ internal sealed class VentasEnMemoria : IVentaRepository
         Task.FromResult<IReadOnlyDictionary<Guid, Producto>>(
             ids.Where(Productos.ContainsKey).ToDictionary(id => id, id => Productos[id]));
 
+    public Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosPorPresentacionAsync(
+        IEnumerable<Guid> presentacionIds, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, Producto>>(presentacionIds.Distinct().ToDictionary(
+            id => id, id => Productos.Values.Single(p => p.Presentaciones.Any(x => x.Id == id))));
+
     public Task RegistrarAsync(
         Venta venta, IReadOnlyCollection<Producto> productos, IReadOnlyList<MovimientoInventario> movimientos,
         CancellationToken cancellationToken)

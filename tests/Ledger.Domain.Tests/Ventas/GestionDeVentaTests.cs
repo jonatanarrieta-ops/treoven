@@ -106,7 +106,7 @@ public sealed class GestionDeVentaTests
     {
         var venta = Vender(CondicionDePago.Credito, abono: 10_000m);
 
-        var movimientos = venta.Anular(" Cliente devolvió todo ", new Dictionary<Guid, Producto> { [_libreta.Id] = _libreta }, Ahora).Valor;
+        var movimientos = venta.Anular(" Cliente devolvió todo ", new Dictionary<Guid, Producto> { [_libreta.PresentacionUnica.Id] = _libreta }, Ahora).Valor;
 
         venta.Anulada.ShouldBeTrue();
         venta.MotivoAnulacion.ShouldBe("Cliente devolvió todo");
@@ -118,7 +118,7 @@ public sealed class GestionDeVentaTests
         movimiento.Venta.ShouldBeSameAs(venta);
         venta.RegistrarAbono(Money.De(1m), Efectivo, Hoy, Ahora).Error!.ShouldContain("anulada");
         venta.CorregirComision(null).Error.ShouldBe("La venta está anulada.");
-        venta.Anular("otra", new Dictionary<Guid, Producto> { [_libreta.Id] = _libreta }, Ahora).Error.ShouldBe("La venta ya está anulada.");
+        venta.Anular("otra", new Dictionary<Guid, Producto> { [_libreta.PresentacionUnica.Id] = _libreta }, Ahora).Error.ShouldBe("La venta ya está anulada.");
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public sealed class GestionDeVentaTests
     {
         var venta = Vender(CondicionDePago.Contado);
 
-        venta.Anular(null, new Dictionary<Guid, Producto> { [_libreta.Id] = _libreta }, Ahora).Error
+        venta.Anular(null, new Dictionary<Guid, Producto> { [_libreta.PresentacionUnica.Id] = _libreta }, Ahora).Error
             .ShouldBe("Escriba el motivo de la anulación.");
         _libreta.StockActual.ShouldBe(3);
     }

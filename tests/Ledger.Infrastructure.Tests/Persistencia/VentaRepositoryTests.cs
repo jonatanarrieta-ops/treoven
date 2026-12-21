@@ -104,7 +104,8 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
 
         var anulada = (await _ventas.ObtenerAsync(segunda, Cancelacion))!;
         anulada.Numero.ShouldBe(2);
-        var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
+        var productos = await _ventas.ObtenerProductosPorPresentacionAsync(
+            anulada.Lineas.Select(l => l.PresentacionId), Cancelacion);
         var devolucion = anulada.Anular("Error", productos, Ahora).Valor;
         await _ventas.GuardarCambiosAsync(anulada, [.. productos.Values], devolucion, Cancelacion);
 

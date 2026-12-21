@@ -119,21 +119,6 @@ public sealed class BalanceTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Inventario_MovimientosSinPrecioRealGuardado_UsanElDeHoy()
-    {
-        await CambiarPrecioRealAsync(_termo, 9_000m, new DateTime(2026, 12, 4));
-        await using (var contexto = _baseDeDatos.NuevoContexto())
-        {
-            // Así quedan los movimientos registrados antes de la migración KardexValorizado.
-            await contexto.Database.ExecuteSqlRawAsync(
-                "UPDATE MovimientoInventario SET CostoPromedioResultanteCentavos = NULL WHERE Tipo <> 8", Cancelacion);
-        }
-
-        (await IndicadoresAsync(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30))).InventarioACosto
-            .ShouldBe(Money.De(240_000m));
-    }
-
-    [Fact]
     public async Task Guardar_NoRepiteElRangoYSePuedeEliminar()
     {
         await VenderAsync(new DateTime(2026, 12, 3, 10, 0, 0), Tienda, contado: true, comision: null, (_libreta, 1));
@@ -199,7 +184,8 @@ public sealed class BalanceTests : IAsyncLifetime
     private async Task AnularAsync(Guid ventaId)
     {
         var venta = (await _ventas.ObtenerAsync(ventaId, Cancelacion))!;
-        var productos = await _ventas.ObtenerProductosAsync(venta.Lineas.Select(l => l.ProductoId), Cancelacion);
+        var productos = await _ventas.ObtenerProductosPorPresentacionAsync(
+            venta.Lineas.Select(l => l.PresentacionId), Cancelacion);
         var movimientos = venta.Anular("Error", productos, new DateTime(2026, 12, 6)).Valor;
         await _ventas.GuardarCambiosAsync(venta, [.. productos.Values], movimientos, Cancelacion);
     }

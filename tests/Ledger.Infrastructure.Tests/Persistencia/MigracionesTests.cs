@@ -47,19 +47,21 @@ public sealed class MigracionesTests
         await using var baseDeDatos = await BaseDeDatosEnMemoria.CrearAsync();
         await using var contexto = baseDeDatos.NuevoContexto();
         var producto = Guid.CreateVersion7();
+        var presentacion = Guid.CreateVersion7();
         await contexto.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO Producto (Id, Nombre, NombreBusqueda, CostoCentavos, PrecioVentaCentavos, StockActual, Activo,
-                                  FechaCreacion, FechaModificacion)
-            VALUES ({producto}, 'Libreta', 'libreta', 0, 0, 0, 1, '2026-12-03', '2026-12-03')
+            INSERT INTO Producto (Id, Nombre, NombreBusqueda, PrecioVentaCentavos, Activo, FechaCreacion, FechaModificacion)
+            VALUES ({producto}, 'Libreta', 'libreta', 0, 1, '2026-12-03', '2026-12-03');
+            INSERT INTO Presentacion (Id, ProductoId, StockActual, CostoCentavos)
+            VALUES ({presentacion}, {producto}, 0, 0);
             """,
             Cancelacion);
 
         await Should.ThrowAsync<Microsoft.Data.Sqlite.SqliteException>(() => contexto.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO MovimientoInventario (Id, ProductoId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante, Fecha,
-                                              CompraId)
-            VALUES ({Guid.CreateVersion7()}, {producto}, 2, 1, 0, 1, '2026-12-03', {Guid.CreateVersion7()})
+            INSERT INTO MovimientoInventario (Id, PresentacionId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante,
+                                              CostoPromedioResultanteCentavos, Fecha, CompraId)
+            VALUES ({Guid.CreateVersion7()}, {presentacion}, 2, 1, 0, 1, 0, '2026-12-03', {Guid.CreateVersion7()})
             """,
             Cancelacion));
     }
@@ -70,19 +72,21 @@ public sealed class MigracionesTests
         await using var baseDeDatos = await BaseDeDatosEnMemoria.CrearAsync();
         await using var contexto = baseDeDatos.NuevoContexto();
         var producto = Guid.CreateVersion7();
+        var presentacion = Guid.CreateVersion7();
         await contexto.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO Producto (Id, Nombre, NombreBusqueda, CostoCentavos, PrecioVentaCentavos, StockActual, Activo,
-                                  FechaCreacion, FechaModificacion)
-            VALUES ({producto}, 'Libreta', 'libreta', 0, 0, 0, 1, '2026-12-03', '2026-12-03')
+            INSERT INTO Producto (Id, Nombre, NombreBusqueda, PrecioVentaCentavos, Activo, FechaCreacion, FechaModificacion)
+            VALUES ({producto}, 'Libreta', 'libreta', 0, 1, '2026-12-03', '2026-12-03');
+            INSERT INTO Presentacion (Id, ProductoId, StockActual, CostoCentavos)
+            VALUES ({presentacion}, {producto}, 0, 0);
             """,
             Cancelacion);
 
         await Should.ThrowAsync<Microsoft.Data.Sqlite.SqliteException>(() => contexto.Database.ExecuteSqlAsync(
             $"""
-            INSERT INTO MovimientoInventario (Id, ProductoId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante, Fecha,
-                                              VentaId)
-            VALUES ({Guid.CreateVersion7()}, {producto}, 3, -1, 0, 0, '2026-12-03', {Guid.CreateVersion7()})
+            INSERT INTO MovimientoInventario (Id, PresentacionId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante,
+                                              CostoPromedioResultanteCentavos, Fecha, VentaId)
+            VALUES ({Guid.CreateVersion7()}, {presentacion}, 3, -1, 0, 0, 0, '2026-12-03', {Guid.CreateVersion7()})
             """,
             Cancelacion));
     }

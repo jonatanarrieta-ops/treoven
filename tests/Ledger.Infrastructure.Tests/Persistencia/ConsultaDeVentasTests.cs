@@ -88,7 +88,8 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
         detalle.Lineas.Select(l => l.Producto).ShouldBe(["Libreta larga", "Termo acero"]);
 
         var paraAnular = (await _ventas.ObtenerAsync(id, Cancelacion))!;
-        var productos = await _ventas.ObtenerProductosAsync([_libreta, _termo], Cancelacion);
+        var productos = await _ventas.ObtenerProductosPorPresentacionAsync(
+            paraAnular.Lineas.Select(l => l.PresentacionId), Cancelacion);
         var movimientos = paraAnular.Anular("Devolución", productos, new DateTime(2026, 12, 3, 10, 0, 0)).Valor;
         await _ventas.GuardarCambiosAsync(paraAnular, [.. productos.Values], movimientos, Cancelacion);
 

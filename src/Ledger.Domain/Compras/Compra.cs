@@ -9,9 +9,9 @@ public sealed record LineaDeCompra(Producto Producto, int Cantidad, Money CostoU
 public sealed class CompraLinea : Entidad
 {
     internal CompraLinea(
-        Guid productoId, int cantidad, Money costoUnitario, Money costoUnitarioFinal, Money costoAnterior, Money costoResultante)
+        Guid presentacionId, int cantidad, Money costoUnitario, Money costoUnitarioFinal, Money costoAnterior, Money costoResultante)
     {
-        ProductoId = productoId;
+        PresentacionId = presentacionId;
         Cantidad = cantidad;
         CostoUnitario = costoUnitario;
         CostoUnitarioFinal = costoUnitarioFinal;
@@ -25,7 +25,7 @@ public sealed class CompraLinea : Entidad
 
     public Guid CompraId { get; private set; }
 
-    public Guid ProductoId { get; private set; }
+    public Guid PresentacionId { get; private set; }
 
     public int Cantidad { get; private set; }
 
@@ -132,7 +132,7 @@ public sealed class Compra : Entidad
             var costoAnterior = linea.Producto.Costo;
             movimientos.Add(linea.Producto.RegistrarEntradaDeCompra(linea.Cantidad, costoFinal, compra, ahora));
             compra._lineas.Add(new CompraLinea(
-                linea.Producto.Id, linea.Cantidad, linea.CostoUnitario, costoFinal, costoAnterior, linea.Producto.Costo));
+                linea.Producto.PresentacionUnica.Id, linea.Cantidad, linea.CostoUnitario, costoFinal, costoAnterior, linea.Producto.Costo));
         }
 
         return Resultado.Exito<(Compra, IReadOnlyList<MovimientoInventario>)>((compra, movimientos));
@@ -140,9 +140,9 @@ public sealed class Compra : Entidad
 
     // Saca del stock lo que entró con la compra. Si alguna parte ya se vendió o ajustó, no se anula nada.
     public Resultado<IReadOnlyList<MovimientoInventario>> Anular(
-        string? motivo, IReadOnlyDictionary<Guid, Producto> productos, DateTime ahora)
+        string? motivo, IReadOnlyDictionary<Guid, Producto> productosPorPresentacion, DateTime ahora)
     {
-        ArgumentNullException.ThrowIfNull(productos);
+        ArgumentNullException.ThrowIfNull(productosPorPresentacion);
 
         if (Anulada)
         {
@@ -162,8 +162,8 @@ public sealed class Compra : Entidad
 
         foreach (var linea in _lineas)
         {
-            var producto = productos[linea.ProductoId];
-            if (!producto.PuedeRevertirCompra(linea.Cantidad))
+            var producto = productosPorPresentacion[linea.PresentacionId];
+            if (!producto.PuedeRevertirCompra(linea))
             {
                 return Resultado.Fallo<IReadOnlyList<MovimientoInventario>>(
                     $"No se puede anular: de \"{producto.Nombre}\" entraron {linea.Cantidad} y solo quedan " +
@@ -173,7 +173,7 @@ public sealed class Compra : Entidad
 
         string motivoLimpio = motivo.Trim();
         var movimientos = _lineas
-            .Select(l => productos[l.ProductoId].RevertirEntradaDeCompra(
+            .Select(l => productosPorPresentacion[l.PresentacionId].RevertirEntradaDeCompra(
                 l, this, ahora, $"Compra anulada: {motivoLimpio}"))
             .ToList();
 

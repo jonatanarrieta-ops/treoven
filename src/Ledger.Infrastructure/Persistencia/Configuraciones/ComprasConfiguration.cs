@@ -46,6 +46,6 @@ public sealed class CompraLineaConfiguration : IEntityTypeConfiguration<CompraLi
                 "CK_CompraLinea_Costos", "\"CostoUnitarioCentavos\" >= 0 AND \"CostoUnitarioFinalCentavos\" >= 0");
         });
 
-        builder.HasOne<Producto>().WithMany().HasForeignKey(l => l.ProductoId);
+        builder.HasOne<Presentacion>().WithMany().HasForeignKey(l => l.PresentacionId);
     }
 }

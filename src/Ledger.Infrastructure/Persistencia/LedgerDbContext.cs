@@ -30,6 +30,8 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
 
     public DbSet<Producto> Productos => Set<Producto>();
 
+    public DbSet<Presentacion> Presentaciones => Set<Presentacion>();
+
     public DbSet<MovimientoInventario> MovimientosInventario => Set<MovimientoInventario>();
 
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();

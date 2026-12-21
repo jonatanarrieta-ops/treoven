@@ -96,14 +96,15 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             return Resultado.Fallo("La venta no existe.");
         }
 
-        var productos = await repositorio.ObtenerProductosAsync(venta.Lineas.Select(l => l.ProductoId), cancellationToken);
+        var productos = await repositorio.ObtenerProductosPorPresentacionAsync(
+            venta.Lineas.Select(l => l.PresentacionId), cancellationToken);
         var anulacion = venta.Anular(motivo, productos, reloj.GetLocalNow().DateTime);
         if (!anulacion.EsExitoso)
         {
             return Resultado.Fallo(anulacion.Error!);
         }
 
-        await repositorio.GuardarCambiosAsync(venta, [.. productos.Values], anulacion.Valor, cancellationToken);
+        await repositorio.GuardarCambiosAsync(venta, [.. productos.Values.Distinct()], anulacion.Valor, cancellationToken);
         return Resultado.Exito();
     }
 

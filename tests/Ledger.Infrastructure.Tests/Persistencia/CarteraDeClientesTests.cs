@@ -101,7 +101,8 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
     private async Task AnularAsync(Guid ventaId)
     {
         var venta = (await _ventas.ObtenerAsync(ventaId, Cancelacion))!;
-        var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
+        var productos = await _ventas.ObtenerProductosPorPresentacionAsync(
+            venta.Lineas.Select(l => l.PresentacionId), Cancelacion);
         var movimientos = venta.Anular("Error", productos, Ahora).Valor;
         await _ventas.GuardarCambiosAsync(venta, [.. productos.Values], movimientos, Cancelacion);
     }

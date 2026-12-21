@@ -55,6 +55,13 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
             .ToDictionaryAsync(p => p.Id, cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosPorPresentacionAsync(
+        IEnumerable<Guid> presentacionIds, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.ObtenerProductosPorPresentacionAsync(presentacionIds, cancellationToken);
+    }
+
     public async Task RegistrarAsync(
         Venta venta,
         IReadOnlyCollection<Producto> productos,

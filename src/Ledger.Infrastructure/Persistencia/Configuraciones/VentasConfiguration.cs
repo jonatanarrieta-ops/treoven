@@ -54,7 +54,7 @@ public sealed class VentaLineaConfiguration : IEntityTypeConfiguration<VentaLine
         });
 
         builder.Property(l => l.NombreProducto).HasMaxLength(Producto.LongitudMaximaNombre);
-        builder.HasOne<Producto>().WithMany().HasForeignKey(l => l.ProductoId);
+        builder.HasOne<Presentacion>().WithMany().HasForeignKey(l => l.PresentacionId);
     }
 }
 

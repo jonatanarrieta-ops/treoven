@@ -8,12 +8,15 @@ namespace Ledger.Domain.Productos;
 public sealed record DatosDeProducto(
     string? Codigo, string? Nombre, Guid? CategoriaId, Money Costo, Money PrecioVenta, int? StockMinimo);
 
-// Un producto es un modelo con su stock total (sin variantes, RF-PRO-09).
+// Un producto es un modelo con sus presentaciones (ADR-0005). En la primera versión tiene exactamente una, creada con
+// él y oculta en pantalla: su código, su stock y su precio real son los del producto.
 // El stock solo cambia con movimientos de inventario; nunca se edita directamente.
 public sealed class Producto : Entidad
 {
     public const int LongitudMaximaCodigo = 30;
     public const int LongitudMaximaNombre = 120;
+
+    private readonly List<Presentacion> _presentaciones = [];
 
     private Producto()
     {
@@ -21,7 +24,15 @@ public sealed class Producto : Entidad
         NombreBusqueda = string.Empty;
     }
 
-    public string? Codigo { get; private set; }
+    public IReadOnlyList<Presentacion> Presentaciones => _presentaciones;
+
+    public Presentacion PresentacionUnica =>
+        _presentaciones.Count == 1
+            ? _presentaciones[0]
+            : throw new InvalidOperationException(
+                $"El producto \"{Nombre}\" tiene {_presentaciones.Count} presentaciones y se esperaba una sola.");
+
+    public string? Codigo => PresentacionUnica.Codigo;
 
     public string Nombre { get; private set; }
 
@@ -30,11 +41,11 @@ public sealed class Producto : Entidad
     public Guid? CategoriaId { get; private set; }
 
     // En pantalla se llama "Precio real": lo que le cuesta el producto al negocio.
-    public Money Costo { get; private set; }
+    public Money Costo => PresentacionUnica.Costo;
 
     public Money PrecioVenta { get; private set; }
 
-    public int StockActual { get; private set; }
+    public int StockActual => PresentacionUnica.StockActual;
 
     public int? StockMinimo { get; private set; }
 
@@ -58,6 +69,7 @@ public sealed class Producto : Entidad
     public static Resultado<Producto> Crear(DatosDeProducto datos, DateTime fecha)
     {
         var producto = new Producto { Activo = true, FechaCreacion = fecha };
+        producto._presentaciones.Add(new Presentacion(producto.Id));
         var resultado = producto.Actualizar(datos, fecha);
         return resultado.EsExitoso ? Resultado.Exito(producto) : Resultado.Fallo<Producto>(resultado.Error!);
     }
@@ -74,17 +86,20 @@ public sealed class Producto : Entidad
             return Resultado.Fallo<MovimientoInventario?>(validacion.Error!);
         }
 
-        bool cambiaElValorDelInventario = StockActual > 0 && datos.Costo != Costo;
-        Codigo = string.IsNullOrWhiteSpace(datos.Codigo) ? null : datos.Codigo.Trim();
+        var presentacion = PresentacionUnica;
+        bool cambiaElValorDelInventario = presentacion.StockActual > 0 && datos.Costo != presentacion.Costo;
+        presentacion.CambiarCodigo(string.IsNullOrWhiteSpace(datos.Codigo) ? null : datos.Codigo.Trim());
+        presentacion.CambiarCosto(datos.Costo);
         Nombre = datos.Nombre!.Trim();
         NombreBusqueda = TextoDeBusqueda.Normalizar(Nombre);
         CategoriaId = datos.CategoriaId;
-        Costo = datos.Costo;
         PrecioVenta = datos.PrecioVenta;
         StockMinimo = datos.StockMinimo;
         FechaModificacion = fecha;
         return Resultado.Exito(
-            cambiaElValorDelInventario ? Mover(TipoMovimiento.AjusteDeCosto, 0, Costo, fecha, null) : null);
+            cambiaElValorDelInventario
+                ? Mover(presentacion, TipoMovimiento.AjusteDeCosto, 0, presentacion.Costo, fecha, null)
+                : null);
     }
 
     public Resultado<MovimientoInventario> RegistrarStockInicial(int cantidad, DateTime fecha)
@@ -99,7 +114,7 @@ public sealed class Producto : Entidad
             return Resultado.Fallo<MovimientoInventario>("El producto ya tiene stock registrado.");
         }
 
-        return Resultado.Exito(Mover(TipoMovimiento.StockInicial, cantidad, Costo, fecha, null));
+        return Resultado.Exito(Mover(PresentacionUnica, TipoMovimiento.StockInicial, cantidad, Costo, fecha, null));
     }
 
     // Corrección manual del stock (daño, pérdida, conteo físico...). Positivo entra, negativo sale.
@@ -128,56 +143,41 @@ public sealed class Producto : Entidad
         }
 
         var tipo = cantidad > 0 ? TipoMovimiento.AjustePositivo : TipoMovimiento.AjusteNegativo;
-        return Resultado.Exito(Mover(tipo, cantidad, Costo, fecha, motivo.Trim()));
+        return Resultado.Exito(Mover(PresentacionUnica, tipo, cantidad, Costo, fecha, motivo.Trim()));
     }
 
-    // Costo promedio ponderado (RF-COM-02): (stock × costo actual + comprado × costo de compra) ÷ stock nuevo.
+    // El precio real queda en el costo promedio ponderado de la presentación (RF-COM-02).
     internal MovimientoInventario RegistrarEntradaDeCompra(int cantidad, Money costoUnitario, Compra compra, DateTime fecha)
     {
-        Costo = PromediarCosto(cantidad, costoUnitario);
-        return Mover(TipoMovimiento.EntradaCompra, cantidad, costoUnitario, fecha, null, compra);
+        var presentacion = PresentacionUnica;
+        presentacion.PromediarCosto(cantidad, costoUnitario);
+        return Mover(presentacion, TipoMovimiento.EntradaCompra, cantidad, costoUnitario, fecha, null, compra);
     }
 
-    internal bool PuedeRevertirCompra(int cantidad) => StockActual >= cantidad;
+    internal bool PuedeRevertirCompra(CompraLinea linea) => PresentacionDe(linea.PresentacionId).StockActual >= linea.Cantidad;
 
-    // Si nada cambió el precio real después de la compra, vuelve exactamente al de antes. Si otra compra lo
-    // cambió, se descuenta esta del promedio; y si eso no es posible (sin stock o daría negativo), se conserva.
     internal MovimientoInventario RevertirEntradaDeCompra(CompraLinea linea, Compra compra, DateTime fecha, string motivo)
     {
-        int restante = StockActual - linea.Cantidad;
-        if (Costo == linea.CostoResultante)
-        {
-            Costo = linea.CostoAnterior;
-        }
-        else if (restante > 0)
-        {
-            decimal costo = ((StockActual * Costo.Valor) - (linea.Cantidad * linea.CostoUnitarioFinal.Valor)) / restante;
-            if (costo >= 0)
-            {
-                Costo = Money.De(costo);
-            }
-        }
-
+        var presentacion = PresentacionDe(linea.PresentacionId);
+        presentacion.DescontarCompraDelCosto(linea);
         return Mover(
-            TipoMovimiento.ReversionAnulacionCompra, -linea.Cantidad, linea.CostoUnitarioFinal, fecha, motivo, compra);
+            presentacion, TipoMovimiento.ReversionAnulacionCompra, -linea.Cantidad, linea.CostoUnitarioFinal, fecha, motivo,
+            compra);
     }
 
     // Sale al precio real del momento: es el costo de lo vendido que usa el balance.
     internal MovimientoInventario RegistrarSalidaDeVenta(int cantidad, Venta venta, DateTime fecha) =>
-        Mover(TipoMovimiento.SalidaVenta, -cantidad, Costo, fecha, null, venta: venta);
+        Mover(PresentacionUnica, TipoMovimiento.SalidaVenta, -cantidad, Costo, fecha, null, venta: venta);
 
     // Al anular una venta las unidades vuelven con el costo con que salieron, promediado con el stock actual.
     internal MovimientoInventario RegistrarDevolucionDeVenta(VentaLinea linea, Venta venta, DateTime fecha, string motivo)
     {
-        Costo = PromediarCosto(linea.Cantidad, linea.CostoUnitario);
+        var presentacion = PresentacionDe(linea.PresentacionId);
+        presentacion.PromediarCosto(linea.Cantidad, linea.CostoUnitario);
         return Mover(
-            TipoMovimiento.DevolucionAnulacionVenta, linea.Cantidad, linea.CostoUnitario, fecha, motivo, venta: venta);
+            presentacion, TipoMovimiento.DevolucionAnulacionVenta, linea.Cantidad, linea.CostoUnitario, fecha, motivo,
+            venta: venta);
     }
-
-    private Money PromediarCosto(int cantidad, Money costoUnitario) =>
-        StockActual == 0
-            ? costoUnitario
-            : Money.De(((StockActual * Costo.Valor) + (cantidad * costoUnitario.Valor)) / (StockActual + cantidad));
 
     public void CambiarImagen(string? imagenId, DateTime fecha)
     {
@@ -190,7 +190,8 @@ public sealed class Producto : Entidad
     public void Desactivar() => Activo = false;
 
     // Único punto donde cambia el stock: siempre queda un movimiento que lo explica.
-    private MovimientoInventario Mover(
+    private static MovimientoInventario Mover(
+        Presentacion presentacion,
         TipoMovimiento tipo,
         int cantidad,
         Money costoUnitario,
@@ -199,9 +200,13 @@ public sealed class Producto : Entidad
         Compra? compra = null,
         Venta? venta = null)
     {
-        StockActual += cantidad;
-        return new MovimientoInventario(this, tipo, cantidad, costoUnitario, fecha, motivo, compra, venta);
+        presentacion.SumarStock(cantidad);
+        return new MovimientoInventario(presentacion, tipo, cantidad, costoUnitario, fecha, motivo, compra, venta);
     }
+
+    private Presentacion PresentacionDe(Guid presentacionId) =>
+        _presentaciones.SingleOrDefault(p => p.Id == presentacionId)
+        ?? throw new InvalidOperationException($"La presentación {presentacionId} no es de \"{Nombre}\".");
 
     private static Resultado Validar(DatosDeProducto datos)
     {

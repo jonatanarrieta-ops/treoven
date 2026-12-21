@@ -9,9 +9,9 @@ public sealed partial class Venta
 {
     // RF-CON-05 y 06: devuelve el stock. Sus pagos dejan de contar porque la venta queda anulada.
     public Resultado<IReadOnlyList<MovimientoInventario>> Anular(
-        string? motivo, IReadOnlyDictionary<Guid, Producto> productos, DateTime ahora)
+        string? motivo, IReadOnlyDictionary<Guid, Producto> productosPorPresentacion, DateTime ahora)
     {
-        ArgumentNullException.ThrowIfNull(productos);
+        ArgumentNullException.ThrowIfNull(productosPorPresentacion);
 
         if (Anulada)
         {
@@ -26,7 +26,7 @@ public sealed partial class Venta
 
         string motivoLimpio = motivo!.Trim();
         var movimientos = _lineas
-            .Select(l => productos[l.ProductoId].RegistrarDevolucionDeVenta(l, this, ahora, $"Venta anulada: {motivoLimpio}"))
+            .Select(l => productosPorPresentacion[l.PresentacionId].RegistrarDevolucionDeVenta(l, this, ahora, $"Venta anulada: {motivoLimpio}"))
             .ToList();
 
         Anulada = true;

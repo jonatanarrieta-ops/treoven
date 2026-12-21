@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Ledger.Infrastructure.Persistencia.Migraciones
 {
     [DbContext(typeof(LedgerDbContext))]
-    [Migration("20261221155337_Inicial")]
+    [Migration("20261221160730_Inicial")]
     partial class Inicial
     {
         /// <inheritdoc />
@@ -122,14 +122,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasColumnType("INTEGER")
                         .HasColumnName("CostoUnitarioFinalCentavos");
 
-                    b.Property<Guid>("ProductoId")
+                    b.Property<Guid>("PresentacionId")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CompraId");
 
-                    b.HasIndex("ProductoId");
+                    b.HasIndex("PresentacionId");
 
                     b.ToTable("CompraLinea", t =>
                         {
@@ -393,7 +393,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.Property<Guid?>("CompraId")
                         .HasColumnType("TEXT");
 
-                    b.Property<long?>("CostoPromedioResultante")
+                    b.Property<long>("CostoPromedioResultante")
                         .HasColumnType("INTEGER")
                         .HasColumnName("CostoPromedioResultanteCentavos");
 
@@ -408,7 +408,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid>("ProductoId")
+                    b.Property<Guid>("PresentacionId")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("StockResultante")
@@ -426,9 +426,50 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
                     b.HasIndex("VentaId");
 
-                    b.HasIndex("ProductoId", "Fecha");
+                    b.HasIndex("PresentacionId", "Fecha");
 
                     b.ToTable("MovimientoInventario");
+                });
+
+            modelBuilder.Entity("Ledger.Domain.Productos.Presentacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Codigo")
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<string>("Color")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Costo")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("CostoCentavos");
+
+                    b.Property<Guid>("ProductoId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("StockActual")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Talla")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("Presentacion", t =>
+                        {
+                            t.HasCheckConstraint("CK_Presentacion_Costo", "\"CostoCentavos\" >= 0");
+
+                            t.HasCheckConstraint("CK_Presentacion_StockActual", "\"StockActual\" >= 0");
+                        });
                 });
 
             modelBuilder.Entity("Ledger.Domain.Productos.Producto", b =>
@@ -441,15 +482,6 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
                     b.Property<Guid?>("CategoriaId")
                         .HasColumnType("TEXT");
-
-                    b.Property<string>("Codigo")
-                        .HasMaxLength(30)
-                        .HasColumnType("TEXT")
-                        .UseCollation("NOCASE");
-
-                    b.Property<long>("Costo")
-                        .HasColumnType("INTEGER")
-                        .HasColumnName("CostoCentavos");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("TEXT");
@@ -475,9 +507,6 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasColumnType("INTEGER")
                         .HasColumnName("PrecioVentaCentavos");
 
-                    b.Property<int>("StockActual")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int?>("StockMinimo")
                         .HasColumnType("INTEGER");
 
@@ -487,16 +516,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
                     b.HasIndex("CategoriaId");
 
-                    b.HasIndex("Codigo")
-                        .IsUnique();
-
                     b.HasIndex("NombreBusqueda");
 
                     b.ToTable("Producto", t =>
                         {
-                            t.HasCheckConstraint("CK_Producto_Precios", "\"CostoCentavos\" >= 0 AND \"PrecioVentaCentavos\" >= 0");
-
-                            t.HasCheckConstraint("CK_Producto_StockActual", "\"StockActual\" >= 0");
+                            t.HasCheckConstraint("CK_Producto_Precios", "\"PrecioVentaCentavos\" >= 0");
                         });
                 });
 
@@ -723,7 +747,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasColumnType("INTEGER")
                         .HasColumnName("PrecioUnitarioCentavos");
 
-                    b.Property<Guid>("ProductoId")
+                    b.Property<Guid>("PresentacionId")
                         .HasColumnType("TEXT");
 
                     b.Property<Guid>("VentaId")
@@ -731,7 +755,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ProductoId");
+                    b.HasIndex("PresentacionId");
 
                     b.HasIndex("VentaId");
 
@@ -825,9 +849,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Ledger.Domain.Productos.Producto", null)
+                    b.HasOne("Ledger.Domain.Productos.Presentacion", null)
                         .WithMany()
-                        .HasForeignKey("ProductoId")
+                        .HasForeignKey("PresentacionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -849,9 +873,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasForeignKey("CompraId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("Ledger.Domain.Productos.Producto", "Producto")
+                    b.HasOne("Ledger.Domain.Productos.Presentacion", "Presentacion")
                         .WithMany()
-                        .HasForeignKey("ProductoId")
+                        .HasForeignKey("PresentacionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -862,9 +886,18 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
                     b.Navigation("Compra");
 
-                    b.Navigation("Producto");
+                    b.Navigation("Presentacion");
 
                     b.Navigation("Venta");
+                });
+
+            modelBuilder.Entity("Ledger.Domain.Productos.Presentacion", b =>
+                {
+                    b.HasOne("Ledger.Domain.Productos.Producto", null)
+                        .WithMany("Presentaciones")
+                        .HasForeignKey("ProductoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Ledger.Domain.Productos.Producto", b =>
@@ -908,9 +941,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             modelBuilder.Entity("Ledger.Domain.Ventas.VentaLinea", b =>
                 {
-                    b.HasOne("Ledger.Domain.Productos.Producto", null)
+                    b.HasOne("Ledger.Domain.Productos.Presentacion", null)
                         .WithMany()
-                        .HasForeignKey("ProductoId")
+                        .HasForeignKey("PresentacionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
@@ -924,6 +957,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
             modelBuilder.Entity("Ledger.Domain.Compras.Compra", b =>
                 {
                     b.Navigation("Lineas");
+                });
+
+            modelBuilder.Entity("Ledger.Domain.Productos.Producto", b =>
+                {
+                    b.Navigation("Presentaciones");
                 });
 
             modelBuilder.Entity("Ledger.Domain.Ventas.Venta", b =>

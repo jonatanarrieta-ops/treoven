@@ -20,7 +20,8 @@ public sealed class InventarioRepository(IDbContextFactory<LedgerDbContext> fabr
         Guid productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-        var movimientos = contexto.MovimientosInventario.AsNoTracking().Where(m => m.ProductoId == productoId);
+        var movimientos = contexto.MovimientosInventario.AsNoTracking()
+            .Where(m => m.Presentacion.ProductoId == productoId);
 
         if (desde is DateOnly inicio)
         {

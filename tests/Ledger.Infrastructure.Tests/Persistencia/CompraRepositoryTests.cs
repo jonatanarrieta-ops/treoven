@@ -99,7 +99,8 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
     {
         Guid id = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 0m, (_libreta, 4, 15_000m));
         var compra = (await _compras.ObtenerAsync(id, Cancelacion))!;
-        var productos = await _compras.ObtenerProductosAsync([_libreta], Cancelacion);
+        var productos = await _compras.ObtenerProductosPorPresentacionAsync(
+            compra.Lineas.Select(l => l.PresentacionId), Cancelacion);
         var movimientos = compra.Anular("Pedido cancelado", productos, Ahora).Valor;
 
         await _compras.AnularAsync(compra, [.. productos.Values], movimientos, Cancelacion);
@@ -119,7 +120,8 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
         Guid primera = await RegistrarAsync("Temu", new DateOnly(2026, 12, 1), 0m, (_libreta, 4, 15_000m));
         var compra = (await _compras.ObtenerAsync(primera, Cancelacion))!;
         compra.Numero.ShouldBe(1);
-        var productos = await _compras.ObtenerProductosAsync([_libreta], Cancelacion);
+        var productos = await _compras.ObtenerProductosPorPresentacionAsync(
+            compra.Lineas.Select(l => l.PresentacionId), Cancelacion);
         await _compras.AnularAsync(
             compra, [.. productos.Values], compra.Anular("Error", productos, Ahora).Valor, Cancelacion);
 

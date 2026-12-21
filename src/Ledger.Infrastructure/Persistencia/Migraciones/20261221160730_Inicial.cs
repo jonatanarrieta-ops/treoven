@@ -152,13 +152,10 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    Codigo = table.Column<string>(type: "TEXT", maxLength: 30, nullable: true, collation: "NOCASE"),
                     Nombre = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     NombreBusqueda = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     CategoriaId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    CostoCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     PrecioVentaCentavos = table.Column<long>(type: "INTEGER", nullable: false),
-                    StockActual = table.Column<int>(type: "INTEGER", nullable: false),
                     StockMinimo = table.Column<int>(type: "INTEGER", nullable: true),
                     ImagenId = table.Column<string>(type: "TEXT", maxLength: 32, nullable: true),
                     Activo = table.Column<bool>(type: "INTEGER", nullable: false),
@@ -168,8 +165,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Producto", x => x.Id);
-                    table.CheckConstraint("CK_Producto_Precios", "\"CostoCentavos\" >= 0 AND \"PrecioVentaCentavos\" >= 0");
-                    table.CheckConstraint("CK_Producto_StockActual", "\"StockActual\" >= 0");
+                    table.CheckConstraint("CK_Producto_Precios", "\"PrecioVentaCentavos\" >= 0");
                     table.ForeignKey(
                         name: "FK_Producto_Categoria_CategoriaId",
                         column: x => x.CategoriaId,
@@ -271,6 +267,31 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 });
 
             migrationBuilder.CreateTable(
+                name: "Presentacion",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    ProductoId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Codigo = table.Column<string>(type: "TEXT", maxLength: 30, nullable: true, collation: "NOCASE"),
+                    Talla = table.Column<string>(type: "TEXT", nullable: true),
+                    Color = table.Column<string>(type: "TEXT", nullable: true),
+                    StockActual = table.Column<int>(type: "INTEGER", nullable: false),
+                    CostoCentavos = table.Column<long>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Presentacion", x => x.Id);
+                    table.CheckConstraint("CK_Presentacion_Costo", "\"CostoCentavos\" >= 0");
+                    table.CheckConstraint("CK_Presentacion_StockActual", "\"StockActual\" >= 0");
+                    table.ForeignKey(
+                        name: "FK_Presentacion_Producto_ProductoId",
+                        column: x => x.ProductoId,
+                        principalTable: "Producto",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Pago",
                 columns: table => new
                 {
@@ -303,43 +324,12 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 });
 
             migrationBuilder.CreateTable(
-                name: "VentaLinea",
-                columns: table => new
-                {
-                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    VentaId = table.Column<Guid>(type: "TEXT", nullable: false),
-                    ProductoId = table.Column<Guid>(type: "TEXT", nullable: false),
-                    NombreProducto = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
-                    Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
-                    PrecioUnitarioCentavos = table.Column<long>(type: "INTEGER", nullable: false),
-                    CostoUnitarioCentavos = table.Column<long>(type: "INTEGER", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_VentaLinea", x => x.Id);
-                    table.CheckConstraint("CK_VentaLinea_Cantidad", "\"Cantidad\" > 0");
-                    table.CheckConstraint("CK_VentaLinea_Precios", "\"PrecioUnitarioCentavos\" >= 0 AND \"CostoUnitarioCentavos\" >= 0");
-                    table.ForeignKey(
-                        name: "FK_VentaLinea_Producto_ProductoId",
-                        column: x => x.ProductoId,
-                        principalTable: "Producto",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                    table.ForeignKey(
-                        name: "FK_VentaLinea_Venta_VentaId",
-                        column: x => x.VentaId,
-                        principalTable: "Venta",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "CompraLinea",
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     CompraId = table.Column<Guid>(type: "TEXT", nullable: false),
-                    ProductoId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    PresentacionId = table.Column<Guid>(type: "TEXT", nullable: false),
                     Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
                     CostoUnitarioCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     CostoUnitarioFinalCentavos = table.Column<long>(type: "INTEGER", nullable: false),
@@ -358,9 +348,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_CompraLinea_Producto_ProductoId",
-                        column: x => x.ProductoId,
-                        principalTable: "Producto",
+                        name: "FK_CompraLinea_Presentacion_PresentacionId",
+                        column: x => x.PresentacionId,
+                        principalTable: "Presentacion",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -370,14 +360,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
-                    ProductoId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    PresentacionId = table.Column<Guid>(type: "TEXT", nullable: false),
                     CompraId = table.Column<Guid>(type: "TEXT", nullable: true),
                     VentaId = table.Column<Guid>(type: "TEXT", nullable: true),
                     Tipo = table.Column<int>(type: "INTEGER", nullable: false),
                     Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
                     CostoUnitarioCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     StockResultante = table.Column<int>(type: "INTEGER", nullable: false),
-                    CostoPromedioResultanteCentavos = table.Column<long>(type: "INTEGER", nullable: true),
+                    CostoPromedioResultanteCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     Fecha = table.Column<DateTime>(type: "TEXT", nullable: false),
                     Motivo = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true)
                 },
@@ -391,13 +381,44 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_MovimientoInventario_Producto_ProductoId",
-                        column: x => x.ProductoId,
-                        principalTable: "Producto",
+                        name: "FK_MovimientoInventario_Presentacion_PresentacionId",
+                        column: x => x.PresentacionId,
+                        principalTable: "Presentacion",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
                         name: "FK_MovimientoInventario_Venta_VentaId",
+                        column: x => x.VentaId,
+                        principalTable: "Venta",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "VentaLinea",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    VentaId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    PresentacionId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    NombreProducto = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
+                    Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
+                    PrecioUnitarioCentavos = table.Column<long>(type: "INTEGER", nullable: false),
+                    CostoUnitarioCentavos = table.Column<long>(type: "INTEGER", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_VentaLinea", x => x.Id);
+                    table.CheckConstraint("CK_VentaLinea_Cantidad", "\"Cantidad\" > 0");
+                    table.CheckConstraint("CK_VentaLinea_Precios", "\"PrecioUnitarioCentavos\" >= 0 AND \"CostoUnitarioCentavos\" >= 0");
+                    table.ForeignKey(
+                        name: "FK_VentaLinea_Presentacion_PresentacionId",
+                        column: x => x.PresentacionId,
+                        principalTable: "Presentacion",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
+                    table.ForeignKey(
+                        name: "FK_VentaLinea_Venta_VentaId",
                         column: x => x.VentaId,
                         principalTable: "Venta",
                         principalColumn: "Id",
@@ -472,9 +493,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 column: "CompraId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_CompraLinea_ProductoId",
+                name: "IX_CompraLinea_PresentacionId",
                 table: "CompraLinea",
-                column: "ProductoId");
+                column: "PresentacionId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Gasto_Fecha_Tipo",
@@ -498,9 +519,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 column: "CompraId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MovimientoInventario_ProductoId_Fecha",
+                name: "IX_MovimientoInventario_PresentacionId_Fecha",
                 table: "MovimientoInventario",
-                columns: new[] { "ProductoId", "Fecha" });
+                columns: new[] { "PresentacionId", "Fecha" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_MovimientoInventario_VentaId",
@@ -523,6 +544,17 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 column: "VentaId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Presentacion_Codigo",
+                table: "Presentacion",
+                column: "Codigo",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Presentacion_ProductoId",
+                table: "Presentacion",
+                column: "ProductoId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Producto_Activo",
                 table: "Producto",
                 column: "Activo");
@@ -531,12 +563,6 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "IX_Producto_CategoriaId",
                 table: "Producto",
                 column: "CategoriaId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Producto_Codigo",
-                table: "Producto",
-                column: "Codigo",
-                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Producto_NombreBusqueda",
@@ -571,9 +597,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_VentaLinea_ProductoId",
+                name: "IX_VentaLinea_PresentacionId",
                 table: "VentaLinea",
-                column: "ProductoId");
+                column: "PresentacionId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_VentaLinea_VentaId",
@@ -615,7 +641,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "MetodoPago");
 
             migrationBuilder.DropTable(
-                name: "Producto");
+                name: "Presentacion");
 
             migrationBuilder.DropTable(
                 name: "Venta");
@@ -624,13 +650,16 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Proveedor");
 
             migrationBuilder.DropTable(
-                name: "Categoria");
+                name: "Producto");
 
             migrationBuilder.DropTable(
                 name: "CanalVenta");
 
             migrationBuilder.DropTable(
                 name: "Cliente");
+
+            migrationBuilder.DropTable(
+                name: "Categoria");
         }
     }
 }

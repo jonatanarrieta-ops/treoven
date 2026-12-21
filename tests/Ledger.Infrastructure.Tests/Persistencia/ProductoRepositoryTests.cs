@@ -117,11 +117,38 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task CodigoRepetido_LoRechazaLaBaseDeDatos()
+    public async Task Guardar_y_leer_conserva_la_presentacion_y_su_stock()
     {
-        await AgregarAsync("Libreta", "LIB-01", null);
+        var producto = await AgregarAsync("Libreta", "LIB-01", null, stockInicial: 9);
 
-        await Should.ThrowAsync<DbUpdateException>(() => AgregarAsync("Otra libreta", "lib-01", null));
+        var leido = (await _repositorio.ObtenerAsync(producto.Id, Cancelacion))!;
+
+        var presentacion = leido.Presentaciones.ShouldHaveSingleItem();
+        presentacion.Id.ShouldBe(producto.PresentacionUnica.Id);
+        presentacion.ProductoId.ShouldBe(producto.Id);
+        presentacion.Codigo.ShouldBe("LIB-01");
+        presentacion.StockActual.ShouldBe(9);
+        presentacion.Costo.ShouldBe(Money.De(14_900m));
+        leido.StockActual.ShouldBe(9);
+    }
+
+    [Fact]
+    public async Task Codigo_repetido_con_otras_mayusculas_se_rechaza()
+    {
+        await AgregarAsync("Libreta", "ABC-1", null);
+
+        await Should.ThrowAsync<DbUpdateException>(() => AgregarAsync("Otra libreta", "abc-1", null));
+    }
+
+    [Fact]
+    public async Task La_base_impide_stock_negativo_en_la_presentacion()
+    {
+        var producto = await AgregarAsync("Libreta", null, null, stockInicial: 2);
+
+        await using var contexto = _baseDeDatos.NuevoContexto();
+        await Should.ThrowAsync<Microsoft.Data.Sqlite.SqliteException>(() => contexto.Database.ExecuteSqlAsync(
+            $"UPDATE \"Presentacion\" SET \"StockActual\" = -1 WHERE \"Id\" = {producto.PresentacionUnica.Id}",
+            Cancelacion));
     }
 
     [Fact]
@@ -145,8 +172,10 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
         {
             await contexto.Database.ExecuteSqlAsync(
                 $"""
-                INSERT INTO MovimientoInventario (Id, ProductoId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante, Fecha)
-                VALUES ({Guid.CreateVersion7()}, {producto.Id}, 6, 1, 1490000, 6, '2026-12-03 10:00:00')
+                INSERT INTO MovimientoInventario (Id, PresentacionId, Tipo, Cantidad, CostoUnitarioCentavos, StockResultante,
+                                                  CostoPromedioResultanteCentavos, Fecha)
+                VALUES ({Guid.CreateVersion7()}, {producto.PresentacionUnica.Id}, 6, 1, 1490000, 6, 1490000,
+                        '2026-12-03 10:00:00')
                 """,
                 Cancelacion);
         }
@@ -164,6 +193,7 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
 
         await using var contexto = _baseDeDatos.NuevoContexto();
         (await contexto.Productos.CountAsync(Cancelacion)).ShouldBe(0);
+        (await contexto.Presentaciones.CountAsync(Cancelacion)).ShouldBe(0);
         (await contexto.MovimientosInventario.CountAsync(Cancelacion)).ShouldBe(0);
     }
 
@@ -178,6 +208,8 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
         await _repositorio.ActualizarAsync(producto, null, Cancelacion);
 
         var detalle = (await _repositorio.ObtenerDetalleAsync(producto.Id, Cancelacion))!;
+        detalle.Codigo.ShouldBe("LIB-02");
+        detalle.Costo.ShouldBe(15_000m);
         detalle.Nombre.ShouldBe("Libreta corta");
         detalle.CategoriaId.ShouldBe(_termos);
         detalle.PrecioVenta.ShouldBe(30_000.5m);
