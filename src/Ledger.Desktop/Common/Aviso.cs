@@ -24,7 +24,7 @@ public sealed partial class Aviso : ObservableObject
 
     private void Mostrar(string mensaje, InfoBarSeverity severidad)
     {
-        Mensaje = mensaje;
+        Mensaje = FormatoMoneda.SinPartir(mensaje);
         Severidad = severidad;
         EstaVisible = true;
     }

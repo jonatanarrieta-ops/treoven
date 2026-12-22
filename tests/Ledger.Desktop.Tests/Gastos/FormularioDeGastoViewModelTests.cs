@@ -46,7 +46,7 @@ public sealed class FormularioDeGastoViewModelTests
 
         _servicio.Creados.ShouldBe(
             [new GastoEditado(TipoGasto.Variable, "Stickers", new DateOnly(2026, 12, 15), 12_500m, "Imprenta", "Navidad")]);
-        _formulario.Aviso.Mensaje.ShouldBe("Gasto registrado: Stickers por $ 12.500.");
+        _formulario.Aviso.Mensaje.ShouldBe("Gasto registrado: Stickers por $\u00a012.500.");
         _formulario.Concepto.ShouldBeEmpty();
         _formulario.Valor.ShouldBeEmpty();
         _formulario.HayCambios.ShouldBeFalse();
@@ -128,7 +128,7 @@ public sealed class FormularioDeGastoViewModelTests
         _reloj.Pasado = TimeSpan.FromMilliseconds(400);
         await GuardarAsync();
 
-        _formulario.Aviso.Mensaje.ShouldBe("Gasto registrado: Bolsas por $ 25.000.");
+        _formulario.Aviso.Mensaje.ShouldBe("Gasto registrado: Bolsas por $\u00a025.000.");
 
         _reloj.Pasado = TimeSpan.FromSeconds(2);
         await GuardarAsync();

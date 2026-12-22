@@ -30,9 +30,8 @@ public sealed record FilaDeGasto(GastoResumen Gasto, DateOnly Hoy)
 // Un gasto fijo del mes pasado que todavía no está en este. No suma en ningún total.
 public sealed record FilaQueFalta(FijoQueFalta Fijo, DateOnly MesPasado)
 {
-    // Con un espacio que no se parte: si no cabe en un renglón, el signo baja con su cifra.
-    public string Detalle =>
-        $"Falta este mes. En {FechasEnTexto.NombreDelMes(MesPasado)}: {FormatoMoneda.Formatear(Fijo.Valor).Replace(' ', '\u00A0')}";
+    public string Detalle => FormatoMoneda.SinPartir(
+        $"Falta este mes. En {FechasEnTexto.NombreDelMes(MesPasado)}: {FormatoMoneda.Formatear(Fijo.Valor)}");
 
     // Lo que dice un lector de pantalla en su botón.
     public string Lectura => $"Registrar {Fijo.Concepto}. {Detalle}";

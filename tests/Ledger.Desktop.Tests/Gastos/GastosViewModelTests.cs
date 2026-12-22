@@ -143,7 +143,7 @@ public sealed class GastosViewModelTests
 
         _vm.Fijos.OfType<FilaQueFalta>().ShouldBeEmpty();
         _vm.Total.ShouldBe("$ 1.127.000");
-        _gastos.Formulario.Aviso.Mensaje.ShouldBe("Gasto registrado: Agua por $ 62.000.");
+        _gastos.Formulario.Aviso.Mensaje.ShouldBe("Gasto registrado: Agua por $\u00a062.000.");
     }
 
     [Fact]
