@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Balance;
+using Ledger.Desktop.Caja;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Compras;
 using Ledger.Desktop.Gastos;
@@ -28,6 +29,7 @@ public sealed partial class MainWindowViewModel(MarcaDelNegocio marca) : Observa
         new("Productos", SymbolRegular.Box24, typeof(ProductosPage), typeof(KardexPage)),
         new("Compras", SymbolRegular.VehicleTruckProfile24, typeof(ComprasPage)),
         new("Gastos", SymbolRegular.Wallet24, typeof(GastosPage)),
+        new("Caja", SymbolRegular.Money24, typeof(CajaPage)),
         new("Balance", SymbolRegular.DataBarVertical24, typeof(BalancePage)),
     ];
 

@@ -1,6 +1,7 @@
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Asistente;
 using Ledger.Desktop.Balance;
+using Ledger.Desktop.Caja;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Compras;
 using Ledger.Desktop.Gastos;
@@ -116,6 +117,11 @@ public static class DesktopServiceCollectionExtensions
         services.AddTransient<GastosViewModel>();
         services.AddTransient<GastosPage>();
         services.AddSingleton<GastoPorRegistrar>();
+        services.AddTransient<CajaViewModel>();
+        services.AddTransient<CajaPage>();
+        services.AddTransient<MoverPlataViewModel>();
+        services.AddTransient<VentanaMoverPlata>();
+        services.AddSingleton<IVentanasDeCaja, VentanasDeCaja>();
         services.AddTransient<BalanceViewModel>();
         services.AddTransient<BalancesGuardadosViewModel>();
         services.AddTransient<BalancePage>();

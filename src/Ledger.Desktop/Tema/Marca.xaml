@@ -52,6 +52,9 @@
   <SolidColorBrush x:Key="TonoAdvertenciaIcono" Color="#A86400" />
   <!-- Para letra pequeña: el del ícono no llega a 4,5 sobre su propio fondo ni sobre el suave de las paletas. -->
   <SolidColorBrush x:Key="TonoAdvertenciaTexto" Color="#7A4E00" />
+  <!-- El recuadro de algo que quedó pendiente, sobre el fondo de la página. -->
+  <SolidColorBrush x:Key="BrochaPendienteFondo" Color="#FFFAF0" />
+  <SolidColorBrush x:Key="BrochaPendienteBorde" Color="#E3B85C" />
   <SolidColorBrush x:Key="TonoPeligroFondo" Color="#FBE4E4" />
   <SolidColorBrush x:Key="TonoPeligroIcono" Color="#C42B1C" />
   <SolidColorBrush x:Key="TonoInformacionFondo" Color="#E6EEFA" />

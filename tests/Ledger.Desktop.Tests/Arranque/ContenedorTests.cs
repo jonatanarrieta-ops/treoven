@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Ledger.Desktop.Asistente;
+using Ledger.Desktop.Caja;
 using Ledger.Desktop.Compras;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Seguridad;
@@ -33,6 +34,14 @@ public sealed class ContenedorTests(AplicacionDePrueba aplicacion)
     public void LasVentanasQueAbrenEsasPantallas_TambienEstan(Type tipo) => ConElContenedor(servicios =>
     {
         var ventana = servicios.GetRequiredService(tipo).ShouldBeAssignableTo<Window>()!;
+        ventana.DataContext.ShouldNotBeNull();
+        ventana.Close();
+    });
+
+    [Fact]
+    public void LaVentanaDeMoverPlata_TambienEsta() => ConElContenedor(servicios =>
+    {
+        var ventana = servicios.GetRequiredService<VentanaMoverPlata>();
         ventana.DataContext.ShouldNotBeNull();
         ventana.Close();
     });

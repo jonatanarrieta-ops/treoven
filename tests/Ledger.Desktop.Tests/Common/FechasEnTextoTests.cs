@@ -34,4 +34,13 @@ public class FechasEnTextoTests
     [InlineData(2025, 11, "Noviembre de 2025")]
     public void Mes_PoneElAnioSoloSiEsOtro(int anio, int mes, string esperado) =>
         FechasEnTexto.Mes(new DateOnly(anio, mes, 5), Hoy).ShouldBe(esperado);
+
+    // Pasadas cuatro semanas, "sábado 21" podría ser de cualquier mes.
+    [Theory]
+    [InlineData(2026, 12, 18, "viernes 18")]
+    [InlineData(2026, 11, 22, "domingo 22")]
+    [InlineData(2026, 11, 21, "sábado 21 de noviembre")]
+    [InlineData(2025, 12, 17, "miércoles 17 de diciembre de 2025")]
+    public void DiaEnFrase_DiceElMesSoloSiHaceFalta(int anio, int mes, int dia, string esperado) =>
+        FechasEnTexto.DiaEnFrase(new DateOnly(anio, mes, dia), Hoy).ShouldBe(esperado);
 }

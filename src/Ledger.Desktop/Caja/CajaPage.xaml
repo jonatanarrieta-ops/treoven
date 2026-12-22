@@ -1,0 +1,290 @@
+<Page
+  x:Class="Ledger.Desktop.Caja.CajaPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:caja="clr-namespace:Ledger.Desktop.Caja"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  x:Name="Raiz"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=caja:CajaViewModel}"
+  Title="Caja"
+  FontFamily="{StaticResource FuenteInterfaz}">
+
+  <Page.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="EstilosDeCaja.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <Style x:Key="Pregunta" BasedOn="{StaticResource TituloDePagina}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,0,0,4" />
+      </Style>
+
+      <Style x:Key="Explicacion" BasedOn="{StaticResource Etiqueta}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MaxWidth" Value="440" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+
+      <!-- Lo que va dentro del panel grande: deja sitio para los marcos de foco. -->
+      <Style x:Key="Interior" TargetType="StackPanel">
+        <Setter Property="Margin" Value="36,34,36,24" />
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding Estrecha, ElementName=Raiz}" Value="True">
+            <Setter Property="Margin" Value="26,24,26,16" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+
+      <!-- Con otra caja sin cerrar no se puede usar todavía. -->
+      <Style x:Key="LoQueEspera" TargetType="FrameworkElement">
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding EstaSinCerrar}" Value="True">
+            <Setter Property="Opacity" Value="0.5" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+
+      <!-- "Debía haber" y, debajo, su cifra. Si no caben las tres en un renglón, la última baja. -->
+      <Style x:Key="RotuloDelCierre" BasedOn="{StaticResource Etiqueta}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5" />
+      </Style>
+
+      <Style x:Key="CifraDelCierre" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FuenteCifras}" />
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding Estrecha, ElementName=Raiz}" Value="True">
+            <Setter Property="FontSize" Value="19" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+
+      <Style x:Key="ParteDelCierre" TargetType="StackPanel">
+        <Setter Property="Margin" Value="0,22,30,0" />
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding Estrecha, ElementName=Raiz}" Value="True">
+            <Setter Property="Margin" Value="0,18,20,0" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+
+      <Style x:Key="ColorDelResultado" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Foreground" Value="{StaticResource TonoExitoIcono}" />
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding Cierre.Tono}" Value="{x:Static caja:TonoDelDia.Falta}">
+            <Setter Property="Foreground" Value="{StaticResource TonoPeligroIcono}" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding Cierre.Tono}" Value="{x:Static caja:TonoDelDia.Sobra}">
+            <Setter Property="Foreground" Value="{StaticResource TonoAdvertenciaTexto}" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+
+      <DataTemplate x:Key="PlantillaDeUltimoDia" DataType="{x:Type caja:UltimoDia}">
+        <Border
+          Padding="0,9"
+          BorderBrush="{DynamicResource ControlFillColorTertiaryBrush}"
+          BorderThickness="0,0,0,1">
+          <DockPanel>
+            <ContentControl
+              Margin="10,0,0,0"
+              Content="{Binding Estado}"
+              ContentTemplate="{StaticResource PildoraDelDia}"
+              DockPanel.Dock="Right"
+              Focusable="False" />
+            <TextBlock
+              VerticalAlignment="Center"
+              FontSize="12.5"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding Dia}"
+              TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Border>
+      </DataTemplate>
+    </ResourceDictionary>
+  </Page.Resources>
+
+  <Grid Margin="20,16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <comun:EncabezadoDePagina Margin="0,0,0,12" Subtitulo="{Binding Subtitulo}" Titulo="Caja">
+      <comun:EncabezadoDePagina.Acciones>
+        <ui:Button
+          Height="35"
+          Command="{Binding MoverPlataCommand}"
+          Content="Meter o sacar plata"
+          FontSize="13"
+          Visibility="{Binding EstaAbierta, Converter={StaticResource BoolAVisibilidad}}" />
+      </comun:EncabezadoDePagina.Acciones>
+    </comun:EncabezadoDePagina>
+
+    <ui:InfoBar
+      Grid.Row="1"
+      Margin="0,0,0,12"
+      IsClosable="True"
+      IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+      Message="{Binding Aviso.Mensaje}"
+      Severity="{Binding Aviso.Severidad}" />
+
+    <Border
+      Grid.Row="2"
+      Margin="0,0,0,14"
+      Padding="16,14"
+      Background="{StaticResource BrochaPendienteFondo}"
+      BorderBrush="{StaticResource BrochaPendienteBorde}"
+      BorderThickness="1"
+      CornerRadius="9"
+      Visibility="{Binding EstaSinCerrar, Converter={StaticResource BoolAVisibilidad}}">
+      <StackPanel>
+        <TextBlock
+          FontSize="14"
+          FontWeight="SemiBold"
+          Foreground="{StaticResource BrochaTextoTitulo}"
+          Text="{Binding TituloDeLaSinCerrar}"
+          TextWrapping="Wrap" />
+        <TextBlock
+          Margin="0,2,0,0"
+          FontSize="12.5"
+          Foreground="{StaticResource TonoAdvertenciaTexto}"
+          Text="{Binding QueHacerConLaSinCerrar}"
+          TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <caja:CajaAbierta
+      x:Name="Abierta"
+      Grid.Row="3"
+      Visibility="{Binding EstaAbierta, Converter={StaticResource BoolAVisibilidad}}" />
+
+    <DockPanel Grid.Row="3" Visibility="{Binding MuestraLosUltimosDias, Converter={StaticResource BoolAVisibilidad}}">
+      <Border Margin="14,0,0,0" DockPanel.Dock="Right">
+        <Border.Style>
+          <Style BasedOn="{StaticResource Panel}" TargetType="Border">
+            <Setter Property="Width" Value="330" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Estrecha, ElementName=Raiz}" Value="True">
+                <Setter Property="Width" Value="290" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Border.Style>
+        <DockPanel>
+          <Border Style="{StaticResource CabeceraDePanel}">
+            <TextBlock Style="{StaticResource TituloDePanel}" Text="Últimos días" />
+          </Border>
+          <Grid Margin="14,2,14,8">
+            <comun:ListaSinEnvoltorio
+              Focusable="False"
+              ItemTemplate="{StaticResource PlantillaDeUltimoDia}"
+              ItemsSource="{Binding UltimosDias}" />
+            <TextBlock
+              Margin="0,10"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="Aquí verá si cuadró la caja de cada día."
+              Visibility="{Binding SinUltimosDias, Converter={StaticResource BoolAVisibilidad}}" />
+          </Grid>
+        </DockPanel>
+      </Border>
+
+      <Border Style="{StaticResource Panel}">
+        <ScrollViewer AutomationProperties.Name="La caja de hoy" Style="{StaticResource ColumnaDeslizable}">
+          <Grid>
+            <StackPanel Visibility="{Binding PreguntaLaBase, Converter={StaticResource BoolAVisibilidad}}">
+              <StackPanel Style="{StaticResource Interior}">
+                <StackPanel Style="{StaticResource LoQueEspera}">
+                  <TextBlock Style="{StaticResource Pregunta}" Text="¿Con cuánta plata empieza hoy?" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Explicacion}" Text="{Binding Indicacion}" />
+                <Grid
+                  Margin="0,18,0,6"
+                  IsEnabled="{Binding EstaSinAbrir}"
+                  Style="{StaticResource LoQueEspera}">
+                  <TextBox
+                    x:Name="Base"
+                    Width="340"
+                    HorizontalAlignment="Left"
+                    AutomationProperties.Name="Plata para empezar"
+                    Style="{StaticResource CampoDePlata}"
+                    Text="{Binding Base, UpdateSourceTrigger=PropertyChanged}">
+                    <TextBox.InputBindings>
+                      <KeyBinding Key="Enter" Command="{Binding AbrirCommand}" />
+                    </TextBox.InputBindings>
+                  </TextBox>
+                </Grid>
+                <StackPanel Visibility="{Binding EstaSinAbrir, Converter={StaticResource BoolAVisibilidad}}">
+                  <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding ConCuantoEmpezo}" />
+                  <ui:Button
+                    x:Name="Abrir"
+                    Height="42"
+                    Margin="0,18,0,0"
+                    Padding="26,0"
+                    Appearance="Primary"
+                    Command="{Binding AbrirCommand}"
+                    Content="Abrir caja"
+                    FontSize="14" />
+                  <ContentControl Content="{Binding EfectivoPrevio}" Style="{StaticResource Recuadro}" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+
+            <StackPanel Visibility="{Binding EstaCerrada, Converter={StaticResource BoolAVisibilidad}}">
+              <StackPanel Style="{StaticResource Interior}">
+                <TextBlock Style="{StaticResource Pregunta}" Text="La caja de hoy está cerrada" />
+                <TextBlock Style="{StaticResource Explicacion}" Text="{Binding Cierre.Nota}" />
+                <WrapPanel>
+                  <StackPanel Style="{StaticResource ParteDelCierre}">
+                    <TextBlock Style="{StaticResource RotuloDelCierre}" Text="Debía haber" />
+                    <TextBlock Style="{StaticResource CifraDelCierre}" Text="{Binding Cierre.Debia}" />
+                  </StackPanel>
+                  <StackPanel Style="{StaticResource ParteDelCierre}">
+                    <TextBlock Style="{StaticResource RotuloDelCierre}" Text="Usted contó" />
+                    <TextBlock Style="{StaticResource CifraDelCierre}" Text="{Binding Cierre.Contado}" />
+                  </StackPanel>
+                  <ContentControl x:Name="Resultado" Style="{StaticResource ColorDelResultado}">
+                    <StackPanel Style="{StaticResource ParteDelCierre}">
+                      <TextBlock
+                        Foreground="{Binding Foreground, ElementName=Resultado}"
+                        Style="{StaticResource RotuloDelCierre}"
+                        Text="{Binding Cierre.Rotulo}" />
+                      <TextBlock
+                        Foreground="{Binding Foreground, ElementName=Resultado}"
+                        Style="{StaticResource CifraDelCierre}"
+                        Text="{Binding Cierre.Diferencia}" />
+                    </StackPanel>
+                  </ContentControl>
+                </WrapPanel>
+                <ContentControl Content="{Binding Cierre.LoQueCambio}" Style="{StaticResource RecuadroDeAdvertencia}" />
+                <StackPanel Margin="0,20,0,0" Orientation="Horizontal">
+                  <ui:Button
+                    x:Name="Reabrir"
+                    Height="35"
+                    Command="{Binding ReabrirCommand}"
+                    Content="Volver a abrir"
+                    FontSize="13" />
+                </StackPanel>
+                <ContentControl
+                  Content="Si se equivocó al contar o vende algo más hoy, vuelva a abrirla y ciérrela otra vez. Desde mañana ya no se puede cambiar."
+                  Style="{StaticResource Recuadro}" />
+              </StackPanel>
+            </StackPanel>
+          </Grid>
+        </ScrollViewer>
+      </Border>
+    </DockPanel>
+  </Grid>
+</Page>

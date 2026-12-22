@@ -61,7 +61,7 @@ public sealed class CajaDiaria : Entidad
             return Resultado.Fallo<MovimientoDeCaja>("Esa caja es de otro día. Ciérrela y abra la de hoy.");
         }
 
-        if ((RevisarValor(tipo, valor, esperado).Error ?? RevisarMotivo(motivo).Error) is { } error)
+        if ((RevisarValor(tipo, valor, esperado).Error ?? MovimientoDeCaja.RevisarMotivo(motivo).Error) is { } error)
         {
             return Resultado.Fallo<MovimientoDeCaja>(error);
         }
@@ -140,11 +140,5 @@ public sealed class CajaDiaria : Entidad
         : valor > Money.MaximoRegistrable ? Resultado.Fallo(ValorDemasiadoGrande)
         : tipo == TipoDeMovimientoDeCaja.Retiro && valor > esperado.EnPesos()
             ? Resultado.Fallo("No puede sacar más de lo que debe haber en el cajón.")
-        : Resultado.Exito();
-
-    private static Resultado RevisarMotivo(string? motivo) =>
-        string.IsNullOrWhiteSpace(motivo) ? Resultado.Fallo("Escriba el motivo.")
-        : motivo.Trim().Length > MovimientoDeCaja.LongitudMaximaMotivo
-            ? Resultado.Fallo($"El motivo no puede tener más de {MovimientoDeCaja.LongitudMaximaMotivo} caracteres.")
         : Resultado.Exito();
 }

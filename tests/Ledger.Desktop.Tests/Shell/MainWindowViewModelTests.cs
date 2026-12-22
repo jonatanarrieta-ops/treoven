@@ -1,5 +1,6 @@
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Balance;
+using Ledger.Desktop.Caja;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Compras;
 using Ledger.Desktop.Gastos;
@@ -33,6 +34,7 @@ public class MainWindowViewModelTests
             ("Productos", typeof(ProductosPage)),
             ("Compras", typeof(ComprasPage)),
             ("Gastos", typeof(GastosPage)),
+            ("Caja", typeof(CajaPage)),
             ("Balance", typeof(BalancePage)),
         ]);
         _menu.Ajustes.Texto.ShouldBe("Ajustes");

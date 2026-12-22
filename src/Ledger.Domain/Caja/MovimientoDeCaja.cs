@@ -38,6 +38,12 @@ public sealed class MovimientoDeCaja : Entidad
 
     public DateTime Momento { get; private set; }
 
+    public static Resultado RevisarMotivo(string? motivo) =>
+        string.IsNullOrWhiteSpace(motivo) ? Resultado.Fallo("Escriba el motivo.")
+        : motivo.Trim().Length > LongitudMaximaMotivo
+            ? Resultado.Fallo($"El motivo no puede tener más de {LongitudMaximaMotivo} caracteres.")
+        : Resultado.Exito();
+
     public HechoDeCaja ComoHecho() => Tipo == TipoDeMovimientoDeCaja.Retiro
         ? new(Momento, RubroDeCaja.Retiros, -Valor, Detalle: Motivo)
         : new(Momento, RubroDeCaja.Entradas, Valor, Detalle: Motivo);

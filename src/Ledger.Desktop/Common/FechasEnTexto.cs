@@ -7,6 +7,8 @@ public static class FechasEnTexto
     // Lo que se dice cuando en el campo de una fecha se escribe algo que no lo es.
     public const string NoEntendida = "La fecha no se entendió. Escríbala como 15/01/2027 o elíjala en el calendario.";
 
+    private const int CuatroSemanas = 28;
+
     private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
 
     public static string Dia(DateOnly dia, DateOnly hoy)
@@ -21,7 +23,13 @@ public static class FechasEnTexto
 
     // "Sábado 19 de diciembre", también si es hoy.
     public static string DiaCompleto(DateOnly dia, DateOnly hoy) =>
-        ConMayuscula(dia.ToString(dia.Year == hoy.Year ? "dddd d 'de' MMMM" : "dddd d 'de' MMMM 'de' yyyy", Colombia));
+        ConMayuscula(ConMes(dia, hoy));
+
+    // "lunes 21", para ponerlo en medio de una frase. Pasadas cuatro semanas ese número se repite: va con su mes.
+    public static string DiaEnFrase(DateOnly dia, DateOnly hoy) =>
+        hoy.DayNumber - dia.DayNumber < CuatroSemanas
+            ? dia.ToString("dddd d", Colombia)
+            : ConMes(dia, hoy);
 
     // "Diciembre" o "Diciembre de 2025".
     public static string Mes(DateOnly dia, DateOnly hoy) =>
@@ -50,7 +58,14 @@ public static class FechasEnTexto
         return dia.Year == hoy.Year ? corto : $"{corto} {dia.Year}";
     }
 
-    private static string ConMayuscula(string texto) => char.ToUpper(texto[0], Colombia) + texto[1..];
+    public static string ConMayuscula(string texto)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(texto);
+        return char.ToUpper(texto[0], Colombia) + texto[1..];
+    }
+
+    private static string ConMes(DateOnly dia, DateOnly hoy) =>
+        dia.ToString(dia.Year == hoy.Year ? "dddd d 'de' MMMM" : "dddd d 'de' MMMM 'de' yyyy", Colombia);
 
     private static string? Cercano(DateOnly dia, DateOnly hoy) =>
         dia == hoy ? "Hoy" : dia == hoy.AddDays(-1) ? "Ayer" : null;
