@@ -76,15 +76,8 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _instancia = InstanciaUnica.Reservar(_rutas.CarpetaRaiz, e.Args);
-        if (_instancia is null)
+        if (!ReservarInstancia(e.Args))
         {
-            LogYaEstabaAbierto(_logger);
-            if (!InstanciaUnica.MostrarLaQueYaEstaAbierta())
-            {
-                MessageBox.Show(MensajeYaEstaAbierto, "Ledger", MessageBoxButton.OK, MessageBoxImage.Information);
-            }
-
             Shutdown();
             return;
         }
@@ -107,17 +100,8 @@ public partial class App : System.Windows.Application
             var marca = _host.Services.GetRequiredService<MarcaDelNegocio>();
             await marca.CargarAsync();
             Resources["MarcaDelNegocio"] = marca;
-
-            // Las ventanas se piden al contenedor solo cuando hacen falta: usan la marca que se acaba de publicar.
-            var estado = await _host.Services.GetRequiredService<IServicioDeAsistente>().ObtenerEstadoAsync();
-            bool entro = estado == EstadoDelAsistente.SinEmpezar
-                || await _host.Services.GetRequiredService<VentanaAcceso>().SolicitarAccesoAsync();
-            bool listo = entro
-                && (estado == EstadoDelAsistente.Completado
-                    || await _host.Services.GetRequiredService<VentanaAsistente>().CompletarAsync(estado));
-            if (!listo)
+            if (!await EntrarAsync())
             {
-                // Se cerró la ventana de acceso sin entrar, o el asistente sin terminar.
                 Shutdown();
                 return;
             }
@@ -233,6 +217,35 @@ public partial class App : System.Windows.Application
         // Los Run dentro de un texto son FrameworkContentElement: sin esto sus fechas salían en inglés.
         FrameworkContentElement.LanguageProperty.OverrideMetadata(
             typeof(System.Windows.Documents.TextElement), new FrameworkPropertyMetadata(idioma));
+    }
+
+    private bool ReservarInstancia(string[] argumentos)
+    {
+        _instancia = InstanciaUnica.Reservar(_rutas.CarpetaRaiz, argumentos);
+        if (_instancia is not null)
+        {
+            return true;
+        }
+
+        LogYaEstabaAbierto(_logger);
+        if (!InstanciaUnica.MostrarLaQueYaEstaAbierta())
+        {
+            MessageBox.Show(MensajeYaEstaAbierto, "Ledger", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        return false;
+    }
+
+    // Falso si se cerró la ventana de acceso sin entrar, o el asistente sin terminar. Las ventanas se piden al contenedor
+    // solo cuando hacen falta: usan la marca que se acaba de publicar.
+    private async Task<bool> EntrarAsync()
+    {
+        var estado = await _host.Services.GetRequiredService<IServicioDeAsistente>().ObtenerEstadoAsync();
+        bool entro = estado == EstadoDelAsistente.SinEmpezar
+            || await _host.Services.GetRequiredService<VentanaAcceso>().SolicitarAccesoAsync();
+        return entro
+            && (estado == EstadoDelAsistente.Completado
+                || await _host.Services.GetRequiredService<VentanaAsistente>().CompletarAsync(estado));
     }
 
     private void AbrirVentanaPrincipal()
