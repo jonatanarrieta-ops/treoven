@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Ledger.Desktop.Common;
 using Ledger.Desktop.Tema;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Domain.Configuracion;
@@ -191,6 +192,23 @@ public class AplicadorDeTemaTests(AplicacionDePrueba aplicacion)
             ventana.Close();
         }
     });
+
+    // Tonos arma el nombre del recurso al pintar: si falta, WPF no avisa y el ícono sale negro.
+    [Theory]
+    [MemberData(nameof(TodosLosTonos))]
+    public void CadaTono_TieneSuFondoYSuIcono(Tono tono) => aplicacion.Ejecutar(() =>
+    {
+        Aplicar(Paleta.Petroleo);
+        var fondo = new Border();
+        var icono = new Wpf.Ui.Controls.SymbolIcon();
+
+        Tonos.Pintar(fondo, icono, tono);
+
+        fondo.Background.ShouldBe(Recurso<Brush>($"Tono{tono}Fondo"));
+        icono.Foreground.ShouldBe(Recurso<Brush>($"Tono{tono}Icono"));
+    });
+
+    public static TheoryData<Tono> TodosLosTonos() => [.. Enum.GetValues<Tono>()];
 
     private static (Color Texto, Color Fondo, string Estado)[] Estados(Wpf.Ui.Controls.Button boton) =>
     [
