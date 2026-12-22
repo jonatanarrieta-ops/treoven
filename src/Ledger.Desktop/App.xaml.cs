@@ -110,6 +110,8 @@ public partial class App : System.Windows.Application
                 return;
             }
 
+            // En el primer uso el nombre del negocio se guarda desde la ventana de acceso.
+            await marca.CargarAsync();
             AbrirVentanaPrincipal();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

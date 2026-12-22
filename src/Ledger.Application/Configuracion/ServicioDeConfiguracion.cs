@@ -31,7 +31,7 @@ public interface IServicioDeConfiguracion
 
     Task<Resultado> CambiarPaletaAsync(Paleta paleta, CancellationToken cancellationToken = default);
 
-    // Con ruta null vuelve al logo de la marca.
+    // Con ruta null quita el logo propio.
     Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default);
 
     Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default);

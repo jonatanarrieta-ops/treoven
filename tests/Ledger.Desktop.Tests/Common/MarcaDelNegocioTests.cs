@@ -1,7 +1,9 @@
 using System.IO;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Ledger.Application.Configuracion;
 using Ledger.Desktop.Common;
-using Ledger.Domain.Common;
+using Ledger.Desktop.Tests.Dobles;
 using Ledger.Domain.Configuracion;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -9,35 +11,111 @@ namespace Ledger.Desktop.Tests.Common;
 
 public sealed class MarcaDelNegocioTests : IDisposable
 {
-    private readonly string _logoDanado = Path.Combine(Path.GetTempPath(), $"logo-danado-{Guid.NewGuid():N}.png");
+    private readonly string _archivoDelLogo = Path.Combine(Path.GetTempPath(), $"logo-{Guid.NewGuid():N}.png");
+    private readonly ConfiguracionFalsa _configuracion = new();
+    private readonly TemaFalso _tema = new();
+    private readonly MarcaDelNegocio _marca;
+
+    public MarcaDelNegocioTests() =>
+        _marca = new MarcaDelNegocio(_configuracion, _tema, NullLogger<MarcaDelNegocio>.Instance);
 
     [Fact]
-    public async Task Cargar_ConUnLogoDanado_NoFallaYUsaElDeLaMarca()
+    public async Task Cargar_AntesDelPrimerUso_SeLlamaLedgerYAplicaPetroleo()
     {
-        await File.WriteAllTextAsync(_logoDanado, "esto no es una imagen", TestContext.Current.CancellationToken);
-        var marca = new MarcaDelNegocio(new ConfiguracionConLogo(_logoDanado), NullLogger<MarcaDelNegocio>.Instance);
+        await _marca.CargarAsync();
 
-        await marca.CargarAsync();
-
-        marca.TieneLogoPropio.ShouldBeFalse();
+        _marca.Nombre.ShouldBe("Ledger");
+        _marca.Iniciales.ShouldBe("L");
+        _marca.TieneLogo.ShouldBeFalse();
+        _marca.Paleta.ShouldBe(Paleta.Petroleo);
+        _tema.UltimaPaleta.ShouldBe(Paleta.Petroleo);
     }
 
-    public void Dispose() => File.Delete(_logoDanado);
-
-    private sealed class ConfiguracionConLogo(string ruta) : IServicioDeConfiguracion
+    [Fact]
+    public async Task Cargar_ConNegocio_TomaNombreInicialesYPaleta()
     {
-        public Task<IdentidadDelNegocio> ObtenerIdentidadAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(new IdentidadDelNegocio("Mi Negocio", ruta, Paleta.Petroleo));
+        var avisados = new List<string?>();
+        _marca.PropertyChanged += (_, e) => avisados.Add(e.PropertyName);
+        _configuracion.Identidad = new IdentidadDelNegocio("Miscelánea La Esquina", RutaDelLogo: null, Paleta.Vino);
 
-        public Task<Resultado> CambiarPaletaAsync(Paleta paleta, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
+        await _marca.CargarAsync();
 
-        public Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
-
-        public Task<Resultado> GuardarAsync(DatosNegocio datos, CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
+        _marca.Nombre.ShouldBe("Miscelánea La Esquina");
+        _marca.Iniciales.ShouldBe("ME");
+        _marca.Paleta.ShouldBe(Paleta.Vino);
+        _tema.UltimaPaleta.ShouldBe(Paleta.Vino);
+        avisados.ShouldContain(nameof(MarcaDelNegocio.Nombre));
+        avisados.ShouldContain(nameof(MarcaDelNegocio.Iniciales));
     }
+
+    [Fact]
+    public async Task Cargar_ConUnLogo_LoMuestra()
+    {
+        var pixel = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[4], 4);
+        var codificador = new PngBitmapEncoder { Frames = { BitmapFrame.Create(pixel) } };
+        using (var archivo = File.Create(_archivoDelLogo))
+        {
+            codificador.Save(archivo);
+        }
+
+        _configuracion.Identidad = new IdentidadDelNegocio("Mi Negocio", _archivoDelLogo, Paleta.Petroleo);
+
+        await _marca.CargarAsync();
+
+        _marca.TieneLogo.ShouldBeTrue();
+        _marca.Logo.ShouldNotBeNull();
+    }
+
+    // Vacío, texto con extensión de imagen y PNG cortado tras la firma.
+    [Theory]
+    [InlineData(new byte[0])]
+    [InlineData(new byte[] { 0x65, 0x73, 0x74, 0x6F })]
+    [InlineData(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00 })]
+    public async Task Cargar_ConUnLogoDanado_UsaLasIniciales(byte[] contenido)
+    {
+        await File.WriteAllBytesAsync(_archivoDelLogo, contenido, TestContext.Current.CancellationToken);
+        _configuracion.Identidad = new IdentidadDelNegocio("Mi Negocio", _archivoDelLogo, Paleta.Petroleo);
+
+        await _marca.CargarAsync();
+
+        _marca.TieneLogo.ShouldBeFalse();
+        _marca.Logo.ShouldBeNull();
+        _marca.Iniciales.ShouldBe("MN");
+    }
+
+    [Fact]
+    public async Task Cargar_SiElArchivoDelLogoDesaparecio_UsaLasIniciales()
+    {
+        _configuracion.Identidad = new IdentidadDelNegocio("Mi Negocio", _archivoDelLogo, Paleta.Petroleo);
+
+        await _marca.CargarAsync();
+
+        _marca.TieneLogo.ShouldBeFalse();
+        _marca.Iniciales.ShouldBe("MN");
+    }
+
+    [Fact]
+    public async Task CambiarPaleta_SiSeGuarda_LaAplica()
+    {
+        var resultado = await _marca.CambiarPaletaAsync(Paleta.Bosque);
+
+        resultado.EsExitoso.ShouldBeTrue();
+        _marca.Paleta.ShouldBe(Paleta.Bosque);
+        _tema.UltimaPaleta.ShouldBe(Paleta.Bosque);
+    }
+
+    [Fact]
+    public async Task CambiarPaleta_SiFalla_NoLaAplica()
+    {
+        await _marca.CargarAsync();
+        _configuracion.ErrorAlCambiarPaleta = "Paleta desconocida.";
+
+        var resultado = await _marca.CambiarPaletaAsync(Paleta.Bosque);
+
+        resultado.Error.ShouldBe("Paleta desconocida.");
+        _marca.Paleta.ShouldBe(Paleta.Petroleo);
+        _tema.UltimaPaleta.ShouldBe(Paleta.Petroleo);
+    }
+
+    public void Dispose() => File.Delete(_archivoDelLogo);
 }

@@ -1,8 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Shell;
 
-public sealed class MainWindowViewModel : ObservableObject
+public sealed class MainWindowViewModel(MarcaDelNegocio marca) : ObservableObject
 {
-    public string Titulo { get; } = "Ledger";
+    public MarcaDelNegocio Marca => marca;
 }

@@ -1,28 +1,48 @@
 using System.IO;
-using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ledger.Application.Configuracion;
+using Ledger.Desktop.Tema;
 using Ledger.Domain.Common;
+using Ledger.Domain.Configuracion;
 using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Common;
 
-// El logo que se ve en la entrada y en el menú: el propio del negocio si lo eligió, o el de la marca (Tema/Marca.xaml).
-// Se publica como recurso "MarcaDelNegocio" al arrancar, para que cambie en vivo en todas las ventanas.
-public sealed partial class MarcaDelNegocio(IServicioDeConfiguracion configuracion, ILogger<MarcaDelNegocio> logger)
-    : ObservableObject
+// La identidad que se ve en las ventanas: nombre, logo (o iniciales) y paleta. Se publica como recurso
+// "MarcaDelNegocio" al arrancar, para que cambie en vivo.
+public sealed partial class MarcaDelNegocio(
+    IServicioDeConfiguracion configuracion, IAplicadorDeTema tema, ILogger<MarcaDelNegocio> logger) : ObservableObject
 {
-    [ObservableProperty]
-    public partial ImageSource? Logo { get; set; }
+    private const string NombreAntesDelPrimerUso = "Ledger";
 
     [ObservableProperty]
-    public partial bool TieneLogoPropio { get; set; }
+    [NotifyPropertyChangedFor(nameof(Nombre), nameof(Iniciales))]
+    private partial string? NombreGuardado { get; set; }
 
-    public async Task CargarAsync() => Aplicar((await configuracion.ObtenerIdentidadAsync()).RutaDelLogo);
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TieneLogo))]
+    public partial ImageSource? Logo { get; private set; }
 
-    public async Task<Resultado> CambiarAsync(string? rutaOrigen)
+    [ObservableProperty]
+    public partial Paleta Paleta { get; private set; } = Paleta.Petroleo;
+
+    public string Nombre => NombreGuardado ?? NombreAntesDelPrimerUso;
+
+    public string Iniciales => Domain.Configuracion.Iniciales.De(Nombre);
+
+    public bool TieneLogo => Logo is not null;
+
+    public async Task CargarAsync()
+    {
+        var identidad = await configuracion.ObtenerIdentidadAsync();
+        NombreGuardado = identidad.NombreNegocio;
+        Logo = identidad.RutaDelLogo is null ? null : Cargar(identidad.RutaDelLogo);
+        AplicarPaleta(identidad.Paleta);
+    }
+
+    public async Task<Resultado> CambiarLogoAsync(string? rutaOrigen)
     {
         var resultado = await configuracion.CambiarLogoAsync(rutaOrigen);
         if (resultado.EsExitoso)
@@ -33,14 +53,24 @@ public sealed partial class MarcaDelNegocio(IServicioDeConfiguracion configuraci
         return resultado;
     }
 
-    private void Aplicar(string? ruta)
+    public async Task<Resultado> CambiarPaletaAsync(Paleta paleta)
     {
-        var propio = ruta is null ? null : Cargar(ruta);
-        TieneLogoPropio = propio is not null;
-        Logo = propio ?? System.Windows.Application.Current?.TryFindResource("Logo") as ImageSource;
+        var resultado = await configuracion.CambiarPaletaAsync(paleta);
+        if (resultado.EsExitoso)
+        {
+            AplicarPaleta(paleta);
+        }
+
+        return resultado;
     }
 
-    // Un logo dañado o ilegible no debe impedir abrir el programa: se usa el de la marca.
+    private void AplicarPaleta(Paleta paleta)
+    {
+        tema.Aplicar(paleta);
+        Paleta = paleta;
+    }
+
+    // Un logo dañado o ilegible no debe impedir abrir el programa: se ven las iniciales.
     private BitmapImage? Cargar(string ruta)
     {
         try
@@ -68,6 +98,6 @@ public sealed partial class MarcaDelNegocio(IServicioDeConfiguracion configuraci
         return imagen;
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo leer el logo propio; se muestra el de la marca")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo leer el logo propio; se muestran las iniciales")]
     private static partial void LogLogoIlegible(ILogger logger, Exception excepcion);
 }

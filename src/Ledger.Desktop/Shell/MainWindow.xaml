@@ -6,6 +6,7 @@
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:shell="clr-namespace:Ledger.Desktop.Shell"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:inicio="clr-namespace:Ledger.Desktop.Inicio"
   xmlns:productos="clr-namespace:Ledger.Desktop.Productos"
   xmlns:balance="clr-namespace:Ledger.Desktop.Balance"
@@ -16,7 +17,7 @@
   xmlns:respaldos="clr-namespace:Ledger.Desktop.Respaldos"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=shell:MainWindowViewModel}"
-  Title="{Binding Titulo}"
+  Title="{Binding Marca.Nombre}"
   Icon="pack://application:,,,/Tema/Ledger.ico"
   Width="1100"
   Height="700"
@@ -32,10 +33,17 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <ui:TitleBar Grid.Row="0" Title="{Binding Titulo}">
-      <ui:TitleBar.Icon>
-        <ui:ImageIcon Source="{StaticResource Isotipo}" />
-      </ui:TitleBar.Icon>
+    <!-- El nombre va en CenterContent, la única zona de ancho limitado: en Header empujaría los botones. -->
+    <ui:TitleBar Grid.Row="0" HorizontalContentAlignment="Left">
+      <ui:TitleBar.CenterContent>
+        <TextBlock
+          Margin="16,0"
+          VerticalAlignment="Center"
+          FontSize="12"
+          IsHitTestVisible="False"
+          Text="{Binding Marca.Nombre}"
+          TextTrimming="CharacterEllipsis" />
+      </ui:TitleBar.CenterContent>
     </ui:TitleBar>
 
     <ui:NavigationView
@@ -45,12 +53,7 @@
       OpenPaneLength="220"
       PaneDisplayMode="Left">
       <ui:NavigationView.PaneHeader>
-        <Image
-          Height="64"
-          Margin="12,4,12,12"
-          HorizontalAlignment="Left"
-          RenderOptions.BitmapScalingMode="HighQuality"
-          Source="{Binding Logo, Source={StaticResource MarcaDelNegocio}}" />
+        <comun:EmblemaDelNegocio Margin="12,4,12,12" HorizontalAlignment="Left" />
       </ui:NavigationView.PaneHeader>
       <ui:NavigationView.MenuItems>
         <ui:NavigationViewItem

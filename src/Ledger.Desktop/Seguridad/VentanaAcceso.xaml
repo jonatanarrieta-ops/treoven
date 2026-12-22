@@ -6,11 +6,12 @@
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:seguridad="clr-namespace:Ledger.Desktop.Seguridad"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:dominio="clr-namespace:Ledger.Domain.Configuracion;assembly=Ledger.Domain"
   xmlns:politica="clr-namespace:Ledger.Domain.Seguridad;assembly=Ledger.Domain"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=seguridad:VentanaAccesoViewModel}"
-  Title="Ledger"
+  Title="{Binding Nombre, Source={StaticResource MarcaDelNegocio}}"
   Icon="pack://application:,,,/Tema/Ledger.ico"
   Width="460"
   SizeToContent="Height"
@@ -20,21 +21,31 @@
   WindowBackdropType="None">
 
   <StackPanel>
-    <ui:TitleBar Title="Ledger" ShowMaximize="False" ShowMinimize="False">
-      <ui:TitleBar.Icon>
-        <ui:ImageIcon Source="{StaticResource Isotipo}" />
-      </ui:TitleBar.Icon>
+    <!-- El nombre va en CenterContent, la única zona de ancho limitado: en Header empujaría el botón de cerrar. -->
+    <ui:TitleBar HorizontalContentAlignment="Left" ShowMaximize="False" ShowMinimize="False">
+      <ui:TitleBar.CenterContent>
+        <TextBlock
+          Margin="16,0"
+          VerticalAlignment="Center"
+          FontSize="12"
+          IsHitTestVisible="False"
+          Text="{Binding Nombre, Source={StaticResource MarcaDelNegocio}}"
+          TextTrimming="CharacterEllipsis" />
+      </ui:TitleBar.CenterContent>
     </ui:TitleBar>
     <Border Height="4" Background="{DynamicResource DegradadoMarca}" />
 
     <StackPanel Margin="32,20,32,32">
-      <Image
-        Height="110"
-        HorizontalAlignment="Center"
-        RenderOptions.BitmapScalingMode="HighQuality"
-        Source="{Binding Logo, Source={StaticResource MarcaDelNegocio}}" />
+      <comun:EmblemaDelNegocio Lado="88" HorizontalAlignment="Center" />
       <ui:TextBlock
-        Margin="0,16,0,20"
+        Margin="0,12,0,0"
+        HorizontalAlignment="Center"
+        FontTypography="Subtitle"
+        Text="{Binding Nombre, Source={StaticResource MarcaDelNegocio}}"
+        TextAlignment="Center"
+        TextWrapping="Wrap" />
+      <ui:TextBlock
+        Margin="0,8,0,20"
         HorizontalAlignment="Center"
         TextAlignment="Center"
         Appearance="Secondary"

@@ -73,13 +73,13 @@ public sealed partial class ConfiguracionViewModel(
         string? archivo = dialogos.ElegirImagen();
         if (archivo is not null)
         {
-            MostrarResultadoDelLogo(await marca.CambiarAsync(archivo), "Logo cambiado. Ya se ve en el menú y en la entrada.");
+            MostrarResultadoDelLogo(await marca.CambiarLogoAsync(archivo), "Logo cambiado. Ya se ve en el menú y en la entrada.");
         }
     }
 
     [RelayCommand]
-    private async Task UsarLogoDeLaMarcaAsync() =>
-        MostrarResultadoDelLogo(await marca.CambiarAsync(null), "Se volvió al logo original.");
+    private async Task QuitarLogoAsync() =>
+        MostrarResultadoDelLogo(await marca.CambiarLogoAsync(null), "Se quitó el logo. Ahora se ven las iniciales.");
 
     private void MostrarResultadoDelLogo(Domain.Common.Resultado resultado, string exito)
     {
@@ -108,6 +108,7 @@ public sealed partial class ConfiguracionViewModel(
         }
 
         await CargarAsync();
+        await marca.CargarAsync();
         AvisoNegocio.MostrarExito("Datos del negocio guardados.");
     }
 

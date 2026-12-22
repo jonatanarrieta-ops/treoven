@@ -20,7 +20,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="Tema\Imagenes\*.png" />
     <Resource Include="Tema\Ledger.ico" />
   </ItemGroup>
 

@@ -3,7 +3,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!--
-    Recursos fijos del tema y sus imágenes. Los que cambian con la paleta elegida no están aquí: los escribe
+    Recursos fijos del tema. Los que cambian con la paleta elegida no están aquí: los escribe
     AplicadorDeTema, y por eso se usan con DynamicResource.
   -->
 
@@ -43,8 +43,4 @@
   <SolidColorBrush x:Key="TonoPeligroBorde" Color="#F2CACA" />
   <SolidColorBrush x:Key="TonoInformacionFondo" Color="#E6EEFA" />
   <SolidColorBrush x:Key="TonoInformacionIcono" Color="#2D64B3" />
-
-  <!-- Provisional: el logo es el mismo isotipo hasta que cada negocio pueda poner el suyo. -->
-  <BitmapImage x:Key="Logo" UriSource="pack://application:,,,/Tema/Imagenes/isotipo.png" />
-  <BitmapImage x:Key="Isotipo" UriSource="pack://application:,,,/Tema/Imagenes/isotipo.png" />
 </ResourceDictionary>
