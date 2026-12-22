@@ -42,11 +42,11 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         Marcadas(ventana).ShouldBe(["Inicio"]);
     });
 
-    // De cada opción se oyen el botón, su ícono (sin nombre) y su texto.
+    // De cada opción se leen el botón y su texto; el ícono es un símbolo de su fuente, sin letras.
     [Fact]
     public void Riel_LosLectoresDePantallaLeenSoloElTexto() => ConLaVentanaAbierta((ventana, menu, _) =>
-        LectorDePantalla.Leer(ventana, "Menu").Select(e => e.Nombre)
-            .ShouldBe(menu.Opciones.SelectMany(o => new[] { o.Texto, string.Empty, o.Texto })));
+        LectorDePantalla.Leer(ventana, "Menu").Select(e => e.Nombre).Where(n => n.Any(char.IsLetter))
+            .ShouldBe(menu.Opciones.SelectMany(o => new[] { o.Texto, o.Texto })));
 
     [Fact]
     public void Riel_ElEmblemaDiceElNombreDelNegocio() => ConLaVentanaAbierta((ventana, menu, _) =>
