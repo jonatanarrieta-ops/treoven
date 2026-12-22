@@ -19,6 +19,7 @@ using Ledger.Desktop.Seguridad;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tema;
 using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Vender;
 using Ledger.Domain.Configuracion;
 using Ledger.Infrastructure;
 using Ledger.Infrastructure.Almacenamiento;
@@ -191,8 +192,9 @@ public partial class App : System.Windows.Application
         builder.Services.AddTransient<DetalleCompraViewModel>();
         builder.Services.AddTransient<VentanaDetalleCompra>();
         builder.Services.AddSingleton<IVentanasDeCompras, VentanasDeCompras>();
-        builder.Services.AddTransient<RealizarVentaViewModel>();
-        builder.Services.AddTransient<RealizarVentaPage>();
+        // Uno solo mientras el programa esté abierto: guarda la venta a medias al ir a otra pantalla.
+        builder.Services.AddSingleton<VenderViewModel>();
+        builder.Services.AddTransient<VenderPage>();
         builder.Services.AddTransient<DetalleVentaViewModel>();
         builder.Services.AddTransient<VerVentasViewModel>();
         builder.Services.AddTransient<VerVentasPage>();

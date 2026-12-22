@@ -1,0 +1,199 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using Ledger.Application.Productos;
+using Ledger.Application.Ventas;
+using Ledger.Desktop.Common;
+using Ledger.Domain.Common;
+
+namespace Ledger.Desktop.Ventas.Vender;
+
+// La vitrina de productos y la venta en curso. Vive mientras el programa esté abierto, así que la venta a medias sigue
+// ahí al volver de otra pantalla; todo lo demás se vuelve a leer.
+public sealed partial class VenderViewModel : ObservableObject
+{
+    private readonly IServicioDeVentas _ventas;
+    private readonly IServicioDeProductos _productos;
+    private readonly IAlmacenDeImagenes _imagenes;
+    private readonly TurnoDeConsulta _turno = new();
+    private IReadOnlyList<ProductoEnVitrina> _todos = [];
+    private CategoriaDeVitrina? _categoria;
+
+    public VenderViewModel(IServicioDeVentas ventas, IServicioDeProductos productos, IAlmacenDeImagenes imagenes)
+    {
+        _ventas = ventas;
+        _productos = productos;
+        _imagenes = imagenes;
+        Carrito.Cambio += (_, _) => AlCambiarElCarrito();
+    }
+
+    public event EventHandler? VentaRegistrada;
+
+    public Aviso Aviso { get; } = new();
+
+    public CarritoViewModel Carrito { get; } = new();
+
+    public CobroViewModel Cobro { get; } = new();
+
+    public ObservableCollection<CategoriaDeVitrina> Categorias { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SinProductos))]
+    public partial IReadOnlyList<ProductoEnVitrina> Productos { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string Texto { get; set; } = string.Empty;
+
+    public bool SinProductos => Productos.Count == 0;
+
+    public bool SinLineas => Carrito.Lineas.Count == 0;
+
+    // Al mostrar la pantalla. El aviso y la búsqueda eran de la visita anterior.
+    public async Task CargarAsync()
+    {
+        Aviso.Ocultar();
+        Texto = string.Empty;
+        await RefrescarAsync();
+    }
+
+    partial void OnTextoChanged(string value) => Filtrar();
+
+    [RelayCommand]
+    private void Agregar(ProductoEnVitrina? producto)
+    {
+        if (producto is null)
+        {
+            return;
+        }
+
+        var resultado = Carrito.Agregar(producto);
+        if (!resultado.EsExitoso)
+        {
+            Aviso.MostrarError(resultado.Error!);
+        }
+    }
+
+    // Enter en el buscador. Un lector de barras escribe el código completo: manda sobre los que solo lo contienen y
+    // sobre la categoría elegida.
+    [RelayCommand]
+    private void AgregarBuscado()
+    {
+        string codigo = Texto.Trim();
+        if (codigo.Length == 0)
+        {
+            return;
+        }
+
+        var elegido = _todos.FirstOrDefault(p => string.Equals(p.Producto.Codigo, codigo, StringComparison.OrdinalIgnoreCase))
+            ?? (Productos.Count == 1 ? Productos[0] : null);
+        if (elegido is not null)
+        {
+            Agregar(elegido);
+            Texto = string.Empty;
+        }
+    }
+
+    // Empieza otra venta desde cero: como la venta ya no se pierde al salir, el cliente o el crédito de la descartada
+    // quedarían puestos para la siguiente.
+    [RelayCommand]
+    private void Vaciar()
+    {
+        Carrito.VaciarCommand.Execute(null);
+        Cobro.Limpiar();
+    }
+
+    [RelayCommand]
+    private async Task CobrarAsync()
+    {
+        var lineas = Carrito.LineasParaCobrar();
+        if (!lineas.EsExitoso)
+        {
+            Aviso.MostrarError(lineas.Error!);
+            return;
+        }
+
+        var datos = Cobro.Armar(lineas.Valor);
+        if (!datos.EsExitoso)
+        {
+            Aviso.MostrarError(datos.Error!);
+            return;
+        }
+
+        var resultado = await _ventas.RegistrarAsync(datos.Valor);
+        if (!resultado.EsExitoso)
+        {
+            Aviso.MostrarError(resultado.Error!);
+            return;
+        }
+
+        // La venta ya está guardada: se limpia antes de releer, para que un error al leer no deje cobrarla dos veces.
+        Vaciar();
+        Texto = string.Empty;
+        Aviso.MostrarExito($"Venta N° {resultado.Valor.Numero} registrada.");
+        VentaRegistrada?.Invoke(this, EventArgs.Empty);
+        await RefrescarAsync();
+    }
+
+    private async Task RefrescarAsync()
+    {
+        int turno = _turno.Pedir();
+        var opciones = await _ventas.ObtenerOpcionesAsync();
+        var categorias = await _productos.ListarCategoriasAsync();
+        var vigentes = await _productos.BuscarAsync(new FiltroProductos());
+        if (!_turno.EsVigente(turno))
+        {
+            return;
+        }
+
+        _todos = [.. vigentes.Select(p => new ProductoEnVitrina(p, p.ImagenId is null ? null : _imagenes.RutaDetalle(p.ImagenId)))];
+        Cobro.MostrarOpciones(opciones);
+        Carrito.ActualizarProductos(_todos);
+        MostrarCategorias(categorias);
+        Filtrar();
+    }
+
+    private void MostrarCategorias(IReadOnlyList<OpcionDeLista> categorias)
+    {
+        var elegida = _categoria?.Id;
+        CategoriaDeVitrina[] nuevas =
+        [
+            new(null, "Todo", AlElegirCategoria),
+            .. categorias.Select(c => new CategoriaDeVitrina(c.Id, c.Nombre, AlElegirCategoria)),
+        ];
+        Categorias.Reemplazar(nuevas);
+        (nuevas.FirstOrDefault(c => c.Id == elegida) ?? nuevas[0]).EsElegida = true;
+    }
+
+    private void AlElegirCategoria(CategoriaDeVitrina elegida)
+    {
+        _categoria = elegida;
+        foreach (var otra in Categorias.Where(c => c != elegida))
+        {
+            otra.EsElegida = false;
+        }
+
+        Filtrar();
+    }
+
+    private void Filtrar()
+    {
+        string texto = TextoDeBusqueda.Normalizar(Texto);
+        string codigo = Texto.Trim();
+        string? categoria = _categoria?.Id is null ? null : _categoria.Nombre;
+        Productos =
+        [
+            .. _todos.Where(p =>
+                (categoria is null || p.Producto.Categoria == categoria)
+                && (texto.Length == 0
+                    || TextoDeBusqueda.Normalizar(p.Producto.Nombre).Contains(texto, StringComparison.Ordinal)
+                    || (p.Producto.Codigo?.Contains(codigo, StringComparison.OrdinalIgnoreCase) ?? false))),
+        ];
+    }
+
+    private void AlCambiarElCarrito()
+    {
+        Cobro.MostrarTotal(Carrito.Total);
+        OnPropertyChanged(nameof(SinLineas));
+        Aviso.Ocultar();
+    }
+}

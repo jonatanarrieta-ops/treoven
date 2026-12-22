@@ -43,7 +43,8 @@ public sealed class ImagenDesdeArchivoConverter : IValueConverter
             imagen.Freeze();
             return imagen;
         }
-        catch (Exception ex) when (ex is NotSupportedException or FileFormatException or IOException)
+        catch (Exception ex) when (ex is NotSupportedException or FileFormatException or IOException
+                                       or UnauthorizedAccessException)
         {
             return null;
         }

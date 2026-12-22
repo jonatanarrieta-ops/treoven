@@ -12,6 +12,7 @@ using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Vender;
 
 namespace Ledger.Desktop.Inicio;
 
@@ -170,7 +171,7 @@ public sealed partial class InicioViewModel(
     }
 
     [RelayCommand]
-    private void RealizarVenta() => navegador.IrA(typeof(RealizarVentaPage));
+    private void Vender() => navegador.IrA(typeof(VenderPage));
 
     [RelayCommand]
     private void VerProductos() => navegador.IrA(typeof(ProductosPage));

@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
+using Ledger.Domain.Configuracion;
 
 namespace Ledger.Desktop.Tests.Common;
 
@@ -63,6 +64,30 @@ public sealed class FotoDeProductoTests(AplicacionDePrueba aplicacion) : IDispos
 
         Pieza<Border>(foto, "Iniciales").Visibility.ShouldBe(Visibility.Visible);
         Pieza<Border>(foto, "Imagen").Background.ShouldBeNull();
+    });
+
+    [Fact]
+    public void Foto_AlCambiarElNombre_CambiaInicialesYTono() => aplicacion.Ejecutar(() =>
+    {
+        var foto = new FotoDeProducto { Nombre = "Jean clásico azul" };
+        string otro = Enumerable.Range(1, 50).Select(i => $"Gorra {i}").First(n => TonoDeFoto.Recurso(n) != "TonoFoto4");
+
+        foto.Nombre = otro;
+
+        var iniciales = Pieza<Border>(foto, "Iniciales");
+        ((TextBlock)iniciales.Child).Text.ShouldBe(Iniciales.De(otro));
+        iniciales.Background.ShouldBe(System.Windows.Application.Current.FindResource(TonoDeFoto.Recurso(otro)));
+    });
+
+    [Fact]
+    public void Foto_AlPonerleRuta_CambiaLasInicialesPorLaFoto() => aplicacion.Ejecutar(() =>
+    {
+        var foto = new FotoDeProducto { Nombre = "Gorra plana" };
+
+        foto.Ruta = CrearImagen();
+
+        Pieza<Border>(foto, "Iniciales").Visibility.ShouldBe(Visibility.Collapsed);
+        Pieza<Border>(foto, "Imagen").Background.ShouldBeOfType<ImageBrush>();
     });
 
     private void ComprobarIniciales(string? ruta) => aplicacion.Ejecutar(() =>

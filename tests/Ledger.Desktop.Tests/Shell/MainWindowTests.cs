@@ -9,6 +9,7 @@ using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Desktop.Tests.Shell;
@@ -22,14 +23,14 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
     {
         Elegir(ventana, "Vender");
 
-        menu.PaginaActual.ShouldBe(typeof(RealizarVentaPage));
+        menu.PaginaActual.ShouldBe(typeof(VenderPage));
         Marcadas(ventana).ShouldBe(["Vender"]);
 
         Elegir(ventana, "Ajustes");
 
         menu.PaginaActual.ShouldBe(typeof(AjustesPage));
         Marcadas(ventana).ShouldBe(["Ajustes"]);
-        paginas.Pedidas.ShouldBe([typeof(InicioPage), typeof(RealizarVentaPage), typeof(AjustesPage)]);
+        paginas.Pedidas.ShouldBe([typeof(InicioPage), typeof(VenderPage), typeof(AjustesPage)]);
     });
 
     [Fact]

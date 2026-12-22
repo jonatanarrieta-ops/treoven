@@ -1,0 +1,129 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+
+namespace Ledger.Desktop.Ventas.Vender;
+
+public partial class VenderPage
+{
+    private const double AltoMinimoDeLasLineas = 124;
+
+    private readonly VenderViewModel _viewModel;
+    private Window? _ventana;
+
+    public VenderPage(VenderViewModel viewModel)
+    {
+        _viewModel = viewModel;
+        DataContext = viewModel;
+        InitializeComponent();
+        Loaded += async (_, _) =>
+        {
+            Conectar();
+            Buscador.Focus();
+            await viewModel.CargarAsync();
+        };
+        Unloaded += (_, _) => Desconectar();
+    }
+
+    // El ViewModel y la ventana viven más que la página: lo que se les suscribe hay que soltarlo. Loaded puede repetirse
+    // sin un Unloaded antes (al cambiar el tema de Windows). Las teclas se escuchan en la ventana porque el foco sale de
+    // la página cuando desaparece lo que lo tenía.
+    private void Conectar()
+    {
+        Desconectar();
+        _viewModel.VentaRegistrada += AlRegistrarVenta;
+        _ventana = Window.GetWindow(this);
+        if (_ventana is not null)
+        {
+            _ventana.PreviewKeyDown += AlPresionarTecla;
+            _ventana.PreviewTextInput += AlEscribir;
+        }
+    }
+
+    private void Desconectar()
+    {
+        _viewModel.VentaRegistrada -= AlRegistrarVenta;
+        if (_ventana is not null)
+        {
+            _ventana.PreviewKeyDown -= AlPresionarTecla;
+            _ventana.PreviewTextInput -= AlEscribir;
+            _ventana = null;
+        }
+    }
+
+    private void AlRegistrarVenta(object? sender, EventArgs e)
+    {
+        ZonaDeCobro.ScrollToTop();
+        Buscador.Focus();
+    }
+
+    private void AlPresionarTecla(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F2)
+        {
+            Buscador.Focus();
+            Buscador.SelectAll();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.F12)
+        {
+            e.Handled = true;
+
+            // Dejarla presionada intentaría cobrar otra vez, ya sin productos, y el error taparía el aviso de la venta.
+            if (!e.IsRepeat && _viewModel.CobrarCommand.CanExecute(null))
+            {
+                if (Cobro.EscribiendoLaFecha)
+                {
+                    BotonCobrar.Focus();
+                }
+
+                _viewModel.CobrarCommand.Execute(null);
+            }
+        }
+    }
+
+    // Escribir con el foco en un botón busca. Un lector de barras termina en Enter: sobre la última ficha tocada
+    // sumaría otra unidad de ese producto en vez del que se leyó.
+    private void AlEscribir(object sender, TextCompositionEventArgs e)
+    {
+        if (Keyboard.FocusedElement is ButtonBase or Window && !string.IsNullOrWhiteSpace(e.Text) && !char.IsControl(e.Text[0]))
+        {
+            Buscador.Focus();
+            Buscador.Text += e.Text;
+            Buscador.CaretIndex = Buscador.Text.Length;
+            e.Handled = true;
+        }
+    }
+
+    // Tras Enter queda todo seleccionado: lo siguiente que se escriba o se lea empieza de nuevo.
+    private void AlPresionarEnElBuscador(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            if (!e.IsRepeat)
+            {
+                _viewModel.AgregarBuscadoCommand.Execute(null);
+                Buscador.SelectAll();
+            }
+
+            e.Handled = true;
+        }
+    }
+
+    private void AlRodarSobreLasCategorias(object sender, MouseWheelEventArgs e)
+    {
+        ZonaDeCategorias.ScrollToHorizontalOffset(ZonaDeCategorias.HorizontalOffset - e.Delta);
+        e.Handled = true;
+    }
+
+    private void AlMostrarLinea(object sender, RoutedEventArgs e) => ((FrameworkElement)sender).BringIntoView();
+
+    // La línea se va con el botón que tiene el foco.
+    private void AlQuitarLinea(object sender, RoutedEventArgs e) => Buscador.Focus();
+
+    // Las líneas y los datos del cobro se reparten el alto: cada parte se desliza por su lado si no cabe, y las líneas
+    // nunca bajan de su mínimo.
+    private void AlCambiarElAlto(object sender, SizeChangedEventArgs e) =>
+        ZonaDeCobro.MaxHeight = Math.Max(0, e.NewSize.Height - AltoMinimoDeLasLineas);
+}

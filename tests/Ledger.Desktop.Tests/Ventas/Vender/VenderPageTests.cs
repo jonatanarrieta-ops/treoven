@@ -1,0 +1,221 @@
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Ledger.Application.Productos;
+using Ledger.Desktop.Common;
+using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Ventas.Vender;
+
+namespace Ledger.Desktop.Tests.Ventas.Vender;
+
+[Collection(nameof(AplicacionDePrueba))]
+public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
+{
+    private readonly VentasFalsas _ventas = new();
+    private readonly ProductosFalsos _productos = new();
+
+    // Las dos páginas conviven un momento en la ventana: si compartieran un grupo de opciones, una le cambiaría el
+    // crédito a la otra sin fin.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void IrAOtraPantallaYVolver_ConservaTodaLaVenta(bool credito) => ConLaPagina((marco, vm) =>
+    {
+        vm.AgregarCommand.Execute(vm.Productos[1]);
+        vm.Cobro.EsCredito = credito;
+        vm.Cobro.Cliente = "Laura";
+        vm.Cobro.Abono = "5.000";
+        vm.Cobro.CanalSeleccionado = vm.Cobro.Canales[1];
+        vm.Cobro.MetodoSeleccionado = vm.Cobro.MetodosPago[1];
+        vm.Categorias[2].EsElegida = true;
+        AplicacionDePrueba.Esperar();
+
+        Ir(marco, new Page());
+        Ir(marco, new VenderPage(vm));
+
+        vm.Carrito.Lineas.ShouldHaveSingleItem().Cantidad.ShouldBe(1);
+        vm.Cobro.EsCredito.ShouldBe(credito);
+        vm.Cobro.Cliente.ShouldBe("Laura");
+        vm.Cobro.Contacto.ShouldBe("3001234567");
+        vm.Cobro.Abono.ShouldBe("5.000");
+        vm.Cobro.CanalSeleccionado!.Nombre.ShouldBe("WhatsApp");
+        vm.Cobro.MetodoSeleccionado!.Nombre.ShouldBe("Transferencia");
+        vm.Categorias.Single(c => c.EsElegida).Nombre.ShouldBe("Termos");
+        Descendientes<RadioButton>(marco).Where(r => r.IsChecked == true).Select(r => r.Content)
+            .ShouldBe(["Termos", credito ? "A crédito" : "De contado"]);
+        Descendientes<ComboBox>(marco).Single(c => c.IsEditable).Text.ShouldBe("Laura");
+    });
+
+    [Fact]
+    public void AlSalir_LaPaginaSeSuelta() => ConLaPagina((marco, vm) =>
+    {
+        var pagina = Visitar(marco, vm);
+
+        for (int i = 0; i < 5 && pagina.IsAlive; i++)
+        {
+            AplicacionDePrueba.Esperar();
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        pagina.IsAlive.ShouldBeFalse();
+    });
+
+    [Fact]
+    public void F12_DesdeOtraPantalla_NoCobra() => ConLaPagina((marco, vm) =>
+    {
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+        Ir(marco, new Page());
+
+        Presionar(marco, Key.F12);
+
+        _ventas.Llamadas.ShouldBe(0);
+    });
+
+    [Fact]
+    public void F12_ConElCursorEnElPrecio_CobraLoQueSeVe() => ConLaPagina((marco, vm) =>
+    {
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+        AplicacionDePrueba.Esperar();
+
+        CampoDePrecio(marco).Text = "40.000";
+        Presionar(marco, Key.F12);
+
+        _ventas.Registrada!.Lineas.Single().PrecioUnitario.ShouldBe(40_000m);
+    });
+
+    [Fact]
+    public void F12_ConElPrecioMalEscrito_AvisaYNoCobra() => ConLaPagina((marco, vm) =>
+    {
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+        AplicacionDePrueba.Esperar();
+
+        CampoDePrecio(marco).Text = "4o.000";
+        Presionar(marco, Key.F12);
+
+        _ventas.Llamadas.ShouldBe(0);
+        vm.Aviso.EstaVisible.ShouldBeTrue();
+    });
+
+    [Fact]
+    public void ActivarLaMismaFicha_DosVeces_SumaDosUnidades() => ConLaPagina((marco, vm) =>
+    {
+        var ficha = (IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(Fichas(marco)[0]).GetPattern(PatternInterface.Invoke);
+
+        ficha.Invoke();
+        AplicacionDePrueba.Esperar();
+        ficha.Invoke();
+        AplicacionDePrueba.Esperar();
+
+        vm.Carrito.Lineas.ShouldHaveSingleItem().Cantidad.ShouldBe(2);
+    });
+
+    [Fact]
+    public void Vitrina_DespuesDeBuscar_LosLectoresDePantallaVenLasFichas() => ConLaPagina((marco, vm) =>
+    {
+        var lista = UIElementAutomationPeer.CreatePeerForElement(Descendientes<ListaDeFichas>(marco).Single());
+        Elementos(lista).ShouldNotBeEmpty();
+
+        vm.Texto = "termo";
+        AplicacionDePrueba.Esperar();
+        vm.Texto = "";
+        AplicacionDePrueba.Esperar();
+
+        lista.ResetChildrenCache();
+        Elementos(lista).Where(e => e.GetAutomationControlType() == AutomationControlType.Button && !e.IsOffscreen())
+            .Select(e => e.GetName())
+            .ShouldBe(["Libreta larga, $ 48.000, 3 disponibles", "Termo nylon, $ 18.000, 5 disponibles"]);
+        Elementos(lista).ShouldAllBe(e => !e.GetName().Contains("ProductoResumen"));
+    });
+
+    [Fact]
+    public void Vitrina_ConMilesDeProductos_SoloDibujaLosQueSeVenYTodosDelMismoAncho()
+    {
+        _productos.Todos.Clear();
+        _productos.Todos.AddRange(Enumerable.Range(0, 2000).Select(i => new ProductoResumen(
+            Guid.CreateVersion7(), null, i % 2 == 0 ? $"Corto {i}" : $"Camiseta manga larga con un nombre que no cabe en la ficha {i}",
+            null, 1m, 1_250_000m, 3, null, null, true)));
+
+        ConLaPagina((marco, _) =>
+        {
+            var fichas = Fichas(marco);
+
+            fichas.Count.ShouldBeInRange(4, 60);
+            fichas.Select(f => Math.Round(f.ActualWidth)).Distinct().ShouldHaveSingleItem();
+            fichas.Select(f => Descendientes<FotoDeProducto>(f).Single().FontSize).Distinct().ShouldBe([20]);
+        });
+    }
+
+    private void ConLaPagina(Action<Frame, VenderViewModel> prueba) => aplicacion.Ejecutar(() =>
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
+        var vm = new VenderViewModel(_ventas, _productos, new ImagenesFalsas());
+        var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden };
+        var ventana = new Window { Content = marco, Width = 1016, Height = 660 };
+        marco.Navigated += (_, _) =>
+        {
+            while (marco.CanGoBack)
+            {
+                marco.RemoveBackEntry();
+            }
+        };
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            Ir(marco, new VenderPage(vm));
+            prueba(marco, vm);
+        }
+        finally
+        {
+            ventana.Close();
+        }
+    });
+
+    private static void Ir(Frame marco, Page pagina)
+    {
+        marco.Navigate(pagina);
+        AplicacionDePrueba.Esperar();
+    }
+
+    // Aparte, para que ninguna variable de la prueba mantenga viva la página.
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference Visitar(Frame marco, VenderViewModel vm)
+    {
+        var pagina = new VenderPage(vm);
+        Ir(marco, pagina);
+        Ir(marco, new Page());
+
+        // WPF recuerda el último campo de texto que tuvo el foco, y con él su página: que sea el de otra.
+        Ir(marco, new VenderPage(vm));
+        Ir(marco, new Page());
+        return new WeakReference(pagina);
+    }
+
+    private static void Presionar(Frame marco, Key tecla)
+    {
+        marco.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(marco)!, 0, tecla)
+        {
+            RoutedEvent = Keyboard.PreviewKeyDownEvent,
+        });
+        AplicacionDePrueba.Esperar();
+    }
+
+    private static TextBox CampoDePrecio(Frame marco) =>
+        Descendientes<TextBox>(marco).Single(t => t.DataContext is LineaEnVenta l && t.Text == l.TextoPrecio);
+
+    private static List<Button> Fichas(Frame marco) =>
+        [.. Descendientes<Button>(marco).Where(b => b.DataContext is ProductoEnVitrina)];
+
+    private static IEnumerable<AutomationPeer> Elementos(AutomationPeer raiz) =>
+        (raiz.GetChildren() ?? []).SelectMany(e => Elementos(e).Prepend(e));
+
+    private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
+        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
+            .Select(i => VisualTreeHelper.GetChild(raiz, i))
+            .SelectMany(h => h is T encontrado ? [encontrado] : Descendientes<T>(h));
+}

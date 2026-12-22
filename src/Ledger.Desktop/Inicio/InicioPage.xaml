@@ -37,8 +37,8 @@
           </StackPanel>
           <WrapPanel Grid.Column="1" VerticalAlignment="Center">
             <ui:Button
-              Command="{Binding RealizarVentaCommand}"
-              Content="Realizar venta"
+              Command="{Binding VenderCommand}"
+              Content="Vender"
               Icon="{ui:SymbolIcon Add24}"
               Style="{StaticResource BotonPrincipalDelBanner}" />
             <ui:Button

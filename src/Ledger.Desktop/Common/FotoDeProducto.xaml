@@ -2,10 +2,18 @@
   x:Class="Ledger.Desktop.Common.FotoDeProducto"
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  x:Name="Raiz"
-  FontSize="11">
+  x:Name="Raiz">
 
-  <!-- El tamaño de las iniciales es el FontSize de quien usa la pieza: crece con el cuadro. -->
+  <!--
+    El tamaño de las iniciales es el FontSize de quien usa la pieza: crece con el cuadro. El de partida va en el estilo
+    porque, puesto en la raíz, le ganaría al que se escriba dentro de una plantilla.
+  -->
+  <UserControl.Style>
+    <Style TargetType="UserControl">
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+  </UserControl.Style>
+
   <Grid>
     <Border x:Name="Iniciales" CornerRadius="{Binding Esquinas, ElementName=Raiz}">
       <TextBlock

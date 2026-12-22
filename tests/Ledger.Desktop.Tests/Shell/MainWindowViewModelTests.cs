@@ -8,6 +8,7 @@ using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Desktop.Tests.Shell;
@@ -23,7 +24,7 @@ public class MainWindowViewModelTests
         _menu.Opciones.Select(o => (o.Texto, o.Pagina)).ShouldBe(
         [
             ("Inicio", typeof(InicioPage)),
-            ("Vender", typeof(RealizarVentaPage)),
+            ("Vender", typeof(VenderPage)),
             ("Ventas", typeof(VerVentasPage)),
             ("Clientes", typeof(ClientesPage)),
             ("Productos", typeof(ProductosPage)),
@@ -56,11 +57,11 @@ public class MainWindowViewModelTests
     [Fact]
     public void IrA_LaPaginaActual_NoVuelveANavegar()
     {
-        _menu.IrA(typeof(RealizarVentaPage));
+        _menu.IrA(typeof(VenderPage));
         var avisados = new List<string?>();
         _menu.PropertyChanged += (_, e) => avisados.Add(e.PropertyName);
 
-        _menu.IrA(typeof(RealizarVentaPage));
+        _menu.IrA(typeof(VenderPage));
 
         avisados.ShouldBeEmpty();
         Marcadas().ShouldBe(["Vender"]);
