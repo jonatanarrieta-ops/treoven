@@ -68,7 +68,7 @@ public partial class App : System.Windows.Application
     {
         AplicarCulturaDeColombia();
         _rutas = RutasDeDatos.PorDefecto();
-        _host = CrearHost(_rutas);
+        _host = CrearConstructor(_rutas).Build();
         _logger = _host.Services.GetRequiredService<ILogger<App>>();
     }
 
@@ -143,7 +143,7 @@ public partial class App : System.Windows.Application
     }
 
     // Público para que una prueba arme estos mismos registros sobre una carpeta temporal.
-    public static IHost CrearHost(RutasDeDatos rutas)
+    public static HostApplicationBuilder CrearConstructor(RutasDeDatos rutas)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
@@ -215,7 +215,7 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<MarcaDelNegocio>();
         builder.Services.AddSingleton<IAplicadorDeTema, AplicadorDeTema>();
 
-        return builder.Build();
+        return builder;
     }
 
     private static void AplicarCulturaDeColombia()

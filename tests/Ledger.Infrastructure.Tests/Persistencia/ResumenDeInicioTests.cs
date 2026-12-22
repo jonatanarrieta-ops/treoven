@@ -21,6 +21,7 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
     private ConsultaDeClientes _consultaDeClientes = null!;
     private ConsultaDeBalance _consultaDeBalance = null!;
     private ServicioDeInicio _inicio = null!;
+    private ProductoRepository _productos = null!;
     private Guid _libreta;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
@@ -34,8 +35,8 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
         _consultaDeVentas = new ConsultaDeVentas(fabrica);
         _consultaDeClientes = new ConsultaDeClientes(fabrica);
         _consultaDeBalance = new ConsultaDeBalance(fabrica);
-        _inicio = new ServicioDeInicio(
-            _consultaDeBalance, _consultaDeVentas, _consultaDeClientes, productos, new RelojFijo(Ahora));
+        _productos = productos;
+        _inicio = InicioEn(Ahora);
         var producto = Producto.Crear(
             new DatosDeProducto(null, "Libreta", null, Money.De(10_000m), Money.De(40_000m), 6), Ahora).Valor;
         await productos.AgregarAsync(
@@ -78,6 +79,31 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
         resumen.PorReponer.ShouldBe([new ProductoPorReponer(_libreta, "Libreta", null, 6, 6)]);
     }
 
+    // El primer y el último instante de cada día, mes y año caen donde deben. El 5 de enero, los 14 días empiezan el 23.
+    [Fact]
+    public async Task ElCambioDeDiaDeMesYDeAno_NoCorreNingunaVenta()
+    {
+        var ultimoInstante = new TimeSpan(23, 59, 59);
+        await VenderEnAsync(new DateTime(2026, 11, 30) + ultimoInstante, 11_000m);
+        await VenderEnAsync(new DateTime(2026, 12, 1), 20_000m);
+        await VenderEnAsync(new DateTime(2026, 12, 31) + ultimoInstante, 30_000m);
+        await VenderEnAsync(new DateTime(2027, 1, 1), 40_000m);
+        await VenderEnAsync(new DateTime(2027, 1, 4) + ultimoInstante, 50_000m);
+        await VenderEnAsync(new DateTime(2027, 1, 5), 60_000m);
+
+        var resumen = await InicioEn(new DateTime(2027, 1, 5)).ObtenerAsync(Cancelacion);
+
+        (resumen.VendidoHoy, resumen.VentasDeHoy).ShouldBe((60_000m, 1));
+        (resumen.VendidoDelMes, resumen.GananciaDelMes).ShouldBe((150_000m, 120_000m));
+        resumen.GananciaDelMesAnterior.ShouldBe(30_000m);
+        (resumen.UltimosDias[0].Dia, resumen.UltimosDias[^1].Dia).ShouldBe((new DateOnly(2026, 12, 23), new DateOnly(2027, 1, 5)));
+        resumen.UltimosDias.Where(d => d.Monto > 0).ShouldBe(
+        [
+            new VentasDelDia(new DateOnly(2026, 12, 31), 30_000m), new VentasDelDia(new DateOnly(2027, 1, 1), 40_000m),
+            new VentasDelDia(new DateOnly(2027, 1, 4), 50_000m), new VentasDelDia(new DateOnly(2027, 1, 5), 60_000m),
+        ]);
+    }
+
     [Fact]
     public async Task UnaVentaAnulada_NoEsHaberVendido()
     {
@@ -89,6 +115,12 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
 
         (await _consultaDeVentas.HayVentasAsync(Cancelacion)).ShouldBeFalse();
     }
+
+    private ServicioDeInicio InicioEn(DateTime ahora) => new(
+        _consultaDeBalance, _consultaDeVentas, _consultaDeClientes, _productos, new RelojFijo(ahora));
+
+    private Task<Guid> VenderEnAsync(DateTime fecha, decimal precio) =>
+        VenderAsync(null, fecha, credito: false, precio);
 
     private async Task<Guid> VenderAsync(string? cliente, DateTime fecha, bool credito, decimal precio)
     {

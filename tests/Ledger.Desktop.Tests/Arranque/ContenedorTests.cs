@@ -1,9 +1,11 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Ledger.Desktop.Asistente;
 using Ledger.Desktop.Compras;
 using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
+using Ledger.Desktop.Seguridad;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Infrastructure.Almacenamiento;
@@ -38,13 +40,24 @@ public sealed class ContenedorTests(AplicacionDePrueba aplicacion)
         ventana.Close();
     });
 
-    // Con los registros del programa, pero sobre una carpeta que se borra: nunca la de los datos de quien prueba.
+    // Sus ventanas no: preguntan antes de cerrarse.
+    [Theory]
+    [InlineData(typeof(VentanaAccesoViewModel))]
+    [InlineData(typeof(AsistenteViewModel))]
+    public void LoQueSeUsaAntesDeEntrar_TambienEsta(Type tipo) => ConElContenedor(servicios =>
+        servicios.GetRequiredService(tipo).ShouldNotBeNull());
+
+    // Con los registros del programa, pero sobre una carpeta que se borra: nunca la de los datos de quien prueba. Al
+    // armarlo se revisa además que a ningún registro le falte algo para construirse, lo abra o no una prueba.
     private void ConElContenedor(Action<IServiceProvider> prueba) => aplicacion.Ejecutar(() =>
     {
         string carpeta = Directory.CreateTempSubdirectory("ledger-contenedor-").FullName;
         try
         {
-            using var host = App.CrearHost(new RutasDeDatos(carpeta));
+            var constructor = App.CrearConstructor(new RutasDeDatos(carpeta));
+            constructor.ConfigureContainer(
+                new DefaultServiceProviderFactory(new ServiceProviderOptions { ValidateOnBuild = true }));
+            using var host = constructor.Build();
             host.Services.GetRequiredService<RutasDeDatos>().CarpetaRaiz.ShouldBe(carpeta);
             prueba(host.Services);
         }
