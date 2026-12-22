@@ -35,7 +35,7 @@ public sealed class CajaDiaria : Entidad
     public bool EstaCerrada => Cerrada is not null;
 
     // Negativa si falta plata; positiva si sobra.
-    public Money? Diferencia => Contado - Cierre?.Esperado;
+    public Money? Diferencia => Contado is { } contado && Cierre is { } cierre ? Comparar(contado, cierre) : null;
 
     public static Resultado<CajaDiaria> Abrir(Money baseInicial, DateTime ahora) =>
         baseInicial < Money.Cero ? Resultado.Fallo<CajaDiaria>("La plata para empezar no puede ser negativa.")
@@ -97,7 +97,7 @@ public sealed class CajaDiaria : Entidad
             return Resultado.Fallo($"La nota no puede tener más de {LongitudMaximaNota} caracteres.");
         }
 
-        if (contado != cuenta.Esperado && notaLimpia is null)
+        if (Comparar(contado, cuenta) != Money.Cero && notaLimpia is null)
         {
             return Resultado.Fallo("No cuadra: escriba qué pasó.");
         }
@@ -128,10 +128,13 @@ public sealed class CajaDiaria : Entidad
         return Resultado.Exito();
     }
 
+    // En el cajón no hay centavos: se compara en pesos enteros, como se ve en pantalla. Lo guardado queda exacto.
+    private static Money Comparar(Money contado, CuentaDeCaja cuenta) => contado.EnPesos() - cuenta.Esperado.EnPesos();
+
     private static Resultado RevisarValor(TipoDeMovimientoDeCaja tipo, Money valor, Money esperado) =>
         valor <= Money.Cero ? Resultado.Fallo("El valor debe ser mayor que cero.")
         : valor > Money.MaximoRegistrable ? Resultado.Fallo(ValorDemasiadoGrande)
-        : tipo == TipoDeMovimientoDeCaja.Retiro && valor > esperado
+        : tipo == TipoDeMovimientoDeCaja.Retiro && valor > esperado.EnPesos()
             ? Resultado.Fallo("No puede sacar más de lo que debe haber en el cajón.")
         : Resultado.Exito();
 

@@ -17,6 +17,9 @@ public sealed class CajaDiariaTests
     private static readonly CuentaDeCaja Cuenta = CuentaDeCaja.De(
         Base, [new HechoDeCaja(Ahora, RubroDeCaja.Ventas, Money.De(330_000m))]);
 
+    private static readonly CuentaDeCaja ConCentavos = CuentaDeCaja.De(
+        Base, [new HechoDeCaja(Ahora, RubroDeCaja.Ventas, Money.De(328_000.50m))]);
+
     private static CajaDiaria Abierta() => CajaDiaria.Abrir(Base, Ahora).Valor;
 
     private static CajaDiaria Cerrada(decimal contado = 430_000m, string? nota = null)
@@ -152,6 +155,41 @@ public sealed class CajaDiariaTests
 
         caja.Diferencia.ShouldBe(Money.De(diferencia));
         caja.Nota.ShouldBe("Un vuelto mal dado");
+    }
+
+    // En el cajón no hay centavos: la pantalla muestra 428.001 y eso es lo que se cuenta.
+    [Fact]
+    public void Cerrar_ConCentavosEnLoEsperado_CuadraConLoQueSeVe()
+    {
+        var caja = Abierta();
+
+        caja.Cerrar(ConCentavos, Money.De(428_001m), null, AlCerrar).EsExitoso.ShouldBeTrue();
+
+        caja.Diferencia.ShouldBe(Money.Cero);
+        caja.Contado.ShouldBe(Money.De(428_001m));
+        caja.Cierre!.Esperado.ShouldBe(Money.De(428_000.50m));
+    }
+
+    [Fact]
+    public void Cerrar_ConCentavosEnLoEsperado_UnPesoMenosPideNota()
+    {
+        var caja = Abierta();
+
+        caja.Cerrar(ConCentavos, Money.De(428_000m), null, AlCerrar).Error.ShouldBe("No cuadra: escriba qué pasó.");
+        caja.Cerrar(ConCentavos, Money.De(428_000m), "Faltó un peso", AlCerrar).EsExitoso.ShouldBeTrue();
+
+        caja.Diferencia.ShouldBe(Money.De(-1m));
+    }
+
+    [Fact]
+    public void Mover_ConCentavosEnLoEsperado_DejaSacarLoQueSeVe()
+    {
+        var caja = Abierta();
+
+        caja.Mover(TipoDeMovimientoDeCaja.Retiro, Money.De(428_002m), "Consignación", ConCentavos.Esperado, Ahora).Error
+            .ShouldBe("No puede sacar más de lo que debe haber en el cajón.");
+        caja.Mover(TipoDeMovimientoDeCaja.Retiro, Money.De(428_001m), "Consignación", ConCentavos.Esperado, Ahora).Valor.Valor
+            .ShouldBe(Money.De(428_001m));
     }
 
     [Fact]
