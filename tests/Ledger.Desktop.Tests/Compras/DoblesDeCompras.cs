@@ -5,6 +5,7 @@ using Ledger.Desktop.Compras;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Domain.Common;
+using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Tests.Compras;
 
@@ -25,7 +26,10 @@ internal sealed class ComprasFalsas : IServicioDeCompras
 
     public int Detalles { get; private set; }
 
-    public NuevaCompra? Registrada { get; private set; }
+    public List<NuevaCompra> Registradas { get; } = [];
+
+    // Con una tarea pendiente, se sigue guardando hasta que la prueba la termine.
+    public Task Registro { get; set; } = Task.CompletedTask;
 
     public List<(Guid Id, string? Motivo)> Anuladas { get; } = [];
 
@@ -36,7 +40,7 @@ internal sealed class ComprasFalsas : IServicioDeCompras
     public TaskCompletionSource RetenerDetalle(CompraDetalle compra) => _esperas[compra.Id] = new TaskCompletionSource();
 
     public Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(Guid.CreateVersion7(), "Temu")]);
+        Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(Guid.CreateVersion7(), "Temu"), new(Guid.CreateVersion7(), "Textiles del Norte")]);
 
     public Task<IReadOnlyList<CompraResumen>> BuscarAsync(FiltroCompras filtro, CancellationToken cancellationToken = default)
     {
@@ -65,15 +69,13 @@ internal sealed class ComprasFalsas : IServicioDeCompras
         return Guardadas.SingleOrDefault(c => c.Id == id);
     }
 
-    public Task<Resultado<Guid>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default)
+    public async Task<Resultado<CompraRegistrada>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default)
     {
-        if (Error is not null)
-        {
-            return Task.FromResult(Resultado.Fallo<Guid>(Error));
-        }
-
-        Registrada = datos;
-        return Task.FromResult(Resultado.Exito(Guid.CreateVersion7()));
+        Registradas.Add(datos);
+        await Registro;
+        return Error is null
+            ? Resultado.Exito(new CompraRegistrada(Guid.CreateVersion7(), 13))
+            : Resultado.Fallo<CompraRegistrada>(Error);
     }
 
     public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default)
@@ -109,16 +111,15 @@ internal sealed class VentanasFalsas(ComprasFalsas compras) : IVentanasDeCompras
 
     public int Abiertas { get; private set; }
 
-    public Task<bool> RegistrarAsync()
+    public Task<int?> RegistrarAsync()
     {
         Abiertas++;
-        if (Nueva is null)
+        if (Nueva is not null)
         {
-            return Task.FromResult(false);
+            compras.Guardadas.Insert(0, Nueva);
         }
 
-        compras.Guardadas.Insert(0, Nueva);
-        return Task.FromResult(true);
+        return Task.FromResult(Nueva?.Numero);
     }
 }
 
@@ -167,6 +168,13 @@ internal sealed class ComprasDePrueba
     public CompraDetalle Numero(int numero) => Servicio.Guardadas.Single(c => c.Numero == numero);
 
     public void Elegir(int numero) => ViewModel.CompraSeleccionada = ViewModel.Compras.Single(f => f.Compra.Numero == numero);
+
+    public void ConfirmaElRegistroDe(int numero)
+    {
+        Detalle.Aviso.EstaVisible.ShouldBeTrue();
+        Detalle.Aviso.Severidad.ShouldBe(InfoBarSeverity.Success);
+        Detalle.Aviso.Mensaje.ShouldBe($"Compra N° {numero} registrada.");
+    }
 
     public static CompraDetalle Compra(int numero, DateOnly fecha, string proveedor, decimal cargos, params LineaDetalle[] lineas) =>
         new(Guid.CreateVersion7(), numero, fecha, proveedor, null, null, cargos, false, null, null, lineas);

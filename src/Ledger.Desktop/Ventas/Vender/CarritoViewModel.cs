@@ -3,6 +3,7 @@ using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Ventas;
+using Ledger.Desktop.Common;
 using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ventas.Vender;
@@ -61,9 +62,8 @@ public sealed partial class CarritoViewModel : ObservableObject
         var mala = Lineas.FirstOrDefault(l => l.Error is not null);
         if (mala is not null)
         {
-            string error = mala.Error!;
             return Resultado.Fallo<IReadOnlyList<LineaVentaNueva>>(
-                $"\"{mala.Producto.Producto.Nombre}\": {char.ToLowerInvariant(error[0])}{error[1..]}");
+                TextoDeLinea.Senalar(mala.Producto.Producto.Nombre, mala.Error!));
         }
 
         return Resultado.Exito<IReadOnlyList<LineaVentaNueva>>(

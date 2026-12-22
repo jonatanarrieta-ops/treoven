@@ -23,37 +23,6 @@
     <Setter Property="Padding" Value="7" />
   </Style>
 
-  <!-- Botones de la línea y enlaces del panel: sin fondo hasta que se pasa por encima. -->
-  <Style x:Key="BotonDiscreto" TargetType="ButtonBase">
-    <Setter Property="Padding" Value="6,3" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeControl}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="ButtonBase">
-          <Border
-            Padding="{TemplateBinding Padding}"
-            Background="{TemplateBinding Background}"
-            BorderBrush="{TemplateBinding BorderBrush}"
-            BorderThickness="1"
-            CornerRadius="5">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-    <Style.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource BrochaFilaResaltada}" />
-        <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
-      </Trigger>
-    </Style.Triggers>
-  </Style>
-
   <Style x:Key="BotonDeCantidad" BasedOn="{StaticResource BotonDiscreto}" TargetType="Button">
     <Setter Property="Width" Value="22" />
     <Setter Property="Height" Value="24" />
@@ -62,80 +31,10 @@
     <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
   </Style>
 
-  <!--
-    Precio y cantidad de una línea. Con Tag, eso se ve en gris mientras el campo está vacío. El Padding lo aplica WPF
-    dentro de PART_ContentHost: ponerlo también como margen lo duplica y corta las cifras.
-  -->
-  <Style x:Key="CampoDeLinea" TargetType="TextBox">
-    <Setter Property="Height" Value="24" />
-    <Setter Property="Padding" Value="4,0" />
-    <Setter Property="FontSize" Value="12.5" />
-    <Setter Property="MaxLength" Value="18" />
-    <Setter Property="VerticalContentAlignment" Value="Center" />
-    <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
-    <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
-    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="TextBox">
-          <Border
-            x:Name="Marco"
-            Background="{TemplateBinding Background}"
-            BorderBrush="{TemplateBinding BorderBrush}"
-            BorderThickness="1"
-            CornerRadius="5">
-            <Grid>
-              <TextBlock
-                x:Name="Sugerencia"
-                Margin="6,0"
-                VerticalAlignment="Center"
-                Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                Text="{TemplateBinding Tag}"
-                TextTrimming="CharacterEllipsis"
-                Visibility="Collapsed" />
-              <ScrollViewer
-                x:Name="PART_ContentHost"
-                VerticalAlignment="Center"
-                Focusable="False"
-                HorizontalScrollBarVisibility="Hidden"
-                VerticalScrollBarVisibility="Hidden" />
-            </Grid>
-          </Border>
-          <ControlTemplate.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Marco" Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
-            </Trigger>
-            <Trigger Property="IsKeyboardFocused" Value="True">
-              <Setter TargetName="Marco" Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
-              <Setter TargetName="Marco" Property="BorderThickness" Value="2" />
-              <Setter TargetName="PART_ContentHost" Property="Margin" Value="-1" />
-            </Trigger>
-            <Trigger Property="Text" Value="">
-              <Setter TargetName="Sugerencia" Property="Visibility" Value="Visible" />
-            </Trigger>
-          </ControlTemplate.Triggers>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-  </Style>
-
   <Style x:Key="NombreDelCampo" BasedOn="{StaticResource Etiqueta}" TargetType="TextBlock">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="FontSize" Value="12.5" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-  </Style>
-
-  <!-- El color de letra lo pone quien la usa: rojo si impide cobrar, ámbar si solo avisa. -->
-  <Style x:Key="NotaDeLinea" TargetType="TextBlock">
-    <Setter Property="Margin" Value="48,3,0,0" />
-    <Setter Property="FontSize" Value="11.5" />
-    <Setter Property="TextWrapping" Value="Wrap" />
-    <Style.Triggers>
-      <Trigger Property="Text" Value="">
-        <Setter Property="Visibility" Value="Collapsed" />
-      </Trigger>
-    </Style.Triggers>
   </Style>
 
   <DataTemplate x:Key="PlantillaDeFicha" DataType="{x:Type vender:ProductoEnVitrina}">

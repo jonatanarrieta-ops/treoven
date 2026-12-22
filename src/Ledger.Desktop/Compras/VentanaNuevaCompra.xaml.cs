@@ -1,21 +1,111 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using Ledger.Desktop.Common;
+
 namespace Ledger.Desktop.Compras;
 
 public partial class VentanaNuevaCompra
 {
     private readonly NuevaCompraViewModel _viewModel;
 
-    public VentanaNuevaCompra(NuevaCompraViewModel viewModel)
+    public VentanaNuevaCompra(NuevaCompraViewModel viewModel, IDialogos dialogos)
     {
         _viewModel = viewModel;
         DataContext = viewModel;
         InitializeComponent();
-        viewModel.CerrarSolicitado += (_, guardado) => DialogResult = guardado;
+
+        TeclaDeBusqueda.Conectar(this, Buscador);
+        viewModel.LineaPorEnfocar += (_, linea) => Enfocar(linea);
+        viewModel.Registrada += (_, _) => Close();
+        Loaded += (_, _) => Buscador.Focus();
+
+        // A medio guardar no se cierra ni se pregunta: al terminar se cierra sola, o dice por qué no se guardó.
+        Closing += (_, e) => e.Cancel = viewModel.Guardando;
+        ConfirmacionDeCierre.Activar(
+            this,
+            () => viewModel.AdvertenciaAlCerrar is not null,
+            () => dialogos.ConfirmarAsync("Descartar compra", viewModel.AdvertenciaAlCerrar!, "Descartar"));
     }
 
-    public async Task<bool> MostrarAsync()
+    // El número de la compra que se guardó; nulo si se cerró sin guardar.
+    public async Task<int?> MostrarAsync()
     {
         await _viewModel.CargarAsync();
         Owner = System.Windows.Application.Current.MainWindow;
-        return ShowDialog() == true;
+        ShowDialog();
+        return _viewModel.NumeroRegistrado;
     }
+
+    // Al llegar a un campo con el teclado, lo que se escriba reemplaza lo que tenía. Con el ratón, el cursor va donde se tocó.
+    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    {
+        base.OnGotKeyboardFocus(e);
+        if (e.NewFocus is TextBox campo && Mouse.LeftButton == MouseButtonState.Released)
+        {
+            campo.SelectAll();
+        }
+    }
+
+    // Esc cierra primero la búsqueda, como cierra una lista desplegada. Las del proveedor y la fecha la atienden antes de
+    // llegar aquí.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.Key != Key.Escape)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (_viewModel.Buscando)
+        {
+            _viewModel.Texto = string.Empty;
+            Buscador.Focus();
+        }
+        else if (!e.IsRepeat)
+        {
+            Close();
+        }
+    }
+
+    private void AlPresionarEnElBuscador(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            if (!e.IsRepeat)
+            {
+                _viewModel.AgregarPrimeroCommand.Execute(null);
+            }
+
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Down && !_viewModel.SinResultados)
+        {
+            Resultados.TraerALaVista(0);
+            Resultados.Enfocar(0);
+            e.Handled = true;
+        }
+    }
+
+    // El cursor queda en lo que hay que escribir: la cantidad o, si lo que está mal es el costo, el costo.
+    private void Enfocar(LineaPorComprar linea)
+    {
+        Lineas.UpdateLayout();
+        var fila = (ContentPresenter)Lineas.ItemContainerGenerator.ContainerFromItem(linea);
+        bool faltaElCosto = linea is { Error: not null, Cantidad: > 0 };
+        var campo = (TextBox)fila.ContentTemplate.FindName(faltaElCosto ? "Costo" : "Cantidad", fila);
+        campo.Focus();
+
+        // De última: al recibir el foco, el campo se trae a la vista él solo y dejaría la línea cortada.
+        fila.BringIntoView();
+    }
+
+    private void AlNoEntenderLaFecha(object? sender, DatePickerDateValidationErrorEventArgs e) =>
+        _viewModel.AvisarFechaNoEntendida();
+
+    // Con la línea se va el botón que tiene el foco.
+    private void AlQuitarUnaLinea(object sender, RoutedEventArgs e) => Buscador.Focus();
+
+    private void AlCancelar(object sender, RoutedEventArgs e) => Close();
 }

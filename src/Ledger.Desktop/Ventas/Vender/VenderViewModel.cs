@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
-using Ledger.Domain.Common;
 using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Ventas.Vender;
@@ -88,13 +87,12 @@ public sealed partial class VenderViewModel : ObservableObject
     [RelayCommand]
     private void AgregarBuscado()
     {
-        string codigo = Texto.Trim();
-        if (codigo.Length == 0)
+        if (string.IsNullOrWhiteSpace(Texto))
         {
             return;
         }
 
-        var elegido = _todos.FirstOrDefault(p => string.Equals(p.Producto.Codigo, codigo, StringComparison.OrdinalIgnoreCase))
+        var elegido = _todos.FirstOrDefault(p => BusquedaDeProductos.EsSuCodigo(p.Producto, Texto))
             ?? (Productos.Count == 1 ? Productos[0] : null);
         if (elegido is not null)
         {
@@ -194,16 +192,12 @@ public sealed partial class VenderViewModel : ObservableObject
 
     private void Filtrar()
     {
-        string texto = TextoDeBusqueda.Normalizar(Texto);
-        string codigo = Texto.Trim();
         string? categoria = _categoria?.Valor is null ? null : _categoria.Nombre;
         Productos =
         [
             .. _todos.Where(p =>
                 (categoria is null || p.Producto.Categoria == categoria)
-                && (texto.Length == 0
-                    || TextoDeBusqueda.Normalizar(p.Producto.Nombre).Contains(texto, StringComparison.Ordinal)
-                    || (p.Producto.Codigo?.Contains(codigo, StringComparison.OrdinalIgnoreCase) ?? false))),
+                && BusquedaDeProductos.Coincide(p.Producto, Texto)),
         ];
     }
 

@@ -30,8 +30,8 @@ public sealed class ServicioDeComprasTests
 
         var resultado = await _servicio.RegistrarAsync(Compra(), Cancelacion);
 
-        resultado.EsExitoso.ShouldBeTrue();
         var compra = _repositorio.Compras.Single();
+        resultado.Valor.ShouldBe(new CompraRegistrada(compra.Id, 1));
         compra.Proveedor.Nombre.ShouldBe("Temu");
         _repositorio.Productos[_producto].StockActual.ShouldBe(6);
         _repositorio.Movimientos.Single().Tipo.ShouldBe(TipoMovimiento.EntradaCompra);

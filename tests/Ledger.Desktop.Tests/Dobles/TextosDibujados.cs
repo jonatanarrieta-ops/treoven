@@ -6,6 +6,9 @@ namespace Ledger.Desktop.Tests.Dobles;
 
 internal static class TextosDibujados
 {
+    // Lo que WPF redondea al ubicar un texto que sí cabe.
+    private const double Holgura = 0.5;
+
     // Se ven enteros: sin puntos suspensivos y sin salirse de donde están.
     public static void EstanCompletos(FrameworkElement dentroDe, params string[] esperados)
     {
@@ -18,8 +21,8 @@ internal static class TextosDibujados
                 Text = esperado, FontFamily = texto.FontFamily, FontSize = texto.FontSize, FontWeight = texto.FontWeight,
             };
             copia.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            texto.ActualWidth.ShouldBeGreaterThanOrEqualTo(copia.DesiredSize.Width - 0.5, esperado);
-            texto.TranslatePoint(new Point(texto.ActualWidth, 0), dentroDe).X.ShouldBeLessThanOrEqualTo(dentroDe.ActualWidth, esperado);
+            texto.ActualWidth.ShouldBeGreaterThanOrEqualTo(copia.DesiredSize.Width - Holgura, esperado);
+            texto.TranslatePoint(new Point(texto.ActualWidth, 0), dentroDe).X.ShouldBeLessThanOrEqualTo(dentroDe.ActualWidth + Holgura, esperado);
         }
     }
 }

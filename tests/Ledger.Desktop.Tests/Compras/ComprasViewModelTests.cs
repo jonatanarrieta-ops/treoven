@@ -153,6 +153,37 @@ public sealed class ComprasViewModelTests
         Numeros.ShouldBe([13, 12, 11, 10, 9]);
         (Vm.CompraSeleccionada?.Compra.Numero).ShouldBe(elegida);
         (_tienda.Detalle.Compra?.Numero).ShouldBe(elegida);
+        _tienda.ConfirmaElRegistroDe(13);
+    }
+
+    // Con el buscador puesto no se ve en la lista: el aviso es lo único que la confirma.
+    [Fact]
+    public async Task Nueva_QueLosFiltrosEsconden_TambienSeConfirma()
+    {
+        await Vm.CargarAsync();
+        Vm.Texto = "rionegro";
+        await EsperarBusquedaAsync(2);
+        _tienda.Elegir(11);
+
+        _tienda.Ventanas.Nueva = Compra(13, new(2026, 12, 22), "Temu", 0m, Linea("Termo", 2, 9_000m));
+        await Vm.NuevaCommand.ExecuteAsync(null);
+
+        Numeros.ShouldBe([11]);
+        _tienda.Detalle.Compra!.Numero.ShouldBe(11);
+        _tienda.ConfirmaElRegistroDe(13);
+    }
+
+    // Ya está guardada: si la lista no se puede leer otra vez, igual hay que decirlo.
+    [Fact]
+    public async Task Nueva_SiFallaLaRelectura_YaEstaConfirmada()
+    {
+        await Vm.CargarAsync();
+        _tienda.Servicio.Retener = true;
+
+        _tienda.Ventanas.Nueva = Compra(13, new(2026, 12, 22), "Temu", 0m, Linea("Termo", 2, 9_000m));
+        _ = Vm.NuevaCommand.ExecuteAsync(null);
+
+        _tienda.ConfirmaElRegistroDe(13);
     }
 
     [Fact]
@@ -163,6 +194,7 @@ public sealed class ComprasViewModelTests
         await Vm.NuevaCommand.ExecuteAsync(null);
 
         _tienda.Ventanas.Abiertas.ShouldBe(1);
+        _tienda.Detalle.Aviso.EstaVisible.ShouldBeFalse();
         _tienda.Servicio.Filtros.Count.ShouldBe(1);
     }
 

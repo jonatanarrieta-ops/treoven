@@ -4,11 +4,11 @@ namespace Ledger.Desktop.Compras;
 
 public interface IVentanasDeCompras
 {
-    // Devuelve true si se guardó una compra y hay que refrescar la lista.
-    Task<bool> RegistrarAsync();
+    // El número de la compra que se guardó; nulo si se cerró sin guardar.
+    Task<int?> RegistrarAsync();
 }
 
 public sealed class VentanasDeCompras(IServiceProvider servicios) : IVentanasDeCompras
 {
-    public Task<bool> RegistrarAsync() => servicios.GetRequiredService<VentanaNuevaCompra>().MostrarAsync();
+    public Task<int?> RegistrarAsync() => servicios.GetRequiredService<VentanaNuevaCompra>().MostrarAsync();
 }

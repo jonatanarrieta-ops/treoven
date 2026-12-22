@@ -9,9 +9,6 @@ namespace Ledger.Desktop.Ventas.Vender;
 // Un producto de la venta en curso. Cantidad y precio salen siempre de lo que está escrito: se cobra lo que se ve.
 public sealed partial class LineaEnVenta : ObservableObject
 {
-    // Muy por encima de cualquier precio real; más allá, la cifra no cabría en la base.
-    private const decimal PrecioMaximo = 999_999_999_999m;
-
     public LineaEnVenta(ProductoEnVitrina producto)
     {
         ArgumentNullException.ThrowIfNull(producto);
@@ -39,10 +36,7 @@ public sealed partial class LineaEnVenta : ObservableObject
     public string PrecioDeLista => FormatoMoneda.ParaEditar(Producto.Producto.PrecioVenta);
 
     // 0 si lo escrito no es una cantidad.
-    public int Cantidad =>
-        int.TryParse(TextoCantidad, NumberStyles.Integer, CultureInfo.CurrentCulture, out int cantidad) && cantidad > 0
-            ? cantidad
-            : 0;
+    public int Cantidad => TextoDeLinea.LeerCantidad(TextoCantidad);
 
     // 0 si lo escrito no es un precio.
     public decimal Precio => LeerPrecio() ?? 0m;
@@ -57,7 +51,7 @@ public sealed partial class LineaEnVenta : ObservableObject
     public string? Error =>
         !Disponible ? "Ya no está disponible."
         : Producto.Agotado ? "Se agotó."
-        : Cantidad == 0 ? "La cantidad debe ser un número entero mayor que cero."
+        : Cantidad == 0 ? TextoDeLinea.CantidadMalEscrita
         : Cantidad > Producto.Producto.StockActual ? $"Solo hay {Producto.Producto.StockActual}."
         : LeerPrecio() is null ? "Escriba el precio por unidad, por ejemplo 45.000, o déjelo vacío para usar el de la lista."
         : null;
@@ -109,15 +103,6 @@ public sealed partial class LineaEnVenta : ObservableObject
 
     private void EscribirCantidad(int cantidad) => TextoCantidad = cantidad.ToString(CultureInfo.CurrentCulture);
 
-    private decimal? LeerPrecio()
-    {
-        if (string.IsNullOrWhiteSpace(TextoPrecio))
-        {
-            return Producto.Producto.PrecioVenta;
-        }
-
-        return FormatoMoneda.TryInterpretar(TextoPrecio, out decimal precio) && precio is >= 0 and <= PrecioMaximo
-            ? precio
-            : null;
-    }
+    private decimal? LeerPrecio() =>
+        string.IsNullOrWhiteSpace(TextoPrecio) ? Producto.Producto.PrecioVenta : TextoDeLinea.LeerValor(TextoPrecio);
 }

@@ -94,9 +94,11 @@ public sealed partial class ComprasViewModel : ObservableObject
     [RelayCommand]
     private async Task NuevaAsync()
     {
-        if (await _ventanas.RegistrarAsync())
+        if (await _ventanas.RegistrarAsync() is int numero)
         {
-            Detalle.Aviso.Ocultar();
+            // Va antes de volver a leer: con los filtros puestos puede no verse en la lista, y si la lectura falla ya está
+            // guardada.
+            Detalle.Aviso.MostrarExito($"Compra N° {numero} registrada.");
             await BuscarAsync();
         }
     }

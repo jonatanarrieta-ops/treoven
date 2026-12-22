@@ -4,6 +4,8 @@ using Ledger.Domain.Compras;
 
 namespace Ledger.Application.Compras;
 
+public sealed record CompraRegistrada(Guid Id, int Numero);
+
 public interface IServicioDeCompras
 {
     Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken = default);
@@ -14,7 +16,7 @@ public interface IServicioDeCompras
 
     Task<CompraDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default);
 
-    Task<Resultado<Guid>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default);
+    Task<Resultado<CompraRegistrada>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default);
 
     Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default);
 }
@@ -37,21 +39,21 @@ public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvide
     public Task<CompraDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
         repositorio.ObtenerDetalleAsync(id, cancellationToken);
 
-    public async Task<Resultado<Guid>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default)
+    public async Task<Resultado<CompraRegistrada>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(datos);
 
         var proveedor = await ObtenerOCrearProveedorAsync(datos.Proveedor, datos.Contacto, cancellationToken);
         if (!proveedor.EsExitoso)
         {
-            return Resultado.Fallo<Guid>(proveedor.Error!);
+            return Resultado.Fallo<CompraRegistrada>(proveedor.Error!);
         }
 
         var productos = await repositorio.ObtenerProductosAsync(
             datos.Lineas.Select(l => l.ProductoId).Distinct(), cancellationToken);
         if (datos.Lineas.Any(l => !productos.ContainsKey(l.ProductoId)))
         {
-            return Resultado.Fallo<Guid>("Uno de los productos de la compra ya no existe.");
+            return Resultado.Fallo<CompraRegistrada>("Uno de los productos de la compra ya no existe.");
         }
 
         var lineas = datos.Lineas
@@ -62,12 +64,12 @@ public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvide
             reloj.GetLocalNow().DateTime);
         if (!registro.EsExitoso)
         {
-            return Resultado.Fallo<Guid>(registro.Error!);
+            return Resultado.Fallo<CompraRegistrada>(registro.Error!);
         }
 
         var (compra, movimientos) = registro.Valor;
         await repositorio.RegistrarAsync(compra, [.. lineas.Select(l => l.Producto)], movimientos, cancellationToken);
-        return Resultado.Exito(compra.Id);
+        return Resultado.Exito(new CompraRegistrada(compra.Id, compra.Numero));
     }
 
     public async Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default)
