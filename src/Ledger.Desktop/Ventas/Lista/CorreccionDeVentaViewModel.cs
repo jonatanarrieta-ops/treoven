@@ -55,7 +55,15 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         var metodo = MetodoContado?.Id;
         Canales.Reemplazar(opciones.Canales);
         MetodosPago.Reemplazar(opciones.MetodosPago);
+
+        // Que a su cliente le cambien el nombre no es corregir la venta.
+        bool esElDeLaVenta = Cliente == _datosGuardados.Cliente;
         ReemplazarClientes(opciones.Clientes);
+        if (esElDeLaVenta)
+        {
+            _datosGuardados = _datosGuardados with { Cliente = Cliente };
+        }
+
         ElegirCanalYMetodo(canal, metodo);
     }
 

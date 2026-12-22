@@ -173,6 +173,19 @@ public sealed class CorreccionDeVentaViewModelTests
     }
 
     [Fact]
+    public void ClienteRenombrado_LaCorreccionLoSigueYNoEsUnCambio()
+    {
+        var laura = _correccion.Clientes[0];
+        _correccion.Empezar(DeLaura);
+
+        _correccion.MostrarOpciones(new OpcionesDeVenta(
+            [new CanalResumen(Tienda, "Tienda física", false)], [], [laura with { Nombre = "Laura Gómez" }]));
+
+        _correccion.Cliente.ShouldBe("Laura Gómez");
+        _correccion.TieneCambios.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Corregir_VentaDeContado_NoMuestraLaFecha()
     {
         _correccion.Empezar(DeLaura with { Condicion = CondicionDePago.Contado, Saldo = 0m, FechaAcordada = null });

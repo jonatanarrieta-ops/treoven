@@ -295,6 +295,57 @@ public sealed class CobroViewModelTests
         _cobro.Contacto.ShouldBe(contacto);
     }
 
+    // Lo cambiaron en Clientes con la venta a medias: con el nombre de antes, la deuda quedaría en un cliente repetido.
+    [Theory]
+    [InlineData(null, "3225556677")]
+    [InlineData("3110000000", "3110000000")]
+    [InlineData("", "")]
+    public void ClienteRenombrado_LaVentaSigueSiendoSuya(string? escrito, string esperado)
+    {
+        TablaSimulada.Conectar(_cobro.Clientes, () => _cobro.Cliente = string.Empty);
+        var laura = _ventas.Opciones.Clientes[0];
+        _cobro.Cliente = "laura";
+        _cobro.Contacto = escrito ?? _cobro.Contacto;
+
+        _cobro.MostrarOpciones(_ventas.Opciones with
+        {
+            Clientes = [laura with { Nombre = "Laura Gómez", Contacto = "3225556677" }],
+        });
+
+        _cobro.Cliente.ShouldBe("Laura Gómez");
+        _cobro.Contacto.ShouldBe(esperado);
+    }
+
+    [Fact]
+    public void ClienteRenombrado_NoPasaAlQueAhoraTieneSuNombre()
+    {
+        var laura = _ventas.Opciones.Clientes[0];
+        _cobro.Cliente = "Laura";
+
+        _cobro.MostrarOpciones(_ventas.Opciones with
+        {
+            Clientes = [new ClienteResumen(Guid.CreateVersion7(), "Laura", "3209999999"), laura with { Nombre = "Laura Gómez" }],
+        });
+
+        _cobro.Cliente.ShouldBe("Laura Gómez");
+        _cobro.Contacto.ShouldBe("3001234567");
+    }
+
+    // Queda como un nombre escrito a mano. El contacto lo había puesto el programa y se fue con él; el escrito se conserva.
+    [Theory]
+    [InlineData(null, "")]
+    [InlineData("3110000000", "3110000000")]
+    public void ClienteEliminado_ConservaElNombre(string? escrito, string esperado)
+    {
+        _cobro.Cliente = "Laura";
+        _cobro.Contacto = escrito ?? _cobro.Contacto;
+
+        _cobro.MostrarOpciones(_ventas.Opciones with { Clientes = [] });
+
+        _cobro.Cliente.ShouldBe("Laura");
+        _cobro.Contacto.ShouldBe(esperado);
+    }
+
     [Fact]
     public void MostrarOpciones_ConLoElegidoYaDesactivado_VuelveALaPrimera()
     {

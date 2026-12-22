@@ -49,13 +49,17 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
         }
     }
 
-    // La lista de la pantalla borra hasta el nombre escrito al vaciarse: por eso se guarda antes y se repone después.
+    // La lista de la pantalla borra hasta el nombre escrito al vaciarse: por eso se guarda antes y se repone después. Si al
+    // cliente elegido le cambiaron el nombre, se sigue por su Id: con el de antes se crearía otro cliente.
     protected void ReemplazarClientes(IEnumerable<ClienteResumen> clientes)
     {
         string cliente = Cliente;
+        var elegido = Guardado?.Id;
         string? escrito = CambioElContacto ? Contacto : null;
         Clientes.Reemplazar(clientes);
-        Cliente = cliente;
+        Cliente = Clientes.FirstOrDefault(c => c.Id == elegido) is { } actual && !EsElMismo(actual.Nombre, cliente)
+            ? actual.Nombre
+            : cliente;
         ProponerContacto();
         Contacto = escrito ?? Contacto;
     }
