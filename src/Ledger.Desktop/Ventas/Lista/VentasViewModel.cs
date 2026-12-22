@@ -188,7 +188,7 @@ public sealed partial class VentasViewModel : ObservableObject
                 dias[DateOnly.FromDateTime(v.Fecha)],
                 v.Cliente ?? FilaDeVenta.SinCliente,
                 $"{v.Productos} · {FechasEnTexto.Hora(v.Fecha)}",
-                [.. v.Muestra.Select(CrearFoto)])),
+                [.. v.Muestra.Select(p => FotoDeMuestra.De(p, _imagenes))])),
         ];
     }
 
@@ -200,9 +200,6 @@ public sealed partial class VentasViewModel : ObservableObject
             FechasEnTexto.Dia(fecha, Hoy),
             vigentes.Count == 0 ? null : FormatoMoneda.Formatear(vigentes.Sum(v => v.Bruto)));
     }
-
-    private FotoDeMuestra CrearFoto(ProductoDeMuestra producto) =>
-        new(producto.Nombre, producto.ImagenId is null ? null : _imagenes.RutaMiniatura(producto.ImagenId));
 
     private void MostrarResumen(ResultadoDeVentas resultado)
     {

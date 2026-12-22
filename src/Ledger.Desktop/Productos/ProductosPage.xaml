@@ -132,7 +132,6 @@
         ItemTemplate="{StaticResource PlantillaDeFila}"
         ItemsSource="{Binding Source={StaticResource ProductosPorGrupo}}"
         SelectedItem="{Binding FilaSeleccionada}"
-        SelectionChanged="AlCambiarLaEleccion"
         SizeChanged="AlCambiarElAncho"
         Style="{StaticResource ListaDeTarjetas}"
         TextSearch.TextPath="Producto.Nombre">

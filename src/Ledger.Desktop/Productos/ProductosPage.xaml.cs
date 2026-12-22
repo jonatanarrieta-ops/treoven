@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Productos;
@@ -17,6 +16,7 @@ public partial class ProductosPage
         DataContext = viewModel;
         InitializeComponent();
         ListaDesdeArriba.Conectar(Lista);
+        ElegidaALaVista.Conectar(Lista);
         TeclaDeBusqueda.Conectar(this, Buscador);
         Loaded += async (_, _) => await viewModel.CargarAsync();
     }
@@ -29,13 +29,4 @@ public partial class ProductosPage
 
     private void AlCambiarElAncho(object sender, SizeChangedEventArgs e) =>
         ListaAngosta = e.NewSize.Width < AnchoParaLaUltimaVenta;
-
-    // El producto elegido sigue a la vista después de filtrar o recargar.
-    private void AlCambiarLaEleccion(object sender, SelectionChangedEventArgs e)
-    {
-        if (Lista.SelectedItem is { } elegido)
-        {
-            Lista.ScrollIntoView(elegido);
-        }
-    }
 }

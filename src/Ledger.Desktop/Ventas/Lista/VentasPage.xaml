@@ -154,7 +154,6 @@
       ItemsSource="{Binding Source={StaticResource VentasPorDia}}"
       ScrollViewer.CanContentScroll="True"
       SelectedItem="{Binding VentaSeleccionada}"
-      SelectionChanged="AlCambiarLaEleccion"
       Style="{StaticResource ListaDeTarjetas}"
       TextSearch.TextPath="Cliente">
       <ListBox.GroupStyle>

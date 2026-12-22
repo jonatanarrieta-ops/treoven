@@ -153,7 +153,7 @@ public sealed partial class ComprasViewModel : ObservableObject
         .SelectMany(mes =>
         {
             var titulo = CrearMes([.. mes]);
-            return mes.Select(c => new FilaDeCompra(c, titulo, Hoy, [.. c.Muestra.Select(CrearFoto)]));
+            return mes.Select(c => new FilaDeCompra(c, titulo, Hoy, [.. c.Muestra.Select(p => FotoDeMuestra.De(p, _imagenes))]));
         });
 
     private MesDeCompras CrearMes(List<CompraResumen> compras)
@@ -163,9 +163,6 @@ public sealed partial class ComprasViewModel : ObservableObject
             FechasEnTexto.Mes(compras[0].Fecha, Hoy),
             vigentes.Count == 0 ? null : FormatoMoneda.Formatear(vigentes.Sum(c => c.Total)));
     }
-
-    private FotoDeMuestra CrearFoto(ProductoDeMuestra producto) =>
-        new(producto.Nombre, producto.ImagenId is null ? null : _imagenes.RutaMiniatura(producto.ImagenId));
 
     private void MostrarCifras(List<CompraResumen> vigentes)
     {
