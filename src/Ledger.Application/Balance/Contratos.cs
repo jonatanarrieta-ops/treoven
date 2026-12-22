@@ -4,15 +4,13 @@ namespace Ledger.Application.Balance;
 
 public sealed record MontoPorEtiqueta(string Etiqueta, decimal Monto);
 
-public sealed record VentasPorCanal(string Canal, bool EsVirtual, decimal Monto);
-
 public sealed record VentasDelDia(DateOnly Dia, decimal Monto);
 
 // Todo lo que el balance necesita de un periodo, ya sumado por la base de datos.
 public sealed record DatosDelPeriodo(
     IndicadoresDeBalance Indicadores,
     IReadOnlyList<MontoPorEtiqueta> DineroPorMetodo,
-    IReadOnlyList<VentasPorCanal> PorCanal,
+    IReadOnlyList<MontoPorEtiqueta> PorCanal,
     IReadOnlyList<VentasDelDia> PorDia,
     IReadOnlyList<MontoPorEtiqueta> PorCategoria);
 
@@ -24,8 +22,7 @@ public sealed record BalanceDelPeriodo(
     DateOnly DesdeAnterior,
     DateOnly HastaAnterior,
     decimal UtilidadAnterior,
-    bool AnteriorTieneDatos,
-    bool YaGuardado);
+    bool AnteriorTieneDatos);
 
 // La copia guardada es exacta; aquí, en la lista, va en pesos enteros como el balance que se ve.
 public sealed record BalanceResumen(

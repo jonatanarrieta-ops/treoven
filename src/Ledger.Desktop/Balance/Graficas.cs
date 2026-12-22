@@ -167,10 +167,10 @@ public static class Graficas
     }
 
     // Los porcentajes suman cien: el canal que más vendió recibe lo que se gane o se pierda al redondear.
-    public static IReadOnlyList<BarraHorizontal> PorCanal(IReadOnlyList<VentasPorCanal> canales)
+    public static IReadOnlyList<BarraHorizontal> PorCanal(IReadOnlyList<MontoPorEtiqueta> canales)
     {
         ArgumentNullException.ThrowIfNull(canales);
-        var barras = PorMonto([.. canales.Select(c => new MontoPorEtiqueta(c.Canal, c.Monto))]);
+        var barras = PorMonto(canales);
         decimal total = canales.Sum(c => c.Monto);
         if (total <= 0)
         {

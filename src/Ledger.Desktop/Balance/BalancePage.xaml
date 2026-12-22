@@ -67,16 +67,18 @@
       Message="{Binding Aviso.Mensaje}"
       Severity="{Binding Aviso.Severidad}" />
 
-    <!-- Recibe el foco para poder bajar con el teclado: casi nada de lo que tiene dentro lo recibe. -->
+    <!-- Recibe el foco para poder bajar con el teclado: casi nada de lo que tiene dentro lo recibe. El margen de
+         adentro separa el marco del foco de los paneles y el de afuera lo compensa. -->
     <ScrollViewer
       x:Name="Contenido"
       Grid.Row="2"
-      Margin="0,0,-14,0"
+      Margin="-6,-6,-14,0"
       AutomationProperties.Name="Balance del periodo"
       Focusable="True"
       FocusVisualStyle="{StaticResource FocoDeTarjeta}"
+      IsTabStop="True"
       VerticalScrollBarVisibility="Auto">
-      <StackPanel Margin="0,0,14,16">
+      <StackPanel Margin="6,6,14,16">
         <balance:CascadaDeBalance x:Name="Cascada" />
         <balance:BarrasDelBalance Margin="0,14" />
         <Grid>

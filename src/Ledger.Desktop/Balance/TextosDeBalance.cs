@@ -37,10 +37,11 @@ public static class TextosDeBalance
     }
 
     // El periodo que se compara con el que se ve. Lo que va del mes contra un mes entero no es parejo: hay que decirlo.
-    public static string NombreDelAnterior(DateOnly desde, DateOnly hasta, DateOnly hoy)
+    public static string NombreDelAnterior(BalanceDelPeriodo balance, DateOnly hoy)
     {
-        var (desdeAnterior, hastaAnterior) = ServicioDeBalance.PeriodoAnterior(desde, hasta);
-        string nombre = Nombre(desdeAnterior, hastaAnterior, hoy);
+        ArgumentNullException.ThrowIfNull(balance);
+        var (desde, hasta) = (balance.Desde, balance.Hasta);
+        string nombre = Nombre(balance.DesdeAnterior, balance.HastaAnterior, hoy);
         bool vaEnCurso = desde <= hoy && hoy <= hasta;
         return vaEnCurso && (EsUnMes(desde, hasta) || EsUnAnio(desde, hasta)) ? $"{nombre} completo" : nombre;
     }

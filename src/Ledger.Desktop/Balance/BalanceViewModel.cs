@@ -213,7 +213,7 @@ public sealed partial class BalanceViewModel : ObservableObject
         Comparacion = !balance.AnteriorTieneDatos ? [] : Graficas.Comparar(
             TextosDeBalance.Nombre(balance.Desde, balance.Hasta, hoy),
             ganancia.Valor,
-            TextosDeBalance.NombreDelAnterior(balance.Desde, balance.Hasta, hoy),
+            TextosDeBalance.NombreDelAnterior(balance, hoy),
             balance.UtilidadAnterior);
     }
 

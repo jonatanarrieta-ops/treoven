@@ -56,8 +56,7 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
         var inventario = await InventarioAlCierreAsync(contexto, fin, cancellationToken);
 
         var metodos = await contexto.MetodosPago.AsNoTracking().ToDictionaryAsync(m => m.Id, m => m.Nombre, cancellationToken);
-        var canales = await contexto.CanalesVenta.AsNoTracking()
-            .ToDictionaryAsync(c => c.Id, c => new { c.Nombre, c.EsVirtual }, cancellationToken);
+        var canales = await contexto.CanalesVenta.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Nombre, cancellationToken);
         var idsVendidos = lineas.Select(l => l.PresentacionId).Distinct().ToList();
         var categoriaDe = await (
             from presentacion in contexto.Presentaciones.AsNoTracking()
@@ -89,8 +88,7 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
                 .Select(g => new MontoPorEtiqueta(metodos.GetValueOrDefault(g.Key, string.Empty), Sumar(g.Select(p => p.Monto)).Valor))
                 .OrderByDescending(m => m.Monto)],
             [.. ventas.GroupBy(v => v.CanalVentaId)
-                .Select(g => new VentasPorCanal(
-                    canales[g.Key].Nombre, canales[g.Key].EsVirtual, Sumar(g.Select(v => v.TotalBruto)).Valor))
+                .Select(g => new MontoPorEtiqueta(canales[g.Key], Sumar(g.Select(v => v.TotalBruto)).Valor))
                 .OrderByDescending(c => c.Monto)],
             [.. ventas.GroupBy(v => DateOnly.FromDateTime(v.Fecha))
                 .Select(g => new VentasDelDia(g.Key, Sumar(g.Select(v => v.TotalBruto)).Valor))

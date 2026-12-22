@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ledger.Application.Balance;
 using Ledger.Desktop.Balance;
 
 namespace Ledger.Desktop.Tests.Balance;
@@ -43,8 +44,20 @@ public sealed class TextosDeBalanceTests
     [InlineData("2026-01-01", "2026-12-31", "2025 completo")]
     [InlineData("2025-01-01", "2025-12-31", "2024")]
     [InlineData("2026-12-09", "2026-12-15", "2 al 8 dic.")]
-    public void NombreDelAnterior_DiceCompletoSiElQueSeVeEstaEnCurso(string desde, string hasta, string esperado) =>
-        TextosDeBalance.NombreDelAnterior(Fecha(desde), Fecha(hasta), Hoy).ShouldBe(esperado);
+    public async Task NombreDelAnterior_DiceCompletoSiElQueSeVeEstaEnCurso(string desde, string hasta, string esperado) =>
+        TextosDeBalance.NombreDelAnterior(await BalanceDe(desde, hasta), Hoy).ShouldBe(esperado);
+
+    // El nombre es del periodo con el que se comparó de verdad, no de uno vuelto a calcular.
+    [Fact]
+    public async Task NombreDelAnterior_EsElDelPeriodoQueTraeElBalance()
+    {
+        var balance = await BalanceDe("2026-11-01", "2026-11-30") with
+        {
+            DesdeAnterior = Fecha("2026-08-01"), HastaAnterior = Fecha("2026-08-31"),
+        };
+
+        TextosDeBalance.NombreDelAnterior(balance, Hoy).ShouldBe("Agosto");
+    }
 
     [Theory]
     [InlineData("2026-12-01", "2026-12-31", "Compró este mes")]
@@ -65,6 +78,9 @@ public sealed class TextosDeBalanceTests
     [InlineData("2025-11-30", "Lo que tenía al 30 de noviembre de 2025")]
     public void LoQueTiene_EnUnPeriodoPasado_DiceLaFecha(string hasta, string esperado) =>
         TextosDeBalance.LoQueTiene(Fecha(hasta), Hoy).ShouldBe(esperado);
+
+    private static Task<BalanceDelPeriodo> BalanceDe(string desde, string hasta) =>
+        new BalanceFalso().CalcularAsync(Fecha(desde), Fecha(hasta));
 
     private static DateOnly Fecha(string texto) => DateOnly.Parse(texto, CultureInfo.InvariantCulture);
 }

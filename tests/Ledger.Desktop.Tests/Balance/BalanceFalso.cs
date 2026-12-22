@@ -21,8 +21,8 @@ internal sealed class BalanceFalso : IServicioDeBalance
 
     public IReadOnlyList<MontoPorEtiqueta> Pagos { get; set; } = [new("Efectivo", 800_000m)];
 
-    public IReadOnlyList<VentasPorCanal> Canales { get; set; } =
-        [new("Tienda física", false, 750_000m), new("WhatsApp", true, 250_000m)];
+    public IReadOnlyList<MontoPorEtiqueta> Canales { get; set; } =
+        [new("Tienda física", 750_000m), new("WhatsApp", 250_000m)];
 
     public IReadOnlyList<MontoPorEtiqueta> Categorias { get; set; } = [new("Libretas", 1_000_000m)];
 
@@ -92,6 +92,6 @@ internal sealed class BalanceFalso : IServicioDeBalance
         var (desdeAnterior, hastaAnterior) = ServicioDeBalance.PeriodoAnterior(desde, hasta);
         return new BalanceDelPeriodo(
             desde, hasta, new DatosDelPeriodo(Indicadores, Pagos, Canales, Dias, Categorias), desdeAnterior, hastaAnterior,
-            UtilidadAnterior, AnteriorTieneDatos, Guardados.Any(g => g.Desde == desde && g.Hasta == hasta));
+            UtilidadAnterior, AnteriorTieneDatos);
     }
 }

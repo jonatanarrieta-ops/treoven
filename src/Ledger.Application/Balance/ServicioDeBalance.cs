@@ -33,8 +33,7 @@ public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepos
             desdeAnterior,
             hastaAnterior,
             anterior.EnPesos().UtilidadNeta.Valor,
-            anterior.TieneMovimientos,
-            await repositorio.ExisteAsync(desde, hasta, cancellationToken));
+            anterior.TieneMovimientos);
     }
 
     public async Task<Resultado> GuardarAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken = default)

@@ -69,8 +69,7 @@ public sealed class BalanceTests : IAsyncLifetime
         i.DineroRecibido.ShouldBe(Money.De(96_000m));
         i.PorCobrar.ShouldBe(Money.De(66_000m));
         balance.Datos.DineroPorMetodo.ShouldBe([new MontoPorEtiqueta("Efectivo", 96_000m)]);
-        balance.Datos.PorCanal.Select(c => (c.Canal, c.EsVirtual, c.Monto)).ShouldBe(
-            [("Tienda", false, 96_000m), ("WhatsApp", true, 66_000m)]);
+        balance.Datos.PorCanal.ShouldBe([new MontoPorEtiqueta("Tienda", 96_000m), new MontoPorEtiqueta("WhatsApp", 66_000m)]);
         balance.Datos.PorDia.ShouldBe([new VentasDelDia(new DateOnly(2026, 12, 3), 162_000m)]);
         balance.Datos.PorCategoria.ShouldBe([new MontoPorEtiqueta("Libretas", 144_000m), new MontoPorEtiqueta("Sin categoría", 18_000m)]);
         balance.DesdeAnterior.ShouldBe(new DateOnly(2026, 11, 1));
@@ -124,7 +123,6 @@ public sealed class BalanceTests : IAsyncLifetime
 
         (await _balance.GuardarAsync(Inicio, Fin, Cancelacion)).EsExitoso.ShouldBeTrue();
         (await _balance.GuardarAsync(Inicio, Fin, Cancelacion)).Error!.ShouldContain("ya tiene un balance guardado");
-        (await _balance.CalcularAsync(Inicio, Fin, Cancelacion)).YaGuardado.ShouldBeTrue();
 
         var guardado = (await _balance.ListarGuardadosAsync(Cancelacion)).Single();
         guardado.ShouldSatisfyAllConditions(

@@ -141,7 +141,7 @@ public sealed class GraficasTests
     [InlineData(new[] { 1_000 }, new[] { "100 %" })]
     public void PorCanal_LosPorcentajesSumanCien_YElMayorRecibeLaDiferencia(int[] montos, string[] esperados)
     {
-        var canales = Graficas.PorCanal([.. montos.Select((m, i) => new VentasPorCanal($"Canal {i}", false, m))]);
+        var canales = Graficas.PorCanal([.. montos.Select((m, i) => new MontoPorEtiqueta($"Canal {i}", m))]);
 
         canales.Select(c => c.Nota).ShouldBe(esperados);
         canales[0].Lectura.ShouldBe($"Canal 0: {canales[0].Valor}, {esperados[0]}");
@@ -149,7 +149,7 @@ public sealed class GraficasTests
 
     [Fact]
     public void PorCanal_SinMontos_NoPonePorcentajes() =>
-        Graficas.PorCanal([new("Tienda", false, 0m)]).ShouldBe([new BarraHorizontal("Tienda", "$ 0", null, 0)]);
+        Graficas.PorCanal([new("Tienda", 0m)]).ShouldBe([new BarraHorizontal("Tienda", "$ 0", null, 0)]);
 
     [Fact]
     public void Comparar_MideSinSignoYMarcaLasPerdidas() =>
