@@ -183,7 +183,8 @@
           El margen deja sitio al anillo de foco. Tab entra una vez y las flechas recorren las categorías. Sin GroupName:
           quién queda elegida lo decide el ViewModel, que también tiene la página anterior mientras se cambia.
         -->
-        <ItemsControl
+        <comun:ListaSinEnvoltorio
+          x:Name="Filtros"
           Margin="4"
           Focusable="False"
           ItemsSource="{Binding Categorias}"
@@ -202,7 +203,7 @@
                 Style="{StaticResource CategoriaDeVitrina}" />
             </DataTemplate>
           </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        </comun:ListaSinEnvoltorio>
       </ScrollViewer>
 
       <!-- Dentro de un ScrollViewer dejaría de dibujar solo las fichas que se ven. -->
@@ -274,7 +275,8 @@
           </Grid.RowDefinitions>
           <!-- Las barras de desplazamiento van en el margen del panel: encima taparían los botones de las líneas. -->
           <ScrollViewer Margin="0,0,-15,0" Focusable="False" VerticalScrollBarVisibility="Auto">
-            <ItemsControl
+            <comun:ListaSinEnvoltorio
+              x:Name="Lineas"
               Margin="0,0,15,0"
               Focusable="False"
               ItemTemplate="{StaticResource PlantillaDeLinea}"

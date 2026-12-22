@@ -213,6 +213,34 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
+    public void VentaEnCurso_LosLectoresDePantallaVenLosBotonesDeCadaLinea() => ConLaPagina((marco, vm) =>
+    {
+        var ventana = Window.GetWindow(marco);
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+        AplicacionDePrueba.Esperar();
+        LectorDePantalla.Leer(ventana, "Lineas").ShouldNotBeEmpty();
+
+        vm.Carrito.VaciarCommand.Execute(null);
+        AplicacionDePrueba.Esperar();
+        vm.AgregarCommand.Execute(vm.Productos[1]);
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+        AplicacionDePrueba.Esperar();
+
+        var leido = LectorDePantalla.Leer(ventana, "Lineas");
+        leido.Where(e => e.EsBoton && e.SeVe && e.Nombre.StartsWith("Quitar", StringComparison.Ordinal)).Select(e => e.Nombre)
+            .ShouldBe(["Quitar Termo nylon", "Quitar Libreta larga"]);
+        leido.ShouldAllBe(e => !e.Nombre.Contains("LineaEnVenta"));
+    });
+
+    [Fact]
+    public void Categorias_LosLectoresDePantallaLeenSoloSuNombre() => ConLaPagina((marco, vm) =>
+    {
+        var leido = LectorDePantalla.Leer(Window.GetWindow(marco), "Filtros");
+
+        leido.Select(e => e.Nombre).Distinct().ShouldBe(vm.Categorias.Select(c => c.Nombre));
+    });
+
+    [Fact]
     public void Vitrina_ConMilesDeProductos_SoloDibujaLosQueSeVenYTodosDelMismoAncho()
     {
         _productos.Todos.Clear();

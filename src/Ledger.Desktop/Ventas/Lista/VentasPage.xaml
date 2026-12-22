@@ -161,7 +161,8 @@
         ToolTip="Buscar (F2)" />
       <WrapPanel>
         <!-- Tab entra una vez y las flechas recorren los filtros. -->
-        <ItemsControl
+        <comun:ListaSinEnvoltorio
+          x:Name="Filtros"
           Margin="0,0,8,8"
           VerticalAlignment="Center"
           Focusable="False"
@@ -181,7 +182,7 @@
                 Style="{StaticResource FiltroDeLista}" />
             </DataTemplate>
           </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        </comun:ListaSinEnvoltorio>
         <ComboBox
           Width="165"
           Margin="0,0,12,8"

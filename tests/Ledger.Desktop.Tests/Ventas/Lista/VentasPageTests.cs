@@ -198,6 +198,14 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         guardar.TranslatePoint(new Point(0, guardar.ActualHeight), marco).Y.ShouldBeLessThanOrEqualTo(marco.ActualHeight);
     });
 
+    [Fact]
+    public void Filtros_LosLectoresDePantallaLeenSoloSuNombre() => ConLaPagina((marco, vm) =>
+    {
+        var leido = LectorDePantalla.Leer(Window.GetWindow(marco), "Filtros");
+
+        leido.Select(e => e.Nombre).Distinct().ShouldBe(vm.Estados.Select(e => e.Nombre));
+    });
+
     private static List<VentaResumen> MilVentas() =>
         [.. Enumerable.Range(0, 1000).Select(i => Venta(new DateTime(2026, 12, 15, 9, 0, 0).AddHours(-i), 1_250_000m, numero: 1000 - i))];
 
