@@ -206,7 +206,7 @@
       </ScrollViewer>
 
       <!-- Dentro de un ScrollViewer dejaría de dibujar solo las fichas que se ven. -->
-      <vender:ListaDeFichas
+      <comun:ListaDeFichas
         Grid.Row="3"
         Focusable="False"
         ItemTemplate="{StaticResource PlantillaDeFicha}"
@@ -225,7 +225,7 @@
               StretchItems="True" />
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
-      </vender:ListaDeFichas>
+      </comun:ListaDeFichas>
       <comun:EstadoVacio
         Grid.Row="3"
         Mensaje="Ningún producto disponible con esa búsqueda."

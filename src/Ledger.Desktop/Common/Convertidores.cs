@@ -90,3 +90,13 @@ public sealed class BoolAVisibilidadInversoConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+// Para marcar, entre varios elementos, el que está elegido: compara el elemento con el elegido.
+public sealed class SonIgualesConverter : IMultiValueConverter
+{
+    public object Convert(object?[] values, Type targetType, object? parameter, CultureInfo culture) =>
+        values is [{ } uno, { } otro] && uno.Equals(otro);
+
+    public object[] ConvertBack(object? value, Type[] targetTypes, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

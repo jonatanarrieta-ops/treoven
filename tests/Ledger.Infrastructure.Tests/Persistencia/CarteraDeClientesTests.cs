@@ -160,6 +160,23 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
         resultado.Clientes.Single().Compras.ShouldBe(1);
     }
 
+    // Una compra de contado se paga en el momento: no es un abono a lo que ya debía.
+    [Fact]
+    public async Task Buscar_UnaVentaDeContado_NoCuentaComoAbono()
+    {
+        Guid laura = (await _clientes.CrearAsync("Laura", null, Cancelacion)).Valor;
+        await VenderAsync(laura, abono: 10_000m, fecha: new DateTime(2026, 11, 1));
+        await VenderAsync(laura, abono: 0m, fecha: new DateTime(2026, 12, 20), condicion: CondicionDePago.Contado);
+
+        var resultado = await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion);
+
+        var cliente = resultado.Clientes.Single();
+        cliente.Deuda.ShouldBe(new DeudaDeCliente(30_000m, 40_000m, 50, new DateTime(2026, 11, 1), null));
+        cliente.Compras.ShouldBe(2);
+        cliente.UltimaCompra.ShouldBe(new DateTime(2026, 12, 20));
+        resultado.ClientesVencidos.ShouldBe(1);
+    }
+
     [Fact]
     public async Task Buscar_ElResumenNoDependeDelFiltro()
     {
@@ -185,13 +202,14 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
     }
 
     private async Task<Guid> VenderAsync(
-        Guid clienteId, decimal abono, decimal precio = 40_000m, DateTime? fecha = null, DateOnly? fechaAcordada = null)
+        Guid clienteId, decimal abono, decimal precio = 40_000m, DateTime? fecha = null, DateOnly? fechaAcordada = null,
+        CondicionDePago condicion = CondicionDePago.Credito)
     {
         await using var contexto = _baseDeDatos.NuevoContexto();
         var cliente = await contexto.Clientes.FindAsync([clienteId], Cancelacion);
         var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
         var datos = new DatosDeVenta(
-            cliente, CatalogosIniciales.Tienda, CondicionDePago.Credito, null, CatalogosIniciales.Efectivo, Money.De(abono),
+            cliente, CatalogosIniciales.Tienda, condicion, null, CatalogosIniciales.Efectivo, Money.De(abono),
             [new LineaDeVenta(productos[_libreta], 1, Money.De(precio))], fechaAcordada);
         var (venta, movimientos) = Venta.Registrar(datos, fecha ?? Ahora).Valor;
         await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);

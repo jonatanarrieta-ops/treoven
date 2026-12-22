@@ -8,6 +8,7 @@ using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Clientes;
 using Ledger.Desktop.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.Logging.Abstractions;

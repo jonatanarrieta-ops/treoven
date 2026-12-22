@@ -233,7 +233,7 @@ public sealed class VentasViewModelTests
         _consulta.Responder(0, soloUna: false);
         await carga;
 
-        _consulta.UltimoFiltro!.Texto.ShouldBe("#1");
+        _consulta.UltimoFiltro.ShouldBe(new FiltroVentas("#1"));
         _vm.VentaSeleccionada!.Venta.Id.ShouldBe(VentaUno);
         _vm.Detalle.Venta!.Id.ShouldBe(VentaUno);
         _consulta.Detalles.ShouldBe(1);

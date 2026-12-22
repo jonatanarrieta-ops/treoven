@@ -19,6 +19,7 @@ using Ledger.Desktop.Seguridad;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tema;
 using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Clientes;
 using Ledger.Desktop.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;
 using Ledger.Domain.Configuracion;
@@ -200,6 +201,7 @@ public partial class App : System.Windows.Application
         builder.Services.AddTransient<VentasViewModel>();
         builder.Services.AddTransient<VentasPage>();
         builder.Services.AddSingleton<VentaPorAbrir>();
+        builder.Services.AddTransient<EditorDeClienteViewModel>();
         builder.Services.AddTransient<ClientesViewModel>();
         builder.Services.AddTransient<ClientesPage>();
         builder.Services.AddSingleton<INavegador, Navegador>();

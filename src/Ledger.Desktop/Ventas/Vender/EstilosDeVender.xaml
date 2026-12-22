@@ -31,36 +31,9 @@
     </Style.Triggers>
   </Style>
 
-  <!-- La ficha es un botón: clic, Enter, Espacio y los lectores de pantalla hacen lo mismo, tantas veces como se repita. -->
-  <Style x:Key="FichaDeProducto" TargetType="Button">
+  <Style x:Key="FichaDeProducto" BasedOn="{StaticResource FichaDeLista}" TargetType="Button">
     <Setter Property="Margin" Value="0,0,10,10" />
     <Setter Property="Padding" Value="7" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="Button">
-          <Border
-            Padding="{TemplateBinding Padding}"
-            Background="{TemplateBinding Background}"
-            BorderBrush="{TemplateBinding BorderBrush}"
-            BorderThickness="1"
-            CornerRadius="10">
-            <ContentPresenter />
-          </Border>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-    <Style.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
-      </Trigger>
-      <Trigger Property="IsPressed" Value="True">
-        <Setter Property="Background" Value="{DynamicResource BrochaMarcaSuave}" />
-      </Trigger>
-    </Style.Triggers>
   </Style>
 
   <!-- Botones de la línea y enlaces del panel: sin fondo hasta que se pasa por encima. -->
