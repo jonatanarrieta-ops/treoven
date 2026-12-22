@@ -49,7 +49,7 @@
   </Style>
 
   <!-- Marco de una lista: los renglones van dentro, sin borde propio. -->
-  <Style x:Key="MarcoDeTabla" TargetType="Border">
+  <Style x:Key="MarcoDeLista" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
     <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
     <Setter Property="BorderThickness" Value="1" />

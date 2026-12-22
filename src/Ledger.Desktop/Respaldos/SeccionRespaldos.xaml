@@ -116,7 +116,7 @@
       </StackPanel>
     </Grid>
 
-    <Border Style="{StaticResource MarcoDeTabla}">
+    <Border Style="{StaticResource MarcoDeLista}">
       <StackPanel>
         <comun:ListaSinEnvoltorio x:Name="ListaDeRespaldos" Focusable="False" ItemsSource="{Binding Respaldos}">
           <ItemsControl.ItemTemplate>
