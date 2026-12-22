@@ -8,7 +8,6 @@
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:respaldos="clr-namespace:Ledger.Desktop.Respaldos"
   mc:Ignorable="d"
-  ScrollViewer.CanContentScroll="False"
   d:DataContext="{d:DesignInstance Type=respaldos:RespaldosViewModel}"
   Title="Respaldos">
 

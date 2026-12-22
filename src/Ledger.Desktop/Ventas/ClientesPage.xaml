@@ -9,7 +9,6 @@
   xmlns:ventas="clr-namespace:Ledger.Desktop.Ventas"
   xmlns:aplicacion="clr-namespace:Ledger.Application.Ventas;assembly=Ledger.Application"
   mc:Ignorable="d"
-  ScrollViewer.CanContentScroll="False"
   d:DataContext="{d:DesignInstance Type=ventas:ClientesViewModel}"
   Title="Clientes">
 

@@ -10,7 +10,6 @@
   xmlns:aplicacion="clr-namespace:Ledger.Application.Gastos;assembly=Ledger.Application"
   xmlns:dominio="clr-namespace:Ledger.Domain.Gastos;assembly=Ledger.Domain"
   mc:Ignorable="d"
-  ScrollViewer.CanContentScroll="False"
   d:DataContext="{d:DesignInstance Type=gastos:GastosViewModel}"
   Title="Gastos">
 

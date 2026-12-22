@@ -29,6 +29,12 @@
   <SolidColorBrush x:Key="BrochaFilaResaltada" Color="{StaticResource ColorFilaResaltada}" />
   <SolidColorBrush x:Key="BrochaTextoTitulo" Color="{StaticResource ColorTextoTitulo}" />
 
+  <!-- Riel del menú y barra de título: oscuros en todas las paletas. -->
+  <SolidColorBrush x:Key="BrochaRiel" Color="#262B31" />
+  <SolidColorBrush x:Key="BrochaRielResaltado" Color="#323840" />
+  <SolidColorBrush x:Key="BrochaTextoRiel" Color="#A9B1BA" />
+  <SolidColorBrush x:Key="BrochaBarraDeTitulo" Color="#1F2329" />
+
   <!-- Encabezado de las tablas: color sólido con letra blanca. -->
   <SolidColorBrush x:Key="BrochaTextoEncabezadoTabla" Color="White" />
 

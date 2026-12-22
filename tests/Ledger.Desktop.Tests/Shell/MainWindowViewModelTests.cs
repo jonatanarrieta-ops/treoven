@@ -1,0 +1,87 @@
+using Ledger.Desktop.Balance;
+using Ledger.Desktop.Common;
+using Ledger.Desktop.Compras;
+using Ledger.Desktop.Gastos;
+using Ledger.Desktop.Inicio;
+using Ledger.Desktop.Productos;
+using Ledger.Desktop.Shell;
+using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Ventas;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Ledger.Desktop.Tests.Shell;
+
+public class MainWindowViewModelTests
+{
+    private readonly MainWindowViewModel _menu =
+        new(new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance));
+
+    [Fact]
+    public void Opciones_VanEnElOrdenAcordado()
+    {
+        _menu.Opciones.Take(8).Select(o => (o.Texto, o.Pagina)).ShouldBe(
+        [
+            ("Inicio", typeof(InicioPage)),
+            ("Vender", typeof(RealizarVentaPage)),
+            ("Ventas", typeof(VerVentasPage)),
+            ("Clientes", typeof(ClientesPage)),
+            ("Productos", typeof(ProductosPage)),
+            ("Compras", typeof(ComprasPage)),
+            ("Gastos", typeof(GastosPage)),
+            ("Balance", typeof(BalancePage)),
+        ]);
+        _menu.Ajustes.Texto.ShouldBe("Ajustes");
+        _menu.Opciones.ShouldNotContain(_menu.Ajustes);
+    }
+
+    [Fact]
+    public void AlAbrir_EstaEnInicio()
+    {
+        _menu.PaginaActual.ShouldBe(typeof(InicioPage));
+        Marcadas().ShouldBe(["Inicio"]);
+    }
+
+    [Fact]
+    public void IrA_MarcaSoloEsaOpcion()
+    {
+        _menu.IrA(typeof(ProductosPage));
+
+        _menu.PaginaActual.ShouldBe(typeof(ProductosPage));
+        Marcadas().ShouldBe(["Productos"]);
+    }
+
+    // Volver a crear la página perdería lo que hay en ella, por ejemplo una venta a medias.
+    [Fact]
+    public void IrA_LaPaginaActual_NoVuelveANavegar()
+    {
+        _menu.IrA(typeof(RealizarVentaPage));
+        var avisados = new List<string?>();
+        _menu.PropertyChanged += (_, e) => avisados.Add(e.PropertyName);
+
+        _menu.IrA(typeof(RealizarVentaPage));
+
+        avisados.ShouldBeEmpty();
+        Marcadas().ShouldBe(["Vender"]);
+    }
+
+    [Fact]
+    public void IrA_Ajustes_DesmarcaLasDemas()
+    {
+        _menu.IrA(_menu.Ajustes.Pagina);
+
+        _menu.PaginaActual.ShouldBe(_menu.Ajustes.Pagina);
+        Marcadas().ShouldBe(["Ajustes"]);
+    }
+
+    [Fact]
+    public void IrA_UnaPaginaQueNoEstaEnElMenu_LanzaArgumentException()
+    {
+        Should.Throw<ArgumentException>(() => _menu.IrA(typeof(string)));
+
+        _menu.PaginaActual.ShouldBe(typeof(InicioPage));
+        Marcadas().ShouldBe(["Inicio"]);
+    }
+
+    private IEnumerable<string> Marcadas() =>
+        _menu.Opciones.Append(_menu.Ajustes).Where(o => o.EsActual).Select(o => o.Texto);
+}

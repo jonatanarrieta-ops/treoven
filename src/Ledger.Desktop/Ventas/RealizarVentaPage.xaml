@@ -8,7 +8,6 @@
   xmlns:ventas="clr-namespace:Ledger.Desktop.Ventas"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   mc:Ignorable="d"
-  ScrollViewer.CanContentScroll="False"
   d:DataContext="{d:DesignInstance Type=ventas:RealizarVentaViewModel}"
   Title="Realizar venta">
 

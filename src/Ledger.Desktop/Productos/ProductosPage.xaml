@@ -8,7 +8,6 @@
   xmlns:productos="clr-namespace:Ledger.Desktop.Productos"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   mc:Ignorable="d"
-  ScrollViewer.CanContentScroll="False"
   d:DataContext="{d:DesignInstance Type=productos:ProductosViewModel}"
   Title="Productos">
 

@@ -8,7 +8,6 @@
   xmlns:inicio="clr-namespace:Ledger.Desktop.Inicio"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   mc:Ignorable="d"
-  ScrollViewer.CanContentScroll="False"
   d:DataContext="{d:DesignInstance Type=inicio:InicioViewModel}"
   Title="Inicio">
 

@@ -10,7 +10,6 @@
   xmlns:dominio="clr-namespace:Ledger.Domain.Configuracion;assembly=Ledger.Domain"
   xmlns:politica="clr-namespace:Ledger.Domain.Seguridad;assembly=Ledger.Domain"
   mc:Ignorable="d"
-  ScrollViewer.CanContentScroll="False"
   d:DataContext="{d:DesignInstance Type=configuracion:ConfiguracionViewModel}"
   Title="Configuración">
 

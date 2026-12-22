@@ -9,7 +9,6 @@
   xmlns:compras="clr-namespace:Ledger.Desktop.Compras"
   xmlns:app="clr-namespace:Ledger.Application.Compras;assembly=Ledger.Application"
   mc:Ignorable="d"
-  ScrollViewer.CanContentScroll="False"
   d:DataContext="{d:DesignInstance Type=compras:ComprasViewModel}"
   Title="Compras">
 
