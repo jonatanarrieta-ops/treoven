@@ -36,9 +36,12 @@ public sealed partial class AjusteDeStockViewModel(IServicioDeInventario servici
             return;
         }
 
-        if (!int.TryParse(Cantidad.Trim(), out int unidades) || unidades <= 0)
+        int unidades = TextoDeLinea.LeerCantidad(Cantidad);
+        if (unidades is 0 or > TextoDeLinea.CantidadMaxima)
         {
-            Aviso.MostrarError("Escriba la cantidad de unidades como un número entero mayor que cero.");
+            Aviso.MostrarError(unidades == 0
+                ? "Escriba la cantidad de unidades como un número entero mayor que cero."
+                : TextoDeLinea.CantidadDeMas);
             return;
         }
 

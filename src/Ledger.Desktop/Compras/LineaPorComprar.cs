@@ -8,9 +8,6 @@ namespace Ledger.Desktop.Compras;
 // se ve.
 public sealed partial class LineaPorComprar : ObservableObject
 {
-    // Un lector de barras con el cursor en la cantidad escribiría ahí el código: ninguna compra trae tantas unidades.
-    private const int CantidadMaxima = 999_999;
-
     public LineaPorComprar(ProductoPorComprar producto)
     {
         ArgumentNullException.ThrowIfNull(producto);
@@ -41,7 +38,7 @@ public sealed partial class LineaPorComprar : ObservableObject
 
     // Lo que impide guardar esta línea. El costo 0 se acepta: es mercancía regalada.
     public string? Error =>
-        EsDemasiado ? $"La cantidad no puede pasar de {CantidadMaxima:N0}."
+        EsDemasiado ? TextoDeLinea.CantidadDeMas
         : Cantidad == 0 ? TextoDeLinea.CantidadMalEscrita
         : TextoDeLinea.LeerValor(TextoCosto) is null ? "Escriba el precio de compra por unidad, por ejemplo 15.600."
         : PasaDelTope ? "El valor es demasiado grande. Revise la cantidad y el precio de compra."
@@ -49,5 +46,5 @@ public sealed partial class LineaPorComprar : ObservableObject
 
     private bool PasaDelTope => Costo * Cantidad > Money.MaximoRegistrable.Valor;
 
-    private bool EsDemasiado => TextoDeLinea.LeerCantidad(TextoCantidad) > CantidadMaxima;
+    private bool EsDemasiado => TextoDeLinea.LeerCantidad(TextoCantidad) > TextoDeLinea.CantidadMaxima;
 }

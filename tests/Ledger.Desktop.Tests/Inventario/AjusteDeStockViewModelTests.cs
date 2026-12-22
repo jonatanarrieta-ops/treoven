@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows.Input;
 using Ledger.Desktop.Inventario;
 using Wpf.Ui.Controls;
@@ -13,6 +14,7 @@ public sealed class AjusteDeStockViewModelTests
 
     public AjusteDeStockViewModelTests()
     {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         _ajuste = new AjusteDeStockViewModel(_inventario, _reloj) { ProductoId = _inventario.Producto.Id };
         _ajuste.Registrado += (_, _) => _registrados++;
     }
@@ -44,6 +46,21 @@ public sealed class AjusteDeStockViewModelTests
         _inventario.Ajustes.ShouldBeEmpty();
         _ajuste.Aviso.Mensaje.ShouldContain("número entero mayor que cero");
         _registrados.ShouldBe(0);
+    }
+
+    // Un lector de barras con el cursor en "Unid." escribe ahí el código.
+    [Theory]
+    [InlineData("1000000", true)]
+    [InlineData("77012345", false)]
+    public async Task Ajustar_MasUnidadesDeLasPosibles_AvisaSinLlamarAlServicio(string cantidad, bool entra)
+    {
+        await RegistrarAsync(cantidad, "Conteo físico", entra);
+
+        _inventario.Ajustes.ShouldBeEmpty();
+        (_ajuste.Aviso.Mensaje, _ajuste.Cantidad).ShouldBe(("La cantidad no puede pasar de 999.999.", cantidad));
+
+        await RegistrarAsync("999999", "Conteo físico");
+        _inventario.Ajustes.ShouldHaveSingleItem().Cantidad.ShouldBe(999_999);
     }
 
     [Fact]
