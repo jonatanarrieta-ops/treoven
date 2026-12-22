@@ -48,45 +48,13 @@
     </Setter>
   </Style>
 
-  <!-- Marco de las tablas: la tabla va dentro, sin borde propio. -->
+  <!-- Marco de una lista: los renglones van dentro, sin borde propio. -->
   <Style x:Key="MarcoDeTabla" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
     <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="12" />
     <Setter Property="Padding" Value="8" />
-  </Style>
-
-  <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
-    <Style.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource BrochaFilaResaltada}" />
-      </Trigger>
-      <Trigger Property="IsSelected" Value="True">
-        <Setter Property="Background" Value="{DynamicResource BrochaFilaElegida}" />
-      </Trigger>
-    </Style.Triggers>
-  </Style>
-
-  <!-- El estilo de tabla de WPF-UI trae su propio RowStyle, que le gana al estilo implícito de las filas. -->
-  <Style BasedOn="{StaticResource {x:Type DataGrid}}" TargetType="DataGrid">
-    <Setter Property="RowStyle" Value="{StaticResource {x:Type DataGridRow}}" />
-    <Setter Property="Background" Value="Transparent" />
-    <Setter Property="RowBackground" Value="Transparent" />
-    <Setter Property="AlternatingRowBackground" Value="Transparent" />
-    <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="GridLinesVisibility" Value="Horizontal" />
-    <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BrochaBordeSuave}" />
-  </Style>
-
-  <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="DataGridColumnHeader">
-    <Setter Property="Foreground" Value="{StaticResource BrochaTextoEncabezadoTabla}" />
-    <Setter Property="FontSize" Value="12.5" />
-    <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Padding" Value="10,11,10,11" />
-    <Setter Property="Background" Value="{DynamicResource BrochaEncabezadoTabla}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource BrochaEncabezadoTabla}" />
-    <Setter Property="BorderThickness" Value="0" />
   </Style>
 
   <Style x:Key="TituloDeTarjeta" TargetType="TextBlock">

@@ -57,8 +57,6 @@ public sealed class Producto : Entidad
 
     public DateTime FechaModificacion { get; private set; }
 
-    public bool PrecioMenorQueCosto => EsPrecioMenorQueCosto(Costo, PrecioVenta);
-
     public bool StockBajo => EsStockBajo(StockActual, StockMinimo);
 
     public static bool EsPrecioMenorQueCosto(Money costo, Money precioVenta) => precioVenta < costo;

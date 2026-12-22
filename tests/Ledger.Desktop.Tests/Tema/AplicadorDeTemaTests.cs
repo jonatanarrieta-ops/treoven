@@ -21,10 +21,6 @@ public class AplicadorDeTemaTests(AplicacionDePrueba aplicacion)
         "TextControlPlaceholderForeground",
     ];
 
-    private static readonly string[] ColoresDeEstado = ["SystemFillColorCautionBrush", "SystemFillColorSuccessBrush"];
-
-    private static readonly string[] Filas = ["uno", "dos"];
-
     [Fact]
     public void Aplicar_CadaPaleta_RepintaLoQueYaEstaAbierto() => aplicacion.Ejecutar(() =>
     {
@@ -72,7 +68,7 @@ public class AplicadorDeTemaTests(AplicacionDePrueba aplicacion)
                 color.A.ShouldBe(byte.MaxValue, $"{clave} en {p.Nombre}");
             }
 
-            Color[] fondos = [Colors.White, Color(Recurso<Brush>("BrochaFondoContenido")), p.FilaElegida];
+            Color[] fondos = [Colors.White, Color(Recurso<Brush>("BrochaFondoContenido")), p.Suave];
             foreach (var clave in GrisesDeTexto)
             {
                 foreach (var fondo in fondos)
@@ -120,48 +116,6 @@ public class AplicadorDeTemaTests(AplicacionDePrueba aplicacion)
         finally
         {
             ventana.Close();
-        }
-    });
-
-    [Fact]
-    public void FilaElegida_SePintaConElColorDeLaPaleta() => aplicacion.Ejecutar(() =>
-    {
-        Aplicar(Paleta.Vino);
-        var tabla = new System.Windows.Controls.DataGrid { ItemsSource = Filas, IsReadOnly = true };
-        var ventana = new Window { Content = tabla, Width = 300, Height = 200 };
-        AplicacionDePrueba.Mostrar(ventana);
-        try
-        {
-            tabla.SelectedIndex = 1;
-            AplicacionDePrueba.Esperar();
-
-            var fila = (DataGridRow)tabla.ItemContainerGenerator.ContainerFromIndex(1);
-            var fondo = (Border)VisualTreeHelper.GetChild(fila, 0);
-            Color(fondo.Background).ShouldBe(Paletas.De(Paleta.Vino).FilaElegida);
-        }
-        finally
-        {
-            ventana.Close();
-        }
-    });
-
-    [Fact]
-    public void FilaElegida_EnCadaPaleta_DejaLeerLosEstadosYSeDistingue() => aplicacion.Ejecutar(() =>
-    {
-        foreach (var p in Paletas.Todas)
-        {
-            Aplicar(p.Paleta);
-
-            var fila = Color(Recurso<Brush>("BrochaFilaElegida"));
-            foreach (var clave in ColoresDeEstado)
-            {
-                PaletasTests.Contraste(Color(Recurso<Brush>(clave)), fila)
-                    .ShouldBeGreaterThanOrEqualTo(ContrasteMinimo, $"{clave} en {p.Nombre}");
-            }
-
-            // Las demás filas son blancas; la que tiene el ratón encima, del gris de "resaltada".
-            Math.Min(fila.R, Math.Min(fila.G, fila.B)).ShouldBeLessThanOrEqualTo((byte)240, p.Nombre);
-            fila.ShouldNotBe(Color(Recurso<Brush>("BrochaFilaResaltada")), p.Nombre);
         }
     });
 

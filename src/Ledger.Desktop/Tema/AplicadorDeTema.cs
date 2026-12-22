@@ -82,13 +82,11 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
 
         recursos["BrochaMarca"] = principal;
         recursos["BrochaGraficaPrincipal"] = principal;
-        recursos["BrochaEncabezadoTabla"] = principal;
         recursos["BrochaMarcaOscuro"] = oscuro;
         recursos["TonoMarcaIcono"] = oscuro;
         recursos["BrochaMarcaSuave"] = suave;
         recursos["TonoMarcaFondo"] = suave;
         recursos["BrochaGraficaTenue"] = Brocha(colores.Tenue);
-        recursos["BrochaFilaElegida"] = Brocha(colores.FilaElegida);
 
         // Termina en el oscuro: hacia el claro el texto blanco no se leería.
         var degradado = new LinearGradientBrush(colores.Principal, colores.Oscuro, new Point(0, 0), new Point(1, 1));

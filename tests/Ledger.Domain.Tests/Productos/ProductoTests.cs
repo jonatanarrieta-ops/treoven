@@ -147,12 +147,12 @@ public sealed class ProductoTests
         producto.StockActual.ShouldBe(5);
     }
 
-    [Fact]
-    public void PrecioMenorQueCosto_SeDetecta()
-    {
-        Producto.Crear(Datos(costo: 35_000, precio: 14_900), Fecha).Valor.PrecioMenorQueCosto.ShouldBeTrue();
-        Producto.Crear(Datos(), Fecha).Valor.PrecioMenorQueCosto.ShouldBeFalse();
-    }
+    [Theory]
+    [InlineData(35_000, 14_900, true)]
+    [InlineData(35_000, 35_000, false)]
+    [InlineData(35_000, 60_000, false)]
+    public void PrecioMenorQueCosto_SeDetecta(int costo, int precio, bool esperado) =>
+        Producto.EsPrecioMenorQueCosto(Money.De(costo), Money.De(precio)).ShouldBe(esperado);
 
     [Theory]
     [InlineData(2, 3, true)]

@@ -45,9 +45,6 @@
   <SolidColorBrush x:Key="BrochaTextoRiel" Color="#A9B1BA" />
   <SolidColorBrush x:Key="BrochaBarraDeTitulo" Color="#1F2329" />
 
-  <!-- Encabezado de las tablas: color sólido con letra blanca. -->
-  <SolidColorBrush x:Key="BrochaTextoEncabezadoTabla" Color="White" />
-
   <!-- Tonos de los íconos de las tarjetas: fondo claro y color del ícono. -->
   <SolidColorBrush x:Key="TonoExitoFondo" Color="#E2F3E8" />
   <SolidColorBrush x:Key="TonoExitoIcono" Color="#1E7B45" />
