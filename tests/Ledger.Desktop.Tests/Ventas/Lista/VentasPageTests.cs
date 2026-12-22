@@ -159,26 +159,28 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         }, ancho);
     }
 
-    // 818 y 1018: lo que le queda a la página en ventanas de 900 y 1100.
+    // Lo que le queda a la página en ventanas de 900 x 600 y 1100 x 700. El alto es el que tenía la lista cuando las fechas
+    // estaban escritas dentro de la página.
     [Theory]
-    [InlineData(818)]
-    [InlineData(1018)]
-    public void ElegirFechas_LasDosSeVenCompletasYNadaSeMueveDeSitio(double ancho) => ConLaPagina((marco, vm) =>
+    [InlineData(818, 562, 400)]
+    [InlineData(1018, 662, 500)]
+    public void ElegirFechas_LasDosVanJuntas_YLaListaConservaSuAlto(double ancho, double alto, double lista) => ConLaPagina((marco, vm) =>
     {
-        var lista = Descendientes<ComboBox>(marco).Single(c => AutomationProperties.GetName(c) == "Periodo");
-        var antes = lista.TranslatePoint(default, marco);
+        Window.GetWindow(marco).Height = alto + 60;
+        marco.Height = alto;
+        var periodos = Descendientes<ComboBox>(marco).Single(c => AutomationProperties.GetName(c) == "Periodo");
+        var antes = periodos.TranslatePoint(default, marco);
 
-        lista.SelectedItem = vm.Fechas.Opciones.Single(o => o.Periodo == Periodo.Rango);
+        periodos.SelectedItem = vm.Fechas.Opciones.Single(o => o.Periodo == Periodo.Rango);
         AplicacionDePrueba.Esperar();
 
-        lista.TranslatePoint(default, marco).ShouldBe(antes);
+        periodos.TranslatePoint(default, marco).ShouldBe(antes);
         double limite = Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador").TranslatePoint(default, marco).X;
-        foreach (string nombre in LasDosFechas)
-        {
-            var fecha = Descendientes<DatePicker>(marco).Single(d => AutomationProperties.GetName(d) == nombre);
-            fecha.IsVisible.ShouldBeTrue(nombre);
-            fecha.TranslatePoint(new Point(fecha.ActualWidth, 0), marco).X.ShouldBeLessThanOrEqualTo(limite, nombre);
-        }
+        var fechas = LasDosFechas
+            .Select(n => Descendientes<DatePicker>(marco).Single(d => AutomationProperties.GetName(d) == n)).ToList();
+        fechas.ShouldAllBe(f => f.IsVisible && f.TranslatePoint(new Point(f.ActualWidth, 0), marco).X <= limite);
+        fechas.Select(f => f.TranslatePoint(default, marco).Y).Distinct().ShouldHaveSingleItem();
+        Lista(marco).ActualHeight.ShouldBeGreaterThanOrEqualTo(lista);
     }, ancho);
 
     [Fact]

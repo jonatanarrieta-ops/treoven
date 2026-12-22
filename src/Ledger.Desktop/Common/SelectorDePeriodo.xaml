@@ -5,11 +5,16 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  x:Name="Raiz"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=comun:PeriodoElegido}">
 
-  <!-- Cada fecha pasa a otra línea si no cabe junto a la lista. -->
+  <!--
+    Las dos fechas van siempre juntas. Si no caben al lado de la lista pasan a la línea de abajo, desde el borde
+    izquierdo: por eso lo que la página pone antes de la lista va dentro de esta misma fila.
+  -->
   <WrapPanel>
+    <ContentPresenter Content="{Binding Antes, ElementName=Raiz}" />
     <ComboBox
       Width="165"
       Margin="0,0,12,8"
@@ -20,23 +25,18 @@
       ItemsSource="{Binding Opciones}"
       SelectedItem="{Binding Seleccionado}" />
     <StackPanel
-      Margin="0,0,12,8"
+      Margin="0,0,0,8"
       Orientation="Horizontal"
       Visibility="{Binding EligeFechas, Converter={StaticResource BoolAVisibilidad}}">
-      <Label Width="40" VerticalAlignment="Center" Content="Desde" FontSize="13" />
+      <Label VerticalAlignment="Center" Content="Desde" FontSize="13" />
       <DatePicker
         Width="140"
-        Margin="8,0,0,0"
+        Margin="8,0,12,0"
         AutomationProperties.Name="Desde"
         FontSize="13"
         SelectedDate="{Binding Desde}"
         SelectedDateFormat="Short" />
-    </StackPanel>
-    <StackPanel
-      Margin="0,0,12,8"
-      Orientation="Horizontal"
-      Visibility="{Binding EligeFechas, Converter={StaticResource BoolAVisibilidad}}">
-      <Label Width="40" VerticalAlignment="Center" Content="Hasta" FontSize="13" />
+      <Label VerticalAlignment="Center" Content="Hasta" FontSize="13" />
       <DatePicker
         Width="140"
         Margin="8,0,0,0"

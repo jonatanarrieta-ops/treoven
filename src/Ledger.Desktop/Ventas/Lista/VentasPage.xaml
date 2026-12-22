@@ -143,33 +143,34 @@
         PlaceholderText="N° de venta o cliente"
         Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
         ToolTip="Buscar (F2)" />
-      <DockPanel>
-        <!-- Tab entra una vez y las flechas recorren los filtros. -->
-        <comun:ListaSinEnvoltorio
-          x:Name="Filtros"
-          Margin="0,3,8,8"
-          VerticalAlignment="Top"
-          DockPanel.Dock="Left"
-          Focusable="False"
-          ItemsSource="{Binding Estados}"
-          KeyboardNavigation.DirectionalNavigation="Contained"
-          KeyboardNavigation.TabNavigation="Once">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <StackPanel Orientation="Horizontal" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate>
-              <RadioButton
-                Content="{Binding Nombre}"
-                IsChecked="{Binding EsElegida}"
-                Style="{StaticResource FiltroDeLista}" />
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </comun:ListaSinEnvoltorio>
-        <comun:SelectorDePeriodo DataContext="{Binding Fechas}" />
-      </DockPanel>
+      <comun:SelectorDePeriodo DataContext="{Binding Fechas}">
+        <comun:SelectorDePeriodo.Antes>
+          <!-- Tab entra una vez y las flechas recorren los filtros. -->
+          <comun:ListaSinEnvoltorio
+            Margin="0,0,8,8"
+            VerticalAlignment="Center"
+            AutomationProperties.AutomationId="Filtros"
+            DataContext="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Page}}"
+            Focusable="False"
+            ItemsSource="{Binding Estados}"
+            KeyboardNavigation.DirectionalNavigation="Contained"
+            KeyboardNavigation.TabNavigation="Once">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <RadioButton
+                  Content="{Binding Nombre}"
+                  IsChecked="{Binding EsElegida}"
+                  Style="{StaticResource FiltroDeLista}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </comun:ListaSinEnvoltorio>
+        </comun:SelectorDePeriodo.Antes>
+      </comun:SelectorDePeriodo>
     </DockPanel>
 
     <!--
