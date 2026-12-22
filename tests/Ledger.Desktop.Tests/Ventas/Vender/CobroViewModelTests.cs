@@ -165,30 +165,22 @@ public sealed class CobroViewModelTests
         _cobro.Contacto.ShouldBeEmpty();
     }
 
+    // Escrito antes de elegir a nadie: no puede reemplazar el de un cliente guardado, ni ponérselo a quien no tiene.
     [Theory]
-    [InlineData("Marta", "3209999999")]
+    [InlineData("Laura", "3001234567")]
     [InlineData("Sofía", "")]
-    [InlineData("Pedro", "")]
-    public void CambiarDeCliente_ConservaElContactoEscritoAMano(string siguiente, string esperado)
+    public void ElegirClienteGuardado_MuestraSuContactoAunqueYaHubieraUnoEscrito(string guardado, string esperado)
     {
         _cobro.MostrarOpciones(_ventas.Opciones with
         {
-            Clientes =
-            [
-                .. _ventas.Opciones.Clientes,
-                new ClienteResumen(Guid.CreateVersion7(), "Marta", "3209999999"),
-                new ClienteResumen(Guid.CreateVersion7(), "Sofía", null),
-            ],
+            Clientes = [.. _ventas.Opciones.Clientes, new ClienteResumen(Guid.CreateVersion7(), "Sofía", null)],
         });
         _cobro.Contacto = "3110000000";
 
-        // Es del primer cliente guardado que se elige, y no pasa al siguiente.
-        _cobro.Cliente = "Laura";
-        _cobro.Contacto.ShouldBe("3110000000");
-        _cobro.Cliente = siguiente;
+        _cobro.Cliente = guardado;
         _cobro.Contacto.ShouldBe(esperado);
 
-        _cobro.Cliente = "Laura";
+        _cobro.Cliente = "Pedro";
         _cobro.Contacto.ShouldBe("3110000000");
     }
 
@@ -211,7 +203,6 @@ public sealed class CobroViewModelTests
     [Theory]
     [InlineData("Laura", "Pedro", "")]
     [InlineData("Pedro", "Laura", "3001234567")]
-    [InlineData("Pedro", "Pablo", "")]
     [InlineData("Laura", "Marta", "3209999999")]
     [InlineData("Laura", "", "")]
     public void CambiarDeCliente_NoLeLlevaElContactoCorregidoDelAnterior(string anterior, string siguiente, string esperado)
@@ -244,19 +235,21 @@ public sealed class CobroViewModelTests
         _cobro.Contacto.ShouldBe("3110000000");
     }
 
-    // "Pedro Pérez" ya existe y no tiene contacto: el de otro Pedro se guardaría en su ficha.
-    [Fact]
-    public void ElegirUnGuardadoSinContactoCuyoNombreEmpiezaIgual_NoSeLlevaElDelNuevo()
+    // "Pedro Pérez" ya existe: el de otro Pedro se guardaría en su ficha.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("3209999999")]
+    public void ElegirUnGuardadoCuyoNombreEmpiezaIgual_NoSeLlevaElDelNuevo(string? guardado)
     {
         _cobro.MostrarOpciones(_ventas.Opciones with
         {
-            Clientes = [.. _ventas.Opciones.Clientes, new ClienteResumen(Guid.CreateVersion7(), "Pedro Pérez", null)],
+            Clientes = [.. _ventas.Opciones.Clientes, new ClienteResumen(Guid.CreateVersion7(), "Pedro Pérez", guardado)],
         });
         _cobro.Cliente = "Pedro";
         _cobro.Contacto = "3110000000";
 
         _cobro.Cliente = "Pedro Pérez";
-        _cobro.Contacto.ShouldBeEmpty();
+        _cobro.Contacto.ShouldBe(guardado ?? string.Empty);
 
         // Si solo se pasó por él al escribir un nombre más largo, el contacto vuelve.
         _cobro.Cliente = "Pedro Pérez Gómez";
@@ -264,7 +257,7 @@ public sealed class CobroViewModelTests
     }
 
     [Fact]
-    public void VolverAlMismoCliente_RecuperaElContactoCorregido()
+    public void ContactoCorregidoDeUnGuardado_SeDescartaAlCambiarElNombre()
     {
         _cobro.Cliente = "Laura";
         _cobro.Contacto = "3110000000";
@@ -273,20 +266,23 @@ public sealed class CobroViewModelTests
         _cobro.Contacto.ShouldBeEmpty();
 
         _cobro.Cliente = "Laura";
-        _cobro.Contacto.ShouldBe("3110000000");
+        _cobro.Contacto.ShouldBe("3001234567");
     }
 
     // La lista de la pantalla suelta lo elegido, y hasta el nombre escrito, cuando se vacía para recargarla.
-    [Fact]
-    public void MostrarOpciones_DeNuevo_ConservaLoElegido()
+    [Theory]
+    [InlineData("Laura", "otro")]
+    [InlineData("Laura", "")]
+    [InlineData("Pedro", "otro")]
+    public void MostrarOpciones_DeNuevo_ConservaLoElegido(string cliente, string contacto)
     {
         TablaSimulada.Conectar(_cobro.Canales, () => _cobro.CanalSeleccionado = null);
         TablaSimulada.Conectar(_cobro.MetodosPago, () => _cobro.MetodoSeleccionado = null);
         TablaSimulada.Conectar(_cobro.Clientes, () => _cobro.Cliente = string.Empty);
         _cobro.CanalSeleccionado = VentasFalsas.WhatsApp;
         _cobro.MetodoSeleccionado = _cobro.MetodosPago[1];
-        _cobro.Cliente = "Laura";
-        _cobro.Contacto = "otro";
+        _cobro.Cliente = cliente;
+        _cobro.Contacto = contacto;
 
         _cobro.MostrarOpciones(_ventas.Opciones with
         {
@@ -295,8 +291,8 @@ public sealed class CobroViewModelTests
 
         _cobro.CanalSeleccionado.ShouldBe(VentasFalsas.WhatsApp);
         _cobro.MetodoSeleccionado!.Nombre.ShouldBe("Transferencia bancaria");
-        _cobro.Cliente.ShouldBe("Laura");
-        _cobro.Contacto.ShouldBe("otro");
+        _cobro.Cliente.ShouldBe(cliente);
+        _cobro.Contacto.ShouldBe(contacto);
     }
 
     [Fact]

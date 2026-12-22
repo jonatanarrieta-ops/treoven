@@ -71,6 +71,19 @@ public sealed class CorreccionDeVentaViewModelTests
     }
 
     [Fact]
+    public void Empezar_OlvidaElContactoEscritoEnLaVentaAnterior()
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.Cliente = "Pablo";
+        _correccion.Contacto = "3110000000";
+
+        _correccion.Empezar(DeLaura);
+        _correccion.Cliente = "Pablo";
+
+        _correccion.Contacto.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void BorrarElContacto_DelClienteDeLaVenta_LoPide()
     {
         _correccion.Empezar(DeLaura);

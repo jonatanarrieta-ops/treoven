@@ -130,7 +130,7 @@ public sealed partial class CobroViewModel : ClienteDeLaVentaViewModel
 
     public void Limpiar()
     {
-        EmpezarConCliente(string.Empty, string.Empty);
+        EmpezarConCliente(string.Empty);
         EsCredito = false;
         AplicarComision = false;
         Comision = string.Empty;

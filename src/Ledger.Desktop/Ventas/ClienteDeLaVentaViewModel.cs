@@ -7,17 +7,12 @@ using Ledger.Domain.Common;
 namespace Ledger.Desktop.Ventas;
 
 // El nombre y el contacto de quien compra, al vender y al corregir una venta. El contacto se guarda en la ficha del
-// cliente: el de otra persona borraría el suyo.
+// cliente: con un cliente guardado se ve siempre el suyo, y lo que se le cambie se descarta al cambiar el nombre.
 public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
 {
-    // Lo último que se escribió en el contacto, aunque fuera para dejarlo vacío, y de quién es. Nulo: nadie lo ha tocado.
-    private string? _contactoEscrito;
-    private string _duenoDelContacto = string.Empty;
-    private bool _escritoAntesDelNombre;
-    private bool _proponiendoContacto;
-
-    // El cliente con el que se empezó. Su contacto vale más que el de la lista hasta que esta se vuelva a leer.
-    private (string Nombre, string Contacto)? _inicial;
+    // El escrito cuando el nombre no es de un cliente guardado. Vuelve cada vez que el nombre deja de serlo: al escribir
+    // uno nuevo, la lista lo completa y se pasa por clientes guardados sin haberlos elegido.
+    private string _contactoDeNuevo = string.Empty;
 
     public ObservableCollection<ClienteResumen> Clientes { get; } = [];
 
@@ -27,23 +22,18 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
     [ObservableProperty]
     public partial string Contacto { get; set; } = string.Empty;
 
-    // El contacto que se ve lo escribió quien usa el programa: no es el que se le propuso.
-    protected bool ContactoEsEscrito => _contactoEscrito is not null && Contacto == _contactoEscrito;
+    protected bool CambioElContacto => Contacto != ContactoGuardado;
 
-    // Quien lo borró vio el contacto guardado de este cliente. Borrar el de uno no borra el del siguiente.
-    protected bool PideBorrarContacto =>
-        EsElDueno && string.IsNullOrWhiteSpace(_contactoEscrito) && ContactoGuardado(NombreNormalizado).Length > 0;
+    protected bool PideBorrarContacto => string.IsNullOrWhiteSpace(Contacto) && ContactoGuardado.Length > 0;
 
-    private string NombreNormalizado => TextoDeBusqueda.Normalizar(Cliente);
+    private ClienteResumen? Guardado =>
+        Clientes.FirstOrDefault(c => TextoDeBusqueda.Normalizar(c.Nombre) == TextoDeBusqueda.Normalizar(Cliente));
 
-    private bool EsElDueno => _contactoEscrito is not null && NombreNormalizado == _duenoDelContacto;
+    private string ContactoGuardado => Guardado?.Contacto ?? string.Empty;
 
-    protected void EmpezarConCliente(string nombre, string contacto)
+    protected void EmpezarConCliente(string nombre)
     {
-        _contactoEscrito = null;
-        _duenoDelContacto = string.Empty;
-        _escritoAntesDelNombre = false;
-        _inicial = (TextoDeBusqueda.Normalizar(nombre), contacto);
+        _contactoDeNuevo = string.Empty;
         Cliente = nombre;
         ProponerContacto();
     }
@@ -52,81 +42,22 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
     protected void ReemplazarClientes(IEnumerable<ClienteResumen> clientes)
     {
         string cliente = Cliente;
+        string? escrito = CambioElContacto ? Contacto : null;
         Clientes.Reemplazar(clientes);
-        _inicial = null;
         Cliente = cliente;
         ProponerContacto();
+        Contacto = escrito ?? Contacto;
     }
 
     partial void OnContactoChanged(string value)
     {
-        if (!_proponiendoContacto)
+        if (Guardado is null)
         {
-            _contactoEscrito = value;
-            _duenoDelContacto = NombreNormalizado;
-            _escritoAntesDelNombre = _duenoDelContacto.Length == 0;
+            _contactoDeNuevo = value;
         }
     }
 
     partial void OnClienteChanged(string value) => ProponerContacto();
 
-    private void ProponerContacto()
-    {
-        string nombre = NombreNormalizado;
-
-        // Escrito antes que el nombre: es del primer cliente guardado que se elige.
-        if (_escritoAntesDelNombre && _duenoDelContacto.Length == 0 && Guardado(nombre) is not null)
-        {
-            _duenoDelContacto = string.IsNullOrWhiteSpace(_contactoEscrito) ? string.Empty : nombre;
-        }
-
-        _proponiendoContacto = true;
-        Contacto = ContactoPara(nombre);
-        _proponiendoContacto = false;
-    }
-
-    // Al escribir un nombre nuevo la lista lo completa con los guardados, y se pasa por ellos sin haberlos elegido: el
-    // contacto escrito no se pierde, vuelve cuando el nombre vuelve a ser de su dueño.
-    private string ContactoPara(string nombre)
-    {
-        if (_contactoEscrito is null)
-        {
-            return ContactoGuardado(nombre);
-        }
-
-        if (nombre == _duenoDelContacto)
-        {
-            return _contactoEscrito;
-        }
-
-        return !string.IsNullOrWhiteSpace(_contactoEscrito) && Guardado(nombre) is null && EsElDuenoAMedioEscribir(nombre)
-            ? _contactoEscrito
-            : ContactoGuardado(nombre);
-    }
-
-    // Un cliente guardado es otra persona, aunque su nombre empiece igual.
-    private bool EsElDuenoAMedioEscribir(string nombre)
-    {
-        if (nombre.Length == 0)
-        {
-            return false;
-        }
-
-        if (_escritoAntesDelNombre)
-        {
-            // Lo que completa la lista empieza al menos por la misma letra que se escribió.
-            return _duenoDelContacto.Length == 0 || nombre[0] == _duenoDelContacto[0];
-        }
-
-        return _duenoDelContacto.Length > 0
-            && Guardado(_duenoDelContacto) is null
-            && (nombre.StartsWith(_duenoDelContacto, StringComparison.Ordinal)
-                || _duenoDelContacto.StartsWith(nombre, StringComparison.Ordinal));
-    }
-
-    private string ContactoGuardado(string nombre) =>
-        _inicial is { } inicial && inicial.Nombre == nombre ? inicial.Contacto : Guardado(nombre)?.Contacto ?? string.Empty;
-
-    private ClienteResumen? Guardado(string nombre) =>
-        Clientes.FirstOrDefault(c => TextoDeBusqueda.Normalizar(c.Nombre) == nombre);
+    private void ProponerContacto() => Contacto = Guardado is null ? _contactoDeNuevo : ContactoGuardado;
 }

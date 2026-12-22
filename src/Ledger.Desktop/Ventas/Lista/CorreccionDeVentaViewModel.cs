@@ -64,7 +64,7 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         ArgumentNullException.ThrowIfNull(venta);
 
         EsCredito = venta.Condicion == CondicionDePago.Credito;
-        EmpezarConCliente(venta.Cliente ?? string.Empty, venta.Contacto ?? string.Empty);
+        EmpezarConCliente(venta.Cliente ?? string.Empty);
         ElegirCanalYMetodo(venta.CanalId, venta.Pagos.FirstOrDefault(p => !p.Anulado)?.MetodoId);
         FechaAcordada = venta.FechaAcordada?.ToDateTime(TimeOnly.MinValue);
         _fechaNoEntendida = false;
@@ -127,7 +127,7 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         var datos = Datos();
         return datos with
         {
-            Contacto = ContactoEsEscrito ? datos.Contacto : _datosGuardados.Contacto,
+            Contacto = CambioElContacto ? datos.Contacto : _datosGuardados.Contacto,
             BorrarContacto = _datosGuardados.BorrarContacto,
         } != _datosGuardados;
     }
