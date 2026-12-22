@@ -192,55 +192,12 @@ public class AplicadorDeTemaTests(AplicacionDePrueba aplicacion)
         }
     });
 
-    // Pueden ser translúcidos: el fondo que se lee es el botón sobre cada punto del degradado.
-    [Theory]
-    [InlineData("BotonPrincipalDelBanner")]
-    [InlineData("BotonDelBanner")]
-    public void BotonesDelBanner_EnCadaPaleta_SeLeenEnTodoElDegradado(string estilo) => aplicacion.Ejecutar(() =>
-    {
-        const int Puntos = 100;
-        var boton = new Wpf.Ui.Controls.Button { Content = "Productos", Style = Recurso<Style>(estilo) };
-        var ventana = new Window { Content = boton, Width = 300, Height = 200 };
-        AplicacionDePrueba.Mostrar(ventana);
-        try
-        {
-            foreach (var p in Paletas.Todas)
-            {
-                Aplicar(p.Paleta);
-
-                var paradas = Recurso<LinearGradientBrush>("DegradadoMarca").GradientStops;
-                paradas.Count.ShouldBe(2);
-                foreach (var (texto, fondo, estado) in Estados(boton))
-                {
-                    for (int i = 0; i <= Puntos; i++)
-                    {
-                        var debajo = Mezclar(paradas[1].Color, paradas[0].Color, (double)i / Puntos);
-                        PaletasTests.Contraste(texto, Mezclar(fondo, debajo, fondo.A / 255.0))
-                            .ShouldBeGreaterThanOrEqualTo(ContrasteMinimo, $"{estado}, punto {i}, en {p.Nombre}");
-                    }
-                }
-            }
-        }
-        finally
-        {
-            ventana.Close();
-        }
-    });
-
     private static (Color Texto, Color Fondo, string Estado)[] Estados(Wpf.Ui.Controls.Button boton) =>
     [
         (Color(boton.Foreground), Color(boton.Background), "En reposo"),
         (Color(boton.Foreground), Color(boton.MouseOverBackground.ShouldNotBeNull()), "Con el ratón encima"),
         (Color(boton.PressedForeground), Color(boton.PressedBackground.ShouldNotBeNull()), "Presionado"),
     ];
-
-    // La parte es cuánto se ve del primero.
-    private static Color Mezclar(Color a, Color b, double parte)
-    {
-        byte Canal(byte x, byte y) => (byte)Math.Round((x * parte) + (y * (1 - parte)));
-
-        return System.Windows.Media.Color.FromRgb(Canal(a.R, b.R), Canal(a.G, b.G), Canal(a.B, b.B));
-    }
 
     private static void Aplicar(Paleta paleta)
     {

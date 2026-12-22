@@ -78,6 +78,9 @@ public interface IConsultaDeVentas
 {
     Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken);
 
+    // Si el negocio ha vendido algo alguna vez, sin contar lo anulado.
+    Task<bool> HayVentasAsync(CancellationToken cancellationToken);
+
     Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken);
 }
 

@@ -60,6 +60,12 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             cartera.Select(v => v.ClienteId).Distinct().Count());
     }
 
+    public async Task<bool> HayVentasAsync(CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Ventas.AsNoTracking().AnyAsync(v => !v.Anulada, cancellationToken);
+    }
+
     public async Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);

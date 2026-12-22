@@ -118,7 +118,7 @@
 
     <Border Style="{StaticResource MarcoDeTabla}">
       <StackPanel>
-        <ItemsControl Focusable="False" ItemsSource="{Binding Respaldos}">
+        <comun:ListaSinEnvoltorio x:Name="ListaDeRespaldos" Focusable="False" ItemsSource="{Binding Respaldos}">
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type respaldos:FilaDeRespaldo}">
               <Border
@@ -176,7 +176,7 @@
               </DataTemplate.Triggers>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
-        </ItemsControl>
+        </comun:ListaSinEnvoltorio>
         <comun:EstadoVacio
           Margin="0,20"
           Visibility="{Binding Respaldos.Count, Converter={StaticResource CeroAVisible}}"

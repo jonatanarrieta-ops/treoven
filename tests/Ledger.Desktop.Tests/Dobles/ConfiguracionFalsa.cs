@@ -29,7 +29,9 @@ internal sealed class ConfiguracionFalsa : IServicioDeConfiguracion
         return Task.FromResult(Resultado.Exito());
     }
 
-    public Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(new DatosNegocio(
+            Identidad.NombreNegocio ?? string.Empty, new DatosDelRecibo(null, null, null, null, default)));
 
     public Task<Resultado> GuardarAsync(DatosNegocio datos, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();

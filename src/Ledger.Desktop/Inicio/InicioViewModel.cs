@@ -1,155 +1,110 @@
-using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Balance;
 using Ledger.Application.Configuracion;
+using Ledger.Application.Inicio;
 using Ledger.Application.Productos;
-using Ledger.Application.Ventas;
-using Ledger.Desktop.Balance;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
-using Ledger.Desktop.Ventas;
-using Ledger.Desktop.Ventas.Clientes;
-using Ledger.Desktop.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;
+using Ledger.Domain.Ventas;
 
 namespace Ledger.Desktop.Inicio;
 
-public sealed record VentaReciente(Guid Id, int Numero, string Hora, string Cliente, string Productos, string Total, EstadoVenta Estado);
-
-public sealed record ClienteQueDebe(string Nombre, string Debe);
-
-public sealed record ProductoPorReponer(string Nombre, string Stock, bool Agotado);
-
 public sealed partial class InicioViewModel(
+    IServicioDeInicio inicio,
     IServicioDeConfiguracion configuracion,
-    IServicioDeConsultaDeVentas ventas,
-    IServicioDeClientes clientes,
-    IServicioDeProductos productos,
-    IServicioDeBalance balance,
+    IAlmacenDeImagenes imagenes,
     INavegador navegador,
-    VentaPorAbrir ventaPorAbrir,
     TimeProvider reloj) : ObservableObject
 {
-    private const int MaximoPorLista = 5;
+    public const double AltoDelGrafico = 176;
 
-    private const int DiasDeVentasRecientes = 30;
+    // Un día con pocas ventas se distingue de uno sin ninguna, aunque otro sea enorme.
+    private const double AltoSinVentas = 2;
+    private const double AltoMinimoConVentas = 7;
 
-    public ObservableCollection<VentaReciente> UltimasVentas { get; } = [];
+    private const int MaximoPorReponer = 5;
 
-    public ObservableCollection<ClienteQueDebe> QuienesDeben { get; } = [];
-
-    public ObservableCollection<ProductoPorReponer> PorReponer { get; } = [];
-
-    [ObservableProperty]
-    public partial string Saludo { get; set; } = string.Empty;
+    private readonly TurnoDeConsulta _turnos = new();
 
     [ObservableProperty]
-    public partial string Fecha { get; set; } = string.Empty;
+    public partial string Saludo { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string VendidoHoy { get; set; } = string.Empty;
+    public partial string Fecha { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string VentasDeHoy { get; set; } = string.Empty;
+    public partial string VendidoHoy { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string VendidoDelMes { get; set; } = string.Empty;
+    public partial string VentasDeHoy { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string GananciaDelMes { get; set; } = string.Empty;
+    public partial string GananciaDelMes { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool MesConPerdida { get; set; }
+    public partial bool MesConPerdida { get; private set; }
 
     [ObservableProperty]
-    public partial string PorCobrar { get; set; } = string.Empty;
+    public partial string MesAnterior { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string ClientesQueDeben { get; set; } = string.Empty;
+    public partial string PorCobrar { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string ProductosPorReponer { get; set; } = string.Empty;
+    public partial string QuienesDeben { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool HayQueReponer { get; set; }
+    public partial bool HayVencidos { get; private set; }
 
     [ObservableProperty]
-    public partial string EstadoInventario { get; set; } = string.Empty;
+    public partial string VendidoDelMes { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial string MesEnCurso { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial IReadOnlyList<BarraVertical> Barras { get; private set; } = [];
+
+    // Mientras se lee no se sabe si hay ventas: ni el gráfico ni los mensajes de que no hay nada.
+    [ObservableProperty]
+    public partial bool HayGrafico { get; private set; }
+
+    [ObservableProperty]
+    public partial bool SinVentas { get; private set; }
+
+    [ObservableProperty]
+    public partial bool SinVentasRecientes { get; private set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<FilaPorReponer> PorReponer { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string CuantosPorReponer { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool NadaPorReponer { get; private set; }
 
     public async Task CargarAsync()
     {
+        int turno = _turnos.Pedir();
+        var negocio = await configuracion.ObtenerAsync();
+        var resumen = await inicio.ObtenerAsync();
+        if (!_turnos.EsVigente(turno))
+        {
+            return;
+        }
+
         var ahora = reloj.GetLocalNow().DateTime;
         var hoy = DateOnly.FromDateTime(ahora);
-        var (inicioMes, finMes) = Periodos.Resolver(Periodo.EsteMes, hoy, null, null);
-
-        var negocio = await configuracion.ObtenerAsync();
         Saludo = $"{SaludoSegunLaHora(ahora.Hour)}, {negocio.NombreNegocio}";
-        Fecha = Mayuscula(hoy.ToString("dddd d 'de' MMMM 'de' yyyy", CultureInfo.CurrentCulture));
-
-        var deHoy = await ventas.BuscarAsync(new FiltroVentas(Desde: hoy, Hasta: hoy));
-        int cantidadHoy = deHoy.Ventas.Count(v => !v.Anulada);
-        VendidoHoy = FormatoMoneda.Formatear(deHoy.TotalVendido);
-        VentasDeHoy = cantidadHoy switch
-        {
-            0 => "Aún no hay ventas hoy",
-            1 => "1 venta",
-            _ => $"{cantidadHoy} ventas",
-        };
-        PorCobrar = FormatoMoneda.Formatear(deHoy.PorCobrar);
-        ClientesQueDeben = deHoy.ClientesQueDeben switch
-        {
-            0 => "Nadie le debe",
-            1 => "1 cliente debe",
-            _ => $"{deHoy.ClientesQueDeben} clientes deben",
-        };
-
-        var delMes = await balance.CalcularAsync(inicioMes!.Value, finMes!.Value);
-        var indicadores = delMes.Datos.Indicadores;
-        VendidoDelMes = FormatoMoneda.Formatear(indicadores.VentasBrutas.Valor);
-        MesConPerdida = indicadores.UtilidadNeta.Valor < 0;
-        GananciaDelMes = MesConPerdida
-            ? $"Pérdida de {FormatoMoneda.Formatear(-indicadores.UtilidadNeta.Valor)}"
-            : $"Ganancia de {FormatoMoneda.Formatear(indicadores.UtilidadNeta.Valor)}";
-
-        var recientes = await ventas.BuscarAsync(new FiltroVentas(Desde: hoy.AddDays(-DiasDeVentasRecientes), Hasta: hoy));
-        Colecciones.Reemplazar(UltimasVentas, recientes.Ventas
-            .OrderByDescending(v => v.Fecha)
-            .Take(MaximoPorLista)
-            .Select(v => new VentaReciente(
-                v.Id,
-                v.Numero,
-                CuandoFue(v.Fecha, hoy),
-                v.Cliente ?? "Cliente de contado",
-                v.Productos,
-                FormatoMoneda.Formatear(v.Bruto),
-                v.Estado)));
-
-        var deudores = await clientes.BuscarAsync(new FiltroClientes(SoloQueDeben: true));
-        Colecciones.Reemplazar(QuienesDeben, deudores.Clientes
-            .Take(MaximoPorLista)
-            .Select(c => new ClienteQueDebe(c.Nombre, FormatoMoneda.Formatear(c.Deuda!.Saldo))));
-
-        var bajos = (await productos.BuscarAsync(new FiltroProductos()))
-            .Where(p => p.StockBajo || p.StockActual <= 0)
-            .OrderBy(p => p.StockActual)
-            .ThenBy(p => p.Nombre)
-            .ToList();
-        HayQueReponer = bajos.Count > 0;
-        EstadoInventario = HayQueReponer ? bajos.Count.ToString(CultureInfo.CurrentCulture) : "Al día";
-        ProductosPorReponer = bajos.Count switch
-        {
-            0 => "Ningún producto por reponer",
-            1 => "producto por reponer",
-            _ => "productos por reponer",
-        };
-        Colecciones.Reemplazar(PorReponer, bajos
-            .Take(MaximoPorLista)
-            .Select(p => new ProductoPorReponer(
-                p.Nombre, p.StockActual <= 0 ? "Agotado" : $"Quedan {p.StockActual}", p.StockActual <= 0)));
+        Fecha = FechasEnTexto.DiaCompleto(hoy, hoy);
+        MostrarCifras(resumen, hoy);
+        MostrarVentasPorDia(resumen, hoy);
+        MostrarPorReponer(resumen.PorReponer);
     }
 
     public static string SaludoSegunLaHora(int hora) => hora switch
@@ -161,44 +116,64 @@ public sealed partial class InicioViewModel(
     };
 
     [RelayCommand]
-    private void AbrirVenta(VentaReciente? venta)
-    {
-        if (venta is null)
-        {
-            return;
-        }
-
-        ventaPorAbrir.Pedir(venta.Id, venta.Numero);
-        navegador.IrA(typeof(VentasPage));
-    }
-
-    [RelayCommand]
-    private void Vender() => navegador.IrA(typeof(VenderPage));
+    private void NuevaVenta() => navegador.IrA(typeof(VenderPage));
 
     [RelayCommand]
     private void VerProductos() => navegador.IrA(typeof(ProductosPage));
 
-    [RelayCommand]
-    private void RegistrarGasto() => navegador.IrA(typeof(GastosPage));
-
-    [RelayCommand]
-    private void VerBalance() => navegador.IrA(typeof(BalancePage));
-
-    [RelayCommand]
-    private void VerVentas() => navegador.IrA(typeof(VentasPage));
-
-    [RelayCommand]
-    private void VerClientes() => navegador.IrA(typeof(ClientesPage));
-
-    private static string CuandoFue(DateTime fecha, DateOnly hoy)
+    private void MostrarCifras(ResumenDeInicio resumen, DateOnly hoy)
     {
-        var dia = DateOnly.FromDateTime(fecha);
-        string hora = fecha.ToString("h:mm tt", CultureInfo.CurrentCulture);
-        return dia == hoy ? $"Hoy, {hora}"
-            : dia == hoy.AddDays(-1) ? $"Ayer, {hora}"
-            : fecha.ToString("d 'de' MMM", CultureInfo.CurrentCulture);
+        VendidoHoy = FormatoMoneda.Formatear(resumen.VendidoHoy);
+        VentasDeHoy = resumen.VentasDeHoy == 0 ? "Aún no hay ventas hoy" : Contar(resumen.VentasDeHoy, "venta", "ventas");
+
+        GananciaDelMes = ConSigno(resumen.GananciaDelMes);
+        MesConPerdida = resumen.GananciaDelMes < 0;
+        string anterior = NombreDelMes(hoy.AddMonths(-1));
+        MesAnterior = resumen.GananciaDelMesAnterior is decimal ganancia
+            ? $"{char.ToUpper(anterior[0], CultureInfo.CurrentCulture)}{anterior[1..]} completo: {ConSigno(ganancia)}"
+            : $"Sin datos de {anterior}";
+
+        PorCobrar = FormatoMoneda.Formatear(resumen.PorCobrar);
+        HayVencidos = resumen.ClientesVencidos > 0;
+        QuienesDeben = HayVencidos
+            ? $"{Contar(resumen.ClientesVencidos, "cliente", "clientes")} con más de {Cartera.DiasDeVencimiento} días"
+            : resumen.ClientesQueDeben == 0 ? "Nadie le debe"
+            : Contar(resumen.ClientesQueDeben, "cliente debe", "clientes deben");
+
+        VendidoDelMes = FormatoMoneda.Formatear(resumen.VendidoDelMes);
+        MesEnCurso = $"En lo que va de {NombreDelMes(hoy)}";
     }
 
-    private static string Mayuscula(string texto) =>
-        texto.Length == 0 ? texto : char.ToUpper(texto[0], CultureInfo.CurrentCulture) + texto[1..];
+    private void MostrarVentasPorDia(ResumenDeInicio resumen, DateOnly hoy)
+    {
+        decimal maximo = resumen.UltimosDias.Max(d => d.Monto);
+        Barras = [.. resumen.UltimosDias.Select(d => Barra(d, maximo, hoy))];
+        SinVentas = !resumen.HayVentas;
+        HayGrafico = resumen.HayVentas;
+        SinVentasRecientes = resumen.HayVentas && maximo == 0;
+    }
+
+    private static BarraVertical Barra(VentasDelDia ventas, decimal maximo, DateOnly hoy) => new(
+        ventas.Dia.Day.ToString(CultureInfo.CurrentCulture),
+        FechasEnTexto.DiaCompleto(ventas.Dia, hoy),
+        FormatoMoneda.Formatear(ventas.Monto),
+        ventas.Monto <= 0 ? AltoSinVentas : BarraVertical.Medir(ventas.Monto, maximo, AltoDelGrafico, AltoMinimoConVentas),
+        Tenue: ventas.Dia != hoy);
+
+    private void MostrarPorReponer(IReadOnlyList<ProductoPorReponer> productos)
+    {
+        PorReponer = [.. productos
+            .Take(MaximoPorReponer)
+            .Select(p => FilaPorReponer.De(p, p.ImagenId is null ? null : imagenes.RutaMiniatura(p.ImagenId)))];
+        CuantosPorReponer = Contar(productos.Count, "producto", "productos");
+        NadaPorReponer = productos.Count == 0;
+    }
+
+    private static string Contar(int cuantos, string uno, string varios) => $"{cuantos} {(cuantos == 1 ? uno : varios)}";
+
+    // El signo menos y no el guion: en una cifra grande el guion casi no se ve.
+    private static string ConSigno(decimal monto) =>
+        monto < 0 ? $"−{FormatoMoneda.Formatear(-monto)}" : FormatoMoneda.Formatear(monto);
+
+    private static string NombreDelMes(DateOnly dia) => dia.ToString("MMMM", CultureInfo.CurrentCulture);
 }

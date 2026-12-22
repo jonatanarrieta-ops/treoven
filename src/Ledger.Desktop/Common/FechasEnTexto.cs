@@ -13,6 +13,12 @@ public static class FechasEnTexto
             return $"{cercano}, {dia.ToString("dddd d", Colombia)}";
         }
 
+        return DiaCompleto(dia, hoy);
+    }
+
+    // "Sábado 19 de diciembre", también si es hoy.
+    public static string DiaCompleto(DateOnly dia, DateOnly hoy)
+    {
         string texto = dia.ToString(dia.Year == hoy.Year ? "dddd d 'de' MMMM" : "dddd d 'de' MMMM 'de' yyyy", Colombia);
         return char.ToUpper(texto[0], Colombia) + texto[1..];
     }

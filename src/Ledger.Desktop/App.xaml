@@ -25,7 +25,6 @@
       <BooleanToVisibilityConverter x:Key="BoolAVisibilidad" />
       <comun:BoolAVisibilidadInversoConverter x:Key="BoolAVisibilidadInverso" />
       <comun:NegacionConverter x:Key="Negacion" />
-      <comun:NuloAVisibleConverter x:Key="NuloAVisible" />
       <comun:CeroAVisibleConverter x:Key="CeroAVisible" />
       <comun:MonedaConverter x:Key="Moneda" />
       <comun:ImagenDesdeArchivoConverter x:Key="ImagenDesdeArchivo" />

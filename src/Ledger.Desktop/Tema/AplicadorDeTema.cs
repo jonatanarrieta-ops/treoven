@@ -88,6 +88,7 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
         recursos["BrochaMarcaSuave"] = suave;
         recursos["TonoMarcaFondo"] = suave;
         recursos["BrochaGraficaSecundaria"] = Brocha(colores.Claro);
+        recursos["BrochaGraficaTenue"] = Brocha(colores.Tenue);
         recursos["BrochaFilaElegida"] = Brocha(colores.FilaElegida);
 
         // Termina en el oscuro: hacia el claro el texto blanco no se leería.

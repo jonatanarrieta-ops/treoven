@@ -112,7 +112,7 @@ public partial class RecursosDelTemaTests
 
     [GeneratedRegex(
         @"(StaticResource\s+(ResourceKey=[""']?)?|FindResource\(\s*"")" +
-        @"(BrochaMarca|BrochaMarcaOscuro|BrochaMarcaSuave|BrochaGraficaPrincipal|BrochaGraficaSecundaria|" +
+        @"(BrochaMarca|BrochaMarcaOscuro|BrochaMarcaSuave|BrochaGraficaPrincipal|BrochaGraficaSecundaria|BrochaGraficaTenue|" +
         @"BrochaEncabezadoTabla|BrochaFilaElegida|TonoMarcaFondo|TonoMarcaIcono|DegradadoMarca)\b")]
     private static partial Regex RecursoDePaletaEstatico();
 }

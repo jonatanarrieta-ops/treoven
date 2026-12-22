@@ -23,7 +23,7 @@
     </DataTemplate>
   </Page.Resources>
 
-  <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <ScrollViewer x:Name="Contenido" VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="32,24,32,24">
 
       <!-- Encabezado y periodo -->
@@ -119,35 +119,12 @@
           </StackPanel>
 
           <!-- Este periodo contra el anterior -->
-          <ItemsControl Grid.Column="1" Margin="24,0,0,0" ItemsSource="{Binding Comparacion}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" />
-              </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="{x:Type balance:BarraVertical}">
-                <StackPanel Width="110" Margin="6,0">
-                  <TextBlock HorizontalAlignment="Center" FontSize="12" Text="{Binding Valor}" />
-                  <Grid Height="140" Margin="0,4">
-                    <Border
-                      x:Name="Barra"
-                      Width="46"
-                      Height="{Binding Alto}"
-                      VerticalAlignment="Bottom"
-                      Background="{DynamicResource BrochaGraficaPrincipal}"
-                      CornerRadius="4,4,0,0" />
-                  </Grid>
-                  <TextBlock HorizontalAlignment="Center" Style="{StaticResource Etiqueta}" Text="{Binding Etiqueta}" />
-                </StackPanel>
-                <DataTemplate.Triggers>
-                  <DataTrigger Binding="{Binding Negativa}" Value="True">
-                    <Setter TargetName="Barra" Property="Background" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-                  </DataTrigger>
-                </DataTemplate.Triggers>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+          <comun:GraficoDeBarras
+            Grid.Column="1"
+            Margin="24,0,0,0"
+            AutomationProperties.Name="Este periodo contra el anterior"
+            Barras="{Binding Comparacion}"
+            ConValores="True" />
         </Grid>
       </ui:Card>
 
@@ -202,7 +179,7 @@
           <StackPanel>
             <comun:CabeceraDeTarjeta Icono="Payment24" Texto="Dinero recibido" Tono="Exito" />
             <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding DineroRecibido}" />
-            <ItemsControl ItemTemplate="{StaticResource FilaDeDinero}" ItemsSource="{Binding DineroPorMetodo}" />
+            <comun:ListaSinEnvoltorio ItemTemplate="{StaticResource FilaDeDinero}" ItemsSource="{Binding DineroPorMetodo}" />
           </StackPanel>
         </ui:Card>
         <ui:Card Margin="0,0,6,12" Padding="16,12">
@@ -249,32 +226,10 @@
         <ui:Card Padding="18,14">
           <StackPanel>
             <ui:TextBlock FontTypography="BodyStrong" Text="Ventas en el periodo" />
-            <ItemsControl Margin="0,12,0,0" ItemsSource="{Binding VentasEnElTiempo}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <UniformGrid Rows="1" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type balance:BarraVertical}">
-                  <StackPanel Margin="1,0" ToolTip="{Binding Valor}">
-                    <Grid Height="140">
-                      <Border
-                        Height="{Binding Alto}"
-                        VerticalAlignment="Bottom"
-                        Background="{DynamicResource BrochaGraficaPrincipal}"
-                        CornerRadius="3,3,0,0" />
-                    </Grid>
-                    <TextBlock
-                      Margin="0,4,0,0"
-                      HorizontalAlignment="Center"
-                      FontSize="11"
-                      Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                      Text="{Binding Etiqueta}" />
-                  </StackPanel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            <comun:GraficoDeBarras
+              Margin="0,12,0,0"
+              AutomationProperties.Name="Ventas en el periodo"
+              Barras="{Binding VentasEnElTiempo}" />
           </StackPanel>
         </ui:Card>
 
@@ -308,7 +263,7 @@
                 </StackPanel>
               </StackPanel>
             </Grid>
-            <ItemsControl Margin="0,10,0,0" ItemsSource="{Binding Canales}">
+            <comun:ListaSinEnvoltorio Margin="0,10,0,0" ItemsSource="{Binding Canales}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type balance:LeyendaDeCanal}">
                   <DockPanel Margin="0,2">
@@ -317,7 +272,7 @@
                   </DockPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            </comun:ListaSinEnvoltorio>
             <ui:TextBlock
               Appearance="Tertiary"
               Text="Sin ventas en este periodo."
@@ -336,7 +291,7 @@
         <ui:Card Padding="18,14" VerticalAlignment="Stretch">
           <StackPanel>
             <ui:TextBlock FontTypography="BodyStrong" Text="Ventas por categoría" />
-            <ItemsControl Margin="0,10,0,0" ItemsSource="{Binding Categorias}">
+            <comun:ListaSinEnvoltorio Margin="0,10,0,0" ItemsSource="{Binding Categorias}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type balance:BarraHorizontal}">
                   <Grid Margin="0,4">
@@ -356,7 +311,7 @@
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            </comun:ListaSinEnvoltorio>
             <ui:TextBlock
               Appearance="Tertiary"
               Text="Sin ventas en este periodo."
@@ -374,7 +329,7 @@
               Text="Todavía no hay balances guardados. Use &quot;Guardar balance&quot; al cerrar cada mes."
               TextWrapping="Wrap"
               Visibility="{Binding SinGuardados, Converter={StaticResource BoolAVisibilidad}}" />
-            <ItemsControl Margin="0,6,0,0" ItemsSource="{Binding Guardados}">
+            <comun:ListaSinEnvoltorio Margin="0,6,0,0" ItemsSource="{Binding Guardados}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type aplicacion:BalanceResumen}">
                   <Grid Margin="0,3">
@@ -410,6 +365,7 @@
                       Grid.Column="2"
                       Padding="4"
                       Appearance="Transparent"
+                      AutomationProperties.Name="Eliminar esta copia"
                       Command="{Binding DataContext.EliminarGuardadoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                       CommandParameter="{Binding}"
                       Icon="{ui:SymbolIcon Dismiss16}"
@@ -417,7 +373,7 @@
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
-            </ItemsControl>
+            </comun:ListaSinEnvoltorio>
           </StackPanel>
         </ui:Card>
       </Grid>

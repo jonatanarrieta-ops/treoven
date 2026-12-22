@@ -62,16 +62,6 @@ public sealed class NegacionConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;
 }
 
-// Visible solo cuando no hay valor (por ejemplo, el ícono de "sin imagen").
-public sealed class NuloAVisibleConverter : IValueConverter
-{
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is null ? Visibility.Visible : Visibility.Collapsed;
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        throw new NotSupportedException();
-}
-
 // Visible solo cuando la cantidad es cero (mensajes de "no hay nada").
 public sealed class CeroAVisibleConverter : IValueConverter
 {

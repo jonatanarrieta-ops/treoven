@@ -4,8 +4,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Balance;
 
-public sealed record BarraVertical(string Etiqueta, string Valor, double Alto, bool Negativa = false);
-
 public sealed record BarraHorizontal(string Etiqueta, string Valor, double Ancho);
 
 public sealed record LeyendaDeCanal(string Canal, string Valor, bool EsVirtual);
@@ -17,6 +15,7 @@ public static class Graficas
 {
     public const double AltoMaximo = 140;
     public const double AnchoMaximo = 190;
+    private const double AltoMinimo = 2;
     private const int DiasMaximosPorDia = 62;
     private const int EtiquetasCadaCincoDesde = 16;
 
@@ -27,14 +26,17 @@ public static class Graficas
         int totalDias = hasta.DayNumber - desde.DayNumber + 1;
         var porDia = dias.ToDictionary(d => d.Dia, d => d.Monto);
 
-        List<(string Etiqueta, decimal Monto)> puntos;
+        List<(string Etiqueta, string Nombre, decimal Monto)> puntos;
         if (totalDias <= DiasMaximosPorDia)
         {
             puntos = [.. Enumerable.Range(0, totalDias).Select(i =>
             {
                 var dia = desde.AddDays(i);
                 bool conEtiqueta = totalDias <= EtiquetasCadaCincoDesde || dia.Day == 1 || dia.Day % 5 == 0;
-                return (conEtiqueta ? dia.Day.ToString(CultureInfo.CurrentCulture) : string.Empty, porDia.GetValueOrDefault(dia));
+                return (
+                    conEtiqueta ? dia.Day.ToString(CultureInfo.CurrentCulture) : string.Empty,
+                    FechasEnTexto.DiaCompleto(dia, hasta),
+                    porDia.GetValueOrDefault(dia));
             })];
         }
         else
@@ -43,11 +45,12 @@ public static class Graficas
         }
 
         decimal maximo = puntos.Count == 0 ? 0 : puntos.Max(p => p.Monto);
-        return [.. puntos.Select(p => new BarraVertical(p.Etiqueta, FormatoMoneda.Formatear(p.Monto), Alto(p.Monto, maximo)))];
+        return [.. puntos.Select(p => new BarraVertical(p.Etiqueta, p.Nombre, FormatoMoneda.Formatear(p.Monto), Alto(p.Monto, maximo)))];
     }
 
     // Todos los meses del rango, con cero los que no tuvieron ventas: si no, un mes vacío desaparece del eje.
-    private static List<(string Etiqueta, decimal Monto)> PorMes(IReadOnlyList<VentasDelDia> dias, DateOnly desde, DateOnly hasta)
+    private static List<(string Etiqueta, string Nombre, decimal Monto)> PorMes(
+        IReadOnlyList<VentasDelDia> dias, DateOnly desde, DateOnly hasta)
     {
         var porMes = dias
             .GroupBy(d => new DateOnly(d.Dia.Year, d.Dia.Month, 1))
@@ -58,7 +61,10 @@ public static class Graficas
         return [.. Enumerable.Range(0, totalMeses).Select(i =>
         {
             var mes = primero.AddMonths(i);
-            return (mes.ToString(formato, CultureInfo.CurrentCulture), porMes.GetValueOrDefault(mes));
+            return (
+                mes.ToString(formato, CultureInfo.CurrentCulture),
+                mes.ToString("MMMM 'de' yyyy", CultureInfo.CurrentCulture),
+                porMes.GetValueOrDefault(mes));
         })];
     }
 
@@ -76,11 +82,14 @@ public static class Graficas
         decimal maximo = Math.Max(Math.Abs(actual), Math.Abs(anterior));
         return
         [
-            new("Periodo anterior", FormatoMoneda.Formatear(anterior), Alto(Math.Abs(anterior), maximo), anterior < 0),
-            new("Este periodo", FormatoMoneda.Formatear(actual), Alto(Math.Abs(actual), maximo), actual < 0),
+            Comparada("Periodo anterior", anterior, maximo),
+            Comparada("Este periodo", actual, maximo),
         ];
     }
 
+    private static BarraVertical Comparada(string nombre, decimal monto, decimal maximo) =>
+        new(nombre, nombre, FormatoMoneda.Formatear(monto), Alto(Math.Abs(monto), maximo), Negativa: monto < 0);
+
     private static double Alto(decimal valor, decimal maximo) =>
-        maximo <= 0 || valor <= 0 ? 2 : Math.Max(2, (double)(valor / maximo) * AltoMaximo);
+        valor <= 0 ? AltoMinimo : BarraVertical.Medir(valor, maximo, AltoMaximo, AltoMinimo);
 }

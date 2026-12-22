@@ -12,6 +12,9 @@ public sealed record ColoresDePaleta(Paleta Paleta, string Nombre, Color Princip
 
     public Color Suave => ConParte(Colors.White, 0.10);
 
+    // Las barras que acompañan a la resaltada.
+    public Color Tenue => ConParte(Colors.White, 0.30);
+
     // No más oscura: encima van los textos ámbar y verde de los estados.
     public Color FilaElegida => ConParte(Colors.White, 0.08);
 

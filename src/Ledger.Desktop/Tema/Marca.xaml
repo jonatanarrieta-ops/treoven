@@ -7,12 +7,6 @@
     AplicadorDeTema, y por eso se usan con DynamicResource.
   -->
 
-  <!-- Botones sobre el degradado (banner de Inicio): oscurecen, porque aclarar dejaría la letra blanca sin contraste. -->
-  <SolidColorBrush x:Key="NegroTranslucido" Color="#26000000" />
-  <SolidColorBrush x:Key="NegroTranslucidoResaltado" Color="#4D000000" />
-  <SolidColorBrush x:Key="NegroTranslucidoPresionado" Color="#66000000" />
-  <SolidColorBrush x:Key="BlancoTranslucidoBorde" Color="#66FFFFFF" />
-
   <!-- Superficies: contenido sobre un gris muy claro y tarjetas blancas con borde suave. -->
   <Color x:Key="ColorFondoContenido">#F4F5F7</Color>
   <Color x:Key="ColorSuperficie">#FFFFFF</Color>
@@ -39,6 +33,9 @@
   <SolidColorBrush x:Key="TonoFoto6" Color="#1D3557" />
   <SolidColorBrush x:Key="TonoFoto7" Color="#6D597A" />
 
+  <!-- El medidor de lo que hay que reponer. -->
+  <SolidColorBrush x:Key="BrochaPorReponer" Color="#D99100" />
+
   <!-- Riel del menú y barra de título: oscuros en todas las paletas. -->
   <SolidColorBrush x:Key="BrochaRiel" Color="#262B31" />
   <SolidColorBrush x:Key="BrochaRielResaltado" Color="#323840" />
@@ -55,7 +52,6 @@
   <SolidColorBrush x:Key="TonoAdvertenciaFondo" Color="#FDF0DA" />
   <SolidColorBrush x:Key="TonoAdvertenciaIcono" Color="#A86400" />
   <SolidColorBrush x:Key="TonoPeligroFondo" Color="#FBE4E4" />
-  <SolidColorBrush x:Key="TonoPeligroIcono" Color="#C42B1C" />
   <SolidColorBrush x:Key="TonoPeligroBorde" Color="#F2CACA" />
   <SolidColorBrush x:Key="TonoInformacionFondo" Color="#E6EEFA" />
   <SolidColorBrush x:Key="TonoInformacionIcono" Color="#2D64B3" />
