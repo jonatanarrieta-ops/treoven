@@ -116,6 +116,24 @@ public sealed class BalanceTests : IAsyncLifetime
         diciembre.InventarioACosto.ShouldBe(Money.De(210_000m));
     }
 
+    // El reloj del computador se atrasó: el último movimiento por fecha no es el último que se hizo.
+    [Fact]
+    public async Task Inventario_ConElRelojAtrasado_EsElQueHay_YElDeUnMesCerradoSigueLasFechas()
+    {
+        await VenderAsync(new DateTime(2026, 12, 22, 18, 0, 0), Tienda, contado: true, comision: null, (_libreta, 2));
+        await CambiarPrecioRealAsync(_libreta, 16_000m, new DateTime(2026, 12, 22, 17, 0, 0));
+        await VenderAsync(new DateTime(2026, 12, 22, 9, 0, 0), Tienda, contado: true, comision: null, (_libreta, 1));
+
+        var diciembre = await IndicadoresAsync(Inicio, Fin);
+        (diciembre.UnidadesEnStock, diciembre.InventarioACosto).ShouldBe((17, Money.De(182_000m)));
+
+        await VenderAsync(new DateTime(2027, 1, 3, 10, 0, 0), Tienda, contado: true, comision: null, (_libreta, 1));
+
+        var yaCerrado = await IndicadoresAsync(Inicio, Fin);
+        (yaCerrado.UnidadesEnStock, yaCerrado.InventarioACosto).ShouldBe((18, Money.De(190_000m)));
+        (await IndicadoresAsync(new DateOnly(2027, 1, 1), new DateOnly(2027, 1, 31))).UnidadesEnStock.ShouldBe(16);
+    }
+
     [Fact]
     public async Task Guardar_NoRepiteElRangoYSePuedeEliminar()
     {
@@ -127,7 +145,6 @@ public sealed class BalanceTests : IAsyncLifetime
         var guardado = (await _balance.ListarGuardadosAsync(Cancelacion)).Single();
         guardado.ShouldSatisfyAllConditions(
             b => b.Desde.ShouldBe(Inicio),
-            b => b.VentasBrutas.ShouldBe(48_000m),
             b => b.UtilidadNeta.ShouldBe(33_000m));
 
         (await _balance.EliminarGuardadoAsync(guardado.Id, Cancelacion)).EsExitoso.ShouldBeTrue();

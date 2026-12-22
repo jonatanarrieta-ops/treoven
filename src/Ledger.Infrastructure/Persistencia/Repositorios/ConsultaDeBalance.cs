@@ -22,41 +22,101 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
         var inicio = desde.ToDateTime(TimeOnly.MinValue);
         var fin = hasta.AddDays(1).ToDateTime(TimeOnly.MinValue);
 
-        var ventas = await contexto.Ventas.AsNoTracking()
+        var ventas = await VentasDelPeriodoAsync(contexto, inicio, fin, cancellationToken);
+        var pagos = await PagosDelPeriodoAsync(contexto, inicio, fin, cancellationToken);
+        var indicadores = await ResumirAsync(contexto, desde, hasta, ventas, pagos, cancellationToken);
+        return new DatosDelPeriodo(
+            indicadores,
+            await PorMetodoAsync(contexto, pagos, cancellationToken),
+            await PorCanalAsync(contexto, ventas, cancellationToken),
+            [.. ventas.GroupBy(v => DateOnly.FromDateTime(v.Fecha))
+                .Select(g => new VentasDelDia(g.Key, Sumar(g.Select(v => v.TotalBruto)).Valor))
+                .OrderBy(d => d.Dia)],
+            await PorCategoriaAsync(contexto, [.. ventas.SelectMany(v => v.Lineas)], cancellationToken));
+    }
+
+    private static Task<List<VentaLeida>> VentasDelPeriodoAsync(
+        LedgerDbContext contexto, DateTime inicio, DateTime fin, CancellationToken cancellationToken) =>
+        contexto.Ventas.AsNoTracking()
             .Where(v => !v.Anulada && v.Fecha >= inicio && v.Fecha < fin)
-            .Select(v => new
-            {
+            .Select(v => new VentaLeida(
                 v.Fecha,
                 v.CanalVentaId,
                 v.TotalBruto,
                 v.Comision,
-                Lineas = v.Lineas.Select(l => new { l.PresentacionId, l.Cantidad, l.PrecioUnitario, l.CostoUnitario }).ToList(),
-            })
+                v.Lineas.Select(l => new LineaLeida(l.PresentacionId, l.Cantidad, l.PrecioUnitario, l.CostoUnitario)).ToList()))
             .ToListAsync(cancellationToken);
-        var lineas = ventas.SelectMany(v => v.Lineas).ToList();
 
+    private static Task<List<PagoLeido>> PagosDelPeriodoAsync(
+        LedgerDbContext contexto, DateTime inicio, DateTime fin, CancellationToken cancellationToken) =>
+        contexto.Ventas.AsNoTracking()
+            .Where(v => !v.Anulada)
+            .SelectMany(v => v.Pagos)
+            .Where(p => !p.Anulado && p.Fecha >= inicio && p.Fecha < fin)
+            .Select(p => new PagoLeido(p.MetodoPagoId, p.Monto))
+            .ToListAsync(cancellationToken);
+
+    private static async Task<IndicadoresDeBalance> ResumirAsync(
+        LedgerDbContext contexto,
+        DateOnly desde,
+        DateOnly hasta,
+        List<VentaLeida> ventas,
+        List<PagoLeido> pagos,
+        CancellationToken cancellationToken)
+    {
+        var fin = hasta.AddDays(1).ToDateTime(TimeOnly.MinValue);
         var gastos = await contexto.Gastos.AsNoTracking()
             .Where(g => g.Fecha >= desde && g.Fecha <= hasta)
             .Select(g => new { g.Tipo, g.Valor })
             .ToListAsync(cancellationToken);
-
         var compras = await contexto.Compras.AsNoTracking()
             .Where(c => !c.Anulada && c.Fecha >= desde && c.Fecha <= hasta)
             .Select(c => new { c.CargosAdicionales, Lineas = c.Lineas.Select(l => new { l.Cantidad, l.CostoUnitario }).ToList() })
             .ToListAsync(cancellationToken);
-
-        var pagos = await contexto.Ventas.AsNoTracking()
-            .Where(v => !v.Anulada)
-            .SelectMany(v => v.Pagos)
-            .Where(p => !p.Anulado && p.Fecha >= inicio && p.Fecha < fin)
-            .Select(p => new { p.MetodoPagoId, p.Monto })
-            .ToListAsync(cancellationToken);
-
         var saldos = await SaldosAlCierreAsync(contexto, fin, cancellationToken);
         var inventario = await InventarioAlCierreAsync(contexto, fin, cancellationToken);
 
+        return new IndicadoresDeBalance(
+            VentasBrutas: Sumar(ventas.Select(v => v.TotalBruto)),
+            Comisiones: Sumar(ventas.Select(v => v.Comision)),
+            CostoVendido: Sumar(ventas.SelectMany(v => v.Lineas).Select(l => l.CostoUnitario * l.Cantidad)),
+            GastosFijos: Sumar(gastos.Where(g => g.Tipo == TipoGasto.Fijo).Select(g => g.Valor)),
+            GastosVariables: Sumar(gastos.Where(g => g.Tipo == TipoGasto.Variable).Select(g => g.Valor)),
+            Compras: Sumar(compras.Select(c => c.CargosAdicionales + Sumar(c.Lineas.Select(l => l.CostoUnitario * l.Cantidad)))),
+            DineroRecibido: Sumar(pagos.Select(p => p.Monto)),
+            PorCobrar: Sumar(saldos),
+            UnidadesEnStock: inventario.Sum(p => p.Unidades),
+            InventarioACosto: Sumar(inventario.Select(p => p.Costo * p.Unidades)),
+            InventarioAPrecioDeVenta: Sumar(inventario.Select(p => p.PrecioVenta * p.Unidades)));
+    }
+
+    private static async Task<IReadOnlyList<MontoPorEtiqueta>> PorMetodoAsync(
+        LedgerDbContext contexto, List<PagoLeido> pagos, CancellationToken cancellationToken)
+    {
         var metodos = await contexto.MetodosPago.AsNoTracking().ToDictionaryAsync(m => m.Id, m => m.Nombre, cancellationToken);
+        return
+        [
+            .. pagos.GroupBy(p => p.MetodoPagoId)
+                .Select(g => new MontoPorEtiqueta(metodos.GetValueOrDefault(g.Key, string.Empty), Sumar(g.Select(p => p.Monto)).Valor))
+                .OrderByDescending(m => m.Monto),
+        ];
+    }
+
+    private static async Task<IReadOnlyList<MontoPorEtiqueta>> PorCanalAsync(
+        LedgerDbContext contexto, List<VentaLeida> ventas, CancellationToken cancellationToken)
+    {
         var canales = await contexto.CanalesVenta.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Nombre, cancellationToken);
+        return
+        [
+            .. ventas.GroupBy(v => v.CanalVentaId)
+                .Select(g => new MontoPorEtiqueta(canales[g.Key], Sumar(g.Select(v => v.TotalBruto)).Valor))
+                .OrderByDescending(c => c.Monto),
+        ];
+    }
+
+    private static async Task<IReadOnlyList<MontoPorEtiqueta>> PorCategoriaAsync(
+        LedgerDbContext contexto, List<LineaLeida> lineas, CancellationToken cancellationToken)
+    {
         var idsVendidos = lineas.Select(l => l.PresentacionId).Distinct().ToList();
         var categoriaDe = await (
             from presentacion in contexto.Presentaciones.AsNoTracking()
@@ -68,34 +128,12 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
                 Categoria = contexto.Categorias.Where(c => c.Id == producto.CategoriaId).Select(c => c.Nombre).FirstOrDefault(),
             })
             .ToDictionaryAsync(p => p.Id, p => p.Categoria ?? SinCategoria, cancellationToken);
-
-        var indicadores = new IndicadoresDeBalance(
-            VentasBrutas: Sumar(ventas.Select(v => v.TotalBruto)),
-            Comisiones: Sumar(ventas.Select(v => v.Comision)),
-            CostoVendido: Sumar(lineas.Select(l => l.CostoUnitario * l.Cantidad)),
-            GastosFijos: Sumar(gastos.Where(g => g.Tipo == TipoGasto.Fijo).Select(g => g.Valor)),
-            GastosVariables: Sumar(gastos.Where(g => g.Tipo == TipoGasto.Variable).Select(g => g.Valor)),
-            Compras: Sumar(compras.Select(c => c.CargosAdicionales + Sumar(c.Lineas.Select(l => l.CostoUnitario * l.Cantidad)))),
-            DineroRecibido: Sumar(pagos.Select(p => p.Monto)),
-            PorCobrar: Sumar(saldos),
-            UnidadesEnStock: inventario.Sum(p => p.Unidades),
-            InventarioACosto: Sumar(inventario.Select(p => p.Costo * p.Unidades)),
-            InventarioAPrecioDeVenta: Sumar(inventario.Select(p => p.PrecioVenta * p.Unidades)));
-
-        return new DatosDelPeriodo(
-            indicadores,
-            [.. pagos.GroupBy(p => p.MetodoPagoId)
-                .Select(g => new MontoPorEtiqueta(metodos.GetValueOrDefault(g.Key, string.Empty), Sumar(g.Select(p => p.Monto)).Valor))
-                .OrderByDescending(m => m.Monto)],
-            [.. ventas.GroupBy(v => v.CanalVentaId)
-                .Select(g => new MontoPorEtiqueta(canales[g.Key], Sumar(g.Select(v => v.TotalBruto)).Valor))
-                .OrderByDescending(c => c.Monto)],
-            [.. ventas.GroupBy(v => DateOnly.FromDateTime(v.Fecha))
-                .Select(g => new VentasDelDia(g.Key, Sumar(g.Select(v => v.TotalBruto)).Valor))
-                .OrderBy(d => d.Dia)],
-            [.. lineas.GroupBy(l => categoriaDe.GetValueOrDefault(l.PresentacionId, SinCategoria))
+        return
+        [
+            .. lineas.GroupBy(l => categoriaDe.GetValueOrDefault(l.PresentacionId, SinCategoria))
                 .Select(g => new MontoPorEtiqueta(g.Key, Sumar(g.Select(l => l.PrecioUnitario * l.Cantidad)).Valor))
-                .OrderByDescending(c => c.Monto)]);
+                .OrderByDescending(c => c.Monto),
+        ];
     }
 
     // Lo que se debía al cierre (RF-BAL-05): ventas a crédito hechas hasta esa fecha y no anuladas todavía, menos los
@@ -118,7 +156,8 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
     }
 
     // El inventario al cierre sale del último movimiento del kardex de cada presentación antes de esa fecha: su stock
-    // y su precio real promedio. El precio de venta, que es del producto, solo se conoce el de hoy.
+    // y su precio real promedio. Si no se ha movido después, es lo que hay ahora: si el reloj se atrasó, el último por
+    // fecha no es el último que se hizo. El precio de venta, que es del producto, solo se conoce el de hoy.
     private static async Task<List<(int Unidades, Money Costo, Money PrecioVenta)>> InventarioAlCierreAsync(
         LedgerDbContext contexto, DateTime fin, CancellationToken cancellationToken)
     {
@@ -127,7 +166,10 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
             join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
             select new
             {
-                Unidades = contexto.MovimientosInventario
+                SeMovioDespues = contexto.MovimientosInventario.Any(m => m.PresentacionId == presentacion.Id && m.Fecha >= fin),
+                presentacion.StockActual,
+                presentacion.Costo,
+                UnidadesAlCierre = contexto.MovimientosInventario
                     .Where(m => m.PresentacionId == presentacion.Id && m.Fecha < fin)
                     .OrderByDescending(m => m.Fecha).ThenByDescending(m => m.Id)
                     .Select(m => m.StockResultante)
@@ -140,8 +182,21 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
                 producto.PrecioVenta,
             })
             .ToListAsync(cancellationToken);
-        return [.. presentaciones.Where(p => p.Unidades > 0).Select(p => (p.Unidades, p.CostoAlCierre, p.PrecioVenta))];
+        return
+        [
+            .. presentaciones
+                .Select(p => p.SeMovioDespues
+                    ? (Unidades: p.UnidadesAlCierre, Costo: p.CostoAlCierre, p.PrecioVenta)
+                    : (Unidades: p.StockActual, p.Costo, p.PrecioVenta))
+                .Where(p => p.Unidades > 0),
+        ];
     }
 
     private static Money Sumar(IEnumerable<Money> montos) => montos.Aggregate(Money.Cero, (total, monto) => total + monto);
+
+    private sealed record VentaLeida(DateTime Fecha, Guid CanalVentaId, Money TotalBruto, Money Comision, List<LineaLeida> Lineas);
+
+    private sealed record LineaLeida(Guid PresentacionId, int Cantidad, Money PrecioUnitario, Money CostoUnitario);
+
+    private sealed record PagoLeido(Guid MetodoPagoId, Money Monto);
 }
