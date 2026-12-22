@@ -59,6 +59,17 @@ public sealed class InicioViewModelTests
         (_vm.VendidoDelMes, _vm.Barras.Single().Valor).ShouldBe(("$ 9.870.001", "$ 580.000"));
     }
 
+    // El total es la misma cifra que "Le deben sus clientes" en Balance.
+    [Fact]
+    public async Task VendidoHoyYPorCobrar_ConCentavos_VanEnPesosEnteros()
+    {
+        _inicio.Resumen = _inicio.Resumen with { VendidoHoy = 1_284_000.49m, PorCobrar = 940_000.50m };
+
+        await _vm.CargarAsync();
+
+        (_vm.VendidoHoy, _vm.PorCobrar).ShouldBe(("$ 1.284.000", "$ 940.001"));
+    }
+
     [Theory]
     [InlineData(0, "Aún no hay ventas hoy")]
     [InlineData(1, "1 venta")]

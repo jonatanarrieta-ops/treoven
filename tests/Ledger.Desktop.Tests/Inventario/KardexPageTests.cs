@@ -71,6 +71,31 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
         (marco, _) => Con<TextBox>(marco, "Unidades").IsKeyboardFocused.ShouldBe(ajustar),
         ajustar: ajustar);
 
+    // Quien sale antes de que termine de leer ya está escribiendo en otra pantalla.
+    [Fact]
+    public void SiYaSeSalioDeLaPagina_ElCursorNoVaALasUnidades()
+    {
+        var lectura = new TaskCompletionSource();
+        ConLaPagina(
+            kardex => kardex.Inventario.AlConsultar = () => lectura.Task,
+            (marco, _) =>
+            {
+                var pagina = (KardexPage)marco.Content;
+                var unidades = Con<TextBox>(marco, "Unidades");
+                bool loIntento = false;
+                marco.Navigate(new Page { Content = new TextBox() });
+                AplicacionDePrueba.Esperar();
+                pagina.IsLoaded.ShouldBeFalse();
+                unidades.GotFocus += (_, _) => loIntento = true;
+
+                lectura.SetResult();
+                AplicacionDePrueba.Esperar();
+
+                loIntento.ShouldBeFalse();
+            },
+            ajustar: true);
+    }
+
     [Fact]
     public void Teclado_SePuedeAjustarSinRaton_YTabEntraUnaVezALaLista() => ConLaPagina(
         _ => { },

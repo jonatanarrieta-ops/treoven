@@ -9,6 +9,11 @@ public sealed class FilaDeCifras : Panel
 {
     private const double Espacio = 8;
 
+    // Lo que pide cada cuadro sin límite de ancho, y cuántos van por línea. Se deciden al medir y sirven también al
+    // acomodar: el cuadro que no cupo se mide de nuevo, pide menos y daría otro reparto.
+    private double[] _pedidos = [];
+    private int _porLinea = 1;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         foreach (UIElement cuadro in InternalChildren)
@@ -16,12 +21,20 @@ public sealed class FilaDeCifras : Panel
             cuadro.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         }
 
-        var lineas = Repartir(availableSize.Width);
+        _pedidos = [.. InternalChildren.Cast<UIElement>().Select(c => c.DesiredSize.Width)];
+        if (_pedidos.Length == 0)
+        {
+            return default;
+        }
+
+        double ancho = double.IsInfinity(availableSize.Width) ? EnUnaLineaDeIguales() : availableSize.Width;
+        _porLinea = _pedidos.Sum() <= Libre(ancho, _pedidos.Length) ? _pedidos.Length : 2;
+        var lineas = Repartir(ancho);
 
         // Con el ancho que le toca, para que lo que no quepa salga con puntos suspensivos.
-        foreach (var (cuadro, ancho) in lineas.SelectMany(l => l).Where(c => c.Cuadro.DesiredSize.Width > c.Ancho))
+        foreach (var (cuadro, suAncho) in lineas.SelectMany(l => l).Where(c => c.Cuadro.DesiredSize.Width > c.Ancho))
         {
-            cuadro.Measure(new Size(ancho, double.PositiveInfinity));
+            cuadro.Measure(new Size(suAncho, double.PositiveInfinity));
         }
 
         return new Size(lineas.Max(Ancho), lineas.Sum(Alto) + (Espacio * (lineas.Count - 1)));
@@ -45,19 +58,17 @@ public sealed class FilaDeCifras : Panel
         return finalSize;
     }
 
-    private List<List<(UIElement Cuadro, double Ancho)>> Repartir(double ancho)
-    {
-        var cuadros = InternalChildren.Cast<UIElement>().ToList();
-        int porLinea = cuadros.Sum(c => c.DesiredSize.Width) <= Libre(ancho, cuadros.Count) ? cuadros.Count : 2;
-        return [.. cuadros.Chunk(porLinea).Select(linea => EnLinea(linea, Libre(ancho, linea.Length)))];
-    }
+    private double EnUnaLineaDeIguales() => (_pedidos.Max() * _pedidos.Length) + (Espacio * (_pedidos.Length - 1));
 
-    private static List<(UIElement Cuadro, double Ancho)> EnLinea(UIElement[] linea, double libre)
+    private List<List<(UIElement Cuadro, double Ancho)>> Repartir(double ancho) =>
+        [.. InternalChildren.Cast<UIElement>().Zip(_pedidos).Chunk(_porLinea).Select(l => EnLinea(l, Libre(ancho, l.Length)))];
+
+    private static List<(UIElement Cuadro, double Ancho)> EnLinea((UIElement Cuadro, double Pedido)[] linea, double libre)
     {
         double igual = libre / linea.Length;
-        double sobra = libre - linea.Sum(c => c.DesiredSize.Width);
-        bool iguales = sobra < 0 || linea.All(c => c.DesiredSize.Width <= igual);
-        return [.. linea.Select(c => (c, iguales ? igual : c.DesiredSize.Width + (sobra / linea.Length)))];
+        double sobra = libre - linea.Sum(c => c.Pedido);
+        bool iguales = sobra < 0 || linea.All(c => c.Pedido <= igual);
+        return [.. linea.Select(c => (c.Cuadro, iguales ? igual : c.Pedido + (sobra / linea.Length)))];
     }
 
     private static double Libre(double ancho, int cuadros) => Math.Max(0, ancho - (Espacio * (cuadros - 1)));

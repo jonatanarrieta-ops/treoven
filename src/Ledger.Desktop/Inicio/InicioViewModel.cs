@@ -128,7 +128,7 @@ public sealed partial class InicioViewModel(
 
     private void MostrarCifras(ResumenDeInicio resumen)
     {
-        VendidoHoy = FormatoMoneda.Formatear(resumen.VendidoHoy);
+        VendidoHoy = FormatoMoneda.FormatearPromedio(resumen.VendidoHoy);
         VentasDeHoy = resumen.VentasDeHoy == 0 ? "Aún no hay ventas hoy" : Contar(resumen.VentasDeHoy, "venta", "ventas");
 
         GananciaDelMes = FormatoMoneda.Formatear(resumen.GananciaDelMes);
@@ -138,7 +138,7 @@ public sealed partial class InicioViewModel(
             ? $"{char.ToUpper(anterior[0], CultureInfo.CurrentCulture)}{anterior[1..]} completo: {FormatoMoneda.Formatear(ganancia)}"
             : $"Sin datos de {anterior}";
 
-        PorCobrar = FormatoMoneda.Formatear(resumen.PorCobrar);
+        PorCobrar = FormatoMoneda.FormatearPromedio(resumen.PorCobrar);
         HayVencidos = resumen.ClientesVencidos > 0;
         QuienesDeben = HayVencidos
             ? $"{Contar(resumen.ClientesVencidos, "cliente", "clientes")} con más de {Cartera.DiasDeVencimiento} días"

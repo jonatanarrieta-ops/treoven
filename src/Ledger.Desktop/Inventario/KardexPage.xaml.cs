@@ -12,7 +12,7 @@ public partial class KardexPage
         Loaded += async (_, _) =>
         {
             await viewModel.CargarAsync();
-            if (viewModel.VieneAAjustar)
+            if (IsLoaded && viewModel.VieneAAjustar)
             {
                 Unidades.Focus();
             }

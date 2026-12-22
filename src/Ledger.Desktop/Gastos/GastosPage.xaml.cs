@@ -24,7 +24,7 @@ public partial class GastosPage
         Loaded += async (_, _) =>
         {
             await viewModel.CargarAsync();
-            if (viewModel.VieneARegistrar)
+            if (IsLoaded && viewModel.VieneARegistrar)
             {
                 Formulario.Enfocar(CampoDeGasto.Concepto);
             }
