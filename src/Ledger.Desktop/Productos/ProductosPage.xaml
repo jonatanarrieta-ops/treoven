@@ -40,10 +40,12 @@
           Visibility="{Binding DataContext.SinProductos, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource BoolAVisibilidadInverso}}">
           <CheckBox
             Margin="0,0,10,0"
+            Padding="11,6"
             VerticalAlignment="Center"
             Content="Mostrar inactivos"
             IsChecked="{Binding MostrarInactivos}"
-            Style="{StaticResource PildoraDeInactivos}" />
+            Style="{StaticResource PildoraDeLista}"
+            Visibility="{Binding PuedeMostrarInactivos, Converter={StaticResource BoolAVisibilidad}}" />
           <ui:Button
             Appearance="Primary"
             Command="{Binding NuevoCommand}"
@@ -141,7 +143,7 @@
 
       <comun:EstadoVacio
         Grid.Row="2"
-        Mensaje="No hay productos con estos filtros."
+        Mensaje="{Binding MensajeSinResultados}"
         Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
 
       <productos:PanelDeProducto

@@ -88,6 +88,9 @@ public sealed partial class ProductosViewModel : ObservableObject
     [ObservableProperty]
     public partial bool MostrarInactivos { get; set; }
 
+    // Los demás avisos son solo de activos: ahí la opción no haría nada, y se guarda para cuando se vuelva a "Todos".
+    public bool PuedeMostrarInactivos => AvisoElegido.Tipo == TipoDeAviso.Todos;
+
     [ObservableProperty]
     public partial FilaDeBodega? FilaSeleccionada { get; set; }
 
@@ -97,6 +100,11 @@ public sealed partial class ProductosViewModel : ObservableObject
     public bool SinProductos => _leidos && _todos.Count == 0;
 
     public bool SinResultados => _todos.Count > 0 && Filas.Count == 0;
+
+    [ObservableProperty]
+    public partial string MensajeSinResultados { get; private set; } = string.Empty;
+
+    private AvisoDeBodega AvisoElegido => Avisos.First(a => a.EsElegida).Valor;
 
     public async Task CargarAsync()
     {
@@ -150,6 +158,7 @@ public sealed partial class ProductosViewModel : ObservableObject
             otra.EsElegida = false;
         }
 
+        OnPropertyChanged(nameof(PuedeMostrarInactivos));
         Mostrar();
     }
 
@@ -160,9 +169,14 @@ public sealed partial class ProductosViewModel : ObservableObject
             return;
         }
 
+        var visibles = Filtrar();
+        bool masVendidos = Ordenes.First(o => o.EsElegida).Valor == OrdenDeBodega.MasVendidos;
+        MensajeSinResultados = masVendidos && visibles.Count > 0
+            ? $"No hay ventas en los últimos {Rotacion.DiasQuieto} días."
+            : "No hay productos con estos filtros.";
         _recarga.Hacer(() =>
         {
-            Filas.Reemplazar(CrearFilas());
+            Filas.Reemplazar(masVendidos ? PorVentas(visibles) : PorCategoria(visibles));
 
             // Se suelta primero: si la fila es igual a la de antes, la lista no se enteraría de que hay que elegirla.
             FilaSeleccionada = null;
@@ -171,26 +185,22 @@ public sealed partial class ProductosViewModel : ObservableObject
         OnPropertyChanged(nameof(SinResultados));
     }
 
-    private IEnumerable<FilaDeBodega> CrearFilas()
-    {
-        var visibles = Filtrar();
-        if (Ordenes.First(o => o.EsElegida).Valor == OrdenDeBodega.MasVendidos)
-        {
-            // Los empates quedan por nombre, que es como llegan.
-            return CrearGrupo(TituloDeMasVendidos, [.. visibles.OrderByDescending(p => p.VendidasEnElPeriodo)]);
-        }
+    // Los empates quedan por nombre, que es como llegan.
+    private IEnumerable<FilaDeBodega> PorVentas(IEnumerable<ProductoEnBodega> visibles) => CrearGrupo(
+        TituloDeMasVendidos,
+        [.. visibles.Where(p => p.VendidasEnElPeriodo > 0).OrderByDescending(p => p.VendidasEnElPeriodo)],
+        verVendidas: true);
 
-        return visibles
-            .GroupBy(p => p.Producto.Categoria)
-            .OrderBy(g => g.Key is null)
-            .ThenBy(g => g.Key, StringComparer.CurrentCulture)
-            .SelectMany(g => CrearGrupo(g.Key ?? SinCategoria, [.. g]));
-    }
+    private IEnumerable<FilaDeBodega> PorCategoria(IEnumerable<ProductoEnBodega> visibles) => visibles
+        .GroupBy(p => p.Producto.Categoria)
+        .OrderBy(g => g.Key is null)
+        .ThenBy(g => g.Key, StringComparer.CurrentCulture)
+        .SelectMany(g => CrearGrupo(g.Key ?? SinCategoria, [.. g], verVendidas: false));
 
     private List<ProductoEnBodega> Filtrar()
     {
-        var aviso = Avisos.First(a => a.EsElegida).Valor;
-        bool conInactivos = MostrarInactivos && aviso.Tipo == TipoDeAviso.Todos;
+        var aviso = AvisoElegido;
+        bool conInactivos = MostrarInactivos && PuedeMostrarInactivos;
         string texto = TextoDeBusqueda.Normalizar(Texto);
         return
         [
@@ -204,11 +214,11 @@ public sealed partial class ProductosViewModel : ObservableObject
         new[] { producto.Nombre, producto.Codigo, producto.Categoria }
             .Any(t => TextoDeBusqueda.Normalizar(t).Contains(texto, StringComparison.Ordinal));
 
-    private IEnumerable<FilaDeBodega> CrearGrupo(string titulo, IReadOnlyList<ProductoEnBodega> productos)
+    private IEnumerable<FilaDeBodega> CrearGrupo(string titulo, IReadOnlyList<ProductoEnBodega> productos, bool verVendidas)
     {
         var grupo = GrupoDeBodega.De(titulo, productos);
         var hoy = DateOnly.FromDateTime(_reloj.GetLocalNow().DateTime);
         return productos.Select(p => new FilaDeBodega(
-            p, grupo, p.Producto.ImagenId is { } imagen ? _imagenes.RutaMiniatura(imagen) : null, hoy));
+            p, grupo, p.Producto.ImagenId is { } imagen ? _imagenes.RutaMiniatura(imagen) : null, hoy, verVendidas));
     }
 }

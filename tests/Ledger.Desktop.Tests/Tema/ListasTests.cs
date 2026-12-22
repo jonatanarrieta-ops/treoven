@@ -46,7 +46,7 @@ public class ListasTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData("FiltroDeLista")]
+    [InlineData("PildoraDeLista")]
     [InlineData("TarjetaDeLista")]
     public void ElFocoDeTeclado_SeVeEnLasSeisPaletas(string clave) => aplicacion.Ejecutar(() =>
     {

@@ -38,12 +38,8 @@
     </Setter>
   </Style>
 
-  <!--
-    Filtro en forma de píldora. Sin GroupName: es de toda la ventana y, mientras se cambia de página, la vieja y la nueva
-    conviven y se desmarcarían la una a la otra sin fin. Cuál queda elegido lo decide el ViewModel.
-  -->
-  <Style x:Key="FiltroDeLista" TargetType="RadioButton">
-    <Setter Property="Margin" Value="0,0,6,0" />
+  <!-- Píldora que se marca al tocarla. Sirve tal cual en un CheckBox, como "Mostrar inactivos". -->
+  <Style x:Key="PildoraDeLista" TargetType="ToggleButton">
     <Setter Property="Padding" Value="11,4" />
     <Setter Property="FontSize" Value="12" />
     <Setter Property="Cursor" Value="Hand" />
@@ -54,7 +50,7 @@
     <Setter Property="KeyboardNavigation.AcceptsReturn" Value="True" />
     <Setter Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="RadioButton">
+        <ControlTemplate TargetType="ToggleButton">
           <Border
             Padding="{TemplateBinding Padding}"
             Background="{TemplateBinding Background}"
@@ -77,6 +73,14 @@
         <Setter Property="FontWeight" Value="SemiBold" />
       </Trigger>
     </Style.Triggers>
+  </Style>
+
+  <!--
+    Una píldora de varias, de las que solo una queda elegida. Sin GroupName: es de toda la ventana y, mientras se cambia de página, la vieja y la nueva
+    conviven y se desmarcarían la una a la otra sin fin. Cuál queda elegido lo decide el ViewModel.
+  -->
+  <Style x:Key="FiltroDeLista" BasedOn="{StaticResource PildoraDeLista}" TargetType="RadioButton">
+    <Setter Property="Margin" Value="0,0,6,0" />
   </Style>
 
   <Style x:Key="FocoDeTarjeta">

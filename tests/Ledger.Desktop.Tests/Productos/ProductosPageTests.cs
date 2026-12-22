@@ -75,6 +75,76 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
         ancho,
         alto);
 
+    // A 900 x 600, "Precio de venta" no cabe en un tercio de la ficha: ahí toma un poco más que las otras dos.
+    [Theory]
+    [InlineData(818, 562, 40_000, 1, false)]
+    [InlineData(1018, 662, 40_000, 1, true)]
+    [InlineData(1018, 662, 12_500_000, 1, false)]
+    [InlineData(818, 562, 12_500_000, 2, false)]
+    public void Ficha_LasTresCifrasLlenanElAncho(double ancho, double alto, int precio, int lineas, bool iguales) => ConLaPagina(
+        bodega => bodega.Agregar(Producto("Bota", costo: precio * 0.76m, precio: precio)),
+        (marco, _) =>
+        {
+            Lista(marco).SelectedIndex = 0;
+            AplicacionDePrueba.Esperar();
+
+            var fila = Descendientes<FilaDeCifras>(marco).Single();
+            var cuadros = fila.Children.Cast<FrameworkElement>().ToList();
+            var porLinea = cuadros.GroupBy(c => c.TranslatePoint(default, fila).Y).ToList();
+            porLinea.Count.ShouldBe(lineas);
+            foreach (var linea in porLinea)
+            {
+                linea.First().TranslatePoint(default, fila).X.ShouldBe(0, 0.5);
+                linea.Last().TranslatePoint(new Point(linea.Last().ActualWidth, 0), fila).X.ShouldBe(fila.ActualWidth, 0.5);
+            }
+
+            if (iguales)
+            {
+                cuadros.Max(c => c.ActualWidth).ShouldBe(cuadros.Min(c => c.ActualWidth), 0.5);
+            }
+        },
+        ancho,
+        alto);
+
+    [Fact]
+    public void Fila_SinPrecioDeVenta_MuestraUnaRayaRoja() => ConLaPagina(
+        bodega =>
+        {
+            bodega.Agregar(Producto("Con precio en cero", precio: 0m));
+            bodega.Agregar(Producto("Regalo", costo: 0m, precio: 0m));
+        },
+        (marco, _) =>
+        {
+            var raya = Descendientes<TextBlock>(Lista(marco)).Where(t => t.IsVisible && t.Text == "—").ShouldHaveSingleItem();
+            raya.Foreground.ShouldBe(raya.FindResource("TonoPeligroIcono"));
+        });
+
+    [Theory]
+    [InlineData(818, 562)]
+    [InlineData(1018, 662)]
+    public void MasVendidos_LaFilaDiceLasVendidasCompletas(double ancho, double alto) => ConLaPagina(
+        bodega => bodega.Agregar(Producto("Bota", codigo: "7701234567890-AZUL-TALLA-42", vendidas: 1_250)),
+        (marco, bodega) =>
+        {
+            bodega.ViewModel.Ordenes[1].EsElegida = true;
+            AplicacionDePrueba.Esperar();
+
+            EstanCompletos(Descendientes<ListBoxItem>(marco).Single(), " · 1.250 vendidas");
+        },
+        ancho,
+        alto);
+
+    [Fact]
+    public void MostrarInactivos_SeEscondeConOtroAviso() => ConLaPagina(DoscientosProductos, (marco, bodega) =>
+    {
+        var pildora = Descendientes<CheckBox>(marco).Single(c => Equals(c.Content, "Mostrar inactivos"));
+        pildora.IsVisible.ShouldBeTrue();
+
+        bodega.ViewModel.Avisos[1].EsElegida = true;
+        AplicacionDePrueba.Esperar();
+        pildora.IsVisible.ShouldBeFalse();
+    });
+
     [Fact]
     public void VolverALaPantalla_ConservaElFiltroYElElegidoQuedaALaVista() => ConLaPagina(DoscientosProductos, (marco, bodega) =>
     {

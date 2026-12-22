@@ -90,7 +90,6 @@
         <Style BasedOn="{StaticResource FiltroDeLista}" TargetType="RadioButton">
           <Setter Property="Margin" Value="0" />
           <Setter Property="Padding" Value="10,5" />
-          <Setter Property="BorderBrush" Value="Transparent" />
           <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
           <Setter Property="Template">
             <Setter.Value>
@@ -105,43 +104,6 @@
       </RadioButton.Style>
     </RadioButton>
   </DataTemplate>
-
-  <!-- "Mostrar inactivos": la misma píldora de los filtros, pero se quita al volver a tocarla. -->
-  <Style x:Key="PildoraDeInactivos" TargetType="CheckBox">
-    <Setter Property="Padding" Value="11,6" />
-    <Setter Property="FontSize" Value="12" />
-    <Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
-    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeFiltro}" />
-    <Setter Property="KeyboardNavigation.AcceptsReturn" Value="True" />
-    <Setter Property="Template">
-      <Setter.Value>
-        <ControlTemplate TargetType="CheckBox">
-          <Border
-            Padding="{TemplateBinding Padding}"
-            Background="{TemplateBinding Background}"
-            BorderBrush="{TemplateBinding BorderBrush}"
-            BorderThickness="1"
-            CornerRadius="15">
-            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-          </Border>
-        </ControlTemplate>
-      </Setter.Value>
-    </Setter>
-    <Style.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource BrochaFilaResaltada}" />
-      </Trigger>
-      <Trigger Property="IsChecked" Value="True">
-        <Setter Property="Background" Value="{DynamicResource BrochaMarcaSuave}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
-        <Setter Property="Foreground" Value="{DynamicResource BrochaMarcaOscuro}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-      </Trigger>
-    </Style.Triggers>
-  </Style>
 
   <!-- "Jeans · 14 productos", y a la derecha sus unidades y lo que valen. -->
   <DataTemplate x:Key="CabeceraDeCategoria">
@@ -225,14 +187,21 @@
             TextTrimming="CharacterEllipsis"
             ToolTip="{Binding Producto.Nombre}" />
         </DockPanel>
-        <TextBlock
-          x:Name="Codigo"
-          comun:AyudaDeTexto.SoloSiSeCorta="True"
-          FontSize="11"
-          Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-          Text="{Binding Producto.Codigo}"
-          TextTrimming="CharacterEllipsis"
-          ToolTip="{Binding Producto.Codigo}" />
+        <!-- Si no cabe todo se recorta el código: las vendidas son las que explican el orden. -->
+        <DockPanel x:Name="SegundaLinea" HorizontalAlignment="Left">
+          <TextBlock
+            DockPanel.Dock="Right"
+            FontSize="11"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Text="{Binding Vendidas}" />
+          <TextBlock
+            comun:AyudaDeTexto.SoloSiSeCorta="True"
+            FontSize="11"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Text="{Binding Producto.Codigo}"
+            TextTrimming="CharacterEllipsis"
+            ToolTip="{Binding Producto.Codigo}" />
+        </DockPanel>
       </StackPanel>
       <DockPanel Grid.Column="2" Margin="0,0,10,0" VerticalAlignment="Center">
         <TextBlock
@@ -291,9 +260,13 @@
         TextTrimming="CharacterEllipsis" />
     </Grid>
     <DataTemplate.Triggers>
-      <DataTrigger Binding="{Binding Producto.Codigo}" Value="{x:Null}">
-        <Setter TargetName="Codigo" Property="Visibility" Value="Collapsed" />
-      </DataTrigger>
+      <MultiDataTrigger>
+        <MultiDataTrigger.Conditions>
+          <Condition Binding="{Binding Producto.Codigo}" Value="{x:Null}" />
+          <Condition Binding="{Binding Vendidas}" Value="{x:Null}" />
+        </MultiDataTrigger.Conditions>
+        <Setter TargetName="SegundaLinea" Property="Visibility" Value="Collapsed" />
+      </MultiDataTrigger>
       <!-- Sin mínimo no hay con qué comparar: queda solo la cantidad, en su sitio. -->
       <DataTrigger Binding="{Binding Existencias}" Value="{x:Null}">
         <Setter TargetName="Medidor" Property="Visibility" Value="Hidden" />

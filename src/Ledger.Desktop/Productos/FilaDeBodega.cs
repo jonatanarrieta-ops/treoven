@@ -37,7 +37,7 @@ public sealed record GrupoDeBodega(string Titulo, string Cantidad, string? Unida
     }
 }
 
-public sealed record FilaDeBodega(ProductoEnBodega Bodega, GrupoDeBodega Grupo, string? RutaMiniatura, DateOnly Hoy)
+public sealed record FilaDeBodega(ProductoEnBodega Bodega, GrupoDeBodega Grupo, string? RutaMiniatura, DateOnly Hoy, bool VerVendidas)
 {
     // Con el triple del mínimo la barra se ve llena: así deja ver a tiempo lo que se va acercando.
     private const int MinimosParaLlenar = 3;
@@ -46,7 +46,13 @@ public sealed record FilaDeBodega(ProductoEnBodega Bodega, GrupoDeBodega Grupo, 
 
     public string Unidades => $"{Producto.StockActual:N0}";
 
-    public string? Ganancia => Bodega.Ganancia is int ganancia ? FormatoPorcentaje.Formatear(ganancia) : null;
+    // Va detrás del código: "7702001 · 42 vendidas". Nulo si la lista no está en ese orden.
+    public string? Vendidas => VerVendidas ? $"{(Producto.Codigo is null ? null : " · ")}{EnVendidas}" : null;
+
+    // Sin precio de venta no hay porcentaje, pero lo que costó algo tiene que avisar. Nulo si no hay nada que decir.
+    public string? Ganancia => Bodega.Ganancia is int ganancia
+        ? FormatoPorcentaje.Formatear(ganancia)
+        : SinPrecioDeVenta ? "—" : null;
 
     // De 0 a 100. Nulo si no hay un mínimo con qué comparar.
     public double? Existencias => Producto switch
@@ -75,12 +81,17 @@ public sealed record FilaDeBodega(ProductoEnBodega Bodega, GrupoDeBodega Grupo, 
                 Producto.Nombre,
                 Producto.Activo ? null : "inactivo",
                 Producto.Codigo is null ? null : $"código {Producto.Codigo}",
+                VerVendidas ? EnVendidas : null,
                 Producto.PorReponer ? $"{GrupoDeBodega.EnUnidades(Producto.StockActual)}, por reponer" : GrupoDeBodega.EnUnidades(Producto.StockActual),
                 FormatoMoneda.Formatear(Producto.PrecioVenta),
-                Ganancia is null ? null : $"ganancia {Ganancia}",
+                SinPrecioDeVenta ? "sin precio de venta" : Ganancia is null ? null : $"ganancia {Ganancia}",
                 $"última venta: {UltimaVenta.ToLower(CultureInfo.CurrentCulture)}",
             ];
             return string.Join(", ", partes.Where(p => p is not null));
         }
     }
+
+    private string EnVendidas => Bodega.VendidasEnElPeriodo == 1 ? "1 vendida" : $"{Bodega.VendidasEnElPeriodo:N0} vendidas";
+
+    private bool SinPrecioDeVenta => Bodega is { Ganancia: null, GananciaBaja: true };
 }

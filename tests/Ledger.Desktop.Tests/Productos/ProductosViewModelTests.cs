@@ -127,12 +127,65 @@ public sealed class ProductosViewModelTests
         _bodega.Agregar(Producto("Bota", "Zapatos", vendidas: 5));
         _bodega.Agregar(Producto("Clásico", "Jeans", vendidas: 9));
         _bodega.Agregar(Producto("Mom", "Jeans", vendidas: 5));
+        _bodega.Agregar(Producto("Sin salida", "Jeans"));
         await ViewModel.CargarAsync();
 
-        ViewModel.Ordenes.Single(o => o.Valor == OrdenDeBodega.MasVendidos).EsElegida = true;
+        VerMasVendidos();
 
         Nombres().ShouldBe(["Clásico", "Bota", "Mom"]);
         Grupos().ShouldHaveSingleItem().Titulo.ShouldBe("Más vendidos en 60 días");
+    }
+
+    [Theory]
+    [InlineData("7701", 42, " · 42 vendidas", "Bota, código 7701, 42 vendidas, 10 unidades")]
+    [InlineData("7701", 1, " · 1 vendida", "Bota, código 7701, 1 vendida, 10 unidades")]
+    [InlineData(null, 1_250, "1.250 vendidas", "Bota, 1.250 vendidas, 10 unidades")]
+    public async Task MasVendidos_CadaFilaDiceCuantasSeVendieron(string? codigo, int vendidas, string esperado, string lectura)
+    {
+        _bodega.Agregar(Producto("Bota", codigo: codigo, vendidas: vendidas));
+        await ViewModel.CargarAsync();
+        ViewModel.Filas.Single().Vendidas.ShouldBeNull();
+        ViewModel.Filas.Single().Lectura.ShouldNotContain("vendida");
+
+        VerMasVendidos();
+
+        ViewModel.Filas.Single().Vendidas.ShouldBe(esperado);
+        ViewModel.Filas.Single().Lectura.ShouldStartWith(lectura);
+    }
+
+    [Fact]
+    public async Task MasVendidos_SinVentas_LoDice_YSiLoVacioEsPorLaBusquedaTambien()
+    {
+        _bodega.Agregar(Producto("Bota"));
+        await ViewModel.CargarAsync();
+
+        VerMasVendidos();
+        ViewModel.SinResultados.ShouldBeTrue();
+        ViewModel.MensajeSinResultados.ShouldBe("No hay ventas en los últimos 60 días.");
+
+        ViewModel.Texto = "zzz";
+        ViewModel.MensajeSinResultados.ShouldBe("No hay productos con estos filtros.");
+    }
+
+    [Fact]
+    public async Task MostrarInactivos_SoloSeOfreceConTodos_YConservaSuEstado()
+    {
+        _bodega.Agregar(Producto("Agotado", stock: 0));
+        _bodega.Agregar(Producto("Retirado", activo: false));
+        ViewModel.MostrarInactivos = true;
+        await ViewModel.CargarAsync();
+        var avisados = new List<string?>();
+        ViewModel.PropertyChanged += (_, e) => avisados.Add(e.PropertyName);
+        ViewModel.PuedeMostrarInactivos.ShouldBeTrue();
+
+        Elegir(TipoDeAviso.PorReponer);
+        ViewModel.PuedeMostrarInactivos.ShouldBeFalse();
+        avisados.ShouldContain(nameof(ViewModel.PuedeMostrarInactivos));
+
+        Elegir(TipoDeAviso.Todos);
+        ViewModel.PuedeMostrarInactivos.ShouldBeTrue();
+        ViewModel.MostrarInactivos.ShouldBeTrue();
+        Nombres().ShouldBe(["Agotado", "Retirado"]);
     }
 
     [Fact]
@@ -263,7 +316,8 @@ public sealed class ProductosViewModelTests
     public async Task Fila_LaLecturaDiceTodoLoQueSeVe()
     {
         _bodega.Agregar(Producto("Bota", codigo: "B-1", stock: 1, minimo: 3, costo: 48_500m, precio: 89_000m, diasSinVender: 1));
-        _bodega.Agregar(Producto("Regalo", precio: 0m, activo: false));
+        _bodega.Agregar(Producto("Regalo", costo: 0m, precio: 0m, activo: false));
+        _bodega.Agregar(Producto("Sin precio", precio: 0m));
         ViewModel.MostrarInactivos = true;
 
         await ViewModel.CargarAsync();
@@ -272,6 +326,7 @@ public sealed class ProductosViewModelTests
         [
             "Bota, código B-1, 1 unidad, por reponer, $ 89.000, ganancia 45 %, última venta: ayer",
             "Regalo, inactivo, 10 unidades, $ 0, última venta: sin ventas",
+            "Sin precio, 10 unidades, $ 0, sin precio de venta, última venta: sin ventas",
         ]);
     }
 
@@ -279,6 +334,8 @@ public sealed class ProductosViewModelTests
         producto with { Producto = producto.Producto with { StockActual = stock } };
 
     private void Elegir(TipoDeAviso tipo) => ViewModel.Avisos.Single(a => a.Valor.Tipo == tipo).EsElegida = true;
+
+    private void VerMasVendidos() => ViewModel.Ordenes.Single(o => o.Valor == OrdenDeBodega.MasVendidos).EsElegida = true;
 
     private IEnumerable<int> Cantidades() => ViewModel.Avisos.Select(a => a.Valor.Cantidad);
 

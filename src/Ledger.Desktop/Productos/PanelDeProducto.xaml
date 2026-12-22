@@ -25,8 +25,7 @@
     </Style>
 
     <Style x:Key="CuadroDeCifra" TargetType="Border">
-      <Setter Property="Margin" Value="0,0,8,8" />
-      <Setter Property="Padding" Value="9,6" />
+      <Setter Property="Padding" Value="7,6" />
       <Setter Property="Background" Value="{StaticResource BrochaFondoContenido}" />
       <Setter Property="CornerRadius" Value="8" />
     </Style>
@@ -121,8 +120,7 @@
               Text="{Binding Detalle}"
               TextWrapping="Wrap" />
 
-            <!-- Con precios de millones y poco ancho, la ganancia pasa a otra línea en vez de cortar una cifra. -->
-            <WrapPanel Margin="0,12,-8,4">
+            <comun:FilaDeCifras Margin="0,12">
               <Border Style="{StaticResource CuadroDeCifra}">
                 <StackPanel>
                   <TextBlock Style="{StaticResource NotaDeLaFicha}" Text="Precio real" />
@@ -152,7 +150,7 @@
                   </TextBlock>
                 </StackPanel>
               </Border>
-            </WrapPanel>
+            </comun:FilaDeCifras>
 
             <DockPanel>
               <ui:HyperlinkButton

@@ -17,8 +17,6 @@ public sealed record ProductoResumen(
     string? ImagenId,
     bool Activo)
 {
-    public bool PrecioMenorQueCosto => Producto.EsPrecioMenorQueCosto(Money.De(Costo), Money.De(PrecioVenta));
-
     public bool StockBajo => Producto.EsStockBajo(StockActual, StockMinimo);
 
     // Lo agotado hay que reponerlo aunque no tenga mínimo.
