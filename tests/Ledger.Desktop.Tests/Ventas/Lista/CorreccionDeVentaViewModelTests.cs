@@ -138,6 +138,40 @@ public sealed class CorreccionDeVentaViewModelTests
         _correccion.TieneCambios.ShouldBeFalse();
     }
 
+    // Mientras se guardaba volvió a escribir el que había: ahora es lo guardado lo que cambió.
+    [Theory]
+    [InlineData("")]
+    [InlineData("3225556677")]
+    public void VolverAEscribirElContactoDeAntesMientrasSeGuarda_QuedaPorGuardar(string enviado)
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.Contacto = enviado;
+        var datos = _correccion.ArmarDatos().Valor;
+        _correccion.Contacto = "3001234567";
+
+        _correccion.AnotarDatosGuardados(datos);
+
+        _correccion.TieneCambios.ShouldBeTrue();
+        _correccion.Cliente.ShouldBe("Laura");
+        _correccion.MostrarOpciones(new OpcionesDeVenta(
+            [new CanalResumen(Tienda, "Tienda física", false)], [],
+            [new ClienteResumen(Guid.CreateVersion7(), "Laura", enviado.Length == 0 ? null : enviado)]));
+        _correccion.ArmarDatos().Valor.Contacto.ShouldBe("3001234567");
+        _correccion.TieneCambios.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void GuardarElContacto_NoDejaCambiosPendientes()
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.Contacto = string.Empty;
+
+        _correccion.AnotarDatosGuardados(_correccion.ArmarDatos().Valor);
+
+        _correccion.TieneCambios.ShouldBeFalse();
+        _correccion.Contacto.ShouldBeEmpty();
+    }
+
     [Fact]
     public void Corregir_VentaDeContado_NoMuestraLaFecha()
     {

@@ -27,7 +27,7 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
     protected bool PideBorrarContacto => string.IsNullOrWhiteSpace(Contacto) && ContactoGuardado.Length > 0;
 
     private ClienteResumen? Guardado =>
-        Clientes.FirstOrDefault(c => TextoDeBusqueda.Normalizar(c.Nombre) == TextoDeBusqueda.Normalizar(Cliente));
+        Clientes.FirstOrDefault(c => EsElMismo(c.Nombre, Cliente));
 
     private string ContactoGuardado => Guardado?.Contacto ?? string.Empty;
 
@@ -36,6 +36,17 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
         _contactoDeNuevo = string.Empty;
         Cliente = nombre;
         ProponerContacto();
+    }
+
+    // Lo que se acaba de guardar es ya el contacto del cliente: volver a escribir el de antes es otro cambio.
+    protected void AnotarContactoGuardado(string? cliente, string? contacto)
+    {
+        if (Clientes.FirstOrDefault(c => EsElMismo(c.Nombre, cliente)) is { } guardado && guardado.Contacto != contacto)
+        {
+            string escrito = Contacto;
+            ReemplazarClientes([.. Clientes.Select(c => c == guardado ? c with { Contacto = contacto } : c)]);
+            Contacto = escrito;
+        }
     }
 
     // La lista de la pantalla borra hasta el nombre escrito al vaciarse: por eso se guarda antes y se repone después.
@@ -58,6 +69,9 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
     }
 
     partial void OnClienteChanged(string value) => ProponerContacto();
+
+    private static bool EsElMismo(string guardado, string? escrito) =>
+        TextoDeBusqueda.Normalizar(guardado) == TextoDeBusqueda.Normalizar(escrito);
 
     private void ProponerContacto() => Contacto = Guardado is null ? _contactoDeNuevo : ContactoGuardado;
 }

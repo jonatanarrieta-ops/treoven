@@ -70,12 +70,17 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         _fechaNoEntendida = false;
         AplicarComision = venta.PorcentajeComision > 0;
         Comision = AplicarComision ? venta.PorcentajeComision.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
-        AnotarDatosGuardados(Datos());
+        _datosGuardados = Datos();
         AnotarComisionGuardada(ComisionEnPantalla);
     }
 
     // Lo que se envió, no lo que se ve: mientras se guardaba pudo escribirse algo más.
-    public void AnotarDatosGuardados(DatosDeVentaEditados enviados) => _datosGuardados = enviados;
+    public void AnotarDatosGuardados(DatosDeVentaEditados enviados)
+    {
+        ArgumentNullException.ThrowIfNull(enviados);
+        _datosGuardados = enviados;
+        AnotarContactoGuardado(enviados.Cliente, enviados.Contacto);
+    }
 
     public void AnotarComisionGuardada(ComisionEscrita enviada) => _comisionGuardada = enviada;
 
