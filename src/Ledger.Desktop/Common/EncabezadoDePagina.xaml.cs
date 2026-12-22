@@ -1,5 +1,4 @@
 using System.Windows;
-using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Common;
 
@@ -11,8 +10,8 @@ public partial class EncabezadoDePagina
     public static readonly DependencyProperty SubtituloProperty = DependencyProperty.Register(
         nameof(Subtitulo), typeof(string), typeof(EncabezadoDePagina), new PropertyMetadata(null, AlCambiarSubtitulo));
 
-    public static readonly DependencyProperty IconoProperty = DependencyProperty.Register(
-        nameof(Icono), typeof(SymbolRegular), typeof(EncabezadoDePagina), new PropertyMetadata(SymbolRegular.Home24));
+    public static readonly DependencyProperty AccionesProperty = DependencyProperty.Register(
+        nameof(Acciones), typeof(object), typeof(EncabezadoDePagina));
 
     public EncabezadoDePagina() => InitializeComponent();
 
@@ -28,10 +27,11 @@ public partial class EncabezadoDePagina
         set => SetValue(SubtituloProperty, value);
     }
 
-    public SymbolRegular Icono
+    // Los botones de la página, a la derecha: el título y el subtítulo se recortan antes de quedar debajo.
+    public object? Acciones
     {
-        get => (SymbolRegular)GetValue(IconoProperty);
-        set => SetValue(IconoProperty, value);
+        get => GetValue(AccionesProperty);
+        set => SetValue(AccionesProperty, value);
     }
 
     private static void AlCambiarSubtitulo(DependencyObject d, DependencyPropertyChangedEventArgs e) =>

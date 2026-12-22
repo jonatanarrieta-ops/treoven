@@ -1,0 +1,177 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Piezas de las pantallas de atención: título de página, filtros, listas de tarjetas, paneles y avance. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="Marca.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <SolidColorBrush x:Key="BrochaPistaDeAvance" Color="{StaticResource ColorControlTerciario}" />
+
+  <Style x:Key="TituloDePagina" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <Style x:Key="Panel" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+  </Style>
+
+  <Style x:Key="FocoDeFiltro">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle
+            Margin="-3"
+            RadiusX="17"
+            RadiusY="17"
+            Stroke="{DynamicResource BrochaMarcaOscuro}"
+            StrokeThickness="2" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Filtro en forma de píldora: los de un mismo grupo comparten GroupName. -->
+  <Style x:Key="FiltroDeLista" TargetType="RadioButton">
+    <Setter Property="Margin" Value="0,0,6,0" />
+    <Setter Property="Padding" Value="11,4" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeFiltro}" />
+    <Setter Property="KeyboardNavigation.AcceptsReturn" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border
+            Padding="{TemplateBinding Padding}"
+            Background="{TemplateBinding Background}"
+            BorderBrush="{TemplateBinding BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="14">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{StaticResource BrochaFilaResaltada}" />
+      </Trigger>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter Property="Background" Value="{DynamicResource BrochaMarcaSuave}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrochaMarcaOscuro}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="FocoDeTarjeta">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle
+            RadiusX="9"
+            RadiusY="9"
+            Stroke="{DynamicResource BrochaMarcaOscuro}"
+            StrokeThickness="2" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Cada elemento es una tarjeta: la elegida se marca con el borde de la marca. -->
+  <Style x:Key="TarjetaDeLista" TargetType="ListBoxItem">
+    <Setter Property="Margin" Value="0,0,0,6" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid Background="Transparent">
+            <Border
+              x:Name="Fondo"
+              Background="{StaticResource BrochaSuperficie}"
+              BorderBrush="{StaticResource BrochaBordeSuave}"
+              BorderThickness="1"
+              CornerRadius="9" />
+            <!-- La marca va encima: engrosar el borde de la tarjeta movería su contenido. -->
+            <Border
+              x:Name="Marca"
+              BorderBrush="{DynamicResource BrochaMarca}"
+              BorderThickness="2"
+              CornerRadius="9"
+              Visibility="Collapsed" />
+            <ContentPresenter
+              Margin="{TemplateBinding Padding}"
+              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Marca" Property="Visibility" Value="Visible" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!--
+    Sin CanContentScroll, una lista agrupada dibuja todas sus filas aunque no se vean. No se pone dentro de un
+    ScrollViewer: apagaría la virtualización.
+  -->
+  <Style x:Key="ListaDeTarjetas" BasedOn="{StaticResource {x:Type ListBox}}" TargetType="ListBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ItemContainerStyle" Value="{StaticResource TarjetaDeLista}" />
+    <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="VirtualizingPanel.IsVirtualizing" Value="True" />
+    <Setter Property="VirtualizingPanel.IsVirtualizingWhenGrouping" Value="True" />
+    <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+    <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+    <Style.Triggers>
+      <!-- La plantilla de WPF-UI lo apaga al agrupar, y eso le gana al Setter de arriba. -->
+      <Trigger Property="IsGrouping" Value="True">
+        <Setter Property="ScrollViewer.CanContentScroll" Value="True" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style x:Key="BarraDeAvance" TargetType="ProgressBar">
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Minimum" Value="0" />
+    <Setter Property="Maximum" Value="100" />
+    <Setter Property="Background" Value="{StaticResource BrochaPistaDeAvance}" />
+    <Setter Property="Foreground" Value="{DynamicResource BrochaMarca}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ProgressBar">
+          <Grid>
+            <Border x:Name="PART_Track" Background="{TemplateBinding Background}" CornerRadius="4" />
+            <Border
+              x:Name="PART_Indicator"
+              HorizontalAlignment="Left"
+              Background="{TemplateBinding Foreground}"
+              CornerRadius="4" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

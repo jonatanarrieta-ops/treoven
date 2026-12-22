@@ -21,15 +21,15 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <Grid>
-      <comun:EncabezadoDePagina Icono="Cart24" Titulo="Compras" Subtitulo="Mercancía que entra al inventario" />
-      <ui:Button
-        HorizontalAlignment="Right"
-        Appearance="Primary"
-        Command="{Binding NuevaCommand}"
-        Content="Nueva compra"
-        Icon="{ui:SymbolIcon Add24}" />
-    </Grid>
+    <comun:EncabezadoDePagina Titulo="Compras" Subtitulo="Mercancía que entra al inventario">
+      <comun:EncabezadoDePagina.Acciones>
+        <ui:Button
+          Appearance="Primary"
+          Command="{Binding NuevaCommand}"
+          Content="Nueva compra"
+          Icon="{ui:SymbolIcon Add24}" />
+      </comun:EncabezadoDePagina.Acciones>
+    </comun:EncabezadoDePagina>
 
     <!-- Resumen de lo filtrado: las anuladas no suman -->
     <UniformGrid Grid.Row="1" Margin="-6,10,-6,0" Columns="3">

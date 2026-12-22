@@ -1,11 +1,15 @@
 using System.IO;
 using System.Text.RegularExpressions;
+using System.Windows.Media;
 using System.Xml.Linq;
+using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Tests.Tema;
 
 public partial class RecursosDelTemaTests
 {
+    private const string Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
+
     [Fact]
     public void NingunArchivoFueraDeTema_EscribeUnColor() =>
         Coincidencias(ColorEscrito(), ruta => !ruta.StartsWith("Tema" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
@@ -39,6 +43,21 @@ public partial class RecursosDelTemaTests
                     && (string?)e.Attribute("ElementStyle") != "{StaticResource TextoDeCelda}")
                 .Select(e => $"{v.Archivo}: {(string?)e.Attribute("Header")}"))
             .ShouldBeEmpty();
+
+    // Las iniciales de un producto sin foto van en blanco sobre cualquiera de estos tonos.
+    [Fact]
+    public void LosTonosDeFoto_TienenContrasteConLetraBlanca()
+    {
+        var marca = Vistas().Single(v => v.Archivo == Path.Combine("Tema", "Marca.xaml")).Raiz;
+
+        for (int i = 0; i < TonoDeFoto.Cantidad; i++)
+        {
+            var tono = marca.Elements().Single(e => (string?)e.Attribute(XName.Get("Key", Xaml)) == $"TonoFoto{i}");
+            var color = (Color)ColorConverter.ConvertFromString((string)tono.Attribute("Color")!);
+
+            PaletasTests.Contraste(Colors.White, color).ShouldBeGreaterThanOrEqualTo(4.5, $"TonoFoto{i}");
+        }
+    }
 
     [Theory]
     [InlineData("Background=\"{StaticResource BrochaMarca}\"", true)]

@@ -111,7 +111,8 @@ public sealed class AplicacionDePrueba : IDisposable
         diccionarios.Add(new ControlsDictionary());
         foreach (var ruta in new[]
                  {
-                     "Tema/Superficies.xaml", "Tema/Estilos.xaml", "Tema/Controles.xaml", "Ventas/RecursosDeVentas.xaml",
+                     "Tema/Superficies.xaml", "Tema/Estilos.xaml", "Tema/Controles.xaml", "Tema/Listas.xaml",
+                     "Ventas/RecursosDeVentas.xaml",
                  })
         {
             diccionarios.Add(new ResourceDictionary

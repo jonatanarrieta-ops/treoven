@@ -20,15 +20,15 @@
       <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <Grid>
-      <comun:EncabezadoDePagina Icono="Box24" Titulo="Productos" Subtitulo="Catálogo, precios y existencias" />
-      <ui:Button
-        HorizontalAlignment="Right"
-        Appearance="Primary"
-        Command="{Binding NuevoCommand}"
-        Content="Nuevo producto"
-        Icon="{ui:SymbolIcon Add24}" />
-    </Grid>
+    <comun:EncabezadoDePagina Titulo="Productos" Subtitulo="Catálogo, precios y existencias">
+      <comun:EncabezadoDePagina.Acciones>
+        <ui:Button
+          Appearance="Primary"
+          Command="{Binding NuevoCommand}"
+          Content="Nuevo producto"
+          Icon="{ui:SymbolIcon Add24}" />
+      </comun:EncabezadoDePagina.Acciones>
+    </comun:EncabezadoDePagina>
 
     <Grid Grid.Row="1" Margin="0,20,0,12">
       <Grid.ColumnDefinitions>

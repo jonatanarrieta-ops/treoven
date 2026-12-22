@@ -30,15 +30,15 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <Grid>
-        <comun:EncabezadoDePagina Icono="Receipt24" Titulo="Gastos" Subtitulo="Fijos y variables del negocio" />
-        <ui:Button
-          HorizontalAlignment="Right"
-          Command="{Binding CopiarFijosCommand}"
-          Content="{Binding TextoCopiar}"
-          Icon="{ui:SymbolIcon CopyArrowRight24}"
-          ToolTip="Copia al mes actual los gastos fijos del mes pasado (arriendo, luz...) que todavía no estén" />
-      </Grid>
+      <comun:EncabezadoDePagina Titulo="Gastos" Subtitulo="Fijos y variables del negocio">
+        <comun:EncabezadoDePagina.Acciones>
+          <ui:Button
+            Command="{Binding CopiarFijosCommand}"
+            Content="{Binding TextoCopiar}"
+            Icon="{ui:SymbolIcon CopyArrowRight24}"
+            ToolTip="Copia al mes actual los gastos fijos del mes pasado (arriendo, luz...) que todavía no estén" />
+        </comun:EncabezadoDePagina.Acciones>
+      </comun:EncabezadoDePagina>
 
       <UniformGrid Grid.Row="1" Margin="-6,10,-6,0" Columns="3">
         <comun:TarjetaIndicador

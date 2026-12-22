@@ -1,0 +1,19 @@
+<UserControl
+  x:Class="Ledger.Desktop.Common.FotoDeProducto"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:Name="Raiz"
+  FontSize="11">
+
+  <!-- El tamaño de las iniciales es el FontSize de quien usa la pieza: crece con el cuadro. -->
+  <Grid>
+    <Border x:Name="Iniciales" CornerRadius="{Binding Esquinas, ElementName=Raiz}">
+      <TextBlock
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+        FontWeight="Bold"
+        Foreground="White" />
+    </Border>
+    <Border x:Name="Imagen" CornerRadius="{Binding Esquinas, ElementName=Raiz}" />
+  </Grid>
+</UserControl>

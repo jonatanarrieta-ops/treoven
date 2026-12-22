@@ -18,25 +18,35 @@ public sealed class MonedaConverter : IValueConverter
 // Carga una imagen del disco sin dejar el archivo bloqueado (OnLoad) y congelada, para usar poca memoria.
 public sealed class ImagenDesdeArchivoConverter : IValueConverter
 {
-    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Cargar(
+            value as string,
+            int.TryParse(parameter as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out int ancho) ? ancho : 0);
+
+    // Sin archivo o con uno dañado no hay imagen: la pantalla muestra lo que tenga para ese caso. Con ancho 0 se lee a
+    // su tamaño.
+    public static BitmapImage? Cargar(string? ruta, int anchoDePixeles)
     {
-        if (value is not string ruta || !File.Exists(ruta))
+        if (ruta is null || !File.Exists(ruta))
         {
             return null;
         }
 
-        var imagen = new BitmapImage();
-        imagen.BeginInit();
-        imagen.UriSource = new Uri(ruta);
-        imagen.CacheOption = BitmapCacheOption.OnLoad;
-        if (parameter is string ancho && int.TryParse(ancho, NumberStyles.Integer, CultureInfo.InvariantCulture, out int pixeles))
+        try
         {
-            imagen.DecodePixelWidth = pixeles;
+            var imagen = new BitmapImage();
+            imagen.BeginInit();
+            imagen.UriSource = new Uri(ruta);
+            imagen.CacheOption = BitmapCacheOption.OnLoad;
+            imagen.DecodePixelWidth = anchoDePixeles;
+            imagen.EndInit();
+            imagen.Freeze();
+            return imagen;
         }
-
-        imagen.EndInit();
-        imagen.Freeze();
-        return imagen;
+        catch (Exception ex) when (ex is NotSupportedException or FileFormatException or IOException)
+        {
+            return null;
+        }
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

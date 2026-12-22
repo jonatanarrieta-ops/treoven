@@ -18,6 +18,7 @@
         <ResourceDictionary Source="Tema/Superficies.xaml" />
         <ResourceDictionary Source="Tema/Estilos.xaml" />
         <ResourceDictionary Source="Tema/Controles.xaml" />
+        <ResourceDictionary Source="Tema/Listas.xaml" />
         <ResourceDictionary Source="Ventas/RecursosDeVentas.xaml" />
       </ResourceDictionary.MergedDictionaries>
 

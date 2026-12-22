@@ -27,26 +27,25 @@
     <StackPanel Margin="32,24,32,24">
 
       <!-- Encabezado y periodo -->
-      <Grid>
-        <StackPanel>
-          <comun:EncabezadoDePagina Icono="DataBarVertical24" Subtitulo="{Binding TextoPeriodo}" Titulo="Balance" />
-        </StackPanel>
-        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
-          <ComboBox
-            Width="170"
-            DisplayMemberPath="Nombre"
-            ItemsSource="{Binding OpcionesDePeriodo}"
-            SelectedItem="{Binding PeriodoSeleccionado}" />
-          <ui:Button
-            Margin="10,0,0,0"
-            Appearance="Primary"
-            Command="{Binding GuardarCommand}"
-            Content="{Binding TextoGuardar}"
-            Icon="{ui:SymbolIcon SaveCopy24}"
-            IsEnabled="{Binding YaGuardado, Converter={StaticResource Negacion}}"
-            ToolTip="Guarda una copia de este balance en el historial. No bloquea nada: ventas y gastos se siguen pudiendo corregir." />
-        </StackPanel>
-      </Grid>
+      <comun:EncabezadoDePagina Subtitulo="{Binding TextoPeriodo}" Titulo="Balance">
+        <comun:EncabezadoDePagina.Acciones>
+          <StackPanel Orientation="Horizontal">
+            <ComboBox
+              Width="170"
+              DisplayMemberPath="Nombre"
+              ItemsSource="{Binding OpcionesDePeriodo}"
+              SelectedItem="{Binding PeriodoSeleccionado}" />
+            <ui:Button
+              Margin="10,0,0,0"
+              Appearance="Primary"
+              Command="{Binding GuardarCommand}"
+              Content="{Binding TextoGuardar}"
+              Icon="{ui:SymbolIcon SaveCopy24}"
+              IsEnabled="{Binding YaGuardado, Converter={StaticResource Negacion}}"
+              ToolTip="Guarda una copia de este balance en el historial. No bloquea nada: ventas y gastos se siguen pudiendo corregir." />
+          </StackPanel>
+        </comun:EncabezadoDePagina.Acciones>
+      </comun:EncabezadoDePagina>
 
       <StackPanel
         Margin="0,10,0,0"

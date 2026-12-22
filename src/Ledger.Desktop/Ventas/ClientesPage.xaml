@@ -29,14 +29,14 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <Grid>
-        <comun:EncabezadoDePagina Icono="ContactCardGroup24" Titulo="Clientes" Subtitulo="Quién le debe y lo que ha comprado" />
-        <ui:Button
-          HorizontalAlignment="Right"
-          Command="{Binding NuevoClienteCommand}"
-          Content="Nuevo cliente"
-          Icon="{ui:SymbolIcon PersonAdd24}" />
-      </Grid>
+      <comun:EncabezadoDePagina Titulo="Clientes" Subtitulo="Quién le debe y lo que ha comprado">
+        <comun:EncabezadoDePagina.Acciones>
+          <ui:Button
+            Command="{Binding NuevoClienteCommand}"
+            Content="Nuevo cliente"
+            Icon="{ui:SymbolIcon PersonAdd24}" />
+        </comun:EncabezadoDePagina.Acciones>
+      </comun:EncabezadoDePagina>
 
       <comun:TarjetaIndicador
         Grid.Row="1"

@@ -29,7 +29,7 @@
         <RowDefinition Height="*" />
       </Grid.RowDefinitions>
 
-      <comun:EncabezadoDePagina Icono="ReceiptMoney24" Titulo="Ver ventas" Subtitulo="Historial, abonos y anulaciones" />
+      <comun:EncabezadoDePagina Titulo="Ver ventas" Subtitulo="Historial, abonos y anulaciones" />
 
       <UniformGrid Grid.Row="1" Margin="-6,10,-6,0" Columns="2">
         <comun:TarjetaIndicador

@@ -34,7 +34,7 @@
         <RowDefinition Height="2*" />
       </Grid.RowDefinitions>
 
-      <comun:EncabezadoDePagina Icono="ShoppingBag24" Titulo="Realizar venta" Subtitulo="Elija los productos, el cliente y cobre" />
+      <comun:EncabezadoDePagina Titulo="Realizar venta" Subtitulo="Elija los productos, el cliente y cobre" />
 
       <Grid Grid.Row="1" Margin="0,16,0,8">
         <Grid.ColumnDefinitions>

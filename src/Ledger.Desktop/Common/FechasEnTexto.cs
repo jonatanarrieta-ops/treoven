@@ -1,0 +1,35 @@
+using System.Globalization;
+
+namespace Ledger.Desktop.Common;
+
+public static class FechasEnTexto
+{
+    private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
+
+    public static string Dia(DateOnly dia, DateOnly hoy)
+    {
+        if (Cercano(dia, hoy) is { } cercano)
+        {
+            return $"{cercano}, {dia.ToString("dddd d", Colombia)}";
+        }
+
+        string texto = dia.ToString(dia.Year == hoy.Year ? "dddd d 'de' MMMM" : "dddd d 'de' MMMM 'de' yyyy", Colombia);
+        return char.ToUpper(texto[0], Colombia) + texto[1..];
+    }
+
+    public static string Momento(DateTime fecha, DateOnly hoy)
+    {
+        var dia = DateOnly.FromDateTime(fecha);
+        return $"{Cercano(dia, hoy) ?? DiaCorto(dia, hoy)}, {fecha.ToString("h:mm", Colombia)} {fecha.ToString("tt", Colombia)}";
+    }
+
+    // La abreviatura con punto ("dic."): la que .NET pone junto al número del día va sin él.
+    public static string DiaCorto(DateOnly dia, DateOnly hoy)
+    {
+        string corto = $"{dia.Day} {Colombia.DateTimeFormat.GetAbbreviatedMonthName(dia.Month)}";
+        return dia.Year == hoy.Year ? corto : $"{corto} {dia.Year}";
+    }
+
+    private static string? Cercano(DateOnly dia, DateOnly hoy) =>
+        dia == hoy ? "Hoy" : dia == hoy.AddDays(-1) ? "Ayer" : null;
+}

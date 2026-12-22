@@ -29,6 +29,16 @@
   <SolidColorBrush x:Key="BrochaFilaResaltada" Color="{StaticResource ColorFilaResaltada}" />
   <SolidColorBrush x:Key="BrochaTextoTitulo" Color="{StaticResource ColorTextoTitulo}" />
 
+  <!-- Fondos de las iniciales cuando un producto no tiene foto: todos aguantan letra blanca. -->
+  <SolidColorBrush x:Key="TonoFoto0" Color="#3D5A80" />
+  <SolidColorBrush x:Key="TonoFoto1" Color="#7A6C5D" />
+  <SolidColorBrush x:Key="TonoFoto2" Color="#4F6D4F" />
+  <SolidColorBrush x:Key="TonoFoto3" Color="#8D6E63" />
+  <SolidColorBrush x:Key="TonoFoto4" Color="#2B2D42" />
+  <SolidColorBrush x:Key="TonoFoto5" Color="#5C6B73" />
+  <SolidColorBrush x:Key="TonoFoto6" Color="#1D3557" />
+  <SolidColorBrush x:Key="TonoFoto7" Color="#6D597A" />
+
   <!-- Riel del menú y barra de título: oscuros en todas las paletas. -->
   <SolidColorBrush x:Key="BrochaRiel" Color="#262B31" />
   <SolidColorBrush x:Key="BrochaRielResaltado" Color="#323840" />
