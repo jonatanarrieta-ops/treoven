@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ledger.Desktop.Common;
+using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Compras;
 
@@ -35,14 +36,18 @@ public sealed partial class LineaPorComprar : ObservableObject
     // 0 si lo escrito no es un costo.
     public decimal Costo => TextoDeLinea.LeerValor(TextoCosto) ?? 0m;
 
-    public decimal Subtotal => Costo * Cantidad;
+    // 0 si no se puede registrar por su tamaño.
+    public decimal Subtotal => PasaDelTope ? 0m : Costo * Cantidad;
 
     // Lo que impide guardar esta línea. El costo 0 se acepta: es mercancía regalada.
     public string? Error =>
         EsDemasiado ? $"La cantidad no puede pasar de {CantidadMaxima:N0}."
         : Cantidad == 0 ? TextoDeLinea.CantidadMalEscrita
         : TextoDeLinea.LeerValor(TextoCosto) is null ? "Escriba el precio de compra por unidad, por ejemplo 15.600."
+        : PasaDelTope ? "El valor es demasiado grande. Revise la cantidad y el precio de compra."
         : null;
+
+    private bool PasaDelTope => Costo * Cantidad > Money.MaximoRegistrable.Valor;
 
     private bool EsDemasiado => TextoDeLinea.LeerCantidad(TextoCantidad) > CantidadMaxima;
 }

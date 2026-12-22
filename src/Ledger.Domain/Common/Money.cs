@@ -12,6 +12,9 @@ public readonly record struct Money : IComparable<Money>
 
     public static Money Cero => default;
 
+    // El mayor monto que se registra, muy por encima de cualquiera real: deja sumar muchos sin pasar lo que cabe en la base.
+    public static Money MaximoRegistrable => new(999_999_999_999m);
+
     public decimal Valor { get; }
 
     public long Centavos => decimal.ToInt64(Valor * CentavosPorPeso);

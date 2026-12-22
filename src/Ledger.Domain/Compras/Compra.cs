@@ -236,6 +236,18 @@ public sealed class Compra : Entidad
             return Resultado.Fallo("Los cargos adicionales no pueden ser negativos.");
         }
 
+        // Cada cifra puede caber por su lado y no el resultado.
+        var enorme = lineas.FirstOrDefault(l => l.CostoUnitario * l.Cantidad > Money.MaximoRegistrable);
+        if (enorme is not null)
+        {
+            return Resultado.Fallo($"El valor de \"{enorme.Producto.Nombre}\" es demasiado grande. Revise la cantidad y el precio de compra.");
+        }
+
+        if (lineas.Aggregate(cargosAdicionales, (total, l) => total + (l.CostoUnitario * l.Cantidad)) > Money.MaximoRegistrable)
+        {
+            return Resultado.Fallo("El total de la compra es demasiado grande. Revise las cantidades, los precios y los cargos.");
+        }
+
         return nota?.Trim().Length > LongitudMaximaNota
             ? Resultado.Fallo($"La nota no puede tener más de {LongitudMaximaNota} caracteres.")
             : Resultado.Exito();

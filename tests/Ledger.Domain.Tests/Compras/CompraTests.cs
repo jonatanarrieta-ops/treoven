@@ -126,6 +126,25 @@ public sealed class CompraTests
         producto.StockActual.ShouldBe(0);
     }
 
+    // El tope es de 999.999.999.999 pesos para cada línea y para el total con sus cargos.
+    [Theory]
+    [InlineData(999_999, 999_999_999_999, 0, 0, "El valor de \"Producto 1\" es demasiado grande. Revise la cantidad y el precio de compra.")]
+    [InlineData(2, 500_000_000_000, 0, 0, "El valor de \"Producto 1\" es demasiado grande. Revise la cantidad y el precio de compra.")]
+    [InlineData(1, 600_000_000_000, 400_000_000_000, 0, "El total de la compra es demasiado grande. Revise las cantidades, los precios y los cargos.")]
+    [InlineData(1, 999_999_999_999, 0, 1, "El total de la compra es demasiado grande. Revise las cantidades, los precios y los cargos.")]
+    [InlineData(1, 600_000_000_000, 399_999_999_998, 1, null)]
+    public void Registrar_ConValoresEnormes_SoloHastaElTope(
+        int cantidad, decimal costo, decimal costoDelOtro, decimal cargos, string? error)
+    {
+        var producto = Producto(1, 0m);
+
+        var resultado = Compra.Registrar(_temu, Hoy, null, Money.De(cargos),
+            [new LineaDeCompra(producto, cantidad, Money.De(costo)), new LineaDeCompra(Producto(2, 0m), 1, Money.De(costoDelOtro))], Ahora);
+
+        resultado.Error.ShouldBe(error);
+        producto.StockActual.ShouldBe(error is null ? cantidad : 0);
+    }
+
     [Theory]
     [InlineData(0, 1_000, 0, "cantidad")]
     [InlineData(2, -1, 0, "precio de compra")]

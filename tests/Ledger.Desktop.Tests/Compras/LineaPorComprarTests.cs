@@ -78,6 +78,26 @@ public sealed class LineaPorComprarTests
         linea.Error.ShouldBe("Escriba el precio de compra por unidad, por ejemplo 15.600.");
     }
 
+    // Cada cifra cabe por su lado; juntas no caben en la base.
+    [Theory]
+    [InlineData("999.999", "999.999.999.999")]
+    [InlineData("2", "500.000.000.000")]
+    public void SubtotalDemasiadoGrande_NoSumaYLoDice(string cantidad, string costo)
+    {
+        var linea = Escribir(cantidad.Replace(".", string.Empty, StringComparison.Ordinal), costo);
+
+        linea.Error.ShouldBe("El valor es demasiado grande. Revise la cantidad y el precio de compra.");
+        linea.Subtotal.ShouldBe(0m);
+    }
+
+    [Fact]
+    public void SubtotalEnElLimite_SeAcepta()
+    {
+        var linea = Escribir("3", "333.333.333.333");
+
+        (linea.Error, linea.Subtotal).ShouldBe((null, 999_999_999_999m));
+    }
+
     [Fact]
     public void CostoCero_EsMercanciaRegalada()
     {
