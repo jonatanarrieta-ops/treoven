@@ -61,6 +61,9 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
             l => l.NombreProducto.ShouldBe("Libreta larga"),
             l => l.CostoUnitario.ShouldBe(Money.De(15_000m)));
         venta.Pagos.Single().Monto.ShouldBe(Money.De(10_000m));
+        var salida = await contexto.MovimientosInventario.AsNoTracking()
+            .SingleAsync(m => m.Tipo == TipoMovimiento.SalidaVenta, Cancelacion);
+        salida.CostoUnitario.ShouldBe(Money.De(15_000m));
     }
 
     [Fact]

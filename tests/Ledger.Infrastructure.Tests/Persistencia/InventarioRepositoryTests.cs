@@ -5,6 +5,7 @@ using Ledger.Domain.Productos;
 using Ledger.Domain.Ventas;
 using Ledger.Infrastructure.Persistencia.Configuraciones;
 using Ledger.Infrastructure.Persistencia.Repositorios;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
 
@@ -54,6 +55,11 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
             (TipoMovimiento.StockInicial, 5, 5),
         ]);
         kardex[0].Motivo.ShouldBe("Daño");
+
+        await using var contexto = _baseDeDatos.NuevoContexto();
+        var guardado = await contexto.MovimientosInventario.AsNoTracking()
+            .SingleAsync(m => m.Tipo == TipoMovimiento.AjusteNegativo, Cancelacion);
+        guardado.CostoUnitario.ShouldBe(Money.De(15_600m));
     }
 
     [Fact]
