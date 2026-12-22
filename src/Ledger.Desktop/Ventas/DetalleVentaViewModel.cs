@@ -191,7 +191,8 @@ public sealed partial class DetalleVentaViewModel(
             return;
         }
 
-        var datos = new DatosDeVentaEditados(Cliente, Contacto, Canal.Id, EsCredito ? null : MetodoContado?.Id);
+        var datos = new DatosDeVentaEditados(
+            Cliente, Contacto, Canal.Id, EsCredito ? null : MetodoContado?.Id, venta.FechaAcordada);
         await AplicarAsync(ventas.EditarAsync(venta.Id, datos), "Datos de la venta guardados.");
     }
 

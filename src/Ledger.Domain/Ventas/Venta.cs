@@ -20,7 +20,8 @@ public sealed record DatosDeVenta(
     Percentage? Comision,
     Guid? MetodoPagoId,
     Money AbonoInicial,
-    IReadOnlyList<LineaDeVenta> Lineas);
+    IReadOnlyList<LineaDeVenta> Lineas,
+    DateOnly? FechaAcordada = null);
 
 public sealed partial class Venta : Entidad
 {
@@ -55,6 +56,9 @@ public sealed partial class Venta : Entidad
 
     public Money Saldo { get; private set; }
 
+    // Cuándo quedó de pagar; solo en ventas a crédito.
+    public DateOnly? FechaAcordada { get; private set; }
+
     public bool Anulada { get; private set; }
 
     public DateTime? FechaAnulacion { get; private set; }
@@ -85,7 +89,7 @@ public sealed partial class Venta : Entidad
     {
         ArgumentNullException.ThrowIfNull(datos);
 
-        var validacion = Validar(datos);
+        var validacion = Validar(datos, DateOnly.FromDateTime(ahora));
         if (!validacion.EsExitoso)
         {
             return Resultado.Fallo<(Venta, IReadOnlyList<MovimientoInventario>)>(validacion.Error!);
@@ -100,6 +104,7 @@ public sealed partial class Venta : Entidad
             ClienteId = datos.Cliente?.Id,
             CanalVentaId = datos.CanalVentaId,
             Condicion = datos.Condicion,
+            FechaAcordada = datos.Condicion == CondicionDePago.Credito ? datos.FechaAcordada : null,
             TotalBruto = bruto,
             PorcentajeComision = porcentaje,
             Comision = porcentaje.AplicarA(bruto),
@@ -122,7 +127,7 @@ public sealed partial class Venta : Entidad
         return Resultado.Exito<(Venta, IReadOnlyList<MovimientoInventario>)>((venta, movimientos));
     }
 
-    private static Resultado Validar(DatosDeVenta datos)
+    private static Resultado Validar(DatosDeVenta datos, DateOnly hoy)
     {
         var lineas = datos.Lineas;
         if (lineas is null || lineas.Count == 0)
@@ -162,6 +167,12 @@ public sealed partial class Venta : Entidad
             {
                 return Resultado.Fallo("El abono no puede ser mayor que el total de la venta.");
             }
+
+            var fecha = ValidarFechaAcordada(datos.FechaAcordada, hoy);
+            if (!fecha.EsExitoso)
+            {
+                return fecha;
+            }
         }
 
         var pagoInicial = datos.Condicion == CondicionDePago.Contado ? bruto : datos.AbonoInicial;
@@ -169,6 +180,9 @@ public sealed partial class Venta : Entidad
             ? Resultado.Fallo("Elija el método de pago.")
             : Resultado.Exito();
     }
+
+    private static Resultado ValidarFechaAcordada(DateOnly? fechaAcordada, DateOnly hoy) =>
+        fechaAcordada < hoy ? Resultado.Fallo("La fecha acordada no puede ser anterior a hoy.") : Resultado.Exito();
 
     private static Resultado ValidarLinea(LineaDeVenta linea)
     {

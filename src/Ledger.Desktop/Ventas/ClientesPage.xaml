@@ -91,7 +91,7 @@
                 Binding="{Binding TotalComprado, Converter={StaticResource Moneda}}"
                 Header="Ha comprado"
                 SortMemberPath="TotalComprado" />
-              <DataGridTemplateColumn Width="115" MinWidth="100" Header="Debe" SortMemberPath="Debe">
+              <DataGridTemplateColumn Width="115" MinWidth="100" Header="Debe" SortMemberPath="Deuda.Saldo">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate DataType="{x:Type aplicacion:ClienteConSaldo}">
                     <TextBlock
@@ -99,10 +99,10 @@
                       VerticalAlignment="Center"
                       FontWeight="SemiBold"
                       Foreground="{DynamicResource SystemFillColorCautionBrush}"
-                      Text="{Binding Debe, Converter={StaticResource Moneda}}"
+                      Text="{Binding Deuda.Saldo, Converter={StaticResource Moneda}, FallbackValue='$ 0'}"
                       TextTrimming="CharacterEllipsis" />
                     <DataTemplate.Triggers>
-                      <DataTrigger Binding="{Binding Debe}" Value="0">
+                      <DataTrigger Binding="{Binding Deuda}" Value="{x:Null}">
                         <Setter TargetName="Valor" Property="FontWeight" Value="Normal" />
                         <Setter TargetName="Valor" Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}" />
                       </DataTrigger>

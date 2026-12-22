@@ -16,10 +16,11 @@ public sealed record NuevaVenta(
     decimal? PorcentajeComision,
     Guid? MetodoPagoId,
     decimal AbonoInicial,
-    IReadOnlyList<LineaVentaNueva> Lineas);
+    IReadOnlyList<LineaVentaNueva> Lineas,
+    DateOnly? FechaAcordada);
 
 // Lo que se puede cambiar de una venta ya hecha (RF-CON-04). El método solo aplica a ventas de contado.
-public sealed record DatosDeVentaEditados(string? Cliente, string? Contacto, Guid CanalVentaId, Guid? MetodoPagoDeContado);
+public sealed record DatosDeVentaEditados(string? Cliente, string? Contacto, Guid CanalVentaId, Guid? MetodoPagoDeContado, DateOnly? FechaAcordada);
 
 public sealed record ClienteResumen(Guid Id, string Nombre, string? Contacto);
 

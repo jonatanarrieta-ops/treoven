@@ -27,7 +27,7 @@ public sealed class GestionDeVentasTests
     private async Task<Guid> VenderACreditoAsync(decimal abono = 0m) =>
         (await _ventas.RegistrarAsync(
             new NuevaVenta("Laura", null, VentasEnMemoria.TiendaFisica, true, null, VentasEnMemoria.Efectivo, abono,
-                [new LineaVentaNueva(_libreta, 2, 45_000m)]),
+                [new LineaVentaNueva(_libreta, 2, 45_000m)], null),
             Cancelacion)).Valor.Id;
 
     [Fact]
@@ -95,18 +95,32 @@ public sealed class GestionDeVentasTests
         Guid id = await VenderACreditoAsync();
         await _ventas.RegistrarAsync(
             new NuevaVenta("Marta", null, VentasEnMemoria.TiendaFisica, false, null, VentasEnMemoria.Efectivo, 0m,
-                [new LineaVentaNueva(_libreta, 1, 45_000m)]),
+                [new LineaVentaNueva(_libreta, 1, 45_000m)], null),
             Cancelacion);
 
         var resultado = await _ventas.EditarAsync(
-            id, new DatosDeVentaEditados(" MARTA ", "3001234567", VentasEnMemoria.TiendaFisica, null), Cancelacion);
+            id, new DatosDeVentaEditados(" MARTA ", "3001234567", VentasEnMemoria.TiendaFisica, null, null), Cancelacion);
 
         resultado.EsExitoso.ShouldBeTrue();
         var venta = _repositorio.Ventas[0];
         venta.Cliente!.Nombre.ShouldBe("Marta");
         venta.Cliente.Contacto.ShouldBe("3001234567");
-        (await _ventas.EditarAsync(id, new DatosDeVentaEditados("Marta", null, Guid.CreateVersion7(), null), Cancelacion)).Error
+        (await _ventas.EditarAsync(id, new DatosDeVentaEditados("Marta", null, Guid.CreateVersion7(), null, null), Cancelacion)).Error
             .ShouldBe("Elija el canal de venta.");
+    }
+
+    [Fact]
+    public async Task Editar_PoneLaFechaAcordadaYRechazaUnaAnteriorAlDiaDelReloj()
+    {
+        Guid id = await VenderACreditoAsync();
+        var hoyDelReloj = new DateOnly(2026, 12, 15);
+        var datos = new DatosDeVentaEditados("Laura", null, VentasEnMemoria.TiendaFisica, null, hoyDelReloj);
+
+        (await _ventas.EditarAsync(id, datos, Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _ventas.EditarAsync(id, datos with { FechaAcordada = hoyDelReloj.AddDays(-1) }, Cancelacion)).Error
+            .ShouldBe("La fecha acordada no puede ser anterior a hoy.");
+
+        _repositorio.Ventas.Single().FechaAcordada.ShouldBe(hoyDelReloj);
     }
 
     private sealed class RelojFijo(DateTimeOffset ahora) : TimeProvider

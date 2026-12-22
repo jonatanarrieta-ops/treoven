@@ -193,6 +193,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     PorcentajeComisionPuntosBasicos = table.Column<int>(type: "INTEGER", nullable: false),
                     ComisionCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     SaldoCentavos = table.Column<long>(type: "INTEGER", nullable: false),
+                    FechaAcordada = table.Column<DateOnly>(type: "TEXT", nullable: true),
                     Anulada = table.Column<bool>(type: "INTEGER", nullable: false),
                     FechaAnulacion = table.Column<DateTime>(type: "TEXT", nullable: true),
                     MotivoAnulacion = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true)

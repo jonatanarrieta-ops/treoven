@@ -30,6 +30,43 @@ public sealed class VentaTests
         new(producto, cantidad, Money.De(precio));
 
     [Fact]
+    public void Registrar_ACreditoConFechaAcordada_LaGuarda()
+    {
+        var fecha = new DateOnly(2026, 12, 20);
+        var datos = Credito(0m, Linea(Producto(1, 1_000m, 2_000m, stock: 2), 1, 2_000m)) with { FechaAcordada = fecha };
+
+        Venta.Registrar(datos, Ahora).Valor.Venta.FechaAcordada.ShouldBe(fecha);
+    }
+
+    [Fact]
+    public void Registrar_ConFechaAcordadaHoy_LaAcepta()
+    {
+        var hoy = DateOnly.FromDateTime(Ahora);
+        var datos = Credito(0m, Linea(Producto(1, 1_000m, 2_000m, stock: 2), 1, 2_000m)) with { FechaAcordada = hoy };
+
+        Venta.Registrar(datos, Ahora).Valor.Venta.FechaAcordada.ShouldBe(hoy);
+    }
+
+    [Fact]
+    public void Registrar_ConFechaAcordadaPasada_Falla()
+    {
+        var producto = Producto(1, 1_000m, 2_000m, stock: 2);
+        var datos = Credito(0m, Linea(producto, 1, 2_000m)) with { FechaAcordada = DateOnly.FromDateTime(Ahora).AddDays(-1) };
+
+        Venta.Registrar(datos, Ahora).Error.ShouldBe("La fecha acordada no puede ser anterior a hoy.");
+        producto.StockActual.ShouldBe(2);
+    }
+
+    [Fact]
+    public void Registrar_DeContado_IgnoraLaFechaAcordada()
+    {
+        var datos = Contado(Linea(Producto(1, 1_000m, 2_000m, stock: 2), 1, 2_000m))
+            with { FechaAcordada = DateOnly.FromDateTime(Ahora).AddDays(-1) };
+
+        Venta.Registrar(datos, Ahora).Valor.Venta.FechaAcordada.ShouldBeNull();
+    }
+
+    [Fact]
     public void Numero_SeAsignaUnaSolaVezYDebeSerPositivo()
     {
         var venta = Venta.Registrar(Contado(Linea(Producto(1, 1_000m, 2_000m, stock: 2), 1, 2_000m)), Ahora).Valor.Venta;

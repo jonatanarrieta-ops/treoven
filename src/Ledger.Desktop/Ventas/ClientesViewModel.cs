@@ -70,9 +70,9 @@ public sealed partial class ClientesViewModel(
         var c => $"{c.Compras} compras por {FormatoMoneda.Formatear(c.TotalComprado)}",
     };
 
-    public string Debe => FormatoMoneda.Formatear(ClienteSeleccionado?.Debe ?? 0m);
+    public string Debe => FormatoMoneda.Formatear(ClienteSeleccionado?.Deuda?.Saldo ?? 0m);
 
-    public bool TieneDeuda => ClienteSeleccionado is { Debe: > 0 };
+    public bool TieneDeuda => ClienteSeleccionado?.Deuda is not null;
 
     public async Task CargarAsync() => await BuscarAsync();
 

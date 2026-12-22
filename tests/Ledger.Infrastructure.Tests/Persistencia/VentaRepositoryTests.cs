@@ -79,7 +79,7 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
     {
         Guid id = await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Credito, abono: 10_000m);
         var venta = (await _ventas.ObtenerAsync(id, Cancelacion))!;
-        venta.CambiarDatos(ClienteNuevo("Marta"), Tienda, null).EsExitoso.ShouldBeTrue();
+        venta.CambiarDatos(ClienteNuevo("Marta"), Tienda, null, null, default).EsExitoso.ShouldBeTrue();
         venta.RegistrarAbono(Money.De(6_000m), Efectivo, DateOnly.FromDateTime(Ahora), Ahora).EsExitoso.ShouldBeTrue();
 
         await _ventas.GuardarCambiosAsync(venta, [], [], Cancelacion);
@@ -99,7 +99,7 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
 
         var editada = (await _ventas.ObtenerAsync(primera, Cancelacion))!;
         editada.Numero.ShouldBe(1);
-        editada.CambiarDatos(ClienteNuevo("Marta"), Tienda, null).EsExitoso.ShouldBeTrue();
+        editada.CambiarDatos(ClienteNuevo("Marta"), Tienda, null, null, default).EsExitoso.ShouldBeTrue();
         await _ventas.GuardarCambiosAsync(editada, [], [], Cancelacion);
 
         var anulada = (await _ventas.ObtenerAsync(segunda, Cancelacion))!;

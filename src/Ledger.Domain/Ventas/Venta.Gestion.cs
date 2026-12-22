@@ -49,7 +49,8 @@ public sealed partial class Venta
     }
 
     // RF-CON-04: solo datos que no cambian montos ni inventario.
-    public Resultado CambiarDatos(Cliente? cliente, Guid canalVentaId, Guid? metodoPagoDeContado)
+    public Resultado CambiarDatos(
+        Cliente? cliente, Guid canalVentaId, Guid? metodoPagoDeContado, DateOnly? fechaAcordada, DateOnly hoy)
     {
         if (Anulada)
         {
@@ -59,6 +60,18 @@ public sealed partial class Venta
         if (Condicion == CondicionDePago.Credito && cliente is null)
         {
             return Resultado.Fallo("Una venta a crédito necesita el cliente: escriba su nombre.");
+        }
+
+        // Una fecha ya vencida se conserva: solo se exige que no sea pasada al ponerla o cambiarla.
+        if (Condicion == CondicionDePago.Credito && fechaAcordada != FechaAcordada)
+        {
+            var fecha = ValidarFechaAcordada(fechaAcordada, hoy);
+            if (!fecha.EsExitoso)
+            {
+                return fecha;
+            }
+
+            FechaAcordada = fechaAcordada;
         }
 
         Cliente = cliente;

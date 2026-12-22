@@ -254,7 +254,8 @@ public sealed partial class RealizarVentaViewModel(
             comision,
             MetodoSeleccionado?.Id,
             abono,
-            [.. Lineas.Select(l => new LineaVentaNueva(l.ProductoId, l.Cantidad, l.PrecioUnitario))]);
+            [.. Lineas.Select(l => new LineaVentaNueva(l.ProductoId, l.Cantidad, l.PrecioUnitario))],
+            FechaAcordada: null);
         var resultado = await ventas.RegistrarAsync(datos);
         if (!resultado.EsExitoso)
         {

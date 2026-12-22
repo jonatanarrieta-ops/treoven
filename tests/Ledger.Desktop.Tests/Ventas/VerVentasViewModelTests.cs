@@ -11,6 +11,7 @@ namespace Ledger.Desktop.Tests.Ventas;
 
 public sealed class VerVentasViewModelTests
 {
+    private static readonly DateOnly FechaAcordada = new(2026, 12, 24);
     private static readonly DateTimeOffset Ahora = new(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5));
     private static readonly Guid VentaUno = Guid.CreateVersion7();
     private static readonly Guid VentaDos = Guid.CreateVersion7();
@@ -257,7 +258,17 @@ public sealed class VerVentasViewModelTests
         await _vm.Detalle.GuardarDatosCommand.ExecuteAsync(null);
 
         _vm.Detalle.Aviso.EstaVisible.ShouldBeFalse();
-        _ventas.Editada.ShouldBeFalse();
+        _ventas.Editada.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task GuardarDatos_ReenviaLaFechaAcordadaSinCambiarla()
+    {
+        await ElegirLaPrimeraAsync();
+
+        await _vm.Detalle.GuardarDatosCommand.ExecuteAsync(null);
+
+        _ventas.Editada!.FechaAcordada.ShouldBe(FechaAcordada);
     }
 
     [Fact]
@@ -321,7 +332,8 @@ public sealed class VerVentasViewModelTests
                 id, id == VentaUno ? 1 : 2, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", null, "Tienda física", Tienda, CondicionDePago.Credito,
                 96_000m, 10m, 9_600m, 70_000m, false, null, null,
                 [new LineaVendida(Guid.CreateVersion7(), "Libreta larga", 2, 48_000m, "abc")],
-                Pagos));
+                Pagos,
+                FechaAcordada));
         }
 
         private static ResultadoDeVentas Resultado(bool soloUna)
@@ -364,11 +376,11 @@ public sealed class VerVentasViewModelTests
             return Task.FromResult(Resultado.Exito());
         }
 
-        public bool Editada { get; private set; }
+        public DatosDeVentaEditados? Editada { get; private set; }
 
         public Task<Resultado> EditarAsync(Guid id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default)
         {
-            Editada = true;
+            Editada = datos;
             return Task.FromResult(Resultado.Exito());
         }
     }

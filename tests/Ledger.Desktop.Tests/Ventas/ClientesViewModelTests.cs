@@ -163,7 +163,8 @@ public sealed class ClientesViewModelTests
     {
         private readonly List<ClienteConSaldo> _todos =
         [
-            new(Laura, "Laura", "300", 2, 120_000m, 70_000m, new DateTime(2026, 12, 2)),
+            new(Laura, "Laura", "300", new DateTime(2026, 11, 1), 2, 120_000m, new DateTime(2026, 12, 2),
+                new DeudaDeCliente(70_000m, 80_000m, 3, null, null)),
         ];
 
         public FiltroClientes? UltimoFiltro { get; private set; }
@@ -177,14 +178,14 @@ public sealed class ClientesViewModelTests
         public Task<ResultadoDeClientes> BuscarAsync(FiltroClientes filtro, CancellationToken cancellationToken = default)
         {
             UltimoFiltro = filtro;
-            var lista = filtro.SoloQueDeben ? _todos.Where(c => c.Debe > 0).ToList() : _todos;
-            return Task.FromResult(new ResultadoDeClientes(lista, 70_000m, 1));
+            var lista = filtro.SoloQueDeben ? _todos.Where(c => c.Deuda is not null).ToList() : _todos;
+            return Task.FromResult(new ResultadoDeClientes(lista, 70_000m, 1, 0));
         }
 
         public Task<Resultado<Guid>> CrearAsync(string? nombre, string? contacto, CancellationToken cancellationToken = default)
         {
             Creado = (nombre, contacto);
-            _todos.Add(new ClienteConSaldo(Marta, nombre!, null, 0, 0m, 0m, null));
+            _todos.Add(new ClienteConSaldo(Marta, nombre!, null, new DateTime(2026, 12, 3), 0, 0m, null, null));
             return Task.FromResult(Resultado.Exito(Marta));
         }
 

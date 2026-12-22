@@ -693,6 +693,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateOnly?>("FechaAcordada")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime?>("FechaAnulacion")
                         .HasColumnType("TEXT");
 

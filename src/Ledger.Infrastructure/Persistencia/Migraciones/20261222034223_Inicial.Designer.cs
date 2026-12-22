@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Ledger.Infrastructure.Persistencia.Migraciones
 {
     [DbContext(typeof(LedgerDbContext))]
-    [Migration("20261222002245_Inicial")]
+    [Migration("20261222034223_Inicial")]
     partial class Inicial
     {
         /// <inheritdoc />
@@ -694,6 +694,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("Fecha")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("FechaAcordada")
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime?>("FechaAnulacion")

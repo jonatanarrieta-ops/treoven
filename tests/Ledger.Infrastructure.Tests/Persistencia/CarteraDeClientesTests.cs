@@ -10,6 +10,7 @@ namespace Ledger.Infrastructure.Tests.Persistencia;
 public sealed class CarteraDeClientesTests : IAsyncLifetime
 {
     private static readonly DateTime Ahora = new(2026, 12, 3, 10, 0, 0);
+    private static readonly DateOnly Hoy = new(2026, 12, 21);
 
     private BaseDeDatosEnMemoria _baseDeDatos = null!;
     private VentaRepository _ventas = null!;
@@ -25,7 +26,8 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
         var fabrica = _baseDeDatos.ComoFabrica();
         _ventas = new VentaRepository(fabrica);
         _consultaDeVentas = new ConsultaDeVentas(fabrica);
-        _clientes = new ServicioDeClientes(new ConsultaDeClientes(fabrica), new ClienteRepository(fabrica), TimeProvider.System);
+        _clientes = new ServicioDeClientes(
+            new ConsultaDeClientes(fabrica), new ClienteRepository(fabrica), new RelojFijo(Hoy.ToDateTime(new TimeOnly(9, 0))));
         var productos = new ProductoRepository(fabrica);
         var producto = Producto.Crear(
             new DatosDeProducto(null, "Libreta", null, Money.De(10_000m), Money.De(40_000m), null), Ahora).Valor;
@@ -49,10 +51,10 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
 
         var todos = await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion);
 
-        todos.Clientes.Select(c => (c.Nombre, c.Compras, c.TotalComprado, c.Debe)).ShouldBe(
+        todos.Clientes.Select(c => (c.Nombre, c.Compras, c.TotalComprado, c.Deuda?.Saldo ?? 0m)).ShouldBe(
         [
-            ("Laura", 2, 80_000m, 30_000m),
             ("Marta", 1, 40_000m, 40_000m),
+            ("Laura", 2, 80_000m, 30_000m),
             ("Sin compras", 0, 0m, 0m),
         ]);
         todos.PorCobrar.ShouldBe(70_000m);
@@ -85,15 +87,113 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
             c => c.Contacto.ShouldBe("3001234567"));
     }
 
-    private async Task<Guid> VenderAsync(Guid clienteId, decimal abono)
+    [Fact]
+    public async Task Buscar_CalculaLaDeudaSoloConLasVentasConSaldo()
+    {
+        Guid laura = (await _clientes.CrearAsync("Laura", null, Cancelacion)).Valor;
+        await VenderAsync(laura, abono: 52_000m, precio: 112_000m, fecha: new DateTime(2026, 11, 1));
+        await VenderAsync(laura, abono: 40_000m);
+
+        var resultado = await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion);
+
+        var cliente = resultado.Clientes.Single();
+        cliente.ClienteDesde.ShouldBe(new DateTime(2026, 12, 21, 9, 0, 0));
+        cliente.UltimaCompra.ShouldBe(Ahora);
+        cliente.Deuda.ShouldBe(new DeudaDeCliente(60_000m, 112_000m, 18, Ahora, null));
+        cliente.Deuda!.PorcentajePagado.ShouldBe(46);
+        cliente.Deuda.Vencida.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Buscar_QuienDebeUnPeso_NoLlegaACien()
+    {
+        Guid laura = (await _clientes.CrearAsync("Laura", null, Cancelacion)).Valor;
+        await VenderAsync(laura, abono: 999_999m, precio: 1_000_000m);
+
+        var resultado = await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion);
+
+        resultado.Clientes.Single().Deuda!.PorcentajePagado.ShouldBe(99);
+    }
+
+    [Fact]
+    public async Task Buscar_OrdenaPorDeudaYLuegoPorNombre()
+    {
+        Guid zoe = (await _clientes.CrearAsync("Zoe", null, Cancelacion)).Valor;
+        Guid marta = (await _clientes.CrearAsync("Marta", null, Cancelacion)).Valor;
+        Guid ana = (await _clientes.CrearAsync("Ana", null, Cancelacion)).Valor;
+        await _clientes.CrearAsync("Beto", null, Cancelacion);
+        await VenderAsync(zoe, abono: 0m);
+        await VenderAsync(marta, abono: 10_000m);
+        await VenderAsync(ana, abono: 10_000m);
+
+        var resultado = await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion);
+
+        resultado.Clientes.Select(c => c.Nombre).ShouldBe(["Zoe", "Ana", "Marta", "Beto"]);
+    }
+
+    [Fact]
+    public async Task Buscar_TomaLaFechaAcordadaMasProxima()
+    {
+        Guid laura = (await _clientes.CrearAsync("Laura", null, Cancelacion)).Valor;
+        await VenderAsync(laura, abono: 0m, fechaAcordada: new DateOnly(2027, 1, 15));
+        Guid proxima = await VenderAsync(laura, abono: 0m, fechaAcordada: new DateOnly(2026, 12, 30));
+        await VenderAsync(laura, abono: 0m);
+        await VenderAsync(laura, abono: 40_000m, fechaAcordada: new DateOnly(2026, 12, 10));
+
+        var resultado = await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion);
+
+        resultado.Clientes.Single().Deuda!.FechaAcordada.ShouldBe(new DateOnly(2026, 12, 30));
+        (await _consultaDeVentas.ObtenerDetalleAsync(proxima, Cancelacion))!.FechaAcordada.ShouldBe(new DateOnly(2026, 12, 30));
+    }
+
+    [Fact]
+    public async Task Buscar_NoCuentaAbonosAnuladosNiVentasAnuladas()
+    {
+        Guid laura = (await _clientes.CrearAsync("Laura", null, Cancelacion)).Valor;
+        Guid vigente = await VenderAsync(laura, abono: 0m, fecha: new DateTime(2026, 11, 1));
+        await AbonarYAnularElAbonoAsync(vigente, new DateTime(2026, 12, 20));
+        await AnularAsync(await VenderAsync(laura, abono: 5_000m, fechaAcordada: new DateOnly(2026, 12, 10)));
+
+        var resultado = await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion);
+
+        resultado.Clientes.Single().Deuda.ShouldBe(new DeudaDeCliente(40_000m, 40_000m, 50, null, null));
+        resultado.Clientes.Single().Compras.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Buscar_ElResumenNoDependeDelFiltro()
+    {
+        Guid laura = (await _clientes.CrearAsync("Laura", null, Cancelacion)).Valor;
+        Guid marta = (await _clientes.CrearAsync("Marta", null, Cancelacion)).Valor;
+        await VenderAsync(laura, abono: 0m, fecha: new DateTime(2026, 11, 1));
+        await VenderAsync(marta, abono: 10_000m);
+
+        var resultado = await _clientes.BuscarAsync(new FiltroClientes("Marta", SoloQueDeben: true), Cancelacion);
+
+        resultado.Clientes.Single().Nombre.ShouldBe("Marta");
+        resultado.PorCobrar.ShouldBe(70_000m);
+        resultado.ClientesQueDeben.ShouldBe(2);
+        resultado.ClientesVencidos.ShouldBe(1);
+    }
+
+    private async Task AbonarYAnularElAbonoAsync(Guid ventaId, DateTime fecha)
+    {
+        var venta = (await _ventas.ObtenerAsync(ventaId, Cancelacion))!;
+        var pago = venta.RegistrarAbono(Money.De(1_000m), CatalogosIniciales.Efectivo, DateOnly.FromDateTime(fecha), fecha).Valor;
+        venta.AnularAbono(pago.Id, "Error", fecha);
+        await _ventas.GuardarCambiosAsync(venta, [], [], Cancelacion);
+    }
+
+    private async Task<Guid> VenderAsync(
+        Guid clienteId, decimal abono, decimal precio = 40_000m, DateTime? fecha = null, DateOnly? fechaAcordada = null)
     {
         await using var contexto = _baseDeDatos.NuevoContexto();
         var cliente = await contexto.Clientes.FindAsync([clienteId], Cancelacion);
         var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
         var datos = new DatosDeVenta(
             cliente, CatalogosIniciales.Tienda, CondicionDePago.Credito, null, CatalogosIniciales.Efectivo, Money.De(abono),
-            [new LineaDeVenta(productos[_libreta], 1, Money.De(40_000m))]);
-        var (venta, movimientos) = Venta.Registrar(datos, Ahora).Valor;
+            [new LineaDeVenta(productos[_libreta], 1, Money.De(precio))], fechaAcordada);
+        var (venta, movimientos) = Venta.Registrar(datos, fecha ?? Ahora).Valor;
         await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);
         return venta.Id;
     }
@@ -105,5 +205,12 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
             venta.Lineas.Select(l => l.PresentacionId), Cancelacion);
         var movimientos = venta.Anular("Error", productos, Ahora).Valor;
         await _ventas.GuardarCambiosAsync(venta, [.. productos.Values], movimientos, Cancelacion);
+    }
+
+    private sealed class RelojFijo(DateTime ahora) : TimeProvider
+    {
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
+        public override DateTimeOffset GetUtcNow() => new(ahora, TimeSpan.Zero);
     }
 }

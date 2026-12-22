@@ -5,15 +5,34 @@ namespace Ledger.Application.Ventas;
 
 public sealed record FiltroClientes(string? Texto = null, bool SoloQueDeben = false);
 
-public sealed record ClienteConSaldo(
-    Guid Id, string Nombre, string? Contacto, int Compras, decimal TotalComprado, decimal Debe, DateTime? UltimaCompra);
+// TotalDeLoQueDebe es el total de las ventas que aún tienen saldo; FechaAcordada, la más próxima de ellas.
+public sealed record DeudaDeCliente(
+    decimal Saldo, decimal TotalDeLoQueDebe, int DiasSinAbonar, DateTime? UltimoAbono, DateOnly? FechaAcordada)
+{
+    // Hacia abajo: mientras deba algo nunca llega a 100.
+    public int PorcentajePagado => (int)Math.Floor((TotalDeLoQueDebe - Saldo) * 100 / TotalDeLoQueDebe);
 
-public sealed record ResultadoDeClientes(IReadOnlyList<ClienteConSaldo> Clientes, decimal PorCobrar, int ClientesQueDeben);
+    public bool Vencida => Cartera.EstaVencida(DiasSinAbonar);
+}
+
+// Deuda nula = no debe.
+public sealed record ClienteConSaldo(
+    Guid Id,
+    string Nombre,
+    string? Contacto,
+    DateTime ClienteDesde,
+    int Compras,
+    decimal TotalComprado,
+    DateTime? UltimaCompra,
+    DeudaDeCliente? Deuda);
+
+public sealed record ResultadoDeClientes(
+    IReadOnlyList<ClienteConSaldo> Clientes, decimal PorCobrar, int ClientesQueDeben, int ClientesVencidos);
 
 public interface IConsultaDeClientes
 {
     // Las ventas anuladas no cuentan ni en lo comprado ni en lo que se debe.
-    Task<ResultadoDeClientes> BuscarAsync(FiltroClientes filtro, CancellationToken cancellationToken);
+    Task<ResultadoDeClientes> BuscarAsync(FiltroClientes filtro, DateOnly hoy, CancellationToken cancellationToken);
 }
 
 public interface IClienteRepository
@@ -48,7 +67,7 @@ public sealed class ServicioDeClientes(
     public Task<ResultadoDeClientes> BuscarAsync(FiltroClientes filtro, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(filtro);
-        return consulta.BuscarAsync(filtro, cancellationToken);
+        return consulta.BuscarAsync(filtro, DateOnly.FromDateTime(reloj.GetLocalNow().DateTime), cancellationToken);
     }
 
     public async Task<Resultado<Guid>> CrearAsync(string? nombre, string? contacto, CancellationToken cancellationToken = default)

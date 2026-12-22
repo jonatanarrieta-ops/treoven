@@ -127,9 +127,8 @@ public sealed partial class InicioViewModel(
 
         var deudores = await clientes.BuscarAsync(new FiltroClientes(SoloQueDeben: true));
         Colecciones.Reemplazar(QuienesDeben, deudores.Clientes
-            .OrderByDescending(c => c.Debe)
             .Take(MaximoPorLista)
-            .Select(c => new ClienteQueDebe(c.Nombre, FormatoMoneda.Formatear(c.Debe))));
+            .Select(c => new ClienteQueDebe(c.Nombre, FormatoMoneda.Formatear(c.Deuda!.Saldo))));
 
         var bajos = (await productos.BuscarAsync(new FiltroProductos()))
             .Where(p => p.StockBajo || p.StockActual <= 0)

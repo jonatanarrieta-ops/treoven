@@ -99,7 +99,8 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
                 productos[l.PresentacionId].ImagenId))],
             [.. venta.Pagos.OrderBy(p => p.Fecha).ThenBy(p => p.Id).Select(p => new PagoRegistrado(
                 p.Id, p.Fecha, p.Monto.Valor, metodos.GetValueOrDefault(p.MetodoPagoId, string.Empty), p.MetodoPagoId,
-                p.Anulado, p.MotivoAnulacion))]);
+                p.Anulado, p.MotivoAnulacion))],
+            venta.FechaAcordada);
     }
 
     private static IQueryable<Venta> Filtrar(IQueryable<Venta> ventas, FiltroVentas filtro)

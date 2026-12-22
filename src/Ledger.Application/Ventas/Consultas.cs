@@ -60,7 +60,8 @@ public sealed record VentaDetalle(
     DateTime? FechaAnulacion,
     string? MotivoAnulacion,
     IReadOnlyList<LineaVendida> Lineas,
-    IReadOnlyList<PagoRegistrado> Pagos)
+    IReadOnlyList<PagoRegistrado> Pagos,
+    DateOnly? FechaAcordada)
 {
     public decimal Neto => Bruto - Comision;
 

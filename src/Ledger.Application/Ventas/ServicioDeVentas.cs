@@ -76,7 +76,8 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
                 datos.PorcentajeComision is decimal p ? Percentage.De(p) : null,
                 datos.MetodoPagoId,
                 Money.De(datos.AbonoInicial),
-                [.. datos.Lineas.Select(l => new LineaDeVenta(productos[l.ProductoId], l.Cantidad, Money.De(l.PrecioUnitario)))]),
+                [.. datos.Lineas.Select(l => new LineaDeVenta(productos[l.ProductoId], l.Cantidad, Money.De(l.PrecioUnitario)))],
+                datos.FechaAcordada),
             ahora);
         if (!registro.EsExitoso)
         {
@@ -153,11 +154,11 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             return Resultado.Fallo("La venta no existe.");
         }
 
+        var ahora = reloj.GetLocalNow().DateTime;
         Cliente? cliente = null;
         if (!string.IsNullOrWhiteSpace(datos.Cliente))
         {
-            var buscado = await ObtenerOCrearClienteAsync(
-                datos.Cliente, datos.Contacto, reloj.GetLocalNow().DateTime, cancellationToken);
+            var buscado = await ObtenerOCrearClienteAsync(datos.Cliente, datos.Contacto, ahora, cancellationToken);
             if (!buscado.EsExitoso)
             {
                 return Resultado.Fallo(buscado.Error!);
@@ -166,7 +167,8 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             cliente = buscado.Valor;
         }
 
-        var resultado = venta.CambiarDatos(cliente, datos.CanalVentaId, datos.MetodoPagoDeContado);
+        var resultado = venta.CambiarDatos(
+            cliente, datos.CanalVentaId, datos.MetodoPagoDeContado, datos.FechaAcordada, DateOnly.FromDateTime(ahora));
         if (resultado.EsExitoso)
         {
             await repositorio.GuardarCambiosAsync(venta, [], [], cancellationToken);

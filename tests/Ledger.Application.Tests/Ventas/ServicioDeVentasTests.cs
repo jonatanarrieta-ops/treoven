@@ -27,7 +27,7 @@ public sealed class ServicioDeVentasTests
     private NuevaVenta Venta(
         string? cliente = null, bool credito = false, decimal abono = 0m, decimal? comision = null, Guid? metodo = null) =>
         new(cliente, null, TiendaFisica, credito, comision, metodo ?? Efectivo, abono,
-            [new LineaVentaNueva(_libreta, 2, 45_000m)]);
+            [new LineaVentaNueva(_libreta, 2, 45_000m)], null);
 
     [Fact]
     public async Task Registrar_DeContado_GuardaVentaMovimientosYDevuelveElNumero()
@@ -62,6 +62,16 @@ public sealed class ServicioDeVentasTests
         var venta = _repositorio.Ventas.Single();
         venta.Comision.ShouldBe(Money.De(9_000m));
         venta.Saldo.ShouldBe(Money.De(80_000m));
+    }
+
+    [Fact]
+    public async Task Registrar_ACredito_PasaLaFechaAcordada()
+    {
+        var fecha = DateOnly.FromDateTime(DateTime.Now).AddDays(8);
+
+        await _servicio.RegistrarAsync(Venta("Laura", credito: true) with { FechaAcordada = fecha }, Cancelacion);
+
+        _repositorio.Ventas.Single().FechaAcordada.ShouldBe(fecha);
     }
 
     [Theory]

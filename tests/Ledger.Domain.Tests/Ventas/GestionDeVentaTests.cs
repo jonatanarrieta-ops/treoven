@@ -25,11 +25,11 @@ public sealed class GestionDeVentaTests
         _libreta.RegistrarStockInicial(5, FechaVenta);
     }
 
-    private Venta Vender(CondicionDePago condicion, decimal abono = 0m, int cantidad = 2)
+    private Venta Vender(CondicionDePago condicion, decimal abono = 0m, int cantidad = 2, DateOnly? fechaAcordada = null)
     {
         var datos = new DatosDeVenta(
             _laura, TiendaFisica, condicion, Percentage.De(10m), Efectivo, Money.De(abono),
-            [new LineaDeVenta(_libreta, cantidad, Money.De(48_000m))]);
+            [new LineaDeVenta(_libreta, cantidad, Money.De(48_000m))], fechaAcordada);
         return Venta.Registrar(datos, FechaVenta).Valor.Venta;
     }
 
@@ -150,11 +150,45 @@ public sealed class GestionDeVentaTests
     {
         var venta = Vender(CondicionDePago.Contado);
 
-        venta.CambiarDatos(null, RedesSociales, Transferencia).EsExitoso.ShouldBeTrue();
+        venta.CambiarDatos(null, RedesSociales, Transferencia, null, Hoy).EsExitoso.ShouldBeTrue();
 
         venta.Cliente.ShouldBeNull();
         venta.CanalVentaId.ShouldBe(RedesSociales);
         venta.Pagos.Single().MetodoPagoId.ShouldBe(Transferencia);
-        Vender(CondicionDePago.Credito).CambiarDatos(null, TiendaFisica, null).Error!.ShouldContain("necesita el cliente");
+        Vender(CondicionDePago.Credito).CambiarDatos(null, TiendaFisica, null, null, Hoy).Error!.ShouldContain("necesita el cliente");
+    }
+
+    [Fact]
+    public void CambiarDatos_ConLaMismaFechaYaVencida_NoFalla()
+    {
+        var acordada = DateOnly.FromDateTime(FechaVenta);
+        var venta = Vender(CondicionDePago.Credito, fechaAcordada: acordada);
+
+        venta.CambiarDatos(_laura, RedesSociales, null, acordada, Hoy).EsExitoso.ShouldBeTrue();
+
+        venta.FechaAcordada.ShouldBe(acordada);
+        venta.CanalVentaId.ShouldBe(RedesSociales);
+    }
+
+    [Fact]
+    public void CambiarDatos_ConOtraFechaPasada_Falla()
+    {
+        var venta = Vender(CondicionDePago.Credito, fechaAcordada: Hoy);
+
+        venta.CambiarDatos(_laura, RedesSociales, null, Hoy.AddDays(-1), Hoy).Error
+            .ShouldBe("La fecha acordada no puede ser anterior a hoy.");
+
+        venta.FechaAcordada.ShouldBe(Hoy);
+        venta.CanalVentaId.ShouldBe(TiendaFisica);
+    }
+
+    [Fact]
+    public void CambiarDatos_SinFecha_LaQuita()
+    {
+        var venta = Vender(CondicionDePago.Credito, fechaAcordada: Hoy);
+
+        venta.CambiarDatos(_laura, TiendaFisica, null, null, Hoy).EsExitoso.ShouldBeTrue();
+
+        venta.FechaAcordada.ShouldBeNull();
     }
 }
