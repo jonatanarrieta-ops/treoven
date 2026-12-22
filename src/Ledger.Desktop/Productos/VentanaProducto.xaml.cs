@@ -22,7 +22,6 @@ public partial class VentanaProducto
         }
 
         Owner = System.Windows.Application.Current.MainWindow;
-        bool guardado = ShowDialog() == true;
-        return guardado || _viewModel.HuboAjustesDeStock;
+        return ShowDialog() == true;
     }
 }

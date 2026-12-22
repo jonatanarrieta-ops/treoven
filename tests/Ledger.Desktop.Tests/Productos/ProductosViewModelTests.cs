@@ -247,11 +247,11 @@ public sealed class ProductosViewModelTests
     public async Task CambioEnLaFicha_VuelveALeerLaBodega()
     {
         var bajo = _bodega.Agregar(Producto("Bajo", stock: 1, minimo: 3));
-        _bodega.Visor.AlAjustar = () => _bodega.Cambiar(bajo, ConStock(bajo, 20));
+        _bodega.Editor.AlGuardar = () => _bodega.Cambiar(bajo, ConStock(bajo, 20));
         await ViewModel.CargarAsync();
         ViewModel.FilaSeleccionada = ViewModel.Filas[0];
 
-        await _bodega.Ficha.VerInventarioCommand.ExecuteAsync(null);
+        await _bodega.Ficha.EditarCommand.ExecuteAsync(null);
 
         ViewModel.FilaSeleccionada!.Producto.StockActual.ShouldBe(20);
         ViewModel.Avisos[1].Valor.Cantidad.ShouldBe(0);

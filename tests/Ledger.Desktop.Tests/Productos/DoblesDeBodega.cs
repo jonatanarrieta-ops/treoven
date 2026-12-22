@@ -3,9 +3,11 @@ using Ledger.Application.Inventario;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
-using Ledger.Desktop.Tests.Ventas.Vender;
+using Ledger.Desktop.Tests.Ventas.Clientes;
 using Ledger.Domain.Common;
 using Ledger.Domain.Inventario;
+using ImagenesFalsas = Ledger.Desktop.Tests.Ventas.Vender.ImagenesFalsas;
+using ProductosFalsos = Ledger.Desktop.Tests.Ventas.Vender.ProductosFalsos;
 using RelojFijo = Ledger.Desktop.Tests.Ventas.Lista.RelojFijo;
 
 namespace Ledger.Desktop.Tests.Productos;
@@ -19,7 +21,7 @@ internal sealed class BodegaDePrueba
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(new DateTimeOffset(Hoy, TimeSpan.FromHours(-5)));
-        Ficha = new FichaDeProductoViewModel(Inventario, new ImagenesFalsas(), Editor, Visor, reloj);
+        Ficha = new FichaDeProductoViewModel(Inventario, new ImagenesFalsas(), Editor, Navegador, PorAbrir, reloj);
         ViewModel = new ProductosViewModel(Productos, new ImagenesFalsas(), Editor, Ficha, reloj);
     }
 
@@ -29,7 +31,9 @@ internal sealed class BodegaDePrueba
 
     public EditorFalso Editor { get; } = new();
 
-    public VisorFalso Visor { get; } = new();
+    public NavegadorFalso Navegador { get; } = new();
+
+    public ProductoPorAbrir PorAbrir { get; } = new();
 
     public FichaDeProductoViewModel Ficha { get; }
 
@@ -73,7 +77,7 @@ internal sealed class MovimientosFalsos : IServicioDeInventario
 
     public static MovimientoDeKardex Movimiento(
         TipoMovimiento tipo, int cantidad, int queda, DateTime fecha, string? contraparte = null, string? motivo = null) =>
-        new(fecha, tipo, cantidad, 20_000m, queda, motivo, 12, 31, 20_000m, null, contraparte);
+        new(fecha, tipo, cantidad, queda, motivo, 12, 31, 20_000m, null, contraparte);
 
     public Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
         Guid productoId, int cantidad, CancellationToken cancellationToken = default)
@@ -102,19 +106,5 @@ internal sealed class EditorFalso : IEditorDeProductos
         Editados.Add(productoId);
         AlGuardar?.Invoke();
         return Task.FromResult(AlGuardar is not null);
-    }
-}
-
-internal sealed class VisorFalso : IVisorDeInventario
-{
-    public List<Guid> Abiertos { get; } = [];
-
-    public Action? AlAjustar { get; set; }
-
-    public Task<bool> AbrirAsync(Guid productoId)
-    {
-        Abiertos.Add(productoId);
-        AlAjustar?.Invoke();
-        return Task.FromResult(AlAjustar is not null);
     }
 }

@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Inventario;
 using Ledger.Domain.Common;
 using Ledger.Domain.Productos;
 
@@ -12,8 +11,7 @@ namespace Ledger.Desktop.Productos;
 public sealed partial class ProductoViewModel(
     IServicioDeProductos servicio,
     IAlmacenDeImagenes imagenes,
-    IDialogos dialogos,
-    IVisorDeInventario inventario) : ObservableObject
+    IDialogos dialogos) : ObservableObject
 {
     private const string ProductoNoExiste = "Ese producto ya no existe. La lista se va a actualizar.";
 
@@ -23,9 +21,6 @@ public sealed partial class ProductoViewModel(
     private bool _guardado;
 
     public event EventHandler<bool>? CerrarSolicitado;
-
-    // Los ajustes de stock se guardan al momento, aunque luego se cancele el formulario.
-    public bool HuboAjustesDeStock { get; private set; }
 
     public Aviso Aviso { get; } = new();
 
@@ -229,18 +224,6 @@ public sealed partial class ProductoViewModel(
         DescartarSiNoSeGuardo();
         _guardado = true;
         CerrarSolicitado?.Invoke(this, true);
-    }
-
-    [RelayCommand]
-    private async Task VerInventarioAsync()
-    {
-        if (_id is Guid id && await inventario.AbrirAsync(id))
-        {
-            HuboAjustesDeStock = true;
-            var producto = await servicio.ObtenerAsync(id);
-            StockActual = producto?.StockActual ?? StockActual;
-            PuedeEliminarse = producto?.PuedeEliminarse ?? PuedeEliminarse;
-        }
     }
 
     [RelayCommand]

@@ -1,7 +1,6 @@
 using System.Globalization;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
 using Ledger.Domain.Common;
 using Ledger.Desktop.Tests.Dobles;
@@ -17,14 +16,13 @@ public sealed class ProductoViewModelTests
 
     private readonly ServicioFalso _servicio = new();
     private readonly DialogosFalsos _dialogos = new();
-    private readonly VisorFalso _visor = new();
     private readonly ProductoViewModel _viewModel;
     private bool? _cerradoConGuardado;
 
     public ProductoViewModelTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        _viewModel = new ProductoViewModel(_servicio, new RutasFalsas(), _dialogos, _visor);
+        _viewModel = new ProductoViewModel(_servicio, new RutasFalsas(), _dialogos);
         _viewModel.CerrarSolicitado += (_, guardado) => _cerradoConGuardado = guardado;
     }
 
@@ -214,29 +212,6 @@ public sealed class ProductoViewModelTests
         _cerradoConGuardado.ShouldBe(true);
     }
 
-    [Fact]
-    public async Task VerInventario_ConAjustes_LoRecuerdaAunqueSeCancele()
-    {
-        await _viewModel.CargarAsync(Libreta);
-        _visor.Ajustar = true;
-
-        await _viewModel.VerInventarioCommand.ExecuteAsync(null);
-        _viewModel.CancelarCommand.Execute(null);
-
-        _viewModel.HuboAjustesDeStock.ShouldBeTrue();
-        _cerradoConGuardado.ShouldBe(false);
-    }
-
-    [Fact]
-    public async Task VerInventario_SinAjustes_NoMarcaCambios()
-    {
-        await _viewModel.CargarAsync(Libreta);
-
-        await _viewModel.VerInventarioCommand.ExecuteAsync(null);
-
-        _viewModel.HuboAjustesDeStock.ShouldBeFalse();
-    }
-
     private void Llenar(
         string costo = "14.900", string precio = "35.000", string stockInicial = "0", string minimo = "")
     {
@@ -269,7 +244,7 @@ public sealed class ProductoViewModelTests
 
         public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult<ProductoDetalle?>(!Existe ? null : new ProductoDetalle(
-                id, "LIB-01", "Libreta larga con pasta", Libretas, 14_900m, 35_000m, 9, 2, "imgExistente", true, true));
+                id, "LIB-01", "Libreta larga con pasta", Libretas, "Libretas", 14_900m, 35_000m, 9, 2, "imgExistente", true, true));
 
         public Task<Resultado<Guid>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default)
         {
@@ -317,12 +292,5 @@ public sealed class ProductoViewModelTests
         public string RutaDetalle(string imagenId) => $"detalle/{imagenId}";
 
         public string RutaMiniatura(string imagenId) => $"miniatura/{imagenId}";
-    }
-
-    private sealed class VisorFalso : IVisorDeInventario
-    {
-        public bool Ajustar { get; set; }
-
-        public Task<bool> AbrirAsync(Guid productoId) => Task.FromResult(Ajustar);
     }
 }

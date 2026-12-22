@@ -1,171 +1,203 @@
-using Ledger.Application.Inventario;
+using Ledger.Desktop.Common;
 using Ledger.Desktop.Inventario;
-using Ledger.Desktop.Tests.Dobles;
-using Ledger.Domain.Common;
+using Ledger.Desktop.Productos;
 using Ledger.Domain.Inventario;
 
 namespace Ledger.Desktop.Tests.Inventario;
 
 public sealed class KardexViewModelTests
 {
-    private static readonly Guid Libreta = Guid.CreateVersion7();
+    private readonly KardexDePrueba _kardex = new();
 
-    private readonly InventarioFalso _servicio = new();
-    private readonly DialogosFalsos _dialogos = new();
-    private readonly KardexViewModel _viewModel;
-
-    public KardexViewModelTests() => _viewModel = new KardexViewModel(_servicio, _dialogos);
-
-    [Theory]
-    [InlineData(TipoMovimiento.EntradaCompra, 3, null, "Compra N° 3")]
-    [InlineData(TipoMovimiento.ReversionAnulacionCompra, 3, null, "Compra N° 3 anulada")]
-    [InlineData(TipoMovimiento.SalidaVenta, null, 12, "Venta N° 12")]
-    [InlineData(TipoMovimiento.DevolucionAnulacionVenta, null, 12, "Venta N° 12 anulada")]
-    public void Fila_NombraLaCompraOLaVentaPorSuNumero(TipoMovimiento tipo, int? compra, int? venta, string esperado)
-    {
-        var fila = new FilaKardex(new MovimientoDeKardex(
-            new DateTime(2026, 12, 1, 9, 0, 0), tipo, 1, 15_600m, 5, null, compra, venta, 15_600m, null, null));
-
-        fila.Tipo.ShouldBe(esperado);
-    }
+    private KardexViewModel ViewModel => _kardex.ViewModel;
 
     [Fact]
-    public async Task Cargar_MuestraProductoStockYMovimientos()
+    public async Task Cargar_MuestraElProductoYLosUltimosTresMeses()
     {
-        await _viewModel.CargarAsync(Libreta);
+        await ViewModel.CargarAsync();
 
-        _viewModel.Producto.ShouldBe("Libreta larga (LIB-01)");
-        _viewModel.StockActual.ShouldBe(5);
-        var fila = _viewModel.Movimientos.Single();
-        fila.Tipo.ShouldBe("Stock inicial");
-        fila.Entrada.ShouldBe(5);
-        fila.Salida.ShouldBeNull();
-    }
-
-    [Fact]
-    public async Task Cargar_ProductoQueYaNoExiste_AvisaSinFallar()
-    {
-        _servicio.Existe = false;
-
-        (await _viewModel.CargarAsync(Guid.CreateVersion7())).ShouldBeFalse();
-
-        _dialogos.UltimoAviso.ShouldBe("Ese producto ya no existe. La lista se va a actualizar.");
+        ViewModel.Titulo.ShouldBe("Movimientos de Jean clásico azul");
+        ViewModel.Detalle.ShouldBe("Código JE-001, Jeans");
+        ViewModel.Producto!.StockActual.ShouldBe(26);
+        ViewModel.Movimientos.Count.ShouldBe(7);
+        _kardex.Inventario.Consultas.ShouldBe([(new DateOnly(2026, 9, 22), new DateOnly(2026, 12, 31))]);
     }
 
     [Theory]
-    [InlineData(true, 2)]
-    [InlineData(false, -2)]
-    public async Task Ajustar_EnviaLaCantidadConElSentidoElegido(bool entra, int esperado)
+    [InlineData(null, "Jeans", true, "Jeans")]
+    [InlineData("JE-001", null, true, "Código JE-001, Sin categoría")]
+    [InlineData("JE-001", "Jeans", false, "Código JE-001, Jeans, inactivo")]
+    public async Task Detalle_NoDejaHuecos(string? codigo, string? categoria, bool activo, string esperado)
     {
-        await _viewModel.CargarAsync(Libreta);
-        _viewModel.EsEntrada = entra;
-        _viewModel.Cantidad = " 2 ";
-        _viewModel.Motivo = "Conteo físico";
+        _kardex.Inventario.Producto = _kardex.Inventario.Producto with { Codigo = codigo, Categoria = categoria, Activo = activo };
 
-        await _viewModel.AjustarCommand.ExecuteAsync(null);
+        await ViewModel.CargarAsync();
 
-        _servicio.UltimoAjuste.ShouldBe((Libreta, esperado, "Conteo físico"));
-        _viewModel.HuboCambios.ShouldBeTrue();
-        _viewModel.Cantidad.ShouldBeEmpty();
-        _viewModel.Motivo.ShouldBeEmpty();
-        _viewModel.Aviso.Mensaje.ShouldStartWith("Ajuste registrado.");
-    }
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("0")]
-    [InlineData("-3")]
-    [InlineData("dos")]
-    public async Task Ajustar_CantidadInvalida_AvisaSinLlamarAlServicio(string cantidad)
-    {
-        await _viewModel.CargarAsync(Libreta);
-        _viewModel.Cantidad = cantidad;
-        _viewModel.Motivo = "Daño";
-
-        await _viewModel.AjustarCommand.ExecuteAsync(null);
-
-        _servicio.UltimoAjuste.ShouldBeNull();
-        _viewModel.Aviso.Mensaje.ShouldContain("número entero mayor que cero");
-        _viewModel.HuboCambios.ShouldBeFalse();
+        ViewModel.Detalle.ShouldBe(esperado);
     }
 
     [Fact]
-    public async Task Ajustar_ErrorDelServicio_SeMuestraYConservaLoEscrito()
+    public async Task Cargar_ProductoQueYaNoExiste_AvisaYVuelveAProductos()
     {
-        await _viewModel.CargarAsync(Libreta);
-        _viewModel.EsEntrada = false;
-        _viewModel.Cantidad = "9";
-        _viewModel.Motivo = "Pérdida";
-        _servicio.Error = "No se pueden sacar 9 unidades: solo hay 5.";
+        _kardex.Inventario.Existe = false;
 
-        await _viewModel.AjustarCommand.ExecuteAsync(null);
+        await ViewModel.CargarAsync();
 
-        _viewModel.Aviso.Mensaje.ShouldBe("No se pueden sacar 9 unidades: solo hay 5.");
-        _viewModel.Cantidad.ShouldBe("9");
-        _viewModel.HuboCambios.ShouldBeFalse();
+        _kardex.Dialogos.UltimoAviso.ShouldBe("Ese producto ya no existe. La lista se va a actualizar.");
+        _kardex.Navegador.Pagina.ShouldBe(typeof(ProductosPage));
     }
 
     [Fact]
-    public async Task Filtrar_EnviaLasFechasComoDias()
+    public void Volver_LlevaAProductos()
     {
-        await _viewModel.CargarAsync(Libreta);
-        _viewModel.Desde = new DateTime(2026, 12, 1, 15, 30, 0);
-        _viewModel.Hasta = new DateTime(2026, 12, 2);
+        ViewModel.VolverCommand.Execute(null);
 
-        await _viewModel.FiltrarCommand.ExecuteAsync(null);
+        _kardex.Navegador.Pagina.ShouldBe(typeof(ProductosPage));
+    }
 
-        _servicio.UltimaConsulta.ShouldBe((new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 2)));
+    // Loaded puede repetirse: la segunda vez el cursor no debe saltar de donde esté.
+    [Fact]
+    public async Task VieneAAjustar_SoloLaPrimeraVez()
+    {
+        var paraAjustar = new KardexDePrueba(ajustar: true).ViewModel;
+
+        await paraAjustar.CargarAsync();
+        paraAjustar.VieneAAjustar.ShouldBeTrue();
+        await paraAjustar.CargarAsync();
+        paraAjustar.VieneAAjustar.ShouldBeFalse();
+        paraAjustar.Movimientos.Count.ShouldBe(7);
+
+        await ViewModel.CargarAsync();
+        ViewModel.VieneAAjustar.ShouldBeFalse();
     }
 
     [Fact]
-    public async Task QuitarFiltro_ConsultaTodo()
+    public async Task Periodo_AlCambiar_ConsultaOtraVezYSinMovimientosLoDice()
     {
-        await _viewModel.CargarAsync(Libreta);
-        _viewModel.Desde = new DateTime(2026, 12, 1);
+        await ViewModel.CargarAsync();
+        ViewModel.SinMovimientos.ShouldBeFalse();
 
-        await _viewModel.QuitarFiltroCommand.ExecuteAsync(null);
+        ViewModel.Fechas.Seleccionado = Periodos.Opciones.Single(o => o.Periodo == Periodo.Todo);
+        _kardex.Inventario.Consultas[^1].ShouldBe((null, null));
 
-        _viewModel.Desde.ShouldBeNull();
-        _servicio.UltimaConsulta.ShouldBe((null, null));
+        ViewModel.Fechas.ElegirRango(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 10));
+        ViewModel.Fechas.Hasta = new DateTime(2026, 11, 12, 15, 30, 0);
+
+        _kardex.Inventario.Consultas[^1].ShouldBe((new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 12)));
+        ViewModel.Movimientos.ShouldBeEmpty();
+        ViewModel.SinMovimientos.ShouldBeTrue();
+        ViewModel.VerGrafico.ShouldBeFalse();
     }
 
-    private sealed class InventarioFalso : IServicioDeInventario
+    [Fact]
+    public async Task DosPeriodosSeguidos_QuedaElUltimoAunqueElPrimeroTermineDespues()
     {
-        public (Guid, int, string?)? UltimoAjuste { get; private set; }
+        await ViewModel.CargarAsync();
+        var demora = new TaskCompletionSource();
+        _kardex.Inventario.AlConsultar = () => demora.Task;
+        ViewModel.Fechas.Seleccionado = Periodos.Opciones.Single(o => o.Periodo == Periodo.Hoy);
 
-        public (DateOnly?, DateOnly?)? UltimaConsulta { get; private set; }
+        _kardex.Inventario.AlConsultar = () => Task.CompletedTask;
+        ViewModel.Fechas.Seleccionado = Periodos.Opciones.Single(o => o.Periodo == Periodo.Todo);
+        demora.SetResult();
 
-        public string? Error { get; set; }
+        ViewModel.Movimientos.Count.ShouldBe(7);
+    }
 
-        public bool Existe { get; set; } = true;
+    [Fact]
+    public async Task Dias_ElMasRecienteDiceQuedanYLosDemasQuedaban()
+    {
+        await ViewModel.CargarAsync();
 
-        public Task<KardexDeProducto?> ConsultarKardexAsync(
-            Guid productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default)
-        {
-            UltimaConsulta = (desde, hasta);
-            if (!Existe)
-            {
-                return Task.FromResult<KardexDeProducto?>(null);
-            }
+        ViewModel.Movimientos.Select(m => m.Dia.Titulo).Distinct().ShouldBe(
+        [
+            "Hoy, martes 22", "Ayer, lunes 21", "Sábado 19 de diciembre", "Martes 15 de diciembre",
+            "Sábado 28 de noviembre", "Viernes 20 de noviembre",
+        ]);
+        ViewModel.Movimientos.Take(3).Select(m => (m.Rotulo, m.Unidades)).ShouldBe([("Quedan", "26"), ("Quedaban", "28"), ("Quedaban", "8")]);
+    }
 
-            MovimientoDeKardex inicial = new(
-                new DateTime(2026, 12, 1, 9, 0, 0), TipoMovimiento.StockInicial, 5, 15_600m, 5, null, null, null, 15_600m, null, null);
-            return Task.FromResult<KardexDeProducto?>(new KardexDeProducto(productoId, "LIB-01", "Libreta larga", 5, [inicial]));
-        }
+    // El último de un periodo que ya pasó no dice lo que hay hoy.
+    [Fact]
+    public async Task PeriodoPasado_TodosDicenQuedaban()
+    {
+        await ViewModel.CargarAsync();
 
-        public Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
-            Guid productoId, int cantidad, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        ViewModel.Fechas.Seleccionado = Periodos.Opciones.Single(o => o.Periodo == Periodo.MesAnterior);
 
-        public Task<Resultado> AjustarAsync(
-            Guid productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default)
-        {
-            if (Error is not null)
-            {
-                return Task.FromResult(Resultado.Fallo(Error));
-            }
+        ViewModel.Movimientos.Count.ShouldBe(2);
+        ViewModel.Movimientos.ShouldAllBe(m => m.Rotulo == "Quedaban");
+    }
 
-            UltimoAjuste = (productoId, cantidad, motivo);
-            return Task.FromResult(Resultado.Exito());
-        }
+    [Fact]
+    public async Task Grafico_EmpiezaConElStockInicialYLlegaHastaAhora()
+    {
+        await ViewModel.CargarAsync();
+
+        ViewModel.VerGrafico.ShouldBeTrue();
+        ViewModel.Existencias!.Puntos.Select(p => p.Unidades).ShouldBe([15, 9, 8, 9, 8, 28, 26]);
+        ViewModel.Existencias.Desde.ShouldBe(new DateTime(2026, 11, 20, 8, 0, 0));
+        ViewModel.Existencias.Hasta.ShouldBe(KardexDePrueba.Ahora);
+    }
+
+    [Fact]
+    public async Task Grafico_DeUnPeriodoPasado_VaDePuntaAPuntaConLoQueHabiaAntes()
+    {
+        await ViewModel.CargarAsync();
+
+        ViewModel.Fechas.ElegirRango(new DateOnly(2026, 12, 20), new DateOnly(2026, 12, 1));
+        ViewModel.Fechas.Desde = new DateTime(2026, 12, 19);
+
+        ViewModel.Existencias!.Puntos.ShouldBe(
+        [
+            new(new DateTime(2026, 12, 1), 9),
+            new(new DateTime(2026, 12, 15, 9, 20, 0), 8),
+            new(new DateTime(2026, 12, 19, 11, 0, 0), 9),
+            new(new DateTime(2026, 12, 19, 16, 40, 0), 8),
+        ]);
+        DateOnly.FromDateTime(ViewModel.Existencias.Hasta).ShouldBe(new DateOnly(2026, 12, 19));
+    }
+
+    [Fact]
+    public async Task Grafico_ConSoloElStockInicial_NoSeMuestra()
+    {
+        _kardex.Inventario.Movimientos.RemoveRange(0, 6);
+
+        await ViewModel.CargarAsync();
+
+        ViewModel.Movimientos.ShouldHaveSingleItem().Movimiento.Tipo.ShouldBe(TipoMovimiento.StockInicial);
+        ViewModel.VerGrafico.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Ajustar_ApareceDePrimeroYLaTarjetaCambia()
+    {
+        await ViewModel.CargarAsync();
+
+        await AjustarAsync(entra: false, "4", "Conteo físico");
+
+        ViewModel.Producto!.StockActual.ShouldBe(22);
+        ViewModel.Movimientos[0].Titulo.ShouldBe("Ajuste: conteo físico");
+        ViewModel.Ajuste.Aviso.Mensaje.ShouldBe("Ajuste registrado.");
+    }
+
+    [Fact]
+    public async Task Ajustar_ConOtroPeriodo_ActualizaElStockDeLaTarjeta()
+    {
+        await ViewModel.CargarAsync();
+        ViewModel.Fechas.Seleccionado = Periodos.Opciones.Single(o => o.Periodo == Periodo.MesAnterior);
+
+        await AjustarAsync(entra: true, "4", "Conteo físico");
+
+        ViewModel.Producto!.StockActual.ShouldBe(30);
+        ViewModel.Movimientos.Count.ShouldBe(2);
+    }
+
+    private Task AjustarAsync(bool entra, string cantidad, string motivo)
+    {
+        ViewModel.Ajuste.EsEntrada = entra;
+        ViewModel.Ajuste.Cantidad = cantidad;
+        ViewModel.Ajuste.Motivo = motivo;
+        return ViewModel.Ajuste.RegistrarCommand.ExecuteAsync(null);
     }
 }

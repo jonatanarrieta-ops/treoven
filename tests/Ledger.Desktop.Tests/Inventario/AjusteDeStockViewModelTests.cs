@@ -1,0 +1,118 @@
+using System.Windows.Input;
+using Ledger.Desktop.Inventario;
+using Wpf.Ui.Controls;
+
+namespace Ledger.Desktop.Tests.Inventario;
+
+public sealed class AjusteDeStockViewModelTests
+{
+    private readonly InventarioFalso _inventario = new();
+    private readonly AjusteDeStockViewModel _ajuste;
+    private int _registrados;
+
+    public AjusteDeStockViewModelTests()
+    {
+        _ajuste = new AjusteDeStockViewModel(_inventario) { ProductoId = _inventario.Producto.Id };
+        _ajuste.Registrado += (_, _) => _registrados++;
+    }
+
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(false, -2)]
+    public async Task Ajustar_EnviaLaCantidadConElSentidoElegido(bool entra, int esperado)
+    {
+        await RegistrarAsync(" 2 ", "Conteo físico", entra);
+
+        _inventario.Ajustes.ShouldBe([(_inventario.Producto.Id, esperado, "Conteo físico")]);
+        _registrados.ShouldBe(1);
+        _ajuste.Cantidad.ShouldBeEmpty();
+        _ajuste.Motivo.ShouldBeEmpty();
+        _ajuste.Aviso.Mensaje.ShouldBe("Ajuste registrado.");
+        _ajuste.Aviso.Severidad.ShouldBe(InfoBarSeverity.Success);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("0")]
+    [InlineData("-3")]
+    [InlineData("dos")]
+    public async Task Ajustar_CantidadInvalida_AvisaSinLlamarAlServicio(string cantidad)
+    {
+        await RegistrarAsync(cantidad, "Daño");
+
+        _inventario.Ajustes.ShouldBeEmpty();
+        _ajuste.Aviso.Mensaje.ShouldContain("número entero mayor que cero");
+        _registrados.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Ajustar_ErrorDelServicio_SeMuestraYConservaLoEscrito()
+    {
+        await RegistrarAsync("90", "Pérdida", entra: false);
+
+        _ajuste.Aviso.Mensaje.ShouldBe("No se pueden sacar 90 unidades: solo hay 26.");
+        _ajuste.Aviso.Severidad.ShouldBe(InfoBarSeverity.Error);
+        _ajuste.Cantidad.ShouldBe("90");
+        _ajuste.Motivo.ShouldBe("Pérdida");
+        _registrados.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public async Task Ajustar_SinMotivo_Avisa(string motivo)
+    {
+        await RegistrarAsync("2", motivo);
+
+        _ajuste.Aviso.Mensaje.ShouldBe("Escriba el motivo del ajuste.");
+        _ajuste.Cantidad.ShouldBe("2");
+        _inventario.Producto.StockActual.ShouldBe(26);
+        _registrados.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Ajustar_DosVecesSeguidas_RegistraUnaSola(bool elSegundoLlegaMientrasSeGuarda)
+    {
+        var guardado = new TaskCompletionSource();
+        _inventario.Guardado = guardado.Task;
+        _ajuste.Cantidad = "2";
+        _ajuste.Motivo = "Conteo físico";
+
+        ComoElBoton(_ajuste.RegistrarCommand);
+        var primero = _ajuste.RegistrarCommand.ExecutionTask!;
+        if (!elSegundoLlegaMientrasSeGuarda)
+        {
+            guardado.SetResult();
+            await primero;
+        }
+
+        ComoElBoton(_ajuste.RegistrarCommand);
+        guardado.TrySetResult();
+        await primero;
+
+        _inventario.Ajustes.ShouldHaveSingleItem();
+        _inventario.Producto.StockActual.ShouldBe(28);
+        _registrados.ShouldBe(1);
+
+        // El segundo clic encuentra el formulario vacío: que no tape la confirmación con un error.
+        _ajuste.Aviso.Mensaje.ShouldBe("Ajuste registrado.");
+    }
+
+    private static void ComoElBoton(ICommand comando)
+    {
+        if (comando.CanExecute(null))
+        {
+            comando.Execute(null);
+        }
+    }
+
+    private Task RegistrarAsync(string cantidad, string motivo, bool entra = true)
+    {
+        _ajuste.EsEntrada = entra;
+        _ajuste.Cantidad = cantidad;
+        _ajuste.Motivo = motivo;
+        return _ajuste.RegistrarCommand.ExecuteAsync(null);
+    }
+}

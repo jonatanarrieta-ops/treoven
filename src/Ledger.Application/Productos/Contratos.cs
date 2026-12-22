@@ -31,6 +31,7 @@ public sealed record ProductoDetalle(
     string? Codigo,
     string Nombre,
     Guid? CategoriaId,
+    string? Categoria,
     decimal Costo,
     decimal PrecioVenta,
     int StockActual,

@@ -8,6 +8,7 @@ using Ledger.Desktop.Productos;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Domain.Inventario;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 using static Ledger.Desktop.Tests.Productos.BodegaDePrueba;
 using static Ledger.Desktop.Tests.Productos.MovimientosFalsos;
 
@@ -322,21 +323,6 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
     {
         Teclado.Presionar(tecla);
         AplicacionDePrueba.Esperar();
-    }
-
-    private static void EstanCompletos(FrameworkElement dentroDe, params string[] esperados)
-    {
-        foreach (string esperado in esperados)
-        {
-            var texto = Descendientes<TextBlock>(dentroDe).Single(t => t.IsVisible && t.Text == esperado);
-            var copia = new TextBlock
-            {
-                Text = esperado, FontFamily = texto.FontFamily, FontSize = texto.FontSize, FontWeight = texto.FontWeight,
-            };
-            copia.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            texto.ActualWidth.ShouldBeGreaterThanOrEqualTo(copia.DesiredSize.Width - 0.5, esperado);
-            texto.TranslatePoint(new Point(texto.ActualWidth, 0), dentroDe).X.ShouldBeLessThanOrEqualTo(dentroDe.ActualWidth, esperado);
-        }
     }
 
     private static List<string> Nombres(Window ventana, string elemento) =>

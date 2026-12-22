@@ -26,7 +26,7 @@ internal sealed class ProductosEnMemoria : IProductoRepository
 
     public Task<ProductoDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken) =>
         Task.FromResult(_productos.GetValueOrDefault(id) is { } p
-            ? new ProductoDetalle(p.Id, p.Codigo, p.Nombre, p.CategoriaId, p.Costo.Valor, p.PrecioVenta.Valor,
+            ? new ProductoDetalle(p.Id, p.Codigo, p.Nombre, p.CategoriaId, null, p.Costo.Valor, p.PrecioVenta.Valor,
                 p.StockActual, p.StockMinimo, p.ImagenId, p.Activo, !ConHistorial.Contains(id))
             : null);
 

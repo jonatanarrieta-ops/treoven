@@ -126,11 +126,6 @@
           <StackPanel Visibility="{Binding EsNuevo, Converter={StaticResource BoolAVisibilidadInverso}}">
             <Label Content="Stock actual (unidades)" />
             <ui:TextBox IsReadOnly="True" Text="{Binding StockActual, Mode=OneWay}" />
-            <ui:HyperlinkButton
-              Margin="-8,2,0,0"
-              Padding="8,4"
-              Command="{Binding VerInventarioCommand}"
-              Content="Ver movimientos o ajustar" />
           </StackPanel>
           <StackPanel Grid.Column="2">
             <Label Content="Stock mínimo (opcional)" />

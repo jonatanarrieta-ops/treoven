@@ -11,7 +11,6 @@ public sealed record MovimientoDeKardex(
     DateTime Fecha,
     TipoMovimiento Tipo,
     int Cantidad,
-    decimal CostoUnitario,
     int StockResultante,
     string? Motivo,
     int? NumeroCompra,
@@ -20,8 +19,9 @@ public sealed record MovimientoDeKardex(
     decimal? CostoAnterior,
     string? Contraparte);
 
-public sealed record KardexDeProducto(
-    Guid ProductoId, string? Codigo, string Nombre, int StockActual, IReadOnlyList<MovimientoDeKardex> Movimientos);
+// StockAlEmpezar: las unidades que había antes del primer movimiento que se muestra; si no hay ninguno, las que venían de
+// antes del periodo.
+public sealed record KardexDeProducto(ProductoDetalle Producto, int StockAlEmpezar, IReadOnlyList<MovimientoDeKardex> Movimientos);
 
 public interface IInventarioRepository
 {
@@ -32,6 +32,9 @@ public interface IInventarioRepository
     // Del más reciente al más antiguo. Las fechas incluyen el día completo.
     Task<IReadOnlyList<MovimientoDeKardex>> ListarMovimientosAsync(
         Guid productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken);
+
+    // Las unidades con las que empezó ese día; 0 si el producto no tenía movimientos.
+    Task<int> StockAntesDeAsync(Guid productoId, DateOnly fecha, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
         Guid productoId, int cantidad, CancellationToken cancellationToken);
@@ -68,7 +71,10 @@ public sealed class ServicioDeInventario(
         }
 
         var movimientos = await inventario.ListarMovimientosAsync(productoId, desde, hasta, cancellationToken);
-        return new KardexDeProducto(producto.Id, producto.Codigo, producto.Nombre, producto.StockActual, movimientos);
+        int alEmpezar = movimientos.Count > 0
+            ? movimientos[^1].StockResultante - movimientos[^1].Cantidad
+            : desde is DateOnly inicio ? await inventario.StockAntesDeAsync(productoId, inicio, cancellationToken) : 0;
+        return new KardexDeProducto(producto, alEmpezar, movimientos);
     }
 
     public Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(

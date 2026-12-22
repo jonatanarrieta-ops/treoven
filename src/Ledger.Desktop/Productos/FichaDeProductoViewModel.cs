@@ -5,6 +5,7 @@ using Ledger.Application.Inventario;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Inventario;
+using Ledger.Desktop.Shell;
 
 namespace Ledger.Desktop.Productos;
 
@@ -13,14 +14,15 @@ public sealed partial class FichaDeProductoViewModel(
     IServicioDeInventario inventario,
     IAlmacenDeImagenes imagenes,
     IEditorDeProductos editor,
-    IVisorDeInventario visor,
+    INavegador navegador,
+    ProductoPorAbrir porAbrir,
     TimeProvider reloj) : ObservableObject
 {
     private const int MovimientosALaVista = 3;
 
     private readonly TurnoDeConsulta _turnos = new();
 
-    // Se editó o se ajustó: hay que volver a leer la bodega.
+    // Se editó: hay que volver a leer la bodega.
     public event EventHandler? Cambio;
 
     public ObservableCollection<MovimientoDeFicha> Movimientos { get; } = [];
@@ -97,11 +99,17 @@ public sealed partial class FichaDeProductoViewModel(
     }
 
     [RelayCommand]
-    private async Task VerInventarioAsync()
+    private void VerMovimientos() => AbrirMovimientos(ajustar: false);
+
+    [RelayCommand]
+    private void AjustarStock() => AbrirMovimientos(ajustar: true);
+
+    private void AbrirMovimientos(bool ajustar)
     {
-        if (Id is Guid id && await visor.AbrirAsync(id))
+        if (Id is Guid id)
         {
-            Cambio?.Invoke(this, EventArgs.Empty);
+            porAbrir.Pedir(id, ajustar);
+            navegador.IrA(typeof(KardexPage));
         }
     }
 }

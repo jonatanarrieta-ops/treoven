@@ -1,16 +1,8 @@
 using Ledger.Application.Inventario;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Inventario;
-using Ledger.Domain.Inventario;
 
 namespace Ledger.Desktop.Productos;
-
-public enum SentidoDeMovimiento
-{
-    Entra,
-    Sale,
-    Ajuste,
-}
 
 // Un movimiento reciente, como se ve en la ficha del producto.
 public sealed record MovimientoDeFicha(SentidoDeMovimiento Sentido, string Titulo, string Cuando, string Cambio)
@@ -18,12 +10,8 @@ public sealed record MovimientoDeFicha(SentidoDeMovimiento Sentido, string Titul
     public static MovimientoDeFicha De(MovimientoDeKardex movimiento, DateOnly hoy)
     {
         ArgumentNullException.ThrowIfNull(movimiento);
-        var sentido = movimiento.Tipo switch
-        {
-            TipoMovimiento.AjustePositivo or TipoMovimiento.AjusteNegativo or TipoMovimiento.AjusteDeCosto => SentidoDeMovimiento.Ajuste,
-            _ => movimiento.Cantidad < 0 ? SentidoDeMovimiento.Sale : SentidoDeMovimiento.Entra,
-        };
-        return new MovimientoDeFicha(sentido, TextoDeMovimiento.Titulo(movimiento), CuandoFue(movimiento.Fecha, hoy), CambioDe(movimiento));
+        return new MovimientoDeFicha(
+            Sentidos.De(movimiento), TextoDeMovimiento.Titulo(movimiento), CuandoFue(movimiento.Fecha, hoy), CambioDe(movimiento));
     }
 
     // La hora solo ayuda a reconocer los de estos días.

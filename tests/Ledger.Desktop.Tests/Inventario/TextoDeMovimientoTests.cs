@@ -34,5 +34,5 @@ public sealed class TextoDeMovimientoTests
     }
 
     private static MovimientoDeKardex Movimiento(TipoMovimiento tipo, string? motivo, string? contraparte) =>
-        new(new DateTime(2026, 12, 1, 9, 0, 0), tipo, 1, 15_600m, 5, motivo, 12, 31, 15_600m, null, contraparte);
+        new(new DateTime(2026, 12, 1, 9, 0, 0), tipo, 1, 5, motivo, 12, 31, 15_600m, null, contraparte);
 }

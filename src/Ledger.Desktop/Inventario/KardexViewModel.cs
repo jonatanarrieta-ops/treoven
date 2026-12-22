@@ -2,122 +2,144 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Inventario;
+using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Productos;
+using Ledger.Desktop.Shell;
 
 namespace Ledger.Desktop.Inventario;
 
-public sealed record FilaKardex(MovimientoDeKardex Movimiento)
-{
-    public string Tipo => TextoDeMovimiento.TituloConNumero(Movimiento);
-
-    public int? Entrada => Movimiento.Cantidad > 0 ? Movimiento.Cantidad : null;
-
-    public int? Salida => Movimiento.Cantidad < 0 ? -Movimiento.Cantidad : null;
-}
-
-public sealed partial class KardexViewModel(IServicioDeInventario servicio, IDialogos dialogos) : ObservableObject
+// Lo que entró y salió de un producto, del más reciente al más antiguo.
+public sealed partial class KardexViewModel : ObservableObject
 {
     private const string ProductoNoExiste = "Ese producto ya no existe. La lista se va a actualizar.";
 
+    private readonly IServicioDeInventario _servicio;
+    private readonly IAlmacenDeImagenes _imagenes;
+    private readonly IDialogos _dialogos;
+    private readonly INavegador _navegador;
+    private readonly ProductoPorAbrir _porAbrir;
+    private readonly TimeProvider _reloj;
+    private readonly TurnoDeConsulta _turnos = new();
     private Guid _productoId;
 
-    public static IReadOnlyList<string> MotivosSugeridos { get; } =
-        ["Conteo físico", "Producto dañado", "Pérdida o robo", "Devolución de cliente", "Regalo o muestra"];
-
-    public bool HuboCambios { get; private set; }
-
-    public Aviso Aviso { get; } = new();
-
-    public ObservableCollection<FilaKardex> Movimientos { get; } = [];
-
-    [ObservableProperty]
-    public partial string Producto { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial int StockActual { get; set; }
-
-    [ObservableProperty]
-    public partial DateTime? Desde { get; set; }
-
-    [ObservableProperty]
-    public partial DateTime? Hasta { get; set; }
-
-    [ObservableProperty]
-    public partial bool EsEntrada { get; set; } = true;
-
-    [ObservableProperty]
-    public partial string Cantidad { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Motivo { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SinMovimientos))]
-    public partial int CantidadDeMovimientos { get; set; }
-
-    public bool SinMovimientos => CantidadDeMovimientos == 0;
-
-    // Devuelve false si el producto ya no existe.
-    public async Task<bool> CargarAsync(Guid productoId)
+    public KardexViewModel(
+        IServicioDeInventario servicio,
+        IAlmacenDeImagenes imagenes,
+        IDialogos dialogos,
+        INavegador navegador,
+        ProductoPorAbrir porAbrir,
+        AjusteDeStockViewModel ajuste,
+        TimeProvider reloj)
     {
-        _productoId = productoId;
-        return await ConsultarAsync();
+        _servicio = servicio;
+        _imagenes = imagenes;
+        _dialogos = dialogos;
+        _navegador = navegador;
+        _porAbrir = porAbrir;
+        _reloj = reloj;
+        Ajuste = ajuste;
+        Ajuste.Registrado += async (_, _) => await ConsultarAsync();
+        Fechas = new PeriodoElegido(reloj, Periodos.Opciones, Periodo.UltimosTresMeses);
+        Fechas.Cambio += async (_, _) => await ConsultarAsync();
     }
 
-    [RelayCommand]
-    private async Task FiltrarAsync() => await ConsultarAsync();
+    public AjusteDeStockViewModel Ajuste { get; }
 
-    [RelayCommand]
-    private async Task QuitarFiltroAsync()
+    public PeriodoElegido Fechas { get; }
+
+    public ObservableCollection<FilaDeKardex> Movimientos { get; } = [];
+
+    // Se llegó con "Ajustar stock": la página pone el cursor en las unidades.
+    public bool VieneAAjustar { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Titulo), nameof(Detalle), nameof(RutaImagen))]
+    public partial ProductoDetalle? Producto { get; private set; }
+
+    // Falso mientras se leen: un producto que sí los tiene no debe decir que no.
+    [ObservableProperty]
+    public partial bool SinMovimientos { get; private set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(VerGrafico))]
+    public partial TramoDeExistencias? Existencias { get; private set; }
+
+    // Con un solo punto no hay cambio que dibujar.
+    public bool VerGrafico => Existencias?.Puntos.Count > 1;
+
+    public DateTime Ahora => _reloj.GetLocalNow().DateTime;
+
+    public string Titulo => Producto is null ? "Movimientos" : $"Movimientos de {Producto.Nombre}";
+
+    public string? RutaImagen => Producto?.ImagenId is { } imagen ? _imagenes.RutaDetalle(imagen) : null;
+
+    // "Código JE-001, Jeans".
+    public string Detalle
     {
-        Desde = null;
-        Hasta = null;
+        get
+        {
+            if (Producto is null)
+            {
+                return string.Empty;
+            }
+
+            string?[] partes =
+            [
+                Producto.Codigo is null ? null : $"Código {Producto.Codigo}",
+                Producto.Categoria ?? ProductosViewModel.SinCategoria,
+                Producto.Activo ? null : "inactivo",
+            ];
+            return string.Join(", ", partes.Where(p => p is not null));
+        }
+    }
+
+    // La página puede cargarse más de una vez; el producto pedido se toma en la primera.
+    public async Task CargarAsync()
+    {
+        var pedido = _porAbrir.Tomar();
+        VieneAAjustar = pedido?.Ajustar ?? false;
+        _productoId = pedido?.ProductoId ?? _productoId;
+        Ajuste.ProductoId = _productoId;
         await ConsultarAsync();
     }
 
     [RelayCommand]
-    private async Task AjustarAsync()
+    private void Volver() => _navegador.IrA(typeof(ProductosPage));
+
+    private async Task ConsultarAsync()
     {
-        if (!int.TryParse(Cantidad.Trim(), out int unidades) || unidades <= 0)
+        int turno = _turnos.Pedir();
+        var (desde, hasta) = Fechas.Rango;
+        if (desde > hasta)
         {
-            Aviso.MostrarError("Escriba la cantidad de unidades como un número entero mayor que cero.");
+            (desde, hasta) = (hasta, desde);
+        }
+
+        var kardex = await _servicio.ConsultarKardexAsync(_productoId, desde, hasta);
+        if (!_turnos.EsVigente(turno))
+        {
             return;
         }
 
-        var resultado = await servicio.AjustarAsync(_productoId, EsEntrada ? unidades : -unidades, Motivo);
-        if (!resultado.EsExitoso)
-        {
-            Aviso.MostrarError(resultado.Error!);
-            return;
-        }
-
-        HuboCambios = true;
-        Cantidad = string.Empty;
-        Motivo = string.Empty;
-        await ConsultarAsync();
-        Aviso.MostrarExito($"Ajuste registrado. Stock actual: {StockActual}.");
-    }
-
-    private async Task<bool> ConsultarAsync()
-    {
-        var kardex = await servicio.ConsultarKardexAsync(_productoId, ADia(Desde), ADia(Hasta));
         if (kardex is null)
         {
-            await dialogos.AvisarAsync("Movimientos de inventario", ProductoNoExiste);
-            return false;
+            await _dialogos.AvisarAsync("Movimientos de inventario", ProductoNoExiste);
+            Volver();
+            return;
         }
 
-        Producto = kardex.Codigo is null ? kardex.Nombre : $"{kardex.Nombre} ({kardex.Codigo})";
-        StockActual = kardex.StockActual;
-        Movimientos.Clear();
-        foreach (var movimiento in kardex.Movimientos)
-        {
-            Movimientos.Add(new FilaKardex(movimiento));
-        }
-
-        CantidadDeMovimientos = Movimientos.Count;
-        return true;
+        Mostrar(kardex, desde, hasta);
     }
 
-    private static DateOnly? ADia(DateTime? fecha) => fecha is DateTime f ? DateOnly.FromDateTime(f) : null;
+    private void Mostrar(KardexDeProducto kardex, DateOnly? desde, DateOnly? hasta)
+    {
+        var hoy = DateOnly.FromDateTime(Ahora);
+        bool llegaHastaHoy = hasta is null || hasta >= hoy;
+        Producto = kardex.Producto;
+        Existencias = TramoDeExistencias.De(kardex, desde, hasta, Ahora);
+        Movimientos.Reemplazar(kardex.Movimientos.Select((m, i) =>
+            new FilaDeKardex(m, DiaDeKardex.De(m.Fecha, hoy), EsElUltimo: i == 0 && llegaHastaHoy)));
+        SinMovimientos = Movimientos.Count == 0;
+    }
 }

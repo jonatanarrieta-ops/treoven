@@ -4,6 +4,7 @@ using Ledger.Desktop.Common;
 using Ledger.Desktop.Compras;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
+using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
@@ -76,6 +77,20 @@ public class MainWindowViewModelTests
 
         _menu.PaginaActual.ShouldBe(_menu.Ajustes.Pagina);
         Marcadas().ShouldBe(["Ajustes"]);
+    }
+
+    [Fact]
+    public void IrA_AUnaPaginaInterior_MarcaSuOpcion()
+    {
+        _menu.IrA(typeof(KardexPage));
+
+        _menu.PaginaActual.ShouldBe(typeof(KardexPage));
+        Marcadas().ShouldBe(["Productos"]);
+
+        _menu.IrA(typeof(ProductosPage));
+
+        _menu.PaginaActual.ShouldBe(typeof(ProductosPage));
+        Marcadas().ShouldBe(["Productos"]);
     }
 
     [Fact]

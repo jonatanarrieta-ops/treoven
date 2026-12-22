@@ -2,9 +2,12 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Inicio;
+using Ledger.Desktop.Inventario;
+using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Vender;
@@ -41,6 +44,33 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
 
         paginas.Pedidas.ShouldBe([typeof(InicioPage)]);
         Marcadas(ventana).ShouldBe(["Inicio"]);
+    });
+
+    // "Productos" ya está marcada en los movimientos de un producto, y tocarla tiene que volver a la lista.
+    [Theory]
+    [InlineData("lector")]
+    [InlineData("espacio")]
+    [InlineData("intro")]
+    public void Riel_TocarLaOpcionMarcadaDesdeUnaPaginaInterior_Vuelve(string como) => ConLaVentanaAbierta((ventana, menu, paginas) =>
+    {
+        menu.IrA(typeof(KardexPage));
+        AplicacionDePrueba.Esperar();
+        Marcadas(ventana).ShouldBe(["Productos"]);
+
+        if (como == "lector")
+        {
+            Elegir(ventana, "Productos");
+        }
+        else
+        {
+            Opcion(ventana, "Productos").Focus().ShouldBeTrue();
+            Teclado.Presionar(como == "intro" ? Key.Enter : Key.Space);
+            Teclado.Soltar(como == "intro" ? Key.Enter : Key.Space);
+            AplicacionDePrueba.Esperar();
+        }
+
+        paginas.Pedidas.ShouldBe([typeof(InicioPage), typeof(KardexPage), typeof(ProductosPage)]);
+        Marcadas(ventana).ShouldBe(["Productos"]);
     });
 
     // De cada opción se leen el botón y su texto; el ícono es un símbolo de su fuente, sin letras.
@@ -117,11 +147,13 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
 
     private static void Elegir(MainWindow ventana, string texto)
     {
-        var opcion = Descendientes<RadioButton>(ventana).Single(o => ((OpcionDeMenu)o.DataContext).Texto == texto);
-        var automatizacion = UIElementAutomationPeer.CreatePeerForElement(opcion);
+        var automatizacion = UIElementAutomationPeer.CreatePeerForElement(Opcion(ventana, texto));
         ((ISelectionItemProvider)automatizacion.GetPattern(PatternInterface.SelectionItem)).Select();
         AplicacionDePrueba.Esperar();
     }
+
+    private static RadioButton Opcion(MainWindow ventana, string texto) =>
+        Descendientes<RadioButton>(ventana).Single(o => ((OpcionDeMenu)o.DataContext).Texto == texto);
 
     private static IEnumerable<string> Marcadas(MainWindow ventana) =>
         Descendientes<RadioButton>(ventana).Where(o => o.IsChecked == true).Select(o => ((OpcionDeMenu)o.DataContext).Texto);

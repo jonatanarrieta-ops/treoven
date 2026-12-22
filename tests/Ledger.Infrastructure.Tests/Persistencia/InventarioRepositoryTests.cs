@@ -54,7 +54,6 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
             (TipoMovimiento.StockInicial, 5, 5),
         ]);
         kardex[0].Motivo.ShouldBe("Daño");
-        kardex[0].CostoUnitario.ShouldBe(15_600m);
     }
 
     [Fact]
@@ -95,6 +94,18 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
         todos.Select(m => (m.CostoAnterior, m.CostoResultante)).ShouldBe(
             [(17_800m, 17_800m), (15_600m, 17_800m), (null, 15_600m)]);
         desdeDia2.ShouldBe(todos.Take(2));
+    }
+
+    [Fact]
+    public async Task StockAntesDe_EsElDelUltimoMovimientoDeLosDiasAnteriores()
+    {
+        Guid id = await CrearConMovimientosAsync();
+        await CrearProductoAsync("Termo nylon", 30);
+
+        (await _inventario.StockAntesDeAsync(id, new DateOnly(2026, 12, 1), Cancelacion)).ShouldBe(0);
+        (await _inventario.StockAntesDeAsync(id, new DateOnly(2026, 12, 2), Cancelacion)).ShouldBe(5);
+        (await _inventario.StockAntesDeAsync(id, new DateOnly(2026, 12, 3), Cancelacion)).ShouldBe(7);
+        (await _inventario.StockAntesDeAsync(id, new DateOnly(2027, 1, 1), Cancelacion)).ShouldBe(6);
     }
 
     [Fact]

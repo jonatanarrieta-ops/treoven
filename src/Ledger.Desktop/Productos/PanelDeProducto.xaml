@@ -6,6 +6,7 @@
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:productos="clr-namespace:Ledger.Desktop.Productos"
+  xmlns:inventario="clr-namespace:Ledger.Desktop.Inventario"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=productos:FichaDeProductoViewModel}">
@@ -66,12 +67,12 @@
         </StackPanel>
       </DockPanel>
       <DataTemplate.Triggers>
-        <DataTrigger Binding="{Binding Sentido}" Value="{x:Static productos:SentidoDeMovimiento.Sale}">
+        <DataTrigger Binding="{Binding Sentido}" Value="{x:Static inventario:SentidoDeMovimiento.Sale}">
           <Setter TargetName="Fondo" Property="Background" Value="{StaticResource TonoPeligroFondo}" />
           <Setter TargetName="Signo" Property="Foreground" Value="{StaticResource TonoPeligroIcono}" />
           <Setter TargetName="Signo" Property="Text" Value="−" />
         </DataTrigger>
-        <DataTrigger Binding="{Binding Sentido}" Value="{x:Static productos:SentidoDeMovimiento.Ajuste}">
+        <DataTrigger Binding="{Binding Sentido}" Value="{x:Static inventario:SentidoDeMovimiento.Ajuste}">
           <Setter TargetName="Fondo" Property="Background" Value="{StaticResource BrochaPistaDeAvance}" />
           <Setter TargetName="Signo" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
           <Setter TargetName="Signo" Property="Text" Value="±" />
@@ -157,7 +158,7 @@
                 Margin="0,0,-6,0"
                 Padding="6,3"
                 AutomationProperties.Name="Ver todos los movimientos"
-                Command="{Binding VerInventarioCommand}"
+                Command="{Binding VerMovimientosCommand}"
                 Content="Ver todo"
                 DockPanel.Dock="Right"
                 FontSize="12"
@@ -193,7 +194,7 @@
             FontSize="13" />
           <ui:Button
             Margin="0,0,0,8"
-            Command="{Binding VerInventarioCommand}"
+            Command="{Binding AjustarStockCommand}"
             Content="Ajustar stock"
             FontSize="13" />
         </WrapPanel>

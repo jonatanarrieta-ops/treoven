@@ -5,6 +5,7 @@ using Ledger.Desktop.Common;
 using Ledger.Desktop.Compras;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
+using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Clientes;
@@ -24,7 +25,7 @@ public sealed partial class MainWindowViewModel(MarcaDelNegocio marca) : Observa
         new("Vender", SymbolRegular.Cart24, typeof(VenderPage)),
         new("Ventas", SymbolRegular.Receipt24, typeof(VentasPage)),
         new("Clientes", SymbolRegular.People24, typeof(ClientesPage)),
-        new("Productos", SymbolRegular.Box24, typeof(ProductosPage)),
+        new("Productos", SymbolRegular.Box24, typeof(ProductosPage), typeof(KardexPage)),
         new("Compras", SymbolRegular.VehicleTruckProfile24, typeof(ComprasPage)),
         new("Gastos", SymbolRegular.Wallet24, typeof(GastosPage)),
         new("Balance", SymbolRegular.DataBarVertical24, typeof(BalancePage)),
@@ -39,7 +40,7 @@ public sealed partial class MainWindowViewModel(MarcaDelNegocio marca) : Observa
     public void IrA(Type pagina)
     {
         OpcionDeMenu[] todas = [.. Opciones, Ajustes];
-        var destino = todas.FirstOrDefault(o => o.Pagina == pagina)
+        var destino = todas.FirstOrDefault(o => o.Pagina == pagina || o.Interiores.Contains(pagina))
             ?? throw new ArgumentException($"La página {pagina} no está en el menú.", nameof(pagina));
 
         foreach (var opcion in todas)

@@ -55,9 +55,33 @@ public sealed class ServicioDeInventarioTests
 
         var kardex = (await _servicio.ConsultarKardexAsync(id, cancellationToken: Cancelacion))!;
 
-        kardex.Nombre.ShouldBe("Libreta larga");
-        kardex.StockActual.ShouldBe(5);
+        kardex.Producto.Nombre.ShouldBe("Libreta larga");
+        kardex.Producto.StockActual.ShouldBe(5);
         _inventario.UltimaConsulta.ShouldBe((id, null, null));
+    }
+
+    [Fact]
+    public async Task ConsultarKardex_ConMovimientos_ElStockAlEmpezarEsElDeAntesDelPrimero()
+    {
+        Guid id = await CrearProductoAsync(stock: 5);
+        _inventario.Movimientos = [Movimiento(TipoMovimiento.SalidaVenta, -2, queda: 21), Movimiento(TipoMovimiento.EntradaCompra, 20, queda: 23)];
+
+        var kardex = (await _servicio.ConsultarKardexAsync(id, new DateOnly(2026, 12, 1), cancellationToken: Cancelacion))!;
+
+        kardex.StockAlEmpezar.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task ConsultarKardex_PeriodoVacio_ElStockAlEmpezarEsElQueVeniaDeAntes()
+    {
+        Guid id = await CrearProductoAsync(stock: 5);
+        var desde = new DateOnly(2026, 12, 1);
+        _inventario.StockDeAntes = (desde, 7);
+
+        (await _servicio.ConsultarKardexAsync(id, desde, null, Cancelacion))!.StockAlEmpezar.ShouldBe(7);
+
+        // Sin fecha de inicio no hay nada antes: el producto todavía no tenía movimientos.
+        (await _servicio.ConsultarKardexAsync(id, null, desde, Cancelacion))!.StockAlEmpezar.ShouldBe(0);
     }
 
     [Fact]
@@ -95,8 +119,15 @@ public sealed class ServicioDeInventarioTests
         return (await servicio.CrearAsync(datos, stock, Cancelacion)).Valor;
     }
 
+    private static MovimientoDeKardex Movimiento(TipoMovimiento tipo, int cantidad, int queda) =>
+        new(new DateTime(2026, 12, 2), tipo, cantidad, queda, null, null, null, 15_600m, null, null);
+
     private sealed class InventarioEnMemoria : IInventarioRepository
     {
+        public IReadOnlyList<MovimientoDeKardex> Movimientos { get; set; } = [];
+
+        public (DateOnly Fecha, int Unidades) StockDeAntes { get; set; }
+
         public List<MovimientoInventario> Registrados { get; } = [];
 
         public (Guid, DateOnly?, DateOnly?)? UltimaConsulta { get; private set; }
@@ -121,7 +152,10 @@ public sealed class ServicioDeInventarioTests
             Guid productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken)
         {
             UltimaConsulta = (productoId, desde, hasta);
-            return Task.FromResult<IReadOnlyList<MovimientoDeKardex>>([]);
+            return Task.FromResult(Movimientos);
         }
+
+        public Task<int> StockAntesDeAsync(Guid productoId, DateOnly fecha, CancellationToken cancellationToken) =>
+            Task.FromResult(fecha == StockDeAntes.Fecha ? StockDeAntes.Unidades : 0);
     }
 }

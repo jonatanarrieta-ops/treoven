@@ -1,7 +1,5 @@
-using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Productos;
@@ -18,7 +16,7 @@ public partial class ProductosPage
     {
         DataContext = viewModel;
         InitializeComponent();
-        ((INotifyCollectionChanged)Lista.Items).CollectionChanged += AlCambiarLasFilas;
+        ListaDesdeArriba.Conectar(Lista);
         TeclaDeBusqueda.Conectar(this, Buscador);
         Loaded += async (_, _) => await viewModel.CargarAsync();
     }
@@ -31,20 +29,6 @@ public partial class ProductosPage
 
     private void AlCambiarElAncho(object sender, SizeChangedEventArgs e) =>
         ListaAngosta = e.NewSize.Width < AnchoParaLaUltimaVenta;
-
-    // La lista guarda la posición aunque cambien sus filas: al filtrar abriría por la mitad.
-    private void AlCambiarLasFilas(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (e.Action == NotifyCollectionChangedAction.Reset)
-        {
-            Desplazamiento(Lista)?.ScrollToTop();
-        }
-    }
-
-    // Es de la plantilla de la lista, así que no tiene nombre aquí. Nulo mientras la lista no se ha dibujado.
-    private static ScrollViewer? Desplazamiento(DependencyObject elemento) =>
-        elemento as ScrollViewer
-        ?? (VisualTreeHelper.GetChildrenCount(elemento) > 0 ? Desplazamiento(VisualTreeHelper.GetChild(elemento, 0)) : null);
 
     // El producto elegido sigue a la vista después de filtrar o recargar.
     private void AlCambiarLaEleccion(object sender, SelectionChangedEventArgs e)

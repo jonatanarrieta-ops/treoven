@@ -13,16 +13,16 @@
 
   <UserControl.Resources>
     <DataTemplate x:Key="PlantillaDeOpcion" DataType="{x:Type shell:OpcionDeMenu}">
-      <RadioButton
+      <shell:BotonDelRiel
         AutomationProperties.Name="{Binding Texto}"
-        Checked="AlMarcarOpcion"
+        Click="AlElegirOpcion"
         IsChecked="{Binding EsActual, Mode=OneWay}"
         Style="{StaticResource OpcionDelRiel}">
         <StackPanel>
           <ui:SymbolIcon HorizontalAlignment="Center" FontSize="22" Symbol="{Binding Icono}" />
           <TextBlock HorizontalAlignment="Center" Text="{Binding Texto}" />
         </StackPanel>
-      </RadioButton>
+      </shell:BotonDelRiel>
     </DataTemplate>
   </UserControl.Resources>
 

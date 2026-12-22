@@ -2,6 +2,9 @@ using System.Globalization;
 using System.IO;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
+using Ledger.Desktop.Inventario;
+using Ledger.Desktop.Productos;
+using Ledger.Desktop.Shell;
 using Ledger.Desktop.Ventas.Clientes;
 using Ledger.Desktop.Ventas.Vender;
 using Ledger.Infrastructure.Almacenamiento;
@@ -15,27 +18,21 @@ namespace Ledger.Desktop.Tests.Arranque;
 public sealed class CruceDePantallasTests
 {
     [Fact]
-    public async Task RenombrarAlClienteDeUnaVentaAMedias_LaDeudaQuedaEnElMismoCliente()
-    {
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        var cancelacion = TestContext.Current.CancellationToken;
-        string carpeta = Directory.CreateTempSubdirectory("ledger-cruce-").FullName;
-        try
+    public Task RenombrarAlClienteDeUnaVentaAMedias_LaDeudaQuedaEnElMismoCliente() => ConElProgramaAsync(
+        async (servicios, cancelacion) =>
         {
-            using var host = App.CrearConstructor(new RutasDeDatos(carpeta)).Build();
-            await host.Services.GetRequiredService<InicializadorBaseDeDatos>().InicializarAsync(cancelacion);
-            var servicioDeClientes = host.Services.GetRequiredService<IServicioDeClientes>();
-            await host.Services.GetRequiredService<IServicioDeProductos>()
+            var servicioDeClientes = servicios.GetRequiredService<IServicioDeClientes>();
+            await servicios.GetRequiredService<IServicioDeProductos>()
                 .CrearAsync(new ProductoEditado(null, "Libreta", null, 10_000m, 40_000m, 5), 10, cancelacion);
             await servicioDeClientes.CrearAsync("Ana", "300", cancelacion);
 
-            var vender = host.Services.GetRequiredService<VenderViewModel>();
+            var vender = servicios.GetRequiredService<VenderViewModel>();
             await vender.CargarAsync();
             vender.AgregarCommand.Execute(vender.Productos[0]);
             vender.Cobro.EsCredito = true;
             vender.Cobro.Cliente = "Ana";
 
-            var clientes = host.Services.GetRequiredService<ClientesViewModel>();
+            var clientes = servicios.GetRequiredService<ClientesViewModel>();
             await clientes.CargarAsync();
             await clientes.ElegirCommand.ExecuteAsync(clientes.Clientes[0]);
             clientes.Editor.Nombre = "Ana Ruiz";
@@ -46,6 +43,50 @@ public sealed class CruceDePantallasTests
 
             var guardado = (await servicioDeClientes.BuscarAsync(new FiltroClientes(), cancelacion)).Clientes.ShouldHaveSingleItem();
             (guardado.Nombre, guardado.Contacto, guardado.Deuda?.Saldo).ShouldBe(("Ana Ruiz", "300", 40_000m));
+        });
+
+    // Al corregirlo deja de estar por reponer: sale de la lista, pero sigue siendo el elegido y con el stock nuevo.
+    [Fact]
+    public Task AjustarElStockDesdePorReponer_AlVolverSigueElAvisoYLaFichaDiceElStockNuevo() => ConElProgramaAsync(
+        async (servicios, cancelacion) =>
+        {
+            var servicioDeProductos = servicios.GetRequiredService<IServicioDeProductos>();
+            await servicioDeProductos.CrearAsync(new ProductoEditado(null, "Bota", null, 10_000m, 40_000m, 5), 2, cancelacion);
+            await servicioDeProductos.CrearAsync(new ProductoEditado(null, "Gorra", null, 10_000m, 40_000m, 5), 1, cancelacion);
+            var bodega = servicios.GetRequiredService<ProductosViewModel>();
+            await bodega.CargarAsync();
+            bodega.Avisos.Single(a => a.Valor.Tipo == TipoDeAviso.PorReponer).EsElegida = true;
+            bodega.FilaSeleccionada = bodega.Filas[0];
+
+            bodega.Ficha.AjustarStockCommand.Execute(null);
+            servicios.GetRequiredService<MainWindowViewModel>().PaginaActual.ShouldBe(typeof(KardexPage));
+            var kardex = servicios.GetRequiredService<KardexViewModel>();
+            await kardex.CargarAsync();
+            kardex.VieneAAjustar.ShouldBeTrue();
+            kardex.Ajuste.Cantidad = "18";
+            kardex.Ajuste.Motivo = "Conteo físico";
+            await kardex.Ajuste.RegistrarCommand.ExecuteAsync(null);
+            (kardex.Producto!.Nombre, kardex.Producto.StockActual).ShouldBe(("Bota", 20));
+
+            kardex.VolverCommand.Execute(null);
+            servicios.GetRequiredService<MainWindowViewModel>().PaginaActual.ShouldBe(typeof(ProductosPage));
+            servicios.GetRequiredService<ProductosViewModel>().ShouldBeSameAs(bodega);
+            await bodega.CargarAsync();
+
+            bodega.Filas.Select(f => f.Producto.Nombre).ShouldBe(["Gorra"]);
+            (bodega.Ficha.Producto!.Producto.Nombre, bodega.Ficha.Producto.Producto.StockActual).ShouldBe(("Bota", 20));
+        });
+
+    private static async Task ConElProgramaAsync(Func<IServiceProvider, CancellationToken, Task> prueba)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
+        var cancelacion = TestContext.Current.CancellationToken;
+        string carpeta = Directory.CreateTempSubdirectory("ledger-cruce-").FullName;
+        try
+        {
+            using var host = App.CrearConstructor(new RutasDeDatos(carpeta)).Build();
+            await host.Services.GetRequiredService<InicializadorBaseDeDatos>().InicializarAsync(cancelacion);
+            await prueba(host.Services, cancelacion);
         }
         finally
         {

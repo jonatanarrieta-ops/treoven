@@ -51,6 +51,8 @@
   <SolidColorBrush x:Key="TonoExitoBorde" Color="#C9E8D4" />
   <SolidColorBrush x:Key="TonoAdvertenciaFondo" Color="#FDF0DA" />
   <SolidColorBrush x:Key="TonoAdvertenciaIcono" Color="#A86400" />
+  <!-- Para letra pequeña: el del ícono no llega a 4,5 sobre su propio fondo ni sobre el suave de las paletas. -->
+  <SolidColorBrush x:Key="TonoAdvertenciaTexto" Color="#7A4E00" />
   <SolidColorBrush x:Key="TonoPeligroFondo" Color="#FBE4E4" />
   <SolidColorBrush x:Key="TonoPeligroIcono" Color="#C42B1C" />
   <SolidColorBrush x:Key="TonoPeligroBorde" Color="#F2CACA" />

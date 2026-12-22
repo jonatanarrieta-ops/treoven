@@ -170,6 +170,7 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
         detalle.Costo.ShouldBe(15_000m);
         detalle.Nombre.ShouldBe("Libreta corta");
         detalle.CategoriaId.ShouldBe(_termos);
+        detalle.Categoria.ShouldBe("Termos");
         detalle.PrecioVenta.ShouldBe(30_000.5m);
         detalle.StockMinimo.ShouldBe(2);
         detalle.ImagenId.ShouldBe("0123456789abcdef0123456789abcdef");

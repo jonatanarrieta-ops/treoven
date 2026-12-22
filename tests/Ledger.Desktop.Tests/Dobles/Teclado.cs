@@ -18,16 +18,22 @@ internal static class Teclado
         SetKeyboardState(estado).ShouldBeTrue();
         try
         {
-            var origen = PresentationSource.FromDependencyObject((DependencyObject)Keyboard.FocusedElement);
-            InputManager.Current.ProcessInput(new KeyEventArgs(Keyboard.PrimaryDevice, origen, Environment.TickCount, tecla)
-            {
-                RoutedEvent = Keyboard.PreviewKeyDownEvent,
-            });
+            Mandar(tecla, Keyboard.PreviewKeyDownEvent);
         }
         finally
         {
             SetKeyboardState(new byte[256]);
         }
+    }
+
+    // Un botón responde a la barra espaciadora cuando se suelta.
+    public static void Soltar(Key tecla) => Mandar(tecla, Keyboard.PreviewKeyUpEvent);
+
+    private static void Mandar(Key tecla, RoutedEvent evento)
+    {
+        var origen = PresentationSource.FromDependencyObject((DependencyObject)Keyboard.FocusedElement);
+        InputManager.Current.ProcessInput(
+            new KeyEventArgs(Keyboard.PrimaryDevice, origen, Environment.TickCount, tecla) { RoutedEvent = evento });
     }
 
     // Solo cambia lo que ve este hilo.

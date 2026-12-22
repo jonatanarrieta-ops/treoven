@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using Ledger.Desktop.Asistente;
 using Ledger.Desktop.Compras;
-using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Seguridad;
 using Ledger.Desktop.Shell;
@@ -21,16 +20,15 @@ public sealed class ContenedorTests(AplicacionDePrueba aplicacion)
     public void ElMenu_AbreTodasSusPantallas() => ConElContenedor(servicios =>
     {
         var menu = servicios.GetRequiredService<MainWindowViewModel>();
-        foreach (var opcion in menu.Opciones.Append(menu.Ajustes))
+        foreach (var tipo in menu.Opciones.Append(menu.Ajustes).SelectMany(o => o.Interiores.Prepend(o.Pagina)))
         {
-            var pagina = servicios.GetRequiredService(opcion.Pagina).ShouldBeAssignableTo<Page>()!;
-            pagina.DataContext.ShouldNotBeNull(opcion.Texto);
+            var pagina = servicios.GetRequiredService(tipo).ShouldBeAssignableTo<Page>()!;
+            pagina.DataContext.ShouldNotBeNull(tipo.Name);
         }
     });
 
     [Theory]
     [InlineData(typeof(VentanaProducto))]
-    [InlineData(typeof(VentanaKardex))]
     [InlineData(typeof(VentanaNuevaCompra))]
     [InlineData(typeof(VentanaDetalleCompra))]
     public void LasVentanasQueAbrenEsasPantallas_TambienEstan(Type tipo) => ConElContenedor(servicios =>

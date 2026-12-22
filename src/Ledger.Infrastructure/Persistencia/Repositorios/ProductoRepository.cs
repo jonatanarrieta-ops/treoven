@@ -24,10 +24,14 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
             return null;
         }
 
+        string? categoria = await contexto.Categorias
+            .Where(c => c.Id == p.CategoriaId)
+            .Select(c => c.Nombre)
+            .SingleOrDefaultAsync(cancellationToken);
         bool tieneHistorial = await TieneHistorialAsync(contexto, id, cancellationToken);
         return new ProductoDetalle(
-            p.Id, p.Codigo, p.Nombre, p.CategoriaId, p.Costo.Valor, p.PrecioVenta.Valor, p.StockActual, p.StockMinimo,
-            p.ImagenId, p.Activo, PuedeEliminarse: !tieneHistorial);
+            p.Id, p.Codigo, p.Nombre, p.CategoriaId, categoria, p.Costo.Valor, p.PrecioVenta.Valor, p.StockActual,
+            p.StockMinimo, p.ImagenId, p.Activo, PuedeEliminarse: !tieneHistorial);
     }
 
     public async Task<Producto?> ObtenerAsync(Guid id, CancellationToken cancellationToken)

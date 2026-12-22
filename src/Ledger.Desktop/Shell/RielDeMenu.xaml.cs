@@ -1,5 +1,4 @@
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace Ledger.Desktop.Shell;
@@ -21,13 +20,10 @@ public partial class RielDeMenu
         }
     }
 
-    // Se atiende la marca y no el clic: un lector de pantalla elige la opción sin hacer clic. También llega aquí la que
-    // acaba de marcar el propio menú, que ya es la actual.
-    private void AlMarcarOpcion(object sender, RoutedEventArgs e)
+    // Se atiende el clic y no la marca: la opción ya está marcada en las páginas interiores, y tocarla vuelve a la suya.
+    private void AlElegirOpcion(object sender, RoutedEventArgs e)
     {
-        if (((RadioButton)sender).DataContext is OpcionDeMenu { EsActual: false } opcion)
-        {
-            ((MainWindowViewModel)DataContext).IrA(opcion.Pagina);
-        }
+        var opcion = (OpcionDeMenu)((FrameworkElement)sender).DataContext;
+        ((MainWindowViewModel)DataContext).IrA(opcion.Pagina);
     }
 }

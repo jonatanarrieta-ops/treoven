@@ -1,4 +1,5 @@
 using Ledger.Application.Inventario;
+using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
 using Ledger.Domain.Inventario;
 using static Ledger.Desktop.Tests.Productos.BodegaDePrueba;
@@ -77,7 +78,7 @@ public sealed class FichaDeProductoViewModelTests
     }
 
     [Fact]
-    public async Task EditarYAjustar_AvisanSoloSiHuboCambios()
+    public async Task Editar_AvisaSoloSiHuboCambios()
     {
         var bota = _bodega.Agregar(Producto("Bota"));
         int cambios = 0;
@@ -85,17 +86,27 @@ public sealed class FichaDeProductoViewModelTests
         await Ficha.MostrarAsync(bota);
 
         await Ficha.EditarCommand.ExecuteAsync(null);
-        await Ficha.VerInventarioCommand.ExecuteAsync(null);
         cambios.ShouldBe(0);
 
         _bodega.Editor.AlGuardar = () => { };
-        _bodega.Visor.AlAjustar = () => { };
         await Ficha.EditarCommand.ExecuteAsync(null);
-        await Ficha.VerInventarioCommand.ExecuteAsync(null);
 
-        cambios.ShouldBe(2);
+        cambios.ShouldBe(1);
         _bodega.Editor.Editados.ShouldAllBe(id => id == bota.Producto.Id);
-        _bodega.Visor.Abiertos.ShouldAllBe(id => id == bota.Producto.Id);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task VerMovimientosYAjustarStock_AbrenSuPagina(bool ajustar)
+    {
+        var bota = Producto("Bota");
+        await Ficha.MostrarAsync(bota);
+
+        (ajustar ? Ficha.AjustarStockCommand : Ficha.VerMovimientosCommand).Execute(null);
+
+        _bodega.Navegador.Pagina.ShouldBe(typeof(KardexPage));
+        _bodega.PorAbrir.Tomar().ShouldBe((bota.Producto.Id, ajustar));
     }
 
     private static Task<IReadOnlyList<MovimientoDeKardex>> Movimientos(params MovimientoDeKardex[] movimientos) =>

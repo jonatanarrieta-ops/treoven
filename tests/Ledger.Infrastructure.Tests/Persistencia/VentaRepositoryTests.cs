@@ -48,7 +48,7 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
         kardex[0].ShouldSatisfyAllConditions(
             m => m.Tipo.ShouldBe(TipoMovimiento.SalidaVenta),
             m => m.NumeroVenta.ShouldBe(1),
-            m => m.CostoUnitario.ShouldBe(15_000m));
+            m => m.CostoResultante.ShouldBe(15_000m));
 
         await using var contexto = _baseDeDatos.NuevoContexto();
         var venta = await contexto.Ventas.AsNoTracking()
