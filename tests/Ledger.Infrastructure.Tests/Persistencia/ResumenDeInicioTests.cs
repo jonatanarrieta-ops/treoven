@@ -2,6 +2,7 @@ using Ledger.Application.Balance;
 using Ledger.Application.Inicio;
 using Ledger.Application.Ventas;
 using Ledger.Domain.Common;
+using Ledger.Domain.Gastos;
 using Ledger.Domain.Productos;
 using Ledger.Domain.Ventas;
 using Ledger.Infrastructure.Persistencia.Configuraciones;
@@ -77,6 +78,32 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
             new VentasDelDia(Hoy.AddDays(-13), 45_000m), new VentasDelDia(Hoy.AddDays(-4), 30_000m), new VentasDelDia(Hoy, 40_000m),
         ]);
         resumen.PorReponer.ShouldBe([new ProductoPorReponer(_libreta, "Libreta", null, 6, 6)]);
+    }
+
+    // Con los centavos de un costo promedio, redondear en momentos distintos daría cifras que difieren en un peso.
+    [Fact]
+    public async Task LaGanancia_ConCentavos_EsLaMismaQueLaDeBalance()
+    {
+        var producto = (await _productos.ObtenerAsync(_libreta, Cancelacion))!;
+        var ajuste = producto.Actualizar(
+            new DatosDeProducto(null, "Libreta", null, Money.De(10_000.40m), Money.De(40_000m), 6), Ahora.AddMonths(-2)).Valor;
+        await _productos.ActualizarAsync(producto, ajuste, Cancelacion);
+        var gastos = new GastoRepository(_baseDeDatos.ComoFabrica());
+        foreach (var dia in new[] { Ahora.AddMonths(-1), Ahora })
+        {
+            await VenderEnAsync(dia, 40_000m);
+            await gastos.AgregarAsync(
+                Gasto.Crear(new DatosDeGasto(TipoGasto.Variable, "Bolsas", DateOnly.FromDateTime(dia), Money.De(1_000.40m), null, null)).Valor, Cancelacion);
+        }
+
+        var resumen = await _inicio.ObtenerAsync(Cancelacion);
+
+        var delMes = await new ServicioDeBalance(
+                _consultaDeBalance, new BalanceRepository(_baseDeDatos.ComoFabrica()), new RelojFijo(Ahora))
+            .CalcularAsync(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), Cancelacion);
+        (resumen.GananciaDelMes, resumen.GananciaDelMesAnterior).ShouldBe((29_000m, 29_000m));
+        (resumen.GananciaDelMes, resumen.GananciaDelMesAnterior)
+            .ShouldBe((delMes.Datos.Indicadores.UtilidadNeta.Valor, delMes.UtilidadAnterior));
     }
 
     // El primer y el último instante de cada día, mes y año caen donde deben. El 5 de enero, los 14 días empiezan el 23.

@@ -14,7 +14,7 @@
 
   <ui:Card Padding="24">
     <StackPanel MaxWidth="680" HorizontalAlignment="Left">
-      <comun:CabeceraDeTarjeta Icono="LockClosed24" Texto="Contraseña" Tono="Advertencia" EsTitulo="True" />
+      <comun:CabeceraDeTarjeta Icono="LockClosed24" Texto="Contraseña" Tono="Advertencia" />
 
       <Label
         Margin="0,10,0,0"

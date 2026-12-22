@@ -1,0 +1,58 @@
+<UserControl
+  x:Class="Ledger.Desktop.Balance.LoQueTiene"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:balance="clr-namespace:Ledger.Desktop.Balance"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=balance:BalanceViewModel}">
+
+  <Border Style="{StaticResource Panel}">
+    <DockPanel>
+      <Border Style="{StaticResource CabeceraDePanel}">
+        <TextBlock
+          comun:AyudaDeTexto.SoloSiSeCorta="True"
+          Style="{StaticResource TituloDePanel}"
+          Text="{Binding TituloDeLoQueTiene}"
+          TextTrimming="CharacterEllipsis"
+          ToolTip="{Binding TituloDeLoQueTiene}" />
+      </Border>
+      <comun:ListaSinEnvoltorio Margin="16,4,16,8" Focusable="False" ItemsSource="{Binding LoQueTiene}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type balance:DatoDeLaTienda}">
+            <Border
+              x:Name="Fila"
+              Padding="0,8"
+              BorderBrush="{StaticResource BrochaPistaDeAvance}"
+              BorderThickness="0,1,0,0">
+              <DockPanel>
+                <TextBlock
+                  Margin="10,0,0,0"
+                  VerticalAlignment="Center"
+                  DockPanel.Dock="Right"
+                  FontSize="14"
+                  FontWeight="SemiBold"
+                  Foreground="{StaticResource BrochaTextoTitulo}"
+                  Text="{Binding Valor}" />
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Style="{StaticResource TextoDelDetalle}" Text="{Binding Nombre}" TextWrapping="Wrap" />
+                  <TextBlock x:Name="Nota" Style="{StaticResource NotaDelDetalle}" Text="{Binding Nota}" />
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                <Setter TargetName="Fila" Property="BorderThickness" Value="0" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Nota}" Value="{x:Null}">
+                <Setter TargetName="Nota" Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </comun:ListaSinEnvoltorio>
+    </DockPanel>
+  </Border>
+</UserControl>

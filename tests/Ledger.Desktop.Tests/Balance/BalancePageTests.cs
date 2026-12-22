@@ -1,56 +1,167 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using Ledger.Desktop.Balance;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using Ledger.Application.Balance;
+using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
-using Ledger.Desktop.Tests.Ventas.Lista;
+using Ledger.Domain.Common;
+using static Ledger.Desktop.Tests.Balance.PantallaDeBalance;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Balance;
 
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
 {
-    private static readonly string[] Comparados =
-        ["Periodo anterior: $ 200.000", "Este periodo: $ 220.000"];
+    private static readonly string[] Lecturas =
+    [
+        "Ventas: $ 1.000.000", "Comisiones: −$ 50.000", "Costo de lo vendido: −$ 300.000", "Ganancia sin gastos: $ 650.000",
+        "Gastos fijos: −$ 400.000", "Gastos variables: −$ 30.000", "Le quedaron: $ 220.000",
+        "22 de 100 puntos", "Diciembre: $ 220.000", "Noviembre completo: $ 200.000",
+        "Libretas: $ 1.000.000", "Efectivo: $ 800.000", "Tienda física: $ 750.000, 75 %", "WhatsApp: $ 250.000, 25 %",
+    ];
 
-    private static readonly string[] Etiquetas = ["Efectivo", "WhatsApp", "Libretas"];
-
-    // Volver a leer trae los mismos guardados: con el envoltorio de WPF, el lector se quedaría con los que ya no están.
-    [Fact]
-    public void DespuesDeVolverALeer_LosLectoresVenLosDiasYLosGuardados() => aplicacion.Ejecutar(() =>
+    public static TheoryData<double, double> Tamanos => new()
     {
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        var servicio = new BalanceFalso();
-        servicio.GuardarAsync(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30));
-        var vm = new BalanceViewModel(
-            servicio, new DialogosFalsos(), new RelojFijo(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.FromHours(-5))));
-        var marco = new Frame();
-        var ventana = new Window { Content = marco, Width = 1050, Height = 1500 };
-        AplicacionDePrueba.Mostrar(ventana);
-        try
+        { Pequena.Width, Pequena.Height },
+        { Mediana.Width, Mediana.Height },
+    };
+
+    // Volver a leer trae lo mismo: con el envoltorio de WPF, el lector se quedaría con lo que ya no está.
+    [Fact]
+    public void DespuesDeVolverALeer_LosLectoresVenCadaBarraUnaSolaVez() => Abrir(aplicacion, new Size(1018, 1500), _ => { }, balance =>
+    {
+        LectorDePantalla.Leer(balance.Ventana, "Contenido").ShouldNotBeEmpty();
+        balance.ViewModel.CargarAsync().IsCompletedSuccessfully.ShouldBeTrue();
+        AplicacionDePrueba.Esperar();
+
+        var leido = LectorDePantalla.Leer(balance.Ventana, "Contenido").Where(e => e.SeVe).Select(e => e.Nombre).ToList();
+        leido.Where(Lecturas.Contains).ShouldBe(Lecturas);
+        leido.ShouldContain("De cada $ 100 que vendió, ganó $ 22");
+        leido.ShouldContain("Jueves 3 de diciembre: $ 1.000.000");
+        leido.Count(n => n.Contains("de diciembre: $", StringComparison.Ordinal)).ShouldBe(31);
+        leido.ShouldContain("Lo que tiene hoy");
+        leido.ShouldAllBe(n => !n.Contains('{'));
+    });
+
+    [Theory]
+    [MemberData(nameof(Tamanos))]
+    public void ConCifrasGrandes_NingunaSaleCortada(double ancho, double alto) =>
+        Abrir(aplicacion, new Size(ancho, alto), ConCifrasGrandes, balance =>
         {
-            marco.Navigate(new BalancePage(vm));
-            AplicacionDePrueba.Esperar();
-            LectorDePantalla.Leer(ventana, "Contenido").ShouldNotBeEmpty();
+            var contenido = balance.Con<ScrollViewer>("Contenido");
+            contenido.ScrollableWidth.ShouldBe(0);
+            var montos = Descendientes<TextBlock>(contenido).Where(t => t.IsVisible && t.Text.Contains("$ ", StringComparison.Ordinal)).ToList();
 
-            vm.CargarAsync().IsCompletedSuccessfully.ShouldBeTrue();
-            AplicacionDePrueba.Esperar();
-
-            var leido = LectorDePantalla.Leer(ventana, "Contenido").Where(e => e.SeVe).ToList();
-            leido.ShouldContain(e => e.Nombre == "Jueves 3 de diciembre: $ 1.000.000");
-            leido.Count(e => e.Nombre.Contains("de diciembre: $", StringComparison.Ordinal)).ShouldBe(31);
-            leido.Select(e => e.Nombre).Where(Comparados.Contains).ShouldBe(Comparados);
-            foreach (string etiqueta in Etiquetas)
+            montos.Count.ShouldBeGreaterThanOrEqualTo(18);
+            montos.ShouldContain(t => t.Text == "−$ 12.500.000");
+            foreach (var monto in montos.Where(t => t.TextWrapping == TextWrapping.NoWrap))
             {
-                leido.ShouldContain(e => e.Nombre == etiqueta);
+                TextosDibujados.EstaCompleto(contenido, monto);
+            }
+        });
+
+    [Theory]
+    [InlineData(818, false)]
+    [InlineData(1018, true)]
+    public void LosTresPaneles_EnLaVentanaPequenaQuedanEnDosColumnas(double ancho, bool alLado) =>
+        Abrir(aplicacion, new Size(ancho, 662), _ => { }, balance =>
+        {
+            var pagina = balance.Con<ScrollViewer>("Contenido");
+            var (vendido, pagado, canales) = (Rectangulo("Vendido"), Rectangulo("Pagado"), Rectangulo("PorCanal"));
+
+            pagado.Top.ShouldBe(vendido.Top);
+            pagado.Left.ShouldBeGreaterThan(vendido.Right);
+            (canales.Top == vendido.Top).ShouldBe(alLado);
+            if (!alLado)
+            {
+                canales.Top.ShouldBeGreaterThan(vendido.Bottom);
+                canales.Left.ShouldBe(vendido.Left);
+                canales.Right.ShouldBe(pagado.Right, 0.01);
             }
 
-            leido.ShouldContain(e => e.EsBoton && e.Nombre == "Eliminar esta copia");
-            leido.ShouldAllBe(e => !e.Nombre.Contains('{'));
-        }
-        finally
-        {
-            ventana.Close();
-        }
+            Rect Rectangulo(string nombre)
+            {
+                var panel = balance.Con<Border>(nombre);
+                return new Rect(panel.TranslatePoint(default, pagina), panel.RenderSize);
+            }
+        });
+
+    // Treinta y un días en la ventana pequeña: el número es más ancho que su barra.
+    [Fact]
+    public void LosDiasDelMes_SeLeenEnterosAunqueLaBarraSeaAngosta() => Abrir(aplicacion, Pequena, _ => { }, balance =>
+    {
+        var grafico = balance.Con<GraficoDeBarras>("PorDia");
+        var dias = Descendientes<TextBlock>(grafico).Where(t => t.Text.Length > 0).ToList();
+
+        dias.Select(d => d.Text).ShouldBe(["1", "5", "10", "15", "20", "25", "30"]);
+        dias.ShouldAllBe(d => LayoutInformation.GetLayoutClip(d) == null);
     });
+
+    [Fact]
+    public void ConPerdida_LoDiceConPalabrasYSigno() => Abrir(
+        aplicacion,
+        Mediana,
+        s =>
+        {
+            s.Indicadores = BalanceFalso.ConGanancia with { GastosFijos = Money.De(740_000m) };
+            s.AnteriorTieneDatos = false;
+        },
+        balance =>
+        {
+            var textos = balance.Textos("Cascada").ToList();
+            textos.Count(t => t == "Pérdida").ShouldBe(2);
+            textos.Count(t => t == "−$ 120.000").ShouldBe(2);
+            textos.ShouldNotContain("Diciembre");
+            balance.Con<FrameworkElement>("Comparacion").IsVisible.ShouldBeFalse();
+        });
+
+    [Fact]
+    public void SinVentas_LoDiceEnVezDeDibujar() => Abrir(aplicacion, Mediana, s => s.Vaciar(), balance =>
+    {
+        balance.Con<FrameworkElement>("CadaCien").IsVisible.ShouldBeFalse();
+        balance.Con<GraficoDeBarras>("PorDia").IsVisible.ShouldBeFalse();
+        balance.Textos("Contenido").Count(t => t == "No hay ventas en este periodo.").ShouldBe(3);
+        balance.Textos("Contenido").ShouldContain("No recibió dinero en este periodo.");
+    });
+
+    [Fact]
+    public void ConElTeclado_SeLlegaAlFinalDeLaPagina() => Abrir(aplicacion, Pequena, _ => { }, balance =>
+    {
+        var contenido = balance.Con<ScrollViewer>("Contenido");
+        contenido.ScrollableHeight.ShouldBeGreaterThan(0);
+        contenido.Focus().ShouldBeTrue();
+
+        for (int i = 0; i < 4; i++)
+        {
+            Presionar(Key.PageDown);
+        }
+
+        contenido.VerticalOffset.ShouldBe(contenido.ScrollableHeight);
+    });
+
+    // El botón se apaga al guardar: sin otro sitio, el teclado se quedaría sin dónde seguir.
+    [Fact]
+    public void Guardar_ConElTeclado_DejaElFocoEnGuardados() => Abrir(aplicacion, Mediana, _ => { }, balance =>
+    {
+        balance.Con<Button>("Guardar").Focus().ShouldBeTrue();
+
+        Teclado.Presionar(Key.Space);
+        Teclado.Soltar(Key.Space);
+        AplicacionDePrueba.Esperar();
+
+        balance.ViewModel.YaGuardado.ShouldBeTrue();
+        Keyboard.FocusedElement.ShouldBeSameAs(balance.Con<Button>("Boton"));
+    });
+
+    private static void ConCifrasGrandes(BalanceFalso servicio)
+    {
+        var doce = Money.De(12_500_000m);
+        servicio.Indicadores = new(doce, doce, doce, doce, doce, doce, doce, doce, 12_345, doce, Money.De(125_000_000m));
+        servicio.UtilidadAnterior = -12_500_000m;
+        servicio.Pagos = [new("Transferencia Bancolombia ahorros", 12_500_000m)];
+        servicio.Canales = [new VentasPorCanal("Por WhatsApp, Instagram y Facebook", true, 12_500_000m)];
+        servicio.Categorias = [new("Camisetas estampadas de manga larga", 12_500_000m)];
+    }
 }

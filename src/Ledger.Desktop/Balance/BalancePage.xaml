@@ -4,379 +4,121 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:balance="clr-namespace:Ledger.Desktop.Balance"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
-  xmlns:aplicacion="clr-namespace:Ledger.Application.Balance;assembly=Ledger.Application"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=balance:BalanceViewModel}"
   Title="Balance"
   FontFamily="{StaticResource FuenteInterfaz}">
 
-  <Page.Resources>
-    <!-- Fila "concepto ........ valor" de las tarjetas. -->
-    <DataTemplate x:Key="FilaDeDinero" DataType="{x:Type balance:LineaDeDinero}">
-      <DockPanel Margin="0,2">
-        <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding Monto}" />
-        <TextBlock Style="{StaticResource Etiqueta}" Text="{Binding Metodo}" TextWrapping="Wrap" />
-      </DockPanel>
-    </DataTemplate>
-  </Page.Resources>
+  <Grid Margin="20,16,20,0">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
 
-  <ScrollViewer x:Name="Contenido" VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="32,24,32,24">
-
-      <!-- Encabezado y periodo -->
-      <comun:EncabezadoDePagina Subtitulo="{Binding TextoPeriodo}" Titulo="Balance">
-        <comun:EncabezadoDePagina.Acciones>
-          <StackPanel Orientation="Horizontal">
-            <ComboBox
-              Width="170"
-              DisplayMemberPath="Nombre"
-              ItemsSource="{Binding OpcionesDePeriodo}"
-              SelectedItem="{Binding PeriodoSeleccionado}" />
-            <ui:Button
-              Margin="10,0,0,0"
-              Appearance="Primary"
-              Command="{Binding GuardarCommand}"
-              Content="{Binding TextoGuardar}"
-              Icon="{ui:SymbolIcon SaveCopy24}"
-              IsEnabled="{Binding YaGuardado, Converter={StaticResource Negacion}}"
-              ToolTip="Guarda una copia de este balance en el historial. No bloquea nada: ventas y gastos se siguen pudiendo corregir." />
-          </StackPanel>
-        </comun:EncabezadoDePagina.Acciones>
-      </comun:EncabezadoDePagina>
-
+    <!-- El título y el periodo comparten la fila. Las dos fechas no caben en ella: pasan debajo del título. -->
+    <Grid Margin="0,0,0,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="165" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <comun:EncabezadoDePagina
+        x:Name="Encabezado"
+        Margin="0,0,12,0"
+        VerticalAlignment="Top"
+        Subtitulo="{Binding TextoPeriodo}"
+        Titulo="Balance" />
+      <comun:SelectorDePeriodo Grid.ColumnSpan="2" DataContext="{Binding Fechas}">
+        <comun:SelectorDePeriodo.Antes>
+          <Border
+            Width="{Binding ActualWidth, Source={x:Reference Encabezado}}"
+            Height="{Binding ActualHeight, Source={x:Reference Encabezado}}"
+            Margin="0,0,12,8" />
+        </comun:SelectorDePeriodo.Antes>
+      </comun:SelectorDePeriodo>
       <StackPanel
-        Margin="0,10,0,0"
-        HorizontalAlignment="Right"
-        Orientation="Horizontal"
-        Visibility="{Binding EligeFechas, Converter={StaticResource BoolAVisibilidad}}">
-        <Label VerticalAlignment="Center" Content="Desde" />
-        <DatePicker Width="150" Margin="8,0,16,0" SelectedDate="{Binding Desde}" SelectedDateFormat="Short" />
-        <Label VerticalAlignment="Center" Content="Hasta" />
-        <DatePicker Width="150" Margin="8,0,0,0" SelectedDate="{Binding Hasta}" SelectedDateFormat="Short" />
+        Grid.Column="2"
+        Margin="8,0,0,0"
+        VerticalAlignment="Top"
+        Orientation="Horizontal">
+        <balance:ListaDeGuardados x:Name="Guardados" DataContext="{Binding Guardados}" />
+        <ui:Button
+          x:Name="Guardar"
+          Margin="8,0,0,0"
+          Padding="12,7"
+          Appearance="Primary"
+          Command="{Binding GuardarCommand}"
+          Content="{Binding TextoGuardar}"
+          FontSize="13"
+          IsEnabled="{Binding YaGuardado, Converter={StaticResource Negacion}}"
+          ToolTip="Guarda una copia de este balance. No bloquea nada: ventas y gastos se siguen pudiendo corregir." />
       </StackPanel>
+    </Grid>
 
-      <ui:InfoBar
-        Margin="0,12,0,0"
-        IsClosable="True"
-        IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
-        Message="{Binding Aviso.Mensaje}"
-        Severity="{Binding Aviso.Severidad}" />
+    <ui:InfoBar
+      Grid.Row="1"
+      Margin="0,0,0,12"
+      IsClosable="True"
+      IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+      Message="{Binding Aviso.Mensaje}"
+      Severity="{Binding Aviso.Severidad}" />
 
-      <!-- Resultado del periodo -->
-      <ui:Card Margin="0,16,0,0" Padding="24,18">
-        <ui:Card.Style>
-          <Style BasedOn="{StaticResource {x:Type ui:Card}}" TargetType="ui:Card">
-            <Setter Property="Background" Value="{StaticResource TonoExitoFondo}" />
-            <Setter Property="BorderBrush" Value="{StaticResource TonoExitoBorde}" />
-            <Style.Triggers>
-              <DataTrigger Binding="{Binding EsGanancia}" Value="False">
-                <Setter Property="Background" Value="{StaticResource TonoPeligroFondo}" />
-                <Setter Property="BorderBrush" Value="{StaticResource TonoPeligroBorde}" />
-              </DataTrigger>
-            </Style.Triggers>
-          </Style>
-        </ui:Card.Style>
+    <!-- Recibe el foco para poder bajar con el teclado: casi nada de lo que tiene dentro lo recibe. -->
+    <ScrollViewer
+      x:Name="Contenido"
+      Grid.Row="2"
+      Margin="0,0,-14,0"
+      AutomationProperties.Name="Balance del periodo"
+      Focusable="True"
+      FocusVisualStyle="{StaticResource FocoDeTarjeta}"
+      VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="0,0,14,16">
+        <balance:CascadaDeBalance x:Name="Cascada" />
+        <balance:BarrasDelBalance Margin="0,14" />
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="14" />
+            <ColumnDefinition Width="300" />
           </Grid.ColumnDefinitions>
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock FontSize="14">
-              <TextBlock.Style>
-                <Style BasedOn="{StaticResource Etiqueta}" TargetType="TextBlock">
-                  <Setter Property="Text" Value="Ganancia del periodo" />
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding EsGanancia}" Value="False">
-                      <Setter Property="Text" Value="Pérdida del periodo" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </TextBlock.Style>
-            </TextBlock>
-            <TextBlock Margin="0,4,0,4" FontSize="36" FontWeight="SemiBold" Text="{Binding UtilidadNeta}">
-              <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                  <Setter Property="Foreground" Value="{DynamicResource SystemFillColorSuccessBrush}" />
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding EsGanancia}" Value="False">
-                      <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </TextBlock.Style>
-            </TextBlock>
-            <ui:TextBlock Appearance="Secondary" Text="{Binding TextoComparacion}" />
-            <ui:TextBlock
-              Margin="0,10,0,0"
-              Appearance="Tertiary"
-              FontTypography="Caption"
-              Text="Ventas netas − costo de lo vendido − gastos. Las compras no se restan: son mercancía que sigue en la tienda."
-              TextWrapping="Wrap" />
-          </StackPanel>
-
-          <!-- Este periodo contra el anterior -->
-          <comun:GraficoDeBarras
-            Grid.Column="1"
-            Margin="24,0,0,0"
-            AutomationProperties.Name="Este periodo contra el anterior"
-            Barras="{Binding Comparacion}"
-            ConValores="True" />
-        </Grid>
-      </ui:Card>
-
-      <!-- Indicadores -->
-      <UniformGrid Margin="0,12,0,0" Columns="4">
-        <UniformGrid.Resources>
-          <Style BasedOn="{StaticResource {x:Type ui:Card}}" TargetType="ui:Card">
-            <Setter Property="VerticalAlignment" Value="Stretch" />
-            <Setter Property="VerticalContentAlignment" Value="Top" />
-          </Style>
-        </UniformGrid.Resources>
-        <ui:Card Margin="0,0,6,12" Padding="16,12">
-          <StackPanel>
-            <comun:CabeceraDeTarjeta Icono="ShoppingBag24" Texto="Ventas brutas" Tono="Marca" />
-            <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding VentasBrutas}" />
-            <DockPanel Margin="0,2">
-              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding Comisiones, StringFormat={}− {0}}" />
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Comisiones" TextWrapping="Wrap" />
-            </DockPanel>
-            <DockPanel Margin="0,2">
-              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" FontWeight="SemiBold" Text="{Binding VentasNetas}" />
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Ventas netas" TextWrapping="Wrap" />
-            </DockPanel>
-          </StackPanel>
-        </ui:Card>
-        <ui:Card Margin="6,0,6,12" Padding="16,12">
-          <StackPanel>
-            <comun:CabeceraDeTarjeta Icono="BoxMultiple24" Texto="Costo de lo vendido" Tono="Informacion" />
-            <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding CostoVendido}" />
-            <DockPanel Margin="0,2">
-              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" FontWeight="SemiBold" Text="{Binding UtilidadBruta}" />
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Utilidad bruta" TextWrapping="Wrap" />
-            </DockPanel>
-            <TextBlock Margin="0,4,0,0" Style="{StaticResource Etiqueta}" Text="Lo que costaron los productos vendidos." TextWrapping="Wrap" />
-          </StackPanel>
-        </ui:Card>
-        <ui:Card Margin="6,0,6,12" Padding="16,12">
-          <StackPanel>
-            <comun:CabeceraDeTarjeta Icono="Wallet24" Texto="Gastos" Tono="Peligro" />
-            <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding Gastos}" />
-            <DockPanel Margin="0,2">
-              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding GastosFijos}" />
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Fijos" TextWrapping="Wrap" />
-            </DockPanel>
-            <DockPanel Margin="0,2">
-              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding GastosVariables}" />
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Variables" TextWrapping="Wrap" />
-            </DockPanel>
-          </StackPanel>
-        </ui:Card>
-        <ui:Card Margin="6,0,0,12" Padding="16,12">
-          <StackPanel>
-            <comun:CabeceraDeTarjeta Icono="Payment24" Texto="Dinero recibido" Tono="Exito" />
-            <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding DineroRecibido}" />
-            <comun:ListaSinEnvoltorio ItemTemplate="{StaticResource FilaDeDinero}" ItemsSource="{Binding DineroPorMetodo}" />
-          </StackPanel>
-        </ui:Card>
-        <ui:Card Margin="0,0,6,12" Padding="16,12">
-          <StackPanel>
-            <comun:CabeceraDeTarjeta Icono="PeopleMoney24" Texto="{Binding CabeceraPorCobrar}" Tono="Advertencia" />
-            <TextBlock
-              Foreground="{DynamicResource SystemFillColorCautionBrush}"
-              Style="{StaticResource ValorGrande}"
-              Text="{Binding PorCobrar}" />
-            <TextBlock Style="{StaticResource Etiqueta}" Text="Lo que deben los clientes de ventas a crédito." TextWrapping="Wrap" />
-          </StackPanel>
-        </ui:Card>
-        <ui:Card Margin="6,0,6,12" Padding="16,12">
-          <StackPanel>
-            <comun:CabeceraDeTarjeta Icono="Cart24" Texto="Compras de mercancía" Tono="Informacion" />
-            <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding Compras}" />
-            <TextBlock Style="{StaticResource Etiqueta}" Text="Informativo: es inversión en inventario, no se resta de la ganancia." TextWrapping="Wrap" />
-          </StackPanel>
-        </ui:Card>
-        <ui:Card Margin="6,0,6,12" Padding="16,12">
-          <StackPanel>
-            <comun:CabeceraDeTarjeta Icono="BoxCheckmark24" Texto="{Binding CabeceraInventario}" Tono="Marca" />
-            <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding UnidadesEnStock}" />
-            <DockPanel Margin="0,2">
-              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding InventarioACosto}" />
-              <TextBlock Style="{StaticResource Etiqueta}" Text="A precio real" TextWrapping="Wrap" />
-            </DockPanel>
-            <DockPanel Margin="0,2" Visibility="{Binding MuestraPrecioDeVenta, Converter={StaticResource BoolAVisibilidad}}">
-              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding InventarioAPrecioDeVenta}" />
-              <TextBlock Style="{StaticResource Etiqueta}" Text="A precio de venta" TextWrapping="Wrap" />
-            </DockPanel>
-          </StackPanel>
-        </ui:Card>
-      </UniformGrid>
-
-      <!-- Gráficas -->
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="2*" />
-          <ColumnDefinition Width="12" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-
-        <ui:Card Padding="18,14">
-          <StackPanel>
-            <ui:TextBlock FontTypography="BodyStrong" Text="Ventas en el periodo" />
-            <comun:GraficoDeBarras
-              Margin="0,12,0,0"
-              AutomationProperties.Name="Ventas en el periodo"
-              Barras="{Binding VentasEnElTiempo}" />
-          </StackPanel>
-        </ui:Card>
-
-        <ui:Card Grid.Column="2" Padding="18,14">
-          <StackPanel>
-            <ui:TextBlock FontTypography="BodyStrong" Text="Tienda física y virtual" />
-            <Grid Margin="0,12,0,0">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-              <Grid Width="130" Height="130">
-                <comun:GraficoDona
-                  BrochaA="{DynamicResource BrochaGraficaPrincipal}"
-                  BrochaB="{DynamicResource BrochaGraficaSecundaria}"
-                  BrochaVacia="{DynamicResource ControlFillColorSecondaryBrush}"
-                  Grosor="20"
-                  ValorA="{Binding VentasPresenciales}"
-                  ValorB="{Binding VentasVirtuales}" />
+          <Border Style="{StaticResource Panel}">
+            <DockPanel>
+              <Border Style="{StaticResource CabeceraDePanel}">
+                <DockPanel>
+                  <TextBlock
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    DockPanel.Dock="Right"
+                    FontSize="13"
+                    Style="{StaticResource NotaDelDetalle}"
+                    Text="{Binding CuandoVendio}" />
+                  <TextBlock Style="{StaticResource TituloDePanel}" Text="{Binding TituloDeVentas}" />
+                </DockPanel>
+              </Border>
+              <Grid>
+                <comun:GraficoDeBarras
+                  x:Name="PorDia"
+                  Margin="14,12,14,10"
+                  AltoDeBarras="106"
+                  AutomationProperties.Name="{Binding TituloDeVentas}"
+                  Barras="{Binding VentasEnElTiempo}"
+                  Separacion="2,0"
+                  Visibility="{Binding SinVentas, Converter={StaticResource BoolAVisibilidadInverso}}" />
+                <TextBlock
+                  Margin="14,14"
+                  Style="{StaticResource NotaDelDetalle}"
+                  Text="No hay ventas en este periodo."
+                  Visibility="{Binding SinVentas, Converter={StaticResource BoolAVisibilidad}}" />
               </Grid>
-              <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal">
-                  <Ellipse Width="10" Height="10" Fill="{DynamicResource BrochaGraficaPrincipal}" />
-                  <TextBlock Margin="6,0,0,0" FontWeight="SemiBold" Text="{Binding PorcentajePresencial}" />
-                  <TextBlock Margin="4,0,0,0" Style="{StaticResource Etiqueta}" Text="física" />
-                </StackPanel>
-                <StackPanel Margin="0,6,0,0" Orientation="Horizontal">
-                  <Ellipse Width="10" Height="10" Fill="{DynamicResource BrochaGraficaSecundaria}" />
-                  <TextBlock Margin="6,0,0,0" FontWeight="SemiBold" Text="{Binding PorcentajeVirtual}" />
-                  <TextBlock Margin="4,0,0,0" Style="{StaticResource Etiqueta}" Text="virtual" />
-                </StackPanel>
-              </StackPanel>
-            </Grid>
-            <comun:ListaSinEnvoltorio Margin="0,10,0,0" ItemsSource="{Binding Canales}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type balance:LeyendaDeCanal}">
-                  <DockPanel Margin="0,2">
-                    <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding Valor}" />
-                    <TextBlock Style="{StaticResource Etiqueta}" Text="{Binding Canal}" TextWrapping="Wrap" />
-                  </DockPanel>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </comun:ListaSinEnvoltorio>
-            <ui:TextBlock
-              Appearance="Tertiary"
-              Text="Sin ventas en este periodo."
-              Visibility="{Binding HayVentas, Converter={StaticResource BoolAVisibilidadInverso}}" />
-          </StackPanel>
-        </ui:Card>
-      </Grid>
-
-      <Grid Margin="0,12,0,0">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="*" />
-          <ColumnDefinition Width="12" />
-          <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-
-        <ui:Card Padding="18,14" VerticalAlignment="Stretch">
-          <StackPanel>
-            <ui:TextBlock FontTypography="BodyStrong" Text="Ventas por categoría" />
-            <comun:ListaSinEnvoltorio Margin="0,10,0,0" ItemsSource="{Binding Categorias}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type balance:BarraHorizontal}">
-                  <Grid Margin="0,4">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="110" />
-                      <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock VerticalAlignment="Center" Style="{StaticResource Etiqueta}" Text="{Binding Etiqueta}" TextTrimming="CharacterEllipsis" />
-                    <StackPanel Grid.Column="1" Orientation="Horizontal">
-                      <Border
-                        Width="{Binding Ancho}"
-                        Height="16"
-                        Background="{DynamicResource BrochaGraficaPrincipal}"
-                        CornerRadius="0,3,3,0" />
-                      <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" FontSize="12" Text="{Binding Valor}" />
-                    </StackPanel>
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </comun:ListaSinEnvoltorio>
-            <ui:TextBlock
-              Appearance="Tertiary"
-              Text="Sin ventas en este periodo."
-              Visibility="{Binding HayVentas, Converter={StaticResource BoolAVisibilidadInverso}}" />
-          </StackPanel>
-        </ui:Card>
-
-        <!-- Historial de balances guardados -->
-        <ui:Card Grid.Column="2" Padding="18,14">
-          <StackPanel>
-            <ui:TextBlock FontTypography="BodyStrong" Text="Balances guardados" />
-            <ui:TextBlock
-              Margin="0,8,0,0"
-              Appearance="Tertiary"
-              Text="Todavía no hay balances guardados. Use &quot;Guardar balance&quot; al cerrar cada mes."
-              TextWrapping="Wrap"
-              Visibility="{Binding SinGuardados, Converter={StaticResource BoolAVisibilidad}}" />
-            <comun:ListaSinEnvoltorio Margin="0,6,0,0" ItemsSource="{Binding Guardados}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type aplicacion:BalanceResumen}">
-                  <Grid Margin="0,3">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="Auto" />
-                      <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <ui:Button
-                      Padding="8,4"
-                      HorizontalAlignment="Stretch"
-                      HorizontalContentAlignment="Left"
-                      Appearance="Transparent"
-                      Command="{Binding DataContext.VerGuardadoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                      CommandParameter="{Binding}"
-                      ToolTip="Ver este periodo">
-                      <StackPanel>
-                        <TextBlock>
-                          <Run Text="{Binding Desde, StringFormat={}{0:d}, Mode=OneWay}" />
-                          <Run Text="al" />
-                          <Run Text="{Binding Hasta, StringFormat={}{0:d}, Mode=OneWay}" />
-                        </TextBlock>
-                        <TextBlock Style="{StaticResource Etiqueta}" Text="{Binding FechaGuardado, StringFormat={}Guardado el {0:d}}" />
-                      </StackPanel>
-                    </ui:Button>
-                    <TextBlock
-                      Grid.Column="1"
-                      Margin="8,0"
-                      VerticalAlignment="Center"
-                      FontWeight="SemiBold"
-                      Text="{Binding UtilidadNeta, Converter={StaticResource Moneda}}" />
-                    <ui:Button
-                      Grid.Column="2"
-                      Padding="4"
-                      Appearance="Transparent"
-                      AutomationProperties.Name="Eliminar esta copia"
-                      Command="{Binding DataContext.EliminarGuardadoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                      CommandParameter="{Binding}"
-                      Icon="{ui:SymbolIcon Dismiss16}"
-                      ToolTip="Eliminar esta copia" />
-                  </Grid>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </comun:ListaSinEnvoltorio>
-          </StackPanel>
-        </ui:Card>
-      </Grid>
-    </StackPanel>
-  </ScrollViewer>
+            </DockPanel>
+          </Border>
+          <balance:LoQueTiene Grid.Column="2" />
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
 </Page>

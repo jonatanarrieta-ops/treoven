@@ -20,7 +20,6 @@ public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepos
     public async Task<BalanceDelPeriodo> CalcularAsync(
         DateOnly desde, DateOnly hasta, CancellationToken cancellationToken = default)
     {
-        (desde, hasta) = Ordenar(desde, hasta);
         var datos = await consulta.CalcularAsync(desde, hasta, cancellationToken);
 
         // La utilidad del periodo anterior se calcula, no se lee de un balance guardado.
@@ -30,17 +29,16 @@ public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepos
         return new BalanceDelPeriodo(
             desde,
             hasta,
-            datos,
+            datos with { Indicadores = datos.Indicadores.EnPesos() },
             desdeAnterior,
             hastaAnterior,
-            anterior.UtilidadNeta.Valor,
+            anterior.EnPesos().UtilidadNeta.Valor,
             anterior.TieneMovimientos,
             await repositorio.ExisteAsync(desde, hasta, cancellationToken));
     }
 
     public async Task<Resultado> GuardarAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken = default)
     {
-        (desde, hasta) = Ordenar(desde, hasta);
         if (await repositorio.ExisteAsync(desde, hasta, cancellationToken))
         {
             return Resultado.Fallo(
@@ -86,7 +84,4 @@ public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepos
         int dias = hasta.DayNumber - desde.DayNumber + 1;
         return (desde.AddDays(-dias), desde.AddDays(-1));
     }
-
-    private static (DateOnly, DateOnly) Ordenar(DateOnly desde, DateOnly hasta) =>
-        desde <= hasta ? (desde, hasta) : (hasta, desde);
 }

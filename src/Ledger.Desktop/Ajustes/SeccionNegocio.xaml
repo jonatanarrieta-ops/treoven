@@ -14,14 +14,14 @@
   <StackPanel>
     <ui:Card Padding="24">
       <StackPanel>
-        <comun:CabeceraDeTarjeta Icono="ImageEdit24" Texto="Logo" Tono="Marca" EsTitulo="True" />
+        <comun:CabeceraDeTarjeta Icono="ImageEdit24" Texto="Logo" Tono="Marca" />
         <ajustes:EditorDeLogo Margin="0,10,0,0" DataContext="{Binding Logo}" />
       </StackPanel>
     </ui:Card>
 
     <ui:Card Margin="0,16,0,0" Padding="24">
       <StackPanel>
-        <comun:CabeceraDeTarjeta Icono="BuildingShop24" Texto="Datos del negocio" Tono="Marca" EsTitulo="True" />
+        <comun:CabeceraDeTarjeta Icono="BuildingShop24" Texto="Datos del negocio" Tono="Marca" />
 
         <Label
           Margin="0,10,0,0"

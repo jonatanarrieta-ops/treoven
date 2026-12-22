@@ -20,7 +20,7 @@
     <DataTemplate DataType="{x:Type ajustes:ColoresViewModel}">
       <ui:Card Padding="24">
         <StackPanel>
-          <comun:CabeceraDeTarjeta Icono="Color24" Texto="Colores del programa" Tono="Marca" EsTitulo="True" />
+          <comun:CabeceraDeTarjeta Icono="Color24" Texto="Colores del programa" Tono="Marca" />
           <TextBlock
             Margin="0,4,0,0"
             Foreground="{DynamicResource TextFillColorSecondaryBrush}"

@@ -3,7 +3,7 @@ using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Common;
 
-// Ícono pequeño de color y etiqueta, para encabezar tarjetas con varias filas (Balance).
+// Ícono pequeño de color y título, para encabezar cada sección de Ajustes.
 public partial class CabeceraDeTarjeta
 {
     public static readonly DependencyProperty TextoProperty = DependencyProperty.Register(
@@ -14,9 +14,6 @@ public partial class CabeceraDeTarjeta
 
     public static readonly DependencyProperty TonoProperty = DependencyProperty.Register(
         nameof(Tono), typeof(Tono), typeof(CabeceraDeTarjeta), new PropertyMetadata(Tono.Marca, AlCambiarTono));
-
-    public static readonly DependencyProperty EsTituloProperty = DependencyProperty.Register(
-        nameof(EsTitulo), typeof(bool), typeof(CabeceraDeTarjeta), new PropertyMetadata(false, AlCambiarEsTitulo));
 
     public CabeceraDeTarjeta()
     {
@@ -36,23 +33,10 @@ public partial class CabeceraDeTarjeta
         set => SetValue(IconoProperty, value);
     }
 
-    // Título de una sección (Ajustes) en lugar de la etiqueta pequeña de un indicador (Balance).
-    public bool EsTitulo
-    {
-        get => (bool)GetValue(EsTituloProperty);
-        set => SetValue(EsTituloProperty, value);
-    }
-
     public Tono Tono
     {
         get => (Tono)GetValue(TonoProperty);
         set => SetValue(TonoProperty, value);
-    }
-
-    private static void AlCambiarEsTitulo(DependencyObject d, DependencyPropertyChangedEventArgs e)
-    {
-        var cabecera = (CabeceraDeTarjeta)d;
-        cabecera.TextoCabecera.Style = (Style)cabecera.FindResource((bool)e.NewValue ? "TituloDeTarjeta" : "Etiqueta");
     }
 
     private static void AlCambiarTono(DependencyObject d, DependencyPropertyChangedEventArgs e)

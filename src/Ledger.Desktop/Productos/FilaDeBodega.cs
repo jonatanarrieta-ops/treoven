@@ -33,7 +33,7 @@ public sealed record GrupoDeBodega(string Titulo, string Cantidad, string? Unida
     private static (int Unidades, string Valor) Sumar(IEnumerable<ProductoEnBodega> productos)
     {
         var lista = productos.Select(p => p.Producto).ToList();
-        return (lista.Sum(p => p.StockActual), FormatoMoneda.Formatear(lista.Sum(p => p.StockActual * p.Costo)));
+        return (lista.Sum(p => p.StockActual), FormatoMoneda.FormatearPromedio(lista.Sum(p => p.StockActual * p.Costo)));
     }
 }
 

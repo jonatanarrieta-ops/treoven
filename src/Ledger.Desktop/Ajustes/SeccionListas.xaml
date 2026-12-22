@@ -22,7 +22,7 @@
 
   <ui:Card Padding="24">
     <StackPanel>
-      <comun:CabeceraDeTarjeta Icono="TagMultiple24" Texto="Listas para vender" Tono="Informacion" EsTitulo="True" />
+      <comun:CabeceraDeTarjeta Icono="TagMultiple24" Texto="Listas para vender" Tono="Informacion" />
 
       <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
         <RadioButton Content="Métodos de pago" GroupName="Listas" IsChecked="{Binding EsMetodos}" />

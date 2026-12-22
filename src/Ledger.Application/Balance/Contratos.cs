@@ -16,6 +16,7 @@ public sealed record DatosDelPeriodo(
     IReadOnlyList<VentasDelDia> PorDia,
     IReadOnlyList<MontoPorEtiqueta> PorCategoria);
 
+// Lo que se muestra: los indicadores y la utilidad anterior van en pesos enteros (IndicadoresDeBalance.EnPesos).
 public sealed record BalanceDelPeriodo(
     DateOnly Desde,
     DateOnly Hasta,
@@ -26,6 +27,7 @@ public sealed record BalanceDelPeriodo(
     bool AnteriorTieneDatos,
     bool YaGuardado);
 
+// La copia guardada es exacta; aquí, en la lista, va en pesos enteros como el balance que se ve.
 public sealed record BalanceResumen(
     Guid Id, DateOnly Desde, DateOnly Hasta, DateTime FechaGuardado, decimal VentasBrutas, decimal UtilidadNeta);
 

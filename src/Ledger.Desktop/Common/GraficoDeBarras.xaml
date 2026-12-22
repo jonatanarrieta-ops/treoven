@@ -12,9 +12,6 @@
         <DataTrigger Binding="{Binding Tenue}" Value="True">
           <Setter Property="Background" Value="{DynamicResource BrochaGraficaTenue}" />
         </DataTrigger>
-        <DataTrigger Binding="{Binding Negativa}" Value="True">
-          <Setter Property="Background" Value="{DynamicResource SystemFillColorCriticalBrush}" />
-        </DataTrigger>
       </Style.Triggers>
     </Style>
 
@@ -46,28 +43,15 @@
           Parte="{Binding Parte}">
           <Border CornerRadius="3,3,0,0" Style="{StaticResource Barra}" />
         </comun:AreaDeBarra>
+        <!-- Con muchas barras el número es más ancho que la suya: el margen lo deja salirse, que a los lados no hay otro. -->
         <TextBlock
           Grid.Row="1"
-          Margin="0,4,0,0"
+          Margin="-8,4,-8,0"
           HorizontalAlignment="Center"
           FontSize="11"
           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
           Text="{Binding Etiqueta}" />
       </Grid>
-    </ControlTemplate>
-
-    <ControlTemplate x:Key="ConSuValor" TargetType="UserControl">
-      <StackPanel Width="110" Margin="6,0">
-        <TextBlock HorizontalAlignment="Center" FontSize="12" Text="{Binding Valor}" />
-        <comun:AreaDeBarra
-          MinHeight="{Binding AltoDeBarras, ElementName=Raiz}"
-          Margin="0,4"
-          AltoMinimo="{Binding AltoMinimo}"
-          Parte="{Binding Parte}">
-          <Border Width="46" CornerRadius="4,4,0,0" Style="{StaticResource Barra}" />
-        </comun:AreaDeBarra>
-        <TextBlock HorizontalAlignment="Center" Style="{StaticResource Etiqueta}" Text="{Binding Etiqueta}" />
-      </StackPanel>
     </ControlTemplate>
   </UserControl.Resources>
 
@@ -96,13 +80,6 @@
               <Setter Property="ToolTipService.InitialShowDelay" Value="200" />
               <Setter Property="ToolTipService.Placement" Value="Top" />
               <Setter Property="ToolTipService.ShowsToolTipOnKeyboardFocus" Value="True" />
-              <Style.Triggers>
-                <DataTrigger Binding="{Binding ConValores, ElementName=Raiz}" Value="True">
-                  <Setter Property="Template" Value="{StaticResource ConSuValor}" />
-                  <Setter Property="Focusable" Value="False" />
-                  <Setter Property="ToolTip" Value="{x:Null}" />
-                </DataTrigger>
-              </Style.Triggers>
             </Style>
           </UserControl.Style>
         </UserControl>

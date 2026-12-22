@@ -117,6 +117,7 @@ public static class DesktopServiceCollectionExtensions
         services.AddTransient<GastosPage>();
         services.AddSingleton<GastoPorRegistrar>();
         services.AddTransient<BalanceViewModel>();
+        services.AddTransient<BalancesGuardadosViewModel>();
         services.AddTransient<BalancePage>();
         return services;
     }

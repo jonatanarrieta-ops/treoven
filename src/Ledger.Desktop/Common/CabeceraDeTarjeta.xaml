@@ -14,10 +14,9 @@
       <ui:SymbolIcon x:Name="SimboloIcono" FontSize="16" Symbol="{Binding Icono, ElementName=Raiz}" />
     </Border>
     <TextBlock
-      x:Name="TextoCabecera"
       Margin="10,0,0,0"
       VerticalAlignment="Center"
-      Style="{StaticResource Etiqueta}"
+      Style="{StaticResource TituloDeTarjeta}"
       Text="{Binding Texto, ElementName=Raiz}" />
   </StackPanel>
 </UserControl>

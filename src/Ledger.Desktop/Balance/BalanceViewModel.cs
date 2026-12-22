@@ -1,173 +1,115 @@
-using System.Collections.ObjectModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Balance;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Productos;
+using Ledger.Domain.Balance;
+using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Balance;
 
-public sealed partial class BalanceViewModel(IServicioDeBalance servicio, IDialogos dialogos, TimeProvider reloj) : ObservableObject
+// Un renglón de "Lo que tiene hoy".
+public sealed record DatoDeLaTienda(string Nombre, string Valor, string? Nota = null);
+
+// El balance de un periodo. Las copias guardadas están en BalancesGuardadosViewModel.
+public sealed partial class BalanceViewModel : ObservableObject
 {
-    private BalanceDelPeriodo? _balance;
+    private readonly IServicioDeBalance _servicio;
+    private readonly TimeProvider _reloj;
     private readonly TurnoDeConsulta _turnos = new();
-    private bool _cargado;
+    private BalanceDelPeriodo? _balance;
+
+    public BalanceViewModel(IServicioDeBalance servicio, BalancesGuardadosViewModel guardados, TimeProvider reloj)
+    {
+        _servicio = servicio;
+        _reloj = reloj;
+        Guardados = guardados;
+
+        // "Todas las fechas" no aplica: un balance siempre es de un periodo con su periodo anterior. "Últimos 3 meses" es
+        // para buscar compras y movimientos.
+        Fechas = new PeriodoElegido(
+            reloj, [.. Periodos.Opciones.Where(p => p.Periodo is not (Periodo.Todo or Periodo.UltimosTresMeses))], Periodo.EsteMes);
+        Fechas.Cambio += async (_, _) => await CalcularAsync();
+        guardados.Elegido += async (_, balance) => await VerAsync(balance);
+        guardados.Eliminado += (_, resultado) => AvisarDeEliminado(resultado);
+    }
 
     public Aviso Aviso { get; } = new();
 
-    // "Todas las fechas" no aplica: un balance siempre es de un periodo con su periodo anterior. "Últimos 3 meses" es
-    // para buscar compras y movimientos.
-    public IReadOnlyList<OpcionDePeriodo> OpcionesDePeriodo { get; } =
-        [.. Periodos.Opciones.Where(p => p.Periodo is not (Periodo.Todo or Periodo.UltimosTresMeses))];
+    public PeriodoElegido Fechas { get; }
 
-    public ObservableCollection<LineaDeDinero> DineroPorMetodo { get; } = [];
-
-    public ObservableCollection<LeyendaDeCanal> Canales { get; } = [];
-
-    public ObservableCollection<BarraVertical> VentasEnElTiempo { get; } = [];
-
-    public ObservableCollection<BarraHorizontal> Categorias { get; } = [];
-
-    public ObservableCollection<BarraVertical> Comparacion { get; } = [];
-
-    public ObservableCollection<BalanceResumen> Guardados { get; } = [];
+    public BalancesGuardadosViewModel Guardados { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EligeFechas))]
-    public partial OpcionDePeriodo? PeriodoSeleccionado { get; set; }
+    public partial string TextoPeriodo { get; private set; } = string.Empty;
+
+    // "Le quedaron" o "Pérdida".
+    [ObservableProperty]
+    public partial string TituloDelResultado { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial DateTime? Desde { get; set; }
+    public partial string UtilidadNeta { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial DateTime? Hasta { get; set; }
+    public partial bool EsGanancia { get; private set; } = true;
 
     [ObservableProperty]
-    public partial string TextoPeriodo { get; set; } = string.Empty;
+    public partial IReadOnlyList<EscalonDeBalance> Cascada { get; private set; } = [];
+
+    // Nulo sin ventas: no hay de qué sacar la parte.
+    [ObservableProperty]
+    public partial DeCadaCien? DeCadaCien { get; private set; }
+
+    // El periodo y el anterior; vacía si del anterior no hay datos.
+    [ObservableProperty]
+    public partial IReadOnlyList<BarraComparada> Comparacion { get; private set; } = [];
 
     [ObservableProperty]
-    public partial string UtilidadNeta { get; set; } = string.Empty;
+    public partial IReadOnlyList<BarraHorizontal> Categorias { get; private set; } = [];
 
     [ObservableProperty]
-    public partial bool EsGanancia { get; set; } = true;
+    public partial IReadOnlyList<BarraHorizontal> Pagos { get; private set; } = [];
 
     [ObservableProperty]
-    public partial string TextoComparacion { get; set; } = string.Empty;
+    public partial string DineroRecibido { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string VentasBrutas { get; set; } = string.Empty;
+    public partial IReadOnlyList<BarraHorizontal> Canales { get; private set; } = [];
+
+    // Falso mientras se lee: un periodo que sí tiene no debe decir que no.
+    [ObservableProperty]
+    public partial bool SinVentas { get; private set; }
 
     [ObservableProperty]
-    public partial string Comisiones { get; set; } = string.Empty;
+    public partial bool SinPagos { get; private set; }
 
     [ObservableProperty]
-    public partial string VentasNetas { get; set; } = string.Empty;
+    public partial string TituloDeVentas { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string CostoVendido { get; set; } = string.Empty;
+    public partial string CuandoVendio { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string UtilidadBruta { get; set; } = string.Empty;
+    public partial IReadOnlyList<BarraVertical> VentasEnElTiempo { get; private set; } = [];
 
     [ObservableProperty]
-    public partial string GastosFijos { get; set; } = string.Empty;
+    public partial string TituloDeLoQueTiene { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string GastosVariables { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Gastos { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Compras { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string DineroRecibido { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string PorCobrar { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string UnidadesEnStock { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string InventarioACosto { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string InventarioAPrecioDeVenta { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string CabeceraPorCobrar { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string CabeceraInventario { get; set; } = string.Empty;
-
-    // Solo se conoce el precio de venta de hoy: en un periodo pasado no se muestra (RF-BAL-05).
-    [ObservableProperty]
-    public partial bool MuestraPrecioDeVenta { get; set; }
-
-    [ObservableProperty]
-    public partial double VentasPresenciales { get; set; }
-
-    [ObservableProperty]
-    public partial double VentasVirtuales { get; set; }
-
-    [ObservableProperty]
-    public partial string PorcentajePresencial { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string PorcentajeVirtual { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial bool HayVentas { get; set; }
+    public partial IReadOnlyList<DatoDeLaTienda> LoQueTiene { get; private set; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TextoGuardar))]
-    public partial bool YaGuardado { get; set; }
-
-    public bool EligeFechas => PeriodoSeleccionado?.Periodo == Periodo.Rango;
+    public partial bool YaGuardado { get; private set; }
 
     public string TextoGuardar => YaGuardado ? "Balance guardado" : "Guardar balance";
 
-    public bool SinGuardados => Guardados.Count == 0;
+    private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
 
     public async Task CargarAsync()
     {
-        if (!_cargado)
-        {
-            var hoy = reloj.GetLocalNow().Date;
-            Desde = new DateTime(hoy.Year, hoy.Month, 1);
-            Hasta = hoy;
-            PeriodoSeleccionado = OpcionesDePeriodo.First(p => p.Periodo == Periodo.EsteMes);
-        }
-
+        await Guardados.CargarAsync();
         await CalcularAsync();
-        await CargarGuardadosAsync();
-        _cargado = true;
-    }
-
-    async partial void OnPeriodoSeleccionadoChanged(OpcionDePeriodo? value)
-    {
-        if (_cargado)
-        {
-            await CalcularAsync();
-        }
-    }
-
-    async partial void OnDesdeChanged(DateTime? value)
-    {
-        if (_cargado && EligeFechas)
-        {
-            await CalcularAsync();
-        }
-    }
-
-    async partial void OnHastaChanged(DateTime? value)
-    {
-        if (_cargado && EligeFechas)
-        {
-            await CalcularAsync();
-        }
     }
 
     [RelayCommand]
@@ -178,159 +120,122 @@ public sealed partial class BalanceViewModel(IServicioDeBalance servicio, IDialo
             return;
         }
 
-        var resultado = await servicio.GuardarAsync(balance.Desde, balance.Hasta);
+        var resultado = await _servicio.GuardarAsync(balance.Desde, balance.Hasta);
+        await RefrescarGuardadosAsync();
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarAdvertencia(resultado.Error!);
             return;
         }
 
-        YaGuardado = true;
-        await CargarGuardadosAsync();
-        Aviso.MostrarExito($"Balance del {TextoPeriodo} guardado en el historial.");
+        Aviso.MostrarExito($"Balance del {TextosDeBalance.Rango(balance.Desde, balance.Hasta)} guardado.");
     }
 
-    [RelayCommand]
-    private async Task VerGuardadoAsync(BalanceResumen? guardado)
+    private Task VerAsync(BalanceResumen guardado)
     {
-        if (guardado is null)
-        {
-            return;
-        }
-
-        _cargado = false;
-        PeriodoSeleccionado = OpcionesDePeriodo.First(p => p.Periodo == Periodo.Rango);
-        Desde = guardado.Desde.ToDateTime(TimeOnly.MinValue);
-        Hasta = guardado.Hasta.ToDateTime(TimeOnly.MinValue);
-        _cargado = true;
-        await CalcularAsync();
+        Fechas.ElegirRango(guardado.Desde, guardado.Hasta);
+        return CalcularAsync();
     }
 
-    [RelayCommand]
-    private async Task EliminarGuardadoAsync(BalanceResumen? guardado)
+    private void AvisarDeEliminado(Resultado resultado)
     {
-        if (guardado is null
-            || !await dialogos.ConfirmarAsync(
-                "Eliminar balance guardado",
-                $"¿Eliminar la copia del balance del {Rango(guardado.Desde, guardado.Hasta)}? Las ventas y gastos no se tocan.",
-                "Eliminar"))
+        MarcarSiEstaGuardado();
+        if (resultado.EsExitoso)
         {
-            return;
+            Aviso.MostrarExito("Balance guardado eliminado.");
         }
-
-        var resultado = await servicio.EliminarGuardadoAsync(guardado.Id);
-        if (!resultado.EsExitoso)
+        else
         {
             Aviso.MostrarError(resultado.Error!);
-            return;
         }
-
-        await CargarGuardadosAsync();
-        YaGuardado = _balance is { } b && Guardados.Any(g => g.Desde == b.Desde && g.Hasta == b.Hasta);
-        Aviso.MostrarExito("Balance guardado eliminado.");
     }
+
+    private async Task RefrescarGuardadosAsync()
+    {
+        await Guardados.CargarAsync();
+        MarcarSiEstaGuardado();
+    }
+
+    private void MarcarSiEstaGuardado() => YaGuardado = _balance is { } b && Guardados.Contiene(b.Desde, b.Hasta);
 
     private async Task CalcularAsync()
     {
-        var hoy = DateOnly.FromDateTime(reloj.GetLocalNow().Date);
-        var (desde, hasta) = Periodos.Resolver(
-            PeriodoSeleccionado?.Periodo ?? Periodo.EsteMes,
-            hoy,
-            Desde is DateTime d ? DateOnly.FromDateTime(d) : null,
-            Hasta is DateTime h ? DateOnly.FromDateTime(h) : null);
-        if (desde is not DateOnly inicio || hasta is not DateOnly fin)
+        int turno = _turnos.Pedir();
+        if (Fechas.Rango is not (DateOnly desde, DateOnly hasta))
         {
             Aviso.MostrarError("Elija las fechas del balance.");
             return;
         }
 
         Aviso.Ocultar();
-        int turno = _turnos.Pedir();
-        var balance = await servicio.CalcularAsync(inicio, fin);
-        if (!_turnos.EsVigente(turno))
+        var balance = await _servicio.CalcularAsync(desde, hasta);
+        if (_turnos.EsVigente(turno))
         {
-            return;
+            _balance = balance;
+            Mostrar(balance);
         }
-
-        _balance = balance;
-        Mostrar(balance);
     }
 
     private void Mostrar(BalanceDelPeriodo balance)
     {
-        var i = balance.Datos.Indicadores;
-        TextoPeriodo = Rango(balance.Desde, balance.Hasta);
-        EsGanancia = i.UtilidadNeta.Valor >= 0;
-        UtilidadNeta = FormatoMoneda.Formatear(i.UtilidadNeta.Valor);
-        decimal diferencia = i.UtilidadNeta.Valor - balance.UtilidadAnterior;
-        string anterior = Rango(balance.DesdeAnterior, balance.HastaAnterior);
-        TextoComparacion = !balance.AnteriorTieneDatos
-            ? $"No hay ventas ni gastos del {anterior} para comparar."
-            : diferencia switch
-            {
-                > 0 => $"{FormatoMoneda.Formatear(diferencia)} más que del {anterior}",
-                < 0 => $"{FormatoMoneda.Formatear(-diferencia)} menos que del {anterior}",
-                _ => $"Igual que del {anterior}",
-            };
+        var (desde, hasta, hoy) = (balance.Desde, balance.Hasta, Hoy);
+        var datos = balance.Datos;
+        TextoPeriodo = TextosDeBalance.Subtitulo(desde, hasta);
+        MostrarResultado(balance, hoy);
 
-        VentasBrutas = FormatoMoneda.Formatear(i.VentasBrutas.Valor);
-        Comisiones = FormatoMoneda.Formatear(i.Comisiones.Valor);
-        VentasNetas = FormatoMoneda.Formatear(i.VentasNetas.Valor);
-        CostoVendido = FormatoMoneda.Formatear(i.CostoVendido.Valor);
-        UtilidadBruta = FormatoMoneda.Formatear(i.UtilidadBruta.Valor);
-        GastosFijos = FormatoMoneda.Formatear(i.GastosFijos.Valor);
-        GastosVariables = FormatoMoneda.Formatear(i.GastosVariables.Valor);
-        Gastos = FormatoMoneda.Formatear(i.Gastos.Valor);
-        Compras = FormatoMoneda.Formatear(i.Compras.Valor);
-        DineroRecibido = FormatoMoneda.Formatear(i.DineroRecibido.Valor);
-        PorCobrar = FormatoMoneda.Formatear(i.PorCobrar.Valor);
-        UnidadesEnStock = i.UnidadesEnStock == 1 ? "1 unidad" : $"{i.UnidadesEnStock.ToString("N0", CultureInfo.CurrentCulture)} unidades";
-        InventarioACosto = FormatoMoneda.Formatear(i.InventarioACosto.Valor);
-        InventarioAPrecioDeVenta = FormatoMoneda.Formatear(i.InventarioAPrecioDeVenta.Valor);
-        bool llegaAHoy = balance.Hasta >= DateOnly.FromDateTime(reloj.GetLocalNow().Date);
-        string corte = llegaAHoy ? "hoy" : "al " + balance.Hasta.ToString("d MMM yyyy", CultureInfo.CurrentCulture);
-        CabeceraPorCobrar = $"Por cobrar {corte}";
-        CabeceraInventario = $"Inventario {corte}";
-        MuestraPrecioDeVenta = llegaAHoy;
-        DineroPorMetodo.Reemplazar(balance.Datos.DineroPorMetodo.Select(m => new LineaDeDinero(m.Etiqueta, FormatoMoneda.Formatear(m.Monto))));
+        Categorias = Graficas.PorMonto(datos.PorCategoria);
+        Canales = Graficas.PorCanal(datos.PorCanal);
+        SinVentas = datos.Indicadores.VentasBrutas == Money.Cero;
+        Pagos = Graficas.PorMonto(datos.DineroPorMetodo);
+        SinPagos = Pagos.Count == 0;
+        DineroRecibido = FormatoMoneda.Formatear(datos.Indicadores.DineroRecibido.Valor);
 
-        decimal presencial = balance.Datos.PorCanal.Where(c => !c.EsVirtual).Sum(c => c.Monto);
-        decimal virtuales = balance.Datos.PorCanal.Where(c => c.EsVirtual).Sum(c => c.Monto);
-        HayVentas = presencial + virtuales > 0;
-        VentasPresenciales = (double)presencial;
-        VentasVirtuales = (double)virtuales;
-        PorcentajePresencial = Porcentaje(presencial, presencial + virtuales);
-        PorcentajeVirtual = Porcentaje(virtuales, presencial + virtuales);
-        Canales.Reemplazar(balance.Datos.PorCanal.Select(c => new LeyendaDeCanal(c.Canal, FormatoMoneda.Formatear(c.Monto), c.EsVirtual)));
+        TituloDeVentas = Graficas.VaPorMes(desde, hasta) ? "Ventas por mes" : "Ventas por día";
+        CuandoVendio = TextosDeBalance.EnMinuscula(TextosDeBalance.Nombre(desde, hasta, hoy));
+        VentasEnElTiempo = Graficas.VentasEnElTiempo(datos.PorDia, desde, hasta, hoy);
 
-        VentasEnElTiempo.Reemplazar(Graficas.VentasEnElTiempo(balance.Datos.PorDia, balance.Desde, balance.Hasta));
-        Categorias.Reemplazar(Graficas.PorCategoria(balance.Datos.PorCategoria));
-        // Sin datos del periodo anterior, una barra en cero confundiría: no se muestra la comparación.
-        Comparacion.Reemplazar(balance.AnteriorTieneDatos ? Graficas.Comparacion(i.UtilidadNeta.Valor, balance.UtilidadAnterior) : []);
-        YaGuardado = balance.YaGuardado;
+        TituloDeLoQueTiene = TextosDeBalance.LoQueTiene(hasta, hoy);
+        LoQueTiene = [.. DatosDeLaTienda(datos.Indicadores, balance, hoy)];
+        MarcarSiEstaGuardado();
     }
 
-    private async Task CargarGuardadosAsync()
+    private void MostrarResultado(BalanceDelPeriodo balance, DateOnly hoy)
     {
-        Guardados.Reemplazar(await servicio.ListarGuardadosAsync());
-        OnPropertyChanged(nameof(SinGuardados));
+        var indicadores = balance.Datos.Indicadores;
+        var ganancia = indicadores.UtilidadNeta;
+        EsGanancia = ganancia >= Money.Cero;
+        UtilidadNeta = FormatoMoneda.Formatear(ganancia.Valor);
+        Cascada = Graficas.Cascada(indicadores);
+        TituloDelResultado = Cascada[^1].Nombre;
+        DeCadaCien = Graficas.DeCadaCien(indicadores.VentasBrutas, ganancia);
+
+        // Sin datos del periodo anterior, una barra en cero confundiría.
+        Comparacion = !balance.AnteriorTieneDatos ? [] : Graficas.Comparar(
+            TextosDeBalance.Nombre(balance.Desde, balance.Hasta, hoy),
+            ganancia.Valor,
+            TextosDeBalance.NombreDelAnterior(balance.Desde, balance.Hasta, hoy),
+            balance.UtilidadAnterior);
     }
 
-    private static string Porcentaje(decimal parte, decimal total) =>
-        total <= 0 ? "0 %" : $"{Math.Round(parte * 100 / total, 0, MidpointRounding.AwayFromZero).ToString(CultureInfo.CurrentCulture)} %";
-
-    // "1 al 31 de diciembre de 2026", "28 de noviembre al 4 de diciembre de 2026" o "5 de diciembre de 2026".
-    public static string Rango(DateOnly desde, DateOnly hasta)
+    private static IEnumerable<DatoDeLaTienda> DatosDeLaTienda(IndicadoresDeBalance indicadores, BalanceDelPeriodo balance, DateOnly hoy)
     {
-        var cultura = CultureInfo.CurrentCulture;
-        if (desde == hasta)
+        bool esDeHoy = balance.Hasta >= hoy;
+        yield return new(
+            esDeHoy ? "Le deben sus clientes" : "Le debían sus clientes", FormatoMoneda.Formatear(indicadores.PorCobrar.Valor));
+        yield return new(
+            "Mercancía a precio real",
+            FormatoMoneda.Formatear(indicadores.InventarioACosto.Valor),
+            GrupoDeBodega.EnUnidades(indicadores.UnidadesEnStock));
+
+        // El precio de venta de una fecha pasada no se conoce: solo se guarda el de ahora.
+        if (esDeHoy)
         {
-            return hasta.ToString("d 'de' MMMM 'de' yyyy", cultura);
+            yield return new("Si la vende toda", FormatoMoneda.Formatear(indicadores.InventarioAPrecioDeVenta.Valor));
         }
 
-        string inicio = desde.Year != hasta.Year
-            ? desde.ToString("d 'de' MMMM 'de' yyyy", cultura)
-            : desde.Month != hasta.Month ? desde.ToString("d 'de' MMMM", cultura) : desde.Day.ToString(cultura);
-        return $"{inicio} al {hasta.ToString("d 'de' MMMM 'de' yyyy", cultura)}";
+        yield return new(
+            TextosDeBalance.Compro(balance.Desde, balance.Hasta, hoy),
+            FormatoMoneda.Formatear(indicadores.Compras.Valor),
+            "No se resta: sigue en la tienda");
     }
 }

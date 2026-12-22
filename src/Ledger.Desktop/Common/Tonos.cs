@@ -6,9 +6,7 @@ namespace Ledger.Desktop.Common;
 public enum Tono
 {
     Marca,
-    Exito,
     Advertencia,
-    Peligro,
     Informacion,
 }
 

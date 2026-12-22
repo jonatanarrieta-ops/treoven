@@ -8,8 +8,6 @@ public sealed record ColoresDePaleta(Paleta Paleta, string Nombre, Color Princip
 {
     public Color Oscuro => ConParte(Colors.Black, 0.72);
 
-    public Color Claro => ConParte(Colors.White, 0.80);
-
     public Color Suave => ConParte(Colors.White, 0.10);
 
     // Las barras que acompañan a la resaltada.

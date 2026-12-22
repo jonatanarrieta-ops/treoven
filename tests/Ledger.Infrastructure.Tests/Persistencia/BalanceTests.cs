@@ -137,6 +137,28 @@ public sealed class BalanceTests : IAsyncLifetime
         (await _balance.EliminarGuardadoAsync(guardado.Id, Cancelacion)).Error.ShouldBe("Ese balance guardado ya no existe.");
     }
 
+    // Los costos promedio traen centavos. Se muestran pesos enteros, pero la copia guardada queda exacta.
+    [Fact]
+    public async Task ConCentavos_SeMuestranPesosEnterosYSeGuardaLoExacto()
+    {
+        await CambiarPrecioRealAsync(_libreta, 15_000.40m, new DateTime(2026, 10, 2));
+        await VenderAsync(new DateTime(2026, 11, 3, 10, 0, 0), Tienda, contado: true, comision: null, (_libreta, 1));
+        await VenderAsync(new DateTime(2026, 12, 3, 10, 0, 0), Tienda, contado: true, comision: null, (_libreta, 1));
+        var gastos = new ServicioDeGastos(new GastoRepository(_baseDeDatos.ComoFabrica()), TimeProvider.System);
+        await gastos.CrearAsync(new GastoEditado(TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 2), 1_000.40m, null, null), Cancelacion);
+
+        var balance = await _balance.CalcularAsync(Inicio, Fin, Cancelacion);
+        (await _balance.GuardarAsync(Inicio, Fin, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        // Exacta: 48.000 − 15.000,40 − 1.000,40 = 31.999,20, que redondeada aparte daría 31.999.
+        balance.Datos.Indicadores.UtilidadNeta.ShouldBe(Money.De(32_000m));
+        balance.UtilidadAnterior.ShouldBe(33_000m);
+        balance.Datos.Indicadores.InventarioACosto.ShouldBe(Money.De(190_003m));
+        (await _balance.ListarGuardadosAsync(Cancelacion)).Single().UtilidadNeta.ShouldBe(32_000m);
+        await using var contexto = await _baseDeDatos.ComoFabrica().CreateDbContextAsync(Cancelacion);
+        (await contexto.BalancesGuardados.SingleAsync(Cancelacion)).Indicadores.UtilidadNeta.ShouldBe(Money.De(31_999.20m));
+    }
+
     [Theory]
     [InlineData("2026-12-01", "2026-12-31", "2026-11-01", "2026-11-30")]
     [InlineData("2026-03-01", "2026-03-31", "2026-02-01", "2026-02-28")]

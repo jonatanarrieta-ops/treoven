@@ -25,6 +25,9 @@ public readonly record struct Money : IComparable<Money>
 
     private static decimal Redondear(decimal valor) => Math.Round(valor, Decimales, MidpointRounding.AwayFromZero);
 
+    // En pesos enteros, para mostrar.
+    public Money EnPesos() => new(Math.Round(Valor, MidpointRounding.AwayFromZero));
+
     public static Money operator +(Money izquierda, Money derecha) => new(izquierda.Valor + derecha.Valor);
 
     public static Money operator -(Money izquierda, Money derecha) => new(izquierda.Valor - derecha.Valor);

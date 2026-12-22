@@ -13,8 +13,7 @@ public sealed class BalanceRepository(IDbContextFactory<LedgerDbContext> fabrica
             .OrderByDescending(b => b.Desde)
             .ThenByDescending(b => b.Hasta)
             .ToListAsync(cancellationToken);
-        return [.. balances.Select(b => new BalanceResumen(
-            b.Id, b.Desde, b.Hasta, b.FechaGuardado, b.Indicadores.VentasBrutas.Valor, b.Indicadores.UtilidadNeta.Valor))];
+        return [.. balances.Select(Resumir)];
     }
 
     public async Task<bool> ExisteAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken)
@@ -34,5 +33,12 @@ public sealed class BalanceRepository(IDbContextFactory<LedgerDbContext> fabrica
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.BalancesGuardados.Where(b => b.Id == id).ExecuteDeleteAsync(cancellationToken) > 0;
+    }
+
+    private static BalanceResumen Resumir(BalanceGuardado balance)
+    {
+        var enPesos = balance.Indicadores.EnPesos();
+        return new BalanceResumen(
+            balance.Id, balance.Desde, balance.Hasta, balance.FechaGuardado, enPesos.VentasBrutas.Valor, enPesos.UtilidadNeta.Valor);
     }
 }

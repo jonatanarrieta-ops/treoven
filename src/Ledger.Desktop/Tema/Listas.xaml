@@ -23,6 +23,22 @@
     <Setter Property="CornerRadius" Value="8" />
   </Style>
 
+  <!-- El título de un panel, separado de lo suyo por una línea. -->
+  <Style x:Key="TituloDePanel" TargetType="TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+  </Style>
+
+  <Style x:Key="CabeceraDePanel" TargetType="Border">
+    <Setter Property="Height" Value="42" />
+    <Setter Property="Padding" Value="14,0" />
+    <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="DockPanel.Dock" Value="Top" />
+  </Style>
+
   <Style x:Key="FocoDeFiltro">
     <Setter Property="Control.Template">
       <Setter.Value>

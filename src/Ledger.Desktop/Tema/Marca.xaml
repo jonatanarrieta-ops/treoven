@@ -36,6 +36,9 @@
   <!-- El medidor de lo que hay que reponer. -->
   <SolidColorBrush x:Key="BrochaPorReponer" Color="#D99100" />
 
+  <!-- Lo que se le resta a la venta, en Balance. -->
+  <SolidColorBrush x:Key="BrochaResta" Color="#E2A3A8" />
+
   <!-- Riel del menú y barra de título: oscuros en todas las paletas. -->
   <SolidColorBrush x:Key="BrochaRiel" Color="#262B31" />
   <SolidColorBrush x:Key="BrochaRielResaltado" Color="#323840" />
@@ -48,14 +51,12 @@
   <!-- Tonos de los íconos de las tarjetas: fondo claro y color del ícono. -->
   <SolidColorBrush x:Key="TonoExitoFondo" Color="#E2F3E8" />
   <SolidColorBrush x:Key="TonoExitoIcono" Color="#1E7B45" />
-  <SolidColorBrush x:Key="TonoExitoBorde" Color="#C9E8D4" />
   <SolidColorBrush x:Key="TonoAdvertenciaFondo" Color="#FDF0DA" />
   <SolidColorBrush x:Key="TonoAdvertenciaIcono" Color="#A86400" />
   <!-- Para letra pequeña: el del ícono no llega a 4,5 sobre su propio fondo ni sobre el suave de las paletas. -->
   <SolidColorBrush x:Key="TonoAdvertenciaTexto" Color="#7A4E00" />
   <SolidColorBrush x:Key="TonoPeligroFondo" Color="#FBE4E4" />
   <SolidColorBrush x:Key="TonoPeligroIcono" Color="#C42B1C" />
-  <SolidColorBrush x:Key="TonoPeligroBorde" Color="#F2CACA" />
   <SolidColorBrush x:Key="TonoInformacionFondo" Color="#E6EEFA" />
   <SolidColorBrush x:Key="TonoInformacionIcono" Color="#2D64B3" />
 </ResourceDictionary>

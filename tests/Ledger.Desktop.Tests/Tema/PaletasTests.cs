@@ -20,7 +20,6 @@ public class PaletasTests
         {
             Contraste(Colors.White, p.Principal).ShouldBeGreaterThanOrEqualTo(4.5, p.Nombre);
             Contraste(p.Oscuro, p.Suave).ShouldBeGreaterThanOrEqualTo(4.5, p.Nombre);
-            Contraste(p.Claro, Colors.White).ShouldBeGreaterThanOrEqualTo(3.0, p.Nombre);
         }
     }
 

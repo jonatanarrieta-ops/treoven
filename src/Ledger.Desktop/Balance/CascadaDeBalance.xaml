@@ -1,0 +1,245 @@
+<UserControl
+  x:Class="Ledger.Desktop.Balance.CascadaDeBalance"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:balance="clr-namespace:Ledger.Desktop.Balance"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=balance:BalanceViewModel}">
+
+  <UserControl.Resources>
+    <ControlTemplate x:Key="Escalon" TargetType="UserControl">
+      <Border x:Name="Fondo" Padding="16,5" BorderBrush="{StaticResource BrochaPistaDeAvance}">
+        <Grid VerticalAlignment="Center">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="142" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" MinWidth="104" SharedSizeGroup="Monto" />
+          </Grid.ColumnDefinitions>
+          <TextBlock x:Name="Nombre" VerticalAlignment="Center" Style="{StaticResource TextoDelDetalle}" Text="{Binding Nombre}" />
+          <balance:TramoDeBarra
+            Grid.Column="1"
+            Height="20"
+            Margin="12,0"
+            Ancho="{Binding Ancho}"
+            Inicio="{Binding Inicio}">
+            <Border x:Name="Barra" Background="{DynamicResource BrochaGraficaTenue}" CornerRadius="3" />
+          </balance:TramoDeBarra>
+          <TextBlock
+            x:Name="Monto"
+            Grid.Column="2"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Center"
+            FontWeight="Medium"
+            Style="{StaticResource TextoDelDetalle}"
+            Text="{Binding Monto}" />
+        </Grid>
+      </Border>
+      <ControlTemplate.Triggers>
+        <DataTrigger Binding="{Binding Clase}" Value="Resta">
+          <Setter TargetName="Barra" Property="Background" Value="{StaticResource BrochaResta}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Clase}" Value="Subtotal">
+          <Setter TargetName="Fondo" Property="BorderThickness" Value="0,1,0,0" />
+          <Setter TargetName="Nombre" Property="FontWeight" Value="SemiBold" />
+          <Setter TargetName="Monto" Property="FontWeight" Value="SemiBold" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Clase}" Value="Resultado">
+          <Setter TargetName="Fondo" Property="Padding" Value="16,10" />
+          <Setter TargetName="Fondo" Property="CornerRadius" Value="0,0,7,7" />
+          <Setter TargetName="Fondo" Property="Background" Value="{DynamicResource BrochaMarcaSuave}" />
+          <Setter TargetName="Barra" Property="Background" Value="{DynamicResource BrochaMarca}" />
+          <Setter TargetName="Nombre" Property="FontSize" Value="13.5" />
+          <Setter TargetName="Nombre" Property="FontWeight" Value="SemiBold" />
+          <Setter TargetName="Monto" Property="FontSize" Value="13.5" />
+          <Setter TargetName="Monto" Property="FontWeight" Value="SemiBold" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Negativo}" Value="True">
+          <Setter TargetName="Barra" Property="Background" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+          <Setter TargetName="Monto" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+        </DataTrigger>
+        <MultiDataTrigger>
+          <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding Clase}" Value="Resultado" />
+            <Condition Binding="{Binding Negativo}" Value="True" />
+          </MultiDataTrigger.Conditions>
+          <Setter TargetName="Fondo" Property="Background" Value="{StaticResource TonoPeligroFondo}" />
+        </MultiDataTrigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+
+    <ControlTemplate x:Key="Comparada" TargetType="UserControl">
+      <Grid Margin="0,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="76" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="Monto" />
+        </Grid.ColumnDefinitions>
+        <TextBlock
+          VerticalAlignment="Center"
+          FontSize="12"
+          Foreground="{StaticResource BrochaTextoTitulo}"
+          Text="{Binding Nombre}"
+          TextWrapping="Wrap" />
+        <balance:TramoDeBarra Grid.Column="1" Height="10" Margin="9,0" Ancho="{Binding Parte}">
+          <Border x:Name="Barra" Background="{DynamicResource BrochaMarca}" CornerRadius="3" />
+        </balance:TramoDeBarra>
+        <TextBlock
+          x:Name="Monto"
+          Grid.Column="2"
+          HorizontalAlignment="Right"
+          VerticalAlignment="Center"
+          FontSize="12"
+          FontWeight="SemiBold"
+          Foreground="{StaticResource BrochaTextoTitulo}"
+          Text="{Binding Monto}" />
+      </Grid>
+      <ControlTemplate.Triggers>
+        <DataTrigger Binding="{Binding EsAnterior}" Value="True">
+          <Setter TargetName="Barra" Property="Background" Value="{DynamicResource BrochaGraficaTenue}" />
+          <Setter TargetName="Monto" Property="FontWeight" Value="Normal" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Perdio}" Value="True">
+          <Setter TargetName="Barra" Property="Background" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+          <Setter TargetName="Monto" Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+        </DataTrigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="14" />
+      <ColumnDefinition Width="300" />
+    </Grid.ColumnDefinitions>
+
+    <Border Style="{StaticResource Panel}">
+      <DockPanel>
+        <Border Style="{StaticResource CabeceraDePanel}">
+          <TextBlock Style="{StaticResource TituloDePanel}" Text="De lo que vendió a lo que ganó" />
+        </Border>
+        <comun:ListaSinEnvoltorio Focusable="False" Grid.IsSharedSizeScope="True" ItemsSource="{Binding Cascada}">
+          <!-- El resultado, que es el último, se queda con el alto que sobre. -->
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <DockPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemContainerStyle>
+            <Style>
+              <Setter Property="DockPanel.Dock" Value="Top" />
+            </Style>
+          </ItemsControl.ItemContainerStyle>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type balance:EscalonDeBalance}">
+              <!-- Lo que hay dentro de una plantilla de control no se lee aparte: cada paso es una sola lectura. -->
+              <UserControl
+                AutomationProperties.Name="{Binding Lectura, Mode=OneWay}"
+                Focusable="False"
+                Template="{StaticResource Escalon}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </comun:ListaSinEnvoltorio>
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Column="2" Padding="18,14,18,12" Style="{StaticResource Panel}">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <StackPanel>
+          <TextBlock FontSize="12.5" Style="{StaticResource NotaDelDetalle}" Text="{Binding TituloDelResultado}" />
+          <!-- Una cifra muy larga se achica: nunca se corta. -->
+          <Viewbox
+            Margin="0,2,0,6"
+            HorizontalAlignment="Left"
+            Stretch="Uniform"
+            StretchDirection="DownOnly">
+            <TextBlock
+              FontFamily="{StaticResource FuenteCifras}"
+              FontSize="31"
+              FontWeight="SemiBold"
+              Text="{Binding UtilidadNeta}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding EsGanancia}" Value="False">
+                      <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Viewbox>
+          <StackPanel x:Name="CadaCien" DataContext="{Binding DeCadaCien}">
+            <StackPanel.Style>
+              <Style TargetType="StackPanel">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding}" Value="{x:Null}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </StackPanel.Style>
+            <TextBlock AutomationProperties.Name="{Binding Texto, Mode=OneWay}" FontSize="12.5" Style="{StaticResource NotaDelDetalle}">
+              <Run Text="{Binding Frase, Mode=OneWay}" /><Run
+                FontWeight="SemiBold"
+                Foreground="{StaticResource BrochaTextoTitulo}"
+                Text="{Binding Cantidad, Mode=OneWay}" /><Run Text="." />
+            </TextBlock>
+            <balance:CienPuntos
+              Margin="0,12,0,0"
+              BrochaVacios="{StaticResource BrochaBordeSuave}"
+              Lectura="{Binding Lectura, Mode=OneWay}"
+              Pesos="{Binding Pesos, Mode=OneWay}">
+              <balance:CienPuntos.Style>
+                <Style TargetType="balance:CienPuntos">
+                  <Setter Property="Brocha" Value="{DynamicResource BrochaMarca}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Perdio}" Value="True">
+                      <Setter Property="Brocha" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </balance:CienPuntos.Style>
+            </balance:CienPuntos>
+          </StackPanel>
+        </StackPanel>
+
+        <Border
+          x:Name="Comparacion"
+          Grid.Row="1"
+          Margin="0,11,0,0"
+          Padding="0,9,0,0"
+          BorderBrush="{StaticResource BrochaPistaDeAvance}"
+          BorderThickness="0,1,0,0">
+          <Border.Style>
+            <Style TargetType="Border">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding Comparacion.Count}" Value="0">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Border.Style>
+          <comun:ListaSinEnvoltorio Focusable="False" Grid.IsSharedSizeScope="True" ItemsSource="{Binding Comparacion}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type balance:BarraComparada}">
+                <UserControl
+                  AutomationProperties.Name="{Binding Lectura, Mode=OneWay}"
+                  Focusable="False"
+                  Template="{StaticResource Comparada}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </comun:ListaSinEnvoltorio>
+        </Border>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

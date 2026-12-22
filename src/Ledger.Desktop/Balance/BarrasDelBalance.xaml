@@ -1,0 +1,173 @@
+<UserControl
+  x:Class="Ledger.Desktop.Balance.BarrasDelBalance"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:balance="clr-namespace:Ledger.Desktop.Balance"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  x:Name="Raiz"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=balance:BalanceViewModel}">
+
+  <UserControl.Resources>
+    <ControlTemplate x:Key="Fila" TargetType="UserControl">
+      <StackPanel Margin="0,5">
+        <DockPanel Margin="0,0,0,4">
+          <TextBlock
+            Margin="10,0,0,0"
+            DockPanel.Dock="Right"
+            FontWeight="SemiBold"
+            Style="{StaticResource TextoDelDetalle}"
+            Text="{Binding Valor}" />
+          <!-- La nota va pegada a la etiqueta; si no caben, se corta la etiqueta. -->
+          <DockPanel HorizontalAlignment="Left">
+            <TextBlock
+              Margin="5,0,0,0"
+              VerticalAlignment="Bottom"
+              DockPanel.Dock="Right"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding Nota}"
+              TextWrapping="NoWrap" />
+            <TextBlock
+              comun:AyudaDeTexto.SoloSiSeCorta="True"
+              Style="{StaticResource TextoDelDetalle}"
+              Text="{Binding Etiqueta}"
+              ToolTip="{Binding Etiqueta}" />
+          </DockPanel>
+        </DockPanel>
+        <Border Height="7" Background="{StaticResource BrochaPistaDeAvance}" CornerRadius="4">
+          <balance:TramoDeBarra Ancho="{Binding Parte}">
+            <Border Background="{DynamicResource BrochaMarca}" CornerRadius="4" />
+          </balance:TramoDeBarra>
+        </Border>
+      </StackPanel>
+    </ControlTemplate>
+
+    <Style x:Key="Barras" TargetType="ItemsControl">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="ItemTemplate">
+        <Setter.Value>
+          <DataTemplate DataType="{x:Type balance:BarraHorizontal}">
+            <UserControl
+              AutomationProperties.Name="{Binding Lectura, Mode=OneWay}"
+              Focusable="False"
+              Template="{StaticResource Fila}" />
+          </DataTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Seis columnas: cada panel ocupa dos y, cuando no caben los tres, tres; el último queda debajo a todo lo ancho. -->
+    <Style x:Key="PanelDeBarras" BasedOn="{StaticResource Panel}" TargetType="Border">
+      <Setter Property="Margin" Value="7,0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding EnDosColumnas, ElementName=Raiz}" Value="True">
+          <Setter Property="Grid.ColumnSpan" Value="3" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="SegundoPanel" BasedOn="{StaticResource PanelDeBarras}" TargetType="Border">
+      <Setter Property="Grid.Column" Value="2" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding EnDosColumnas, ElementName=Raiz}" Value="True">
+          <Setter Property="Grid.Column" Value="3" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="TercerPanel" BasedOn="{StaticResource PanelDeBarras}" TargetType="Border">
+      <Setter Property="Grid.Column" Value="4" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding EnDosColumnas, ElementName=Raiz}" Value="True">
+          <Setter Property="Margin" Value="7,14,7,0" />
+          <Setter Property="Grid.Row" Value="1" />
+          <Setter Property="Grid.Column" Value="0" />
+          <Setter Property="Grid.ColumnSpan" Value="6" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+  </UserControl.Resources>
+
+  <Grid Margin="-7,0">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <Border x:Name="Vendido"
+      Style="{StaticResource PanelDeBarras}">
+      <DockPanel>
+        <Border Style="{StaticResource CabeceraDePanel}">
+          <DockPanel>
+            <TextBlock Style="{StaticResource TituloDePanel}" Text="Qué se vendió" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Border>
+        <Grid Margin="14,9,14,12">
+          <comun:ListaSinEnvoltorio ItemsSource="{Binding Categorias}" Style="{StaticResource Barras}" />
+          <TextBlock
+            Margin="0,5"
+            Style="{StaticResource NotaDelDetalle}"
+            Text="No hay ventas en este periodo."
+            Visibility="{Binding SinVentas, Converter={StaticResource BoolAVisibilidad}}" />
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <Border x:Name="Pagado"
+      Style="{StaticResource SegundoPanel}">
+      <DockPanel>
+        <Border Style="{StaticResource CabeceraDePanel}">
+          <DockPanel>
+            <TextBlock
+              Margin="10,0,0,0"
+              VerticalAlignment="Center"
+              DockPanel.Dock="Right"
+              FontSize="13"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding DineroRecibido}"
+              TextWrapping="NoWrap" />
+            <TextBlock Style="{StaticResource TituloDePanel}" Text="Cómo le pagaron" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Border>
+        <Grid Margin="14,9,14,12">
+          <comun:ListaSinEnvoltorio ItemsSource="{Binding Pagos}" Style="{StaticResource Barras}" />
+          <TextBlock
+            Margin="0,5"
+            Style="{StaticResource NotaDelDetalle}"
+            Text="No recibió dinero en este periodo."
+            Visibility="{Binding SinPagos, Converter={StaticResource BoolAVisibilidad}}" />
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <Border x:Name="PorCanal"
+      Style="{StaticResource TercerPanel}">
+      <DockPanel>
+        <Border Style="{StaticResource CabeceraDePanel}">
+          <DockPanel>
+            <TextBlock Style="{StaticResource TituloDePanel}" Text="Por dónde vendió" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Border>
+        <Grid Margin="14,9,14,12">
+          <comun:ListaSinEnvoltorio ItemsSource="{Binding Canales}" Style="{StaticResource Barras}" />
+          <TextBlock
+            Margin="0,5"
+            Style="{StaticResource NotaDelDetalle}"
+            Text="No hay ventas en este periodo."
+            Visibility="{Binding SinVentas, Converter={StaticResource BoolAVisibilidad}}" />
+        </Grid>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

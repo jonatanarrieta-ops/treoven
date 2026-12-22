@@ -115,7 +115,7 @@ public sealed class GraficoDeExistencias : FrameworkElement
         }
     }
 
-    protected override AutomationPeer OnCreateAutomationPeer() => new ImagenLeida(this);
+    protected override AutomationPeer OnCreateAutomationPeer() => new ImagenLeida(this, () => Lectura);
 
     protected override void OnRender(DrawingContext drawingContext)
     {
@@ -244,11 +244,4 @@ public sealed class GraficoDeExistencias : FrameworkElement
             typeof(T),
             typeof(GraficoDeExistencias),
             new FrameworkPropertyMetadata(valorPorDefecto, FrameworkPropertyMetadataOptions.AffectsRender));
-
-    private sealed class ImagenLeida(GraficoDeExistencias grafico) : FrameworkElementAutomationPeer(grafico)
-    {
-        protected override string GetNameCore() => ((GraficoDeExistencias)Owner).Lectura;
-
-        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Image;
-    }
 }
