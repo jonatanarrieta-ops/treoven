@@ -32,6 +32,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddTransient<IAccesoRepository, AccesoRepository>();
         services.AddTransient<IConfiguracionNegocioRepository, ConfiguracionNegocioRepository>();
         services.AddTransient<IListasRepository, ListasRepository>();
+        services.AddTransient<IAsistenteRepository, AsistenteRepository>();
         services.AddTransient<IProductoRepository, ProductoRepository>();
         services.AddTransient<IInventarioRepository, InventarioRepository>();
         services.AddTransient<ICompraRepository, CompraRepository>();
