@@ -48,15 +48,8 @@ public sealed class ServicioDeAsistenteTests
 
         _categorias.Guardadas.Select(c => c.Nombre).ShouldBe(["Tenis", "Zapatos", "Sandalias", "Botas", "Medias"]);
         _categorias.Guardadas.Select(c => c.Orden).ShouldBe([1, 2, 3, 4, 5]);
-        var configuracion = _repositorio.Configuracion!;
-        configuracion.NombreNegocio.ShouldBe("Mi Negocio");
-        new DatosDelRecibo(
-            configuracion.Documento,
-            configuracion.Telefono,
-            configuracion.Direccion,
-            configuracion.MensajeDelRecibo,
-            configuracion.FormatoDelRecibo).ShouldBe(Recibo);
-        configuracion.AsistenteCompletado.ShouldBeTrue();
+        // Lo que llegó al repositorio en el momento de guardar: es lo único que queda en la base.
+        _categorias.Recibido.ShouldBe(new Guardado("Mi Negocio", Recibo, AsistenteCompletado: true));
     }
 
     [Fact]
@@ -67,7 +60,7 @@ public sealed class ServicioDeAsistenteTests
         var resultado = await _servicio.TerminarAsync(TipoDeTienda.Ropa, recibo, Cancelacion);
 
         resultado.EsExitoso.ShouldBeFalse();
-        _categorias.Guardadas.ShouldBeEmpty();
+        _categorias.Recibido.ShouldBeNull();
         _repositorio.Configuracion!.AsistenteCompletado.ShouldBeFalse();
     }
 
@@ -102,9 +95,13 @@ public sealed class ServicioDeAsistenteTests
         _categorias.Guardadas.Select(c => c.Orden).ShouldBe([3, 4, 5, 6, 7, 8, 9, 10]);
     }
 
+    private sealed record Guardado(string NombreNegocio, DatosDelRecibo Recibo, bool AsistenteCompletado);
+
     private sealed class CategoriasEnMemoria : IListasRepository, IAsistenteRepository
     {
         public List<Categoria> Guardadas { get; } = [];
+
+        public Guardado? Recibido { get; private set; }
 
         public Task<IReadOnlyList<ElementoDeLista>> ListarAsync(TipoDeLista tipo, CancellationToken cancellationToken)
         {
@@ -116,6 +113,15 @@ public sealed class ServicioDeAsistenteTests
         public Task TerminarAsync(
             ConfiguracionNegocio configuracion, IReadOnlyList<Categoria> nuevas, CancellationToken cancellationToken)
         {
+            Recibido = new Guardado(
+                configuracion.NombreNegocio,
+                new DatosDelRecibo(
+                    configuracion.Documento,
+                    configuracion.Telefono,
+                    configuracion.Direccion,
+                    configuracion.MensajeDelRecibo,
+                    configuracion.FormatoDelRecibo),
+                configuracion.AsistenteCompletado);
             Guardadas.AddRange(nuevas);
             return Task.CompletedTask;
         }

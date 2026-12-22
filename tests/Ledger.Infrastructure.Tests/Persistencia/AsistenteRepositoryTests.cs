@@ -38,18 +38,21 @@ public sealed class AsistenteRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Terminar_SiFallaUnaCategoria_NoMarcaElAsistente()
+    public async Task Terminar_SiFallaLaConfiguracion_NoGuardaCategorias()
     {
-        await _baseDeDatos.CrearCategoriaAsync("Gorras");
         var configuracion = await ConfiguracionCompletadaAsync();
 
-        // Dos objetos distintos con el mismo Id.
-        var repetidas = new[] { await LeerCategoriaAsync(), await LeerCategoriaAsync() };
+        // Sin la fila, la actualización de la configuración no afecta ninguna y el guardado falla.
+        await using (var contexto = _baseDeDatos.NuevoContexto())
+        {
+            await contexto.ConfiguracionesNegocio.ExecuteDeleteAsync(Cancelacion);
+        }
 
-        await Should.ThrowAsync<InvalidOperationException>(
-            () => _repositorio.TerminarAsync(configuracion, repetidas, Cancelacion));
+        await Should.ThrowAsync<DbUpdateConcurrencyException>(() => _repositorio.TerminarAsync(
+            configuracion, [new Categoria("Tenis", 1), new Categoria("Botas", 2)], Cancelacion));
 
-        await ComprobarQueNoCambioAsync();
+        await using var despues = _baseDeDatos.NuevoContexto();
+        (await despues.Categorias.CountAsync(Cancelacion)).ShouldBe(0);
     }
 
     [Fact]
@@ -71,12 +74,6 @@ public sealed class AsistenteRepositoryTests : IAsyncLifetime
         var configuracion = await contexto.ConfiguracionesNegocio.AsNoTracking().SingleAsync(Cancelacion);
         configuracion.CompletarAsistente();
         return configuracion;
-    }
-
-    private async Task<Categoria> LeerCategoriaAsync()
-    {
-        await using var contexto = _baseDeDatos.NuevoContexto();
-        return await contexto.Categorias.AsNoTracking().SingleAsync(Cancelacion);
     }
 
     private async Task ComprobarQueNoCambioAsync()
