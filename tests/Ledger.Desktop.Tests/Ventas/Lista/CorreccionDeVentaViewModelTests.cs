@@ -1,8 +1,8 @@
 using System.Globalization;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
+using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Lista;
-using Ledger.Desktop.Ventas.Vender;
 using Ledger.Domain.Ventas;
 using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
@@ -256,7 +256,7 @@ public sealed class CorreccionDeVentaViewModelTests
         _correccion.Empezar(DeLaura);
         _correccion.AvisarFechaNoEntendida();
 
-        _correccion.ArmarDatos().Error.ShouldBe(CobroViewModel.FechaNoEntendida);
+        _correccion.ArmarDatos().Error.ShouldBe(MensajesDeVenta.FechaNoEntendida);
         _correccion.ArmarDatos().EsExitoso.ShouldBeTrue();
     }
 

@@ -10,9 +10,6 @@ namespace Ledger.Desktop.Ventas.Vender;
 // Quién compra y cómo paga la venta en curso.
 public sealed partial class CobroViewModel : ClienteDeLaVentaViewModel
 {
-    public const string FechaNoEntendida =
-        "La fecha en que queda de pagar no se entendió. Escríbala como 15/01/2027, elíjala en el calendario o déjela vacía.";
-
     private const string SinAbono = "0";
 
     private decimal _total;
@@ -101,7 +98,7 @@ public sealed partial class CobroViewModel : ClienteDeLaVentaViewModel
         decimal porcentaje = 0m;
         if (AplicarComision && !TryLeerComision(out porcentaje))
         {
-            return Resultado.Fallo<NuevaVenta>("Escriba el porcentaje de la comisión, por ejemplo 10 o 7,5.");
+            return Resultado.Fallo<NuevaVenta>(MensajesDeVenta.ComisionNoEntendida);
         }
 
         decimal abono = 0m;
@@ -113,7 +110,7 @@ public sealed partial class CobroViewModel : ClienteDeLaVentaViewModel
         if (EsCredito && _fechaNoEntendida)
         {
             _fechaNoEntendida = false;
-            return Resultado.Fallo<NuevaVenta>(FechaNoEntendida);
+            return Resultado.Fallo<NuevaVenta>(MensajesDeVenta.FechaNoEntendida);
         }
 
         return Resultado.Exito(new NuevaVenta(

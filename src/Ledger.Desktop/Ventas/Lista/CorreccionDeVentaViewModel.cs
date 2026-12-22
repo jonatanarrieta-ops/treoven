@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Ventas.Vender;
 using Ledger.Domain.Common;
 using Ledger.Domain.Ventas;
 
@@ -105,7 +104,7 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         if (EsCredito && _fechaNoEntendida)
         {
             _fechaNoEntendida = false;
-            return Resultado.Fallo<DatosDeVentaEditados>(CobroViewModel.FechaNoEntendida);
+            return Resultado.Fallo<DatosDeVentaEditados>(MensajesDeVenta.FechaNoEntendida);
         }
 
         return Resultado.Exito(Datos());
@@ -121,7 +120,7 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
 
         return FormatoPorcentaje.TryInterpretar(Comision, out decimal porcentaje)
             ? Resultado.Exito<decimal?>(porcentaje)
-            : Resultado.Fallo<decimal?>("Escriba el porcentaje de la comisión, por ejemplo 10 o 7,5.");
+            : Resultado.Fallo<decimal?>(MensajesDeVenta.ComisionNoEntendida);
     }
 
     partial void OnFechaAcordadaChanged(DateTime? value) => _fechaNoEntendida = false;

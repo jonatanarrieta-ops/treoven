@@ -2,6 +2,7 @@ using System.Globalization;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Vender;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
@@ -142,7 +143,7 @@ public sealed class CobroViewModelTests
         _cobro.EsCredito = true;
         _cobro.AvisarFechaNoEntendida();
 
-        _cobro.Armar(Lineas).Error.ShouldBe(CobroViewModel.FechaNoEntendida);
+        _cobro.Armar(Lineas).Error.ShouldBe(MensajesDeVenta.FechaNoEntendida);
         _cobro.Armar(Lineas).EsExitoso.ShouldBeTrue();
     }
 
