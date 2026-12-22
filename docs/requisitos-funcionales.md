@@ -33,7 +33,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-SEG-02 | Cada vez que se abre el programa se pide la contraseña. Contraseña y código se guardan con derivación PBKDF2, nunca en claro. | Hecho |
 | RF-SEG-03 | Con el código de recuperación se puede definir una contraseña nueva. | Hecho |
 | RF-SEG-04 | Desde Ajustes se cambia la contraseña y se genera un código de recuperación nuevo. | Hecho |
-| RF-SEG-05 | Al cerrar la ventana con la X se pide confirmación. | Hecho |
+| RF-SEG-05 | Al cerrar la ventana con la X se pide confirmación; si hay una venta sin cobrar, se avisa que se perderá. | Hecho |
 | RF-SEG-06 | El acceso y la recuperación toman el estilo y la identidad del negocio. | Hecho |
 
 ## 3. Productos e inventario
@@ -122,7 +122,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-BAL-04 | Balances guardados: una copia de los indicadores de un periodo para consultarla después. No cierra nada; los datos se pueden seguir corrigiendo. | Hecho |
 | RF-BAL-05 | La cartera y el inventario se calculan **al cierre del periodo** (lo que se debía y lo que valía el inventario en esa fecha), no con el estado de hoy. El precio de venta del inventario solo se muestra para el periodo actual. | Hecho |
 | RF-BAL-06 | Comparación con el periodo anterior: un mes completo con el mes anterior completo, un año con el anterior y cualquier otro rango con los mismos días justo antes. | Hecho |
-| RF-BAL-07 | Inicio: saludo con la fecha, botón "Nueva venta" y tira de cifras: vendido hoy, ganancia del mes con la del mes anterior completo como referencia, por cobrar con aviso de los clientes que llevan más de 30 días sin abonar, y vendido en el mes. | Hecho |
+| RF-BAL-07 | Inicio: saludo con la fecha, botones "Registrar gasto" y "Nueva venta", y tira de cifras: vendido hoy, ganancia del mes con la del mes anterior completo como referencia, por cobrar con aviso de los clientes que llevan más de 30 días sin abonar, y vendido en el mes. | Hecho |
 | RF-BAL-08 | Inicio con gráfica de ventas de los últimos 14 días, lista "Por reponer" con foto que lleva a Productos y, en la tira de cifras, el dinero en caja. | Hecho, salvo el dinero en caja |
 
 ## 10. Ajustes
@@ -166,7 +166,7 @@ anteriores. Donde la tabla no trae la columna Estado, todavía no existen.
 | RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). | Hecho |
 | RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. | Hecho, salvo Productos, Compras y Gastos |
 | RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. | Hecho, salvo Productos y Compras |
-| RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa: IBM Plex Sans para la interfaz e IBM Plex Mono para las cifras destacadas y los códigos, con su licencia junto al programa. | Hecho, salvo Bricolage Grotesque en Vender |
+| RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa: IBM Plex Sans para la interfaz, IBM Plex Mono para las cifras destacadas y los códigos, y Bricolage Grotesque para el título y el total de Vender, con su licencia junto al programa. | Hecho |
 | RF-UI-06 | Accesible: foco visible con teclado y contraste suficiente en todas las paletas. | Hecho |
 | RF-UI-07 | La barra de título lleva el nombre del negocio. | Hecho |
 
