@@ -42,9 +42,11 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         Marcadas(ventana).ShouldBe(["Inicio"]);
     });
 
+    // De cada opción se oyen el botón, su ícono (sin nombre) y su texto.
     [Fact]
     public void Riel_LosLectoresDePantallaLeenSoloElTexto() => ConLaVentanaAbierta((ventana, menu, _) =>
-        LectorDePantalla.Leer(ventana, "Menu").Select(e => e.Nombre).ShouldAllBe(n => !n.Contains("OpcionDeMenu")));
+        LectorDePantalla.Leer(ventana, "Menu").Select(e => e.Nombre)
+            .ShouldBe(menu.Opciones.SelectMany(o => new[] { o.Texto, string.Empty, o.Texto })));
 
     [Fact]
     public void Riel_ElEmblemaDiceElNombreDelNegocio() => ConLaVentanaAbierta((ventana, menu, _) =>
