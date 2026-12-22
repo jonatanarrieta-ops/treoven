@@ -141,12 +141,17 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="12" />
+      <ColumnDefinition Width="282" />
+    </Grid.ColumnDefinitions>
 
     <!--
       El título y los filtros comparten la fila. Las dos fechas no caben en ella: pasan debajo del título, y ni el periodo
       ni el buscador se mueven de su sitio.
     -->
-    <Grid>
+    <Grid Grid.ColumnSpan="3">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
         <ColumnDefinition Width="165" />
@@ -239,12 +244,6 @@
     </Border>
 
     <Grid Grid.Row="2">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="12" />
-        <ColumnDefinition Width="282" />
-      </Grid.ColumnDefinitions>
-
       <UniformGrid Margin="0,0,-12,-12">
         <UniformGrid.Style>
           <Style TargetType="UniformGrid">
@@ -321,8 +320,15 @@
         Icono="Wallet24"
         Mensaje="{Binding PorQueNoHay, StringFormat='No hay gastos {0}.'}"
         Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
-
-      <gastos:FormularioDeGasto x:Name="Formulario" Grid.Column="2" DataContext="{Binding Formulario}" />
     </Grid>
+
+    <!-- Desde el total hasta abajo: al lado de las listas solamente, en la ventana pequeña no cabrían todos sus campos. -->
+    <gastos:FormularioDeGasto
+      x:Name="Formulario"
+      Grid.Row="1"
+      Grid.RowSpan="2"
+      Grid.Column="2"
+      Margin="0,12,0,0"
+      DataContext="{Binding Formulario}" />
   </Grid>
 </Page>

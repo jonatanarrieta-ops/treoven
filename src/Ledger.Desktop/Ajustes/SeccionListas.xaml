@@ -32,7 +32,8 @@
       <TextBlock
         Margin="0,4,0,0"
         Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-        Text="{Binding Explicacion}" />
+        Text="{Binding Explicacion}"
+        TextWrapping="Wrap" />
 
       <ui:InfoBar
         Margin="0,12,0,0"
@@ -59,9 +60,9 @@
         <CheckBox
           Grid.Column="1"
           Margin="16,0,0,0"
-          Content="Es virtual"
-          IsChecked="{Binding NuevoEsVirtual}"
-          Visibility="{Binding EsCanales, Converter={StaticResource BoolAVisibilidad}}" />
+          Content="{Binding TextoDeMarca}"
+          IsChecked="{Binding NuevoMarcado}"
+          Visibility="{Binding LlevaMarca, Converter={StaticResource BoolAVisibilidad}}" />
         <ui:Button
           Grid.Column="2"
           Margin="12,0,0,0"
@@ -109,35 +110,10 @@
                     ToolTip="Bajar" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                  <StackPanel Orientation="Horizontal">
-                    <TextBlock
-                      x:Name="Nombre"
-                      VerticalAlignment="Center"
-                      FontSize="15"
-                      FontWeight="SemiBold"
-                      Text="{Binding Nombre}" />
-                    <Border
-                      x:Name="InsigniaCanal"
-                      Background="{StaticResource TonoExitoFondo}"
-                      Cursor="Hand"
-                      Style="{StaticResource Insignia}"
-                      ToolTip="Clic para cambiar entre presencial y virtual"
-                      Visibility="Collapsed">
-                      <Border.InputBindings>
-                        <MouseBinding
-                          Command="{Binding DataContext.CambiarVirtualCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                          CommandParameter="{Binding}"
-                          Gesture="LeftClick" />
-                      </Border.InputBindings>
-                      <TextBlock
-                        x:Name="TextoCanal"
-                        FontSize="12"
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource TonoExitoIcono}"
-                        Text="Presencial" />
-                    </Border>
+                  <DockPanel HorizontalAlignment="Left">
                     <Border
                       x:Name="InsigniaInactivo"
+                      DockPanel.Dock="Right"
                       Background="{DynamicResource ControlFillColorSecondaryBrush}"
                       Style="{StaticResource Insignia}"
                       Visibility="Collapsed">
@@ -147,7 +123,16 @@
                         Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                         Text="Desactivado" />
                     </Border>
-                  </StackPanel>
+                    <TextBlock
+                      x:Name="Nombre"
+                      VerticalAlignment="Center"
+                      comun:AyudaDeTexto.SoloSiSeCorta="True"
+                      FontSize="15"
+                      FontWeight="SemiBold"
+                      Text="{Binding Nombre}"
+                      TextTrimming="CharacterEllipsis"
+                      ToolTip="{Binding Nombre}" />
+                  </DockPanel>
                   <TextBlock
                     Margin="0,2,0,0"
                     FontSize="12"
@@ -155,6 +140,16 @@
                     Text="{Binding Usos}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
+                  <CheckBox
+                    Margin="0,0,8,0"
+                    AutomationProperties.Name="{Binding LecturaDeMarca, Mode=OneWay}"
+                    Click="AlMarcar"
+                    Command="{Binding DataContext.CambiarMarcaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                    CommandParameter="{Binding}"
+                    Content="{Binding TextoDeMarca}"
+                    IsChecked="{Binding Marcado, Mode=OneWay}"
+                    Loaded="AlAparecerUnaCasilla"
+                    Visibility="{Binding LlevaMarca, Converter={StaticResource BoolAVisibilidad}}" />
                   <ui:Button
                     Appearance="Transparent"
                     AutomationProperties.Name="{Binding Nombre, StringFormat='Cambiar el nombre de {0}'}"
@@ -184,14 +179,6 @@
               </Grid>
             </Border>
             <DataTemplate.Triggers>
-              <DataTrigger Binding="{Binding EsCanal}" Value="True">
-                <Setter TargetName="InsigniaCanal" Property="Visibility" Value="Visible" />
-              </DataTrigger>
-              <DataTrigger Binding="{Binding EsVirtual}" Value="True">
-                <Setter TargetName="InsigniaCanal" Property="Background" Value="{DynamicResource TonoMarcaFondo}" />
-                <Setter TargetName="TextoCanal" Property="Foreground" Value="{DynamicResource TonoMarcaIcono}" />
-                <Setter TargetName="TextoCanal" Property="Text" Value="Virtual" />
-              </DataTrigger>
               <DataTrigger Binding="{Binding Activo}" Value="False">
                 <Setter TargetName="InsigniaInactivo" Property="Visibility" Value="Visible" />
                 <Setter TargetName="Nombre" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />

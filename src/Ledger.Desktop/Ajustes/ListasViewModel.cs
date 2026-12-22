@@ -7,7 +7,15 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ajustes;
 
-public sealed record FilaDeLista(Guid Id, string Nombre, bool Activo, bool EsVirtual, string Usos, bool SePuedeBorrar, bool EsCanal);
+// TextoDeMarca dice qué significa Marcado en su lista; nulo si esa lista no lleva marca.
+public sealed record FilaDeLista(
+    Guid Id, string Nombre, bool Activo, bool Marcado, string? TextoDeMarca, string Usos, bool SePuedeBorrar)
+{
+    public bool LlevaMarca => TextoDeMarca is not null;
+
+    // Lo que dice un lector de pantalla en su casilla.
+    public string LecturaDeMarca => $"{TextoDeMarca}: {Nombre}";
+}
 
 // Métodos de pago, canales de venta y categorías (RF-CFG-02): una sola pantalla que cambia de lista.
 public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos dialogos)
@@ -18,14 +26,15 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
     public Aviso Aviso { get; } = new();
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EsCanales), nameof(EsMetodos), nameof(EsCategorias), nameof(Explicacion))]
+    [NotifyPropertyChangedFor(nameof(EsCanales), nameof(EsMetodos), nameof(EsCategorias), nameof(Explicacion), nameof(TextoDeMarca),
+        nameof(LlevaMarca))]
     public partial TipoDeLista Tipo { get; set; } = TipoDeLista.MetodosDePago;
 
     [ObservableProperty]
     public partial string NombreNuevo { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool NuevoEsVirtual { get; set; }
+    public partial bool NuevoMarcado { get; set; }
 
     public bool EsCanales
     {
@@ -47,10 +56,20 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
 
     public string Explicacion => Tipo switch
     {
-        TipoDeLista.MetodosDePago => "Las formas en que le pagan: efectivo, transferencia, Nequi...",
+        TipoDeLista.MetodosDePago =>
+            "Las formas en que le pagan. Marque las que van al cajón: el cambio vale para lo que cobre desde ahora.",
         TipoDeLista.CanalesDeVenta => "Por dónde llegan las ventas. Los virtuales cuentan aparte en el Balance.",
         _ => "Para agrupar los productos y filtrar al vender.",
     };
+
+    public string? TextoDeMarca => Tipo switch
+    {
+        TipoDeLista.MetodosDePago => "Va al cajón",
+        TipoDeLista.CanalesDeVenta => "Es virtual",
+        _ => null,
+    };
+
+    public bool LlevaMarca => TextoDeMarca is not null;
 
     public async Task CargarAsync()
     {
@@ -65,31 +84,32 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
             e.Id,
             e.Nombre,
             e.Activo,
-            Tipo == TipoDeLista.CanalesDeVenta && e.Marcado,
+            e.Marcado,
+            TextoDeMarca,
             e.Usos switch
             {
                 0 => "Sin usar todavía",
                 1 => $"Usado en 1 {unidad}",
                 _ => $"Usado en {e.Usos} {unidad}s",
             },
-            e.Usos == 0,
-            Tipo == TipoDeLista.CanalesDeVenta)));
+            e.Usos == 0)));
     }
 
     async partial void OnTipoChanged(TipoDeLista value)
     {
         Aviso.Ocultar();
         NombreNuevo = string.Empty;
+        NuevoMarcado = false;
         await CargarAsync();
     }
 
     [RelayCommand]
     private async Task AgregarAsync()
     {
-        if (await HacerAsync(() => listas.CrearAsync(Tipo, NombreNuevo, EsCanales && NuevoEsVirtual)))
+        if (await HacerAsync(() => listas.CrearAsync(Tipo, NombreNuevo, NuevoMarcado)))
         {
             NombreNuevo = string.Empty;
-            NuevoEsVirtual = false;
+            NuevoMarcado = false;
         }
     }
 
@@ -113,8 +133,8 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
         fila is null ? Task.CompletedTask : HacerAsync(() => listas.CambiarActivoAsync(Tipo, fila.Id, !fila.Activo));
 
     [RelayCommand]
-    private Task CambiarVirtualAsync(FilaDeLista? fila) =>
-        fila is null ? Task.CompletedTask : HacerAsync(() => listas.CambiarMarcaAsync(TipoDeLista.CanalesDeVenta, fila.Id, !fila.EsVirtual));
+    private Task CambiarMarcaAsync(FilaDeLista? fila) =>
+        fila is null ? Task.CompletedTask : HacerAsync(() => listas.CambiarMarcaAsync(Tipo, fila.Id, !fila.Marcado));
 
     [RelayCommand]
     private Task SubirAsync(FilaDeLista? fila) =>
@@ -141,7 +161,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
         {
             Aviso.MostrarError(resultado.Error!);
 
-            // El interruptor Activo ya cambió en pantalla: se vuelve a leer la lista para que muestre lo guardado.
+            // El interruptor Activo o la casilla ya cambió en pantalla: se vuelve a leer la lista para que muestre lo guardado.
             await CargarAsync();
             return false;
         }

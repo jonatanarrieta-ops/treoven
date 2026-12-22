@@ -51,7 +51,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
 
     // El que se corrige; nulo si lo escrito es un gasto nuevo.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Editando), nameof(Titulo), nameof(TextoDeGuardar), nameof(PuedeCancelar))]
+    [NotifyPropertyChangedFor(nameof(Editando), nameof(Titulo), nameof(TextoDeGuardar), nameof(PistaDeCaja), nameof(PuedeCancelar))]
     public partial GastoResumen? Gasto { get; private set; }
 
     [ObservableProperty]
@@ -73,6 +73,9 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
     [ObservableProperty]
     public partial string Nota { get; set; } = string.Empty;
 
+    [ObservableProperty]
+    public partial bool DeCaja { get; set; }
+
     // Mientras se guarda o se elimina no se cambia nada: se vería, pero no quedaría guardado.
     [ObservableProperty]
     public partial bool Ocupado { get; private set; }
@@ -85,10 +88,15 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
 
     public string PistaDeConcepto => EsFijo ? "Arriendo, luz, internet…" : "Bolsas, publicidad…";
 
+    // La caja que cambia es la del día en que se registró, aunque el gasto tenga otra fecha (ADR-0013).
+    public string PistaDeCaja => Gasto is { } gasto && gasto.Registrado.Date != _reloj.GetLocalNow().Date
+        ? "Cambia la cuenta del día en que lo registró, no la de hoy."
+        : "Se resta de lo que debe haber hoy en el cajón.";
+
     // Lo que no escribió quien usa el programa se quita con un solo botón.
     public bool PuedeCancelar => Editando || EsPropuesto;
 
-    // Cambiar solo el tipo o la fecha de uno nuevo no es haber escrito algo.
+    // Cambiar solo el tipo, la fecha o la casilla de la caja de uno nuevo no es haber escrito algo.
     public bool HayCambios => EnPantalla != _sinCambios && (Editando || !EnBlanco);
 
     [ObservableProperty]
@@ -97,7 +105,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
 
     private bool EnBlanco => string.IsNullOrWhiteSpace(Concepto + Valor + Proveedor + Nota);
 
-    private Contenido EnPantalla => new(EsFijo, Concepto, Valor, Fecha, Proveedor, Nota);
+    private Contenido EnPantalla => new(EsFijo, Concepto, Valor, Fecha, Proveedor, Nota, DeCaja);
 
     // Las listas de sugerencias borran lo escrito si se cambian mientras se escribe.
     public async Task CargarSugerenciasAsync()
@@ -159,6 +167,8 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
 
     partial void OnNotaChanged(string value) => Aviso.Ocultar();
 
+    partial void OnDeCajaChanged(bool value) => Aviso.Ocultar();
+
     [RelayCommand]
     private void Cancelar()
     {
@@ -185,7 +195,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         FormatoMoneda.TryInterpretar(Valor, out decimal valor);
         var datos = new GastoEditado(
             EsFijo ? TipoGasto.Fijo : TipoGasto.Variable, Concepto, DateOnly.FromDateTime(Fecha!.Value), valor, Proveedor, Nota,
-            DeCaja: Gasto?.DeCaja ?? false);
+            DeCaja);
         if (Gasto is { } gasto)
         {
             await AplicarAsync(() => _servicio.EditarAsync(gasto.Id, datos), "Gasto corregido.");
@@ -290,7 +300,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
 
     private void Poner(Contenido contenido, GastoResumen? gasto, bool propuesto = false)
     {
-        (EsFijo, Concepto, Valor, Fecha, Proveedor, Nota) = contenido;
+        (EsFijo, Concepto, Valor, Fecha, Proveedor, Nota, DeCaja) = contenido;
         Gasto = gasto;
         EsPropuesto = propuesto;
         _sinCambios = contenido;
@@ -298,18 +308,20 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
     }
 
     private readonly record struct Contenido(
-        bool EsFijo, string Concepto, string Valor, DateTime? Fecha, string Proveedor, string Nota)
+        bool EsFijo, string Concepto, string Valor, DateTime? Fecha, string Proveedor, string Nota, bool DeCaja)
     {
-        public static Contenido Nuevo(DateTime hoy) => new(false, string.Empty, string.Empty, hoy, string.Empty, string.Empty);
+        public static Contenido Nuevo(DateTime hoy) =>
+            new(false, string.Empty, string.Empty, hoy, string.Empty, string.Empty, DeCaja: false);
 
         public static Contenido De(GastoResumen gasto) =>
-            De(gasto.Tipo == TipoGasto.Fijo, gasto.Concepto, gasto.Valor, gasto.Fecha, gasto.Proveedor, gasto.Nota);
+            De(gasto.Tipo == TipoGasto.Fijo, gasto.Concepto, gasto.Valor, gasto.Fecha, gasto.Proveedor, gasto.Nota, gasto.DeCaja);
 
         public static Contenido De(FijoQueFalta fijo) =>
-            De(true, fijo.Concepto, fijo.Valor, fijo.Fecha, fijo.Proveedor, fijo.Nota);
+            De(true, fijo.Concepto, fijo.Valor, fijo.Fecha, fijo.Proveedor, fijo.Nota, deCaja: false);
 
-        private static Contenido De(bool esFijo, string concepto, decimal valor, DateOnly fecha, string? proveedor, string? nota) => new(
+        private static Contenido De(
+            bool esFijo, string concepto, decimal valor, DateOnly fecha, string? proveedor, string? nota, bool deCaja) => new(
             esFijo, concepto, FormatoMoneda.ParaEditar(valor), fecha.ToDateTime(TimeOnly.MinValue), proveedor ?? string.Empty,
-            nota ?? string.Empty);
+            nota ?? string.Empty, deCaja);
     }
 }

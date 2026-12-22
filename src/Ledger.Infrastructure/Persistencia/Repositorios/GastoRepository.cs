@@ -37,6 +37,7 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
                 g.Valor,
                 g.Nota,
                 g.DeCaja,
+                g.Registrado,
                 Proveedor = g.Proveedor == null ? null : g.Proveedor.Nombre,
             })
             .ToListAsync(cancellationToken);
@@ -47,7 +48,8 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
             .Where(f => texto.Length == 0
                 || TextoDeBusqueda.Normalizar(f.Concepto).Contains(texto, StringComparison.Ordinal)
                 || TextoDeBusqueda.Normalizar(f.Proveedor).Contains(texto, StringComparison.Ordinal))
-            .Select(f => new GastoResumen(f.Id, f.Tipo, f.Concepto, f.Fecha, f.Valor.Valor, f.Proveedor, f.Nota, f.DeCaja))
+            .Select(f => new GastoResumen(
+                f.Id, f.Tipo, f.Concepto, f.Fecha, f.Valor.Valor, f.Proveedor, f.Nota, f.DeCaja, f.Registrado))
             .ToList();
 
         return new ResultadoDeGastos(

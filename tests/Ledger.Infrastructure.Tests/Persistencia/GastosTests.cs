@@ -111,6 +111,14 @@ public sealed class GastosTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Buscar_DiceCuandoSeRegistroCadaUno()
+    {
+        await _gastos.CrearAsync(Gasto("Bolsas", 25_000m, new DateOnly(2026, 12, 1), TipoGasto.Variable), Cancelacion);
+
+        (await _gastos.BuscarAsync(new FiltroGastos(), Cancelacion)).Gastos.Single().Registrado.ShouldBe(Ahora);
+    }
+
+    [Fact]
     public async Task FijosQueFaltan_LlevanSuProveedorYSuNota()
     {
         await _gastos.CrearAsync(

@@ -12,7 +12,7 @@ public sealed record FiltroGastos(string? Texto = null, DateOnly? Desde = null, 
 
 public sealed record GastoResumen(
     Guid Id, TipoGasto Tipo, string Concepto, DateOnly Fecha, decimal Valor, string? Proveedor, string? Nota,
-    bool DeCaja);
+    bool DeCaja, DateTime Registrado);
 
 public sealed record ResultadoDeGastos(IReadOnlyList<GastoResumen> Gastos, decimal TotalFijos, decimal TotalVariables)
 {

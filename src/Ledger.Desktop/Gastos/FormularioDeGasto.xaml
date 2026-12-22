@@ -10,12 +10,19 @@
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=gastos:FormularioDeGastoViewModel}">
 
+  <UserControl.Resources>
+    <!-- Más juntas que en los demás formularios: así caben todos los campos en la ventana pequeña. -->
+    <Style x:Key="EtiquetaJunta" BasedOn="{StaticResource EtiquetaDeCampo}" TargetType="TextBlock">
+      <Setter Property="Margin" Value="0,8,0,3" />
+    </Style>
+  </UserControl.Resources>
+
   <!--
     Si los campos no caben, se deslizan: el aviso y los botones quedan siempre a la vista. Mientras se guarda no se cambia
     nada: se vería, pero no quedaría guardado.
   -->
   <Border
-    Padding="16,14"
+    Padding="16,12,16,14"
     IsEnabled="{Binding Ocupado, Converter={StaticResource Negacion}}"
     Style="{StaticResource Panel}">
     <Grid>
@@ -30,7 +37,7 @@
       <ScrollViewer
         x:Name="ZonaDeDatos"
         Grid.Row="1"
-        Margin="0,10,-13,0"
+        Margin="0,8,-13,0"
         Focusable="False"
         VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="0,0,13,0">
@@ -48,7 +55,7 @@
             </UniformGrid>
           </Border>
 
-          <TextBlock Style="{StaticResource EtiquetaDeCampo}" Text="Concepto" />
+          <TextBlock Style="{StaticResource EtiquetaJunta}" Text="Concepto" />
           <Grid>
             <ComboBox
               x:Name="Concepto"
@@ -85,7 +92,7 @@
               <ColumnDefinition Width="132" />
             </Grid.ColumnDefinitions>
             <StackPanel>
-              <TextBlock Style="{StaticResource EtiquetaDeCampo}" Text="Valor" />
+              <TextBlock Style="{StaticResource EtiquetaJunta}" Text="Valor" />
               <ui:TextBox
                 x:Name="Valor"
                 AutomationProperties.Name="Valor"
@@ -96,7 +103,7 @@
                 Text="{Binding Valor, UpdateSourceTrigger=PropertyChanged}" />
             </StackPanel>
             <StackPanel Grid.Column="2">
-              <TextBlock Style="{StaticResource EtiquetaDeCampo}" Text="Fecha" />
+              <TextBlock Style="{StaticResource EtiquetaJunta}" Text="Fecha" />
               <DatePicker
                 x:Name="Fecha"
                 AutomationProperties.Name="Fecha"
@@ -107,7 +114,16 @@
             </StackPanel>
           </Grid>
 
-          <TextBlock Style="{StaticResource EtiquetaDeCampo}" Text="Proveedor (opcional)" />
+          <CheckBox
+            x:Name="DeCaja"
+            Margin="-11,2,0,-6"
+            AutomationProperties.HelpText="{Binding PistaDeCaja, Mode=OneWay}"
+            Content="Pagado con plata de la caja"
+            FontSize="12.5"
+            IsChecked="{Binding DeCaja}" />
+          <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding PistaDeCaja, Mode=OneWay}" />
+
+          <TextBlock Style="{StaticResource EtiquetaJunta}" Text="Proveedor (opcional)" />
           <ComboBox
             x:Name="Proveedor"
             HorizontalAlignment="Stretch"
@@ -118,7 +134,7 @@
             ItemsSource="{Binding Proveedores}"
             Text="{Binding Proveedor, UpdateSourceTrigger=PropertyChanged}" />
 
-          <TextBlock Style="{StaticResource EtiquetaDeCampo}" Text="Nota (opcional)" />
+          <TextBlock Style="{StaticResource EtiquetaJunta}" Text="Nota (opcional)" />
           <ui:TextBox
             x:Name="Nota"
             AutomationProperties.Name="Nota (opcional)"

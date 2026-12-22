@@ -6,25 +6,19 @@ namespace Ledger.Desktop.Gastos;
 
 public sealed record FilaDeGasto(GastoResumen Gasto, DateOnly Hoy)
 {
-    // "1 dic., Inmobiliaria Centro".
-    public string Detalle =>
-        Gasto.Proveedor is null ? FechasEnTexto.DiaCorto(Gasto.Fecha, Hoy) : $"{FechasEnTexto.DiaCorto(Gasto.Fecha, Hoy)}, {Gasto.Proveedor}";
+    // "1 dic., con plata de la caja, Inmobiliaria Centro". El proveedor va al final: es lo que se corta si no cabe.
+    public string Detalle => Unir(
+        FechasEnTexto.DiaCorto(Gasto.Fecha, Hoy), Gasto.DeCaja ? "con plata de la caja" : null, Gasto.Proveedor);
 
     // Lo que dice un lector de pantalla al recorrer la lista.
-    public string Lectura
-    {
-        get
-        {
-            string?[] partes =
-            [
-                Gasto.Concepto,
-                FechasEnTexto.DiaCompleto(Gasto.Fecha, Hoy).ToLower(CultureInfo.CurrentCulture),
-                Gasto.Proveedor,
-                FormatoMoneda.Formatear(Gasto.Valor),
-            ];
-            return string.Join(", ", partes.Where(p => p is not null));
-        }
-    }
+    public string Lectura => Unir(
+        Gasto.Concepto,
+        FechasEnTexto.DiaCompleto(Gasto.Fecha, Hoy).ToLower(CultureInfo.CurrentCulture),
+        Gasto.Proveedor,
+        Gasto.DeCaja ? "pagado con plata de la caja" : null,
+        FormatoMoneda.Formatear(Gasto.Valor));
+
+    private static string Unir(params string?[] partes) => string.Join(", ", partes.Where(p => p is not null));
 }
 
 // Un gasto fijo del mes pasado que todavía no está en este. No suma en ningún total.
