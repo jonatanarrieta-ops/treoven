@@ -71,7 +71,7 @@
           Icon="{ui:SymbolIcon Add24}" />
       </Grid>
 
-      <ItemsControl Margin="0,14,0,0" ItemsSource="{Binding Elementos}">
+      <comun:ListaSinEnvoltorio x:Name="Lista" Margin="0,14,0,0" ItemsSource="{Binding Elementos}">
         <ItemsControl.ItemTemplate>
           <DataTemplate DataType="{x:Type ajustes:FilaDeLista}">
             <Border
@@ -195,7 +195,7 @@
             </DataTemplate.Triggers>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      </comun:ListaSinEnvoltorio>
     </StackPanel>
   </ui:Card>
 </UserControl>

@@ -5,13 +5,14 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:ajustes="clr-namespace:Ledger.Desktop.Ajustes"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=ajustes:ColoresViewModel}">
 
   <StackPanel>
     <!-- El margen negativo compensa el de las fichas, para que queden alineadas con lo demás. -->
-    <ItemsControl Margin="-5,0" Focusable="False" ItemsSource="{Binding Opciones}">
+    <comun:ListaSinEnvoltorio x:Name="Fichas" Margin="-5,0" Focusable="False" ItemsSource="{Binding Opciones}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>
           <UniformGrid Columns="3" />
@@ -64,7 +65,7 @@
           </DataTemplate.Triggers>
         </DataTemplate>
       </ItemsControl.ItemTemplate>
-    </ItemsControl>
+    </comun:ListaSinEnvoltorio>
     <ui:InfoBar
       Margin="0,9,0,0"
       IsClosable="True"

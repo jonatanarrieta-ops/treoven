@@ -5,6 +5,9 @@ namespace Ledger.Desktop.Tests.Dobles;
 
 internal sealed class ListasFalsas : IServicioDeListas
 {
+    private readonly Guid _efectivo = Guid.CreateVersion7();
+    private readonly Guid _transferencia = Guid.CreateVersion7();
+
     public TipoDeLista? UltimoTipo { get; private set; }
 
     public List<string> Creados { get; } = [];
@@ -21,7 +24,7 @@ internal sealed class ListasFalsas : IServicioDeListas
         UltimoTipo = tipo;
         Lecturas++;
         await Espera;
-        return [new(Guid.CreateVersion7(), "Efectivo", true, false, 1, 5), new(Guid.CreateVersion7(), "Transferencia", true, false, 2, 0)];
+        return [new(_efectivo, "Efectivo", true, false, 1, 5), new(_transferencia, "Transferencia", true, false, 2, 0)];
     }
 
     public Task<Resultado> CrearAsync(TipoDeLista tipo, string? nombre, bool esVirtual, CancellationToken cancellationToken = default)
