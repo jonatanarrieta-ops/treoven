@@ -212,7 +212,6 @@
           Background="{DynamicResource SystemFillColorCautionBackgroundBrush}"
           CornerRadius="9">
           <TextBlock
-            x:Name="TextoDelAviso"
             FontSize="11"
             FontWeight="SemiBold"
             Foreground="{DynamicResource SystemFillColorCautionBrush}"

@@ -45,7 +45,6 @@
       </Grid.ColumnDefinitions>
       <TextBlock Style="{StaticResource NombreDelCampo}" Text="Cliente" />
       <ComboBox
-        x:Name="CampoCliente"
         Grid.Column="1"
         HorizontalAlignment="Stretch"
         AutomationProperties.Name="Cliente"
