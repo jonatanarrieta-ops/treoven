@@ -1,0 +1,242 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Ledger.Application.Ventas;
+using Ledger.Desktop.Common;
+using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Lista;
+using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
+
+namespace Ledger.Desktop.Tests.Ventas.Lista;
+
+[Collection(nameof(AplicacionDePrueba))]
+public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
+{
+    private static readonly DateTimeOffset Ahora = new(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5));
+
+    private static readonly string[] NuncaSeCortan = ["$ 125.250.000", " · 12:40 p.\u00a0m.", "Debe"];
+
+    private readonly ConsultaFalsa _consulta = new();
+    private readonly VentaPorAbrir _ventaPorAbrir = new();
+
+    [Fact]
+    public void LaLista_ConMilVentas_SoloDibujaLasQueSeVen()
+    {
+        _consulta.Ventas = MilVentas();
+
+        ConLaPagina((marco, vm) =>
+        {
+            vm.Ventas.Count.ShouldBe(1000);
+            Descendientes<ListBoxItem>(marco).Count().ShouldBeInRange(1, 59);
+        });
+    }
+
+    [Fact]
+    public void LaLista_AlAbrir_NoEligeNinguna() => ConLaPagina((marco, vm) =>
+    {
+        // Otra página con las ventas ya leídas: ahí es donde la lista elegiría sola la primera.
+        marco.Navigate(new VentasPage(vm));
+        AplicacionDePrueba.Esperar();
+
+        vm.Ventas.Count.ShouldBe(2);
+        Lista(marco).SelectedItem.ShouldBeNull();
+        vm.VentaSeleccionada.ShouldBeNull();
+        _consulta.Detalles.ShouldBe(0);
+    });
+
+    [Fact]
+    public void VentaPedida_QuedaElegidaYALaVista()
+    {
+        _consulta.Ventas = MilVentas();
+        var pedida = _consulta.Ventas[700];
+        _ventaPorAbrir.Pedir(pedida.Id, pedida.Numero);
+
+        ConLaPagina((marco, vm) =>
+        {
+            vm.VentaSeleccionada!.Venta.Id.ShouldBe(pedida.Id);
+            EstaALaVista(marco, vm.VentaSeleccionada);
+
+            // Refrescar rehace las filas y devuelve la lista arriba.
+            vm.Detalle.SaldarCommand.Execute(null);
+            AplicacionDePrueba.Esperar();
+
+            vm.VentaSeleccionada!.Venta.Id.ShouldBe(pedida.Id);
+            EstaALaVista(marco, vm.VentaSeleccionada);
+        });
+    }
+
+    [Fact]
+    public void IrAOtraPantalla_NoSueltaLaEleccionNiVuelveABuscar() => ConLaPagina((marco, vm) =>
+    {
+        vm.Estados[1].EsElegida = true;
+        Lista(marco).SelectedIndex = 0;
+        AplicacionDePrueba.Esperar();
+        int busquedas = _consulta.Busquedas;
+        int detalles = _consulta.Detalles;
+
+        marco.Navigate(new Page());
+        AplicacionDePrueba.Esperar();
+
+        vm.VentaSeleccionada.ShouldNotBeNull();
+        vm.PeriodoSeleccionado.ShouldNotBeNull();
+        vm.EstadoSeleccionado!.Nombre.ShouldBe("Deben");
+        (_consulta.Busquedas, _consulta.Detalles).ShouldBe((busquedas, detalles));
+    });
+
+    [Fact]
+    public void Filtros_ElegirUno_DejaSoloEseMarcado() => ConLaPagina((marco, _) =>
+    {
+        Descendientes<RadioButton>(marco).Single(r => Equals(r.Content, "Anuladas")).IsChecked = true;
+        AplicacionDePrueba.Esperar();
+
+        Descendientes<RadioButton>(marco).Where(r => r.IsChecked == true).Select(r => r.Content).ShouldBe(["Anuladas"]);
+        _consulta.UltimoFiltro!.Estado.ShouldBe(EstadoVenta.Anulada);
+    });
+
+    [Fact]
+    public void F2_LlevaAlBuscador_YSoloMientrasLaPaginaEstaAbierta() => ConLaPagina((marco, _) =>
+    {
+        var buscador = Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador");
+
+        Presionar(marco, Key.F2).ShouldBeTrue();
+        buscador.IsKeyboardFocused.ShouldBeTrue();
+
+        marco.Navigate(new Page());
+        AplicacionDePrueba.Esperar();
+        Presionar(marco, Key.F2).ShouldBeFalse();
+    });
+
+    [Fact]
+    public void LosLectoresDePantalla_OyenLaVentaYElDia() => ConLaPagina((marco, vm) =>
+    {
+        var lista = UIElementAutomationPeer.CreatePeerForElement(Lista(marco));
+
+        var nombres = Elementos(lista).Select(e => e.GetName()).ToList();
+
+        nombres.ShouldContain(vm.Ventas[0].Lectura);
+        nombres.ShouldContain("Ayer, lunes 14");
+        nombres.ShouldAllBe(n => !n.Contains('{'));
+    });
+
+    [Theory]
+    [InlineData(818)]
+    [InlineData(1018)]
+    public void Fila_ConTodoLleno_MuestraCompletosElTotalLaHoraYElEstado(double ancho)
+    {
+        _consulta.Ventas =
+        [
+            Venta(new DateTime(2026, 12, 14, 12, 40, 0), 125_250_000m) with
+            {
+                Cliente = "Luisa Fernanda Pérez Castañeda",
+                Productos = "Chaqueta de cuero legítimo forrada, Tenis edición limitada coleccionista y 3 más",
+                Saldo = 1m,
+                Muestra = [new("Chaqueta", null), new("Tenis", null), new("Saco", null)],
+            },
+        ];
+
+        ConLaPagina((marco, _) =>
+        {
+            var fila = Descendientes<ListBoxItem>(marco).Single();
+            var textos = Descendientes<TextBlock>(fila).ToList();
+            foreach (string completo in NuncaSeCortan)
+            {
+                var texto = textos.Single(t => t.Text == completo);
+                texto.ActualWidth.ShouldBeGreaterThanOrEqualTo(AnchoNatural(texto) - 0.5, completo);
+                double derecha = texto.TranslatePoint(new Point(texto.ActualWidth, 0), fila).X;
+                derecha.ShouldBeLessThanOrEqualTo(fila.ActualWidth, completo);
+            }
+
+            textos.Single(t => t.Text.StartsWith("Chaqueta", StringComparison.Ordinal)).ActualWidth.ShouldBeGreaterThan(20);
+            Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador").ActualWidth.ShouldBeGreaterThanOrEqualTo(180);
+        }, ancho);
+    }
+
+    [Fact]
+    public void AchicarLaVentana_LasTarjetasSiguenElAnchoDeLaLista()
+    {
+        _consulta.Ventas = [.. MilVentas().Select(v => v with { Productos = "Chaqueta de cuero legítimo forrada, Bota de montaña y 3 más" })];
+
+        ConLaPagina((marco, _) =>
+        {
+            Lista(marco).SelectedIndex = 6;
+            AplicacionDePrueba.Esperar();
+            foreach (double ancho in new double[] { 818, 1018, 700, 818 })
+            {
+                marco.Width = ancho;
+                AplicacionDePrueba.Esperar();
+
+                Descendientes<ListBoxItem>(marco).Select(f => f.ActualWidth).Distinct()
+                    .ShouldHaveSingleItem().ShouldBe(Lista(marco).ActualWidth - 14, 1, $"{ancho}");
+            }
+        }, 1018);
+    }
+
+    private static List<VentaResumen> MilVentas() =>
+        [.. Enumerable.Range(0, 1000).Select(i => Venta(new DateTime(2026, 12, 15, 9, 0, 0).AddHours(-i), 1_250_000m, numero: 1000 - i))];
+
+    private void ConLaPagina(Action<Frame, VentasViewModel> prueba, double ancho = 818) => aplicacion.Ejecutar(() =>
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
+        var reloj = new RelojFijo(Ahora);
+        var detalle = new DetalleVentaViewModel(
+            _consulta, new VentasFalsas(), new CobrosFalsos(), new ImagenesFalsas(), new DialogosFalsos(), reloj);
+        var vm = new VentasViewModel(_consulta, detalle, _ventaPorAbrir, new ImagenesFalsas(), reloj);
+        var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden, Width = ancho };
+        var ventana = new Window { Content = marco, Width = ancho + 40, Height = 600 };
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            marco.Navigate(new VentasPage(vm));
+            AplicacionDePrueba.Esperar();
+            prueba(marco, vm);
+        }
+        finally
+        {
+            ventana.Close();
+        }
+    });
+
+    private static void EstaALaVista(Frame marco, FilaDeVenta venta)
+    {
+        var lista = Lista(marco);
+        var fila = (FrameworkElement?)Descendientes<ListBoxItem>(lista).SingleOrDefault(f => Equals(f.DataContext, venta));
+        double arriba = fila.ShouldNotBeNull().TranslatePoint(default, lista).Y;
+        arriba.ShouldBeInRange(-1, lista.ActualHeight - fila!.ActualHeight + 7);
+    }
+
+    private static bool Presionar(Frame marco, Key tecla)
+    {
+        var tecleo = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(marco)!, 0, tecla)
+        {
+            RoutedEvent = Keyboard.PreviewKeyDownEvent,
+        };
+        marco.RaiseEvent(tecleo);
+        AplicacionDePrueba.Esperar();
+        return tecleo.Handled;
+    }
+
+    private static double AnchoNatural(TextBlock texto)
+    {
+        var copia = new TextBlock
+        {
+            Text = texto.Text, FontFamily = texto.FontFamily, FontSize = texto.FontSize, FontWeight = texto.FontWeight,
+        };
+        copia.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        return copia.DesiredSize.Width;
+    }
+
+    private static ListBox Lista(Frame marco) => Descendientes<ListBox>(marco).Single(l => l.Name == "Lista");
+
+    private static IEnumerable<AutomationPeer> Elementos(AutomationPeer raiz) =>
+        (raiz.GetChildren() ?? []).SelectMany(e => Elementos(e).Prepend(e));
+
+    private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
+        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
+            .Select(i => VisualTreeHelper.GetChild(raiz, i))
+            .SelectMany(h => h is T encontrado ? [encontrado] : Descendientes<T>(h));
+}

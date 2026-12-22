@@ -124,7 +124,10 @@ public sealed class AplicacionDePrueba : IDisposable
         app.Resources["BoolAVisibilidad"] = new BooleanToVisibilityConverter();
         app.Resources["BoolAVisibilidadInverso"] = new BoolAVisibilidadInversoConverter();
         app.Resources["Negacion"] = new NegacionConverter();
+        app.Resources["NuloAVisible"] = new NuloAVisibleConverter();
+        app.Resources["CeroAVisible"] = new CeroAVisibleConverter();
         app.Resources["Moneda"] = new MonedaConverter();
+        app.Resources["ImagenDesdeArchivo"] = new ImagenDesdeArchivoConverter();
         app.Resources["MarcaDelNegocio"] = new MarcaDelNegocio(
             new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance);
         new AplicadorDeTema().Aplicar(Paleta.Petroleo);

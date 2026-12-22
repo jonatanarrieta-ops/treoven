@@ -1,16 +1,17 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
 
-namespace Ledger.Desktop.Ventas;
+namespace Ledger.Desktop.Ventas.Lista;
 
-public sealed record OpcionDeEstado(EstadoVenta? Estado, string Nombre);
-
-public sealed partial class VerVentasViewModel : ObservableObject
+// La lista de ventas agrupada por día. Lo que se hace con la venta elegida está en DetalleVentaViewModel.
+public sealed partial class VentasViewModel : ObservableObject
 {
     private readonly IServicioDeConsultaDeVentas _consulta;
     private readonly VentaPorAbrir _ventaPorAbrir;
+    private readonly IAlmacenDeImagenes _imagenes;
     private readonly TimeProvider _reloj;
     private readonly EsperaAlEscribir _espera = new();
     private readonly TurnoDeConsulta _turnos = new();
@@ -18,27 +19,33 @@ public sealed partial class VerVentasViewModel : ObservableObject
     private readonly RecargaDeLista _recarga = new();
     private Guid? _ventaPorElegir;
 
-    public VerVentasViewModel(
-        IServicioDeConsultaDeVentas consulta, DetalleVentaViewModel detalle, VentaPorAbrir ventaPorAbrir, TimeProvider reloj)
+    public VentasViewModel(
+        IServicioDeConsultaDeVentas consulta,
+        DetalleVentaViewModel detalle,
+        VentaPorAbrir ventaPorAbrir,
+        IAlmacenDeImagenes imagenes,
+        TimeProvider reloj)
     {
         _consulta = consulta;
         _ventaPorAbrir = ventaPorAbrir;
+        _imagenes = imagenes;
         _reloj = reloj;
+        Estados =
+        [
+            new(null, "Todas", ElegirEstado),
+            new(EstadoVenta.ConSaldo, "Deben", ElegirEstado),
+            new(EstadoVenta.Pagada, "Pagadas", ElegirEstado),
+            new(EstadoVenta.Anulada, "Anuladas", ElegirEstado),
+        ];
         Detalle = detalle;
         Detalle.Cambio += async (_, _) => await BuscarAsync();
     }
 
     public DetalleVentaViewModel Detalle { get; }
 
-    public ObservableCollection<VentaResumen> Ventas { get; } = [];
+    public ObservableCollection<FilaDeVenta> Ventas { get; } = [];
 
-    public IReadOnlyList<OpcionDeEstado> Estados { get; } =
-    [
-        new(null, "Todas"),
-        new(EstadoVenta.ConSaldo, "Con saldo"),
-        new(EstadoVenta.Pagada, "Pagadas"),
-        new(EstadoVenta.Anulada, "Anuladas"),
-    ];
+    public IReadOnlyList<OpcionDeEstado> Estados { get; }
 
     public IReadOnlyList<OpcionDePeriodo> OpcionesDePeriodo { get; } = Periodos.Opciones;
 
@@ -59,24 +66,17 @@ public sealed partial class VerVentasViewModel : ObservableObject
     public partial DateTime? Hasta { get; set; }
 
     [ObservableProperty]
-    public partial VentaResumen? VentaSeleccionada { get; set; }
+    public partial FilaDeVenta? VentaSeleccionada { get; set; }
 
     [ObservableProperty]
-    public partial string TotalVendido { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string CantidadDeVentas { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string PorCobrar { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string ClientesQueDeben { get; set; } = string.Empty;
+    public partial string Resumen { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial bool SinResultados { get; set; }
 
     public bool EligeFechas => PeriodoSeleccionado?.Periodo == Periodo.Rango;
+
+    private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
 
     public async Task CargarAsync()
     {
@@ -114,22 +114,39 @@ public sealed partial class VerVentasViewModel : ObservableObject
         }
     }
 
-    async partial void OnEstadoSeleccionadoChanged(OpcionDeEstado? value) => await BuscarSiYaCargoAsync();
+    async partial void OnEstadoSeleccionadoChanged(OpcionDeEstado? value)
+    {
+        foreach (var opcion in Estados)
+        {
+            opcion.EsElegida = opcion == value;
+        }
 
-    async partial void OnPeriodoSeleccionadoChanged(OpcionDePeriodo? value) => await BuscarSiYaCargoAsync();
+        await BuscarSiYaCargoAsync();
+    }
+
+    // Nulo solo lo escribe la lista desplegable al soltarse de la pantalla: no es un periodo que alguien haya pedido.
+    async partial void OnPeriodoSeleccionadoChanged(OpcionDePeriodo? value)
+    {
+        if (value is not null)
+        {
+            await BuscarSiYaCargoAsync();
+        }
+    }
 
     async partial void OnDesdeChanged(DateTime? value) => await BuscarSiYaCargoAsync(soloRango: true);
 
     async partial void OnHastaChanged(DateTime? value) => await BuscarSiYaCargoAsync(soloRango: true);
 
-    async partial void OnVentaSeleccionadaChanged(VentaResumen? value)
+    async partial void OnVentaSeleccionadaChanged(FilaDeVenta? value)
     {
         // Al refrescar, la tabla suelta la venta elegida y luego se vuelve a elegir: el detalle (y su aviso) no se toca.
-        if (!_recarga.EnCurso && value?.Id != Detalle.Venta?.Id)
+        if (!_recarga.EnCurso && value?.Venta.Id != Detalle.Venta?.Id)
         {
-            await Detalle.CargarAsync(value?.Id);
+            await Detalle.CargarAsync(value?.Venta.Id);
         }
     }
+
+    private void ElegirEstado(OpcionDeEstado opcion) => EstadoSeleccionado = opcion;
 
     private async Task BuscarSiYaCargoAsync(bool soloRango = false)
     {
@@ -155,10 +172,9 @@ public sealed partial class VerVentasViewModel : ObservableObject
 
     private FiltroVentas FiltroActual()
     {
-        var hoy = DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
         var (desde, hasta) = Periodos.Resolver(
             PeriodoSeleccionado?.Periodo ?? Periodo.EsteMes,
-            hoy,
+            Hoy,
             Desde is DateTime d ? DateOnly.FromDateTime(d) : null,
             Hasta is DateTime h ? DateOnly.FromDateTime(h) : null);
         return new FiltroVentas(Texto, EstadoSeleccionado?.Estado, desde, hasta);
@@ -166,33 +182,60 @@ public sealed partial class VerVentasViewModel : ObservableObject
 
     private async Task MostrarVentasAsync(IReadOnlyList<VentaResumen> ventas)
     {
-        Guid? elegida = _ventaPorElegir ?? VentaSeleccionada?.Id;
+        Guid? elegida = _ventaPorElegir ?? VentaSeleccionada?.Venta.Id;
         _ventaPorElegir = null;
         _recarga.Hacer(() =>
         {
-            Ventas.Reemplazar(ventas);
-            VentaSeleccionada = Ventas.FirstOrDefault(v => v.Id == elegida);
+            Ventas.Reemplazar(CrearFilas(ventas));
+            VentaSeleccionada = Ventas.FirstOrDefault(f => f.Venta.Id == elegida);
         });
 
         // Se carga la venta pedida desde otra pantalla, o se cierra el detalle si la elegida ya no entra en los filtros.
-        if (VentaSeleccionada?.Id != Detalle.Venta?.Id)
+        if (VentaSeleccionada?.Venta.Id != Detalle.Venta?.Id)
         {
-            await Detalle.CargarAsync(VentaSeleccionada?.Id);
+            await Detalle.CargarAsync(VentaSeleccionada?.Venta.Id);
         }
     }
 
+    private List<FilaDeVenta> CrearFilas(IReadOnlyList<VentaResumen> ventas)
+    {
+        var dias = ventas.GroupBy(v => DateOnly.FromDateTime(v.Fecha)).ToDictionary(g => g.Key, g => CrearDia(g.Key, [.. g]));
+        return
+        [
+            .. ventas.Select(v => new FilaDeVenta(
+                v,
+                dias[DateOnly.FromDateTime(v.Fecha)],
+                v.Cliente ?? "Cliente de mostrador",
+                $"{v.Productos} · {FechasEnTexto.Hora(v.Fecha)}",
+                [.. v.Muestra.Select(CrearFoto)])),
+        ];
+    }
+
+    private DiaDeVentas CrearDia(DateOnly fecha, List<VentaResumen> ventas)
+    {
+        var vigentes = ventas.Where(v => !v.Anulada).ToList();
+        return new DiaDeVentas(
+            fecha,
+            FechasEnTexto.Dia(fecha, Hoy),
+            vigentes.Count == 0 ? null : FormatoMoneda.Formatear(vigentes.Sum(v => v.Bruto)));
+    }
+
+    private FotoDeVenta CrearFoto(ProductoDeVenta producto) =>
+        new(producto.Nombre, producto.ImagenId is null ? null : _imagenes.RutaMiniatura(producto.ImagenId));
+
     private void MostrarResumen(ResultadoDeVentas resultado)
     {
-        int cantidad = resultado.Ventas.Count(v => !v.Anulada);
-        TotalVendido = FormatoMoneda.Formatear(resultado.TotalVendido);
-        CantidadDeVentas = cantidad == 1 ? "1 venta" : $"{cantidad} ventas";
-        PorCobrar = FormatoMoneda.Formatear(resultado.PorCobrar);
-        ClientesQueDeben = resultado.ClientesQueDeben switch
+        int anuladas = resultado.Ventas.Count(v => v.Anulada);
+        int vigentes = resultado.Ventas.Count - anuladas;
+        string vendido = (vigentes, anuladas) switch
         {
-            0 => "Nadie debe",
-            1 => "1 cliente debe",
-            int n => $"{n} clientes deben",
+            (0, 0) => "Ninguna venta",
+            (0, 1) => "1 venta anulada",
+            (0, _) => $"{anuladas} ventas anuladas",
+            (1, _) => $"1 venta por {FormatoMoneda.Formatear(resultado.TotalVendido)}",
+            _ => $"{vigentes} ventas por {FormatoMoneda.Formatear(resultado.TotalVendido)}",
         };
+        Resumen = $"{vendido}. Por cobrar: {FormatoMoneda.Formatear(resultado.PorCobrar)}";
         SinResultados = Ventas.Count == 0;
     }
 }

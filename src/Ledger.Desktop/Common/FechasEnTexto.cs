@@ -20,8 +20,10 @@ public static class FechasEnTexto
     public static string Momento(DateTime fecha, DateOnly hoy)
     {
         var dia = DateOnly.FromDateTime(fecha);
-        return $"{Cercano(dia, hoy) ?? DiaCorto(dia, hoy)}, {fecha.ToString("h:mm", Colombia)} {fecha.ToString("tt", Colombia)}";
+        return $"{Cercano(dia, hoy) ?? DiaCorto(dia, hoy)}, {Hora(fecha)}";
     }
+
+    public static string Hora(DateTime fecha) => $"{fecha.ToString("h:mm", Colombia)} {fecha.ToString("tt", Colombia)}";
 
     // La abreviatura con punto ("dic."): la que .NET pone junto al número del día va sin él.
     public static string DiaCorto(DateOnly dia, DateOnly hoy)

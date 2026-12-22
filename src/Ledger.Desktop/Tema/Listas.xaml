@@ -38,7 +38,10 @@
     </Setter>
   </Style>
 
-  <!-- Filtro en forma de píldora: los de un mismo grupo comparten GroupName. -->
+  <!--
+    Filtro en forma de píldora. Sin GroupName: es de toda la ventana y, mientras se cambia de página, la vieja y la nueva
+    conviven y se desmarcarían la una a la otra sin fin. Cuál queda elegido lo decide el ViewModel.
+  -->
   <Style x:Key="FiltroDeLista" TargetType="RadioButton">
     <Setter Property="Margin" Value="0,0,6,0" />
     <Setter Property="Padding" Value="11,4" />

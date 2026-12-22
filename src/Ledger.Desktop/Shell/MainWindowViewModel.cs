@@ -7,6 +7,7 @@ using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;
 using Wpf.Ui.Controls;
 
@@ -20,7 +21,7 @@ public sealed partial class MainWindowViewModel(MarcaDelNegocio marca) : Observa
     [
         new("Inicio", SymbolRegular.Home24, typeof(InicioPage)) { EsActual = true },
         new("Vender", SymbolRegular.Cart24, typeof(VenderPage)),
-        new("Ventas", SymbolRegular.Receipt24, typeof(VerVentasPage)),
+        new("Ventas", SymbolRegular.Receipt24, typeof(VentasPage)),
         new("Clientes", SymbolRegular.People24, typeof(ClientesPage)),
         new("Productos", SymbolRegular.Box24, typeof(ProductosPage)),
         new("Compras", SymbolRegular.VehicleTruckProfile24, typeof(ComprasPage)),

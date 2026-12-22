@@ -146,16 +146,16 @@ public sealed class CarritoViewModelTests
         _carrito.LineasParaCobrar().Valor.Single().PrecioUnitario.ShouldBe(48_000m);
     }
 
-    // El total de la pantalla tiene que ser el que queda guardado, que va en centavos.
+    // Quien escribe "35,000" quiso decir 35.000 pesos, no 35.
     [Fact]
-    public void EscribirPrecio_ConMasDeDosDecimales_SeRedondeaComoAlGuardar()
+    public void EscribirPrecio_ConMasDeDosDecimales_AvisaYNoDejaCobrar()
     {
-        var linea = Agregar(EnVitrina.Crear(), veces: 3);
+        var linea = Agregar(EnVitrina.Crear());
 
-        linea.TextoPrecio = "10,005";
+        linea.TextoPrecio = "35,000";
 
-        linea.Precio.ShouldBe(10.01m);
-        _carrito.Total.ShouldBe(30.03m);
+        linea.Error.ShouldNotBeNull();
+        _carrito.LineasParaCobrar().EsExitoso.ShouldBeFalse();
     }
 
     [Fact]

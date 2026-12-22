@@ -8,11 +8,11 @@ using Ledger.Desktop.Common;
 using Ledger.Domain.Common;
 using Ledger.Domain.Ventas;
 
-namespace Ledger.Desktop.Ventas;
+namespace Ledger.Desktop.Ventas.Lista;
 
 public sealed record LineaConImagen(LineaVendida Linea, string? RutaMiniatura, string? RutaImagen);
 
-// Panel derecho de "Ver ventas": la venta elegida y lo que se puede hacer con ella.
+// Panel derecho de "Ventas": la venta elegida y lo que se puede hacer con ella.
 public sealed partial class DetalleVentaViewModel(
     IServicioDeConsultaDeVentas consulta,
     IServicioDeVentas ventas,

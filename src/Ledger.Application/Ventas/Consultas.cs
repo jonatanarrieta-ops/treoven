@@ -13,6 +13,9 @@ public enum EstadoVenta
 public sealed record FiltroVentas(
     string? Texto = null, EstadoVenta? Estado = null, DateOnly? Desde = null, DateOnly? Hasta = null, Guid? ClienteId = null);
 
+public sealed record ProductoDeVenta(string Nombre, string? ImagenId);
+
+// Muestra: los primeros productos de la venta, para sus fotos. Son tres como máximo.
 public sealed record VentaResumen(
     Guid Id,
     int Numero,
@@ -24,7 +27,8 @@ public sealed record VentaResumen(
     decimal Bruto,
     decimal Comision,
     decimal Saldo,
-    bool Anulada)
+    bool Anulada,
+    IReadOnlyList<ProductoDeVenta> Muestra)
 {
     public decimal Abonado => Bruto - Saldo;
 

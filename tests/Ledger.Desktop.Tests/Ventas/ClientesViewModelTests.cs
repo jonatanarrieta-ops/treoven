@@ -3,6 +3,7 @@ using Ledger.Application.Ventas;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Lista;
 using Ledger.Domain.Common;
 using Ledger.Domain.Ventas;
 
@@ -55,7 +56,7 @@ public sealed class ClientesViewModelTests
     }
 
     [Fact]
-    public async Task AbrirVenta_PideLaVentaYNavegaAVerVentas()
+    public async Task AbrirVenta_PideLaVentaYNavegaAVentas()
     {
         await _vm.CargarAsync();
         _vm.ClienteSeleccionado = _vm.Clientes[0];
@@ -63,7 +64,7 @@ public sealed class ClientesViewModelTests
 
         _vm.AbrirVentaCommand.Execute(_vm.Historial[0]);
 
-        _navegador.Pagina.ShouldBe(typeof(VerVentasPage));
+        _navegador.Pagina.ShouldBe(typeof(VentasPage));
         _ventaPorAbrir.Tomar().ShouldBe(new VentaElegida(VentaDeLaura, 9));
         _ventaPorAbrir.Tomar().ShouldBeNull();
     }
@@ -112,20 +113,20 @@ public sealed class ClientesViewModelTests
     }
 
     [Fact]
-    public async Task VerVentas_ConUnaVentaPedida_LaBuscaEnTodasLasFechasYLaElige()
+    public async Task Ventas_ConUnaVentaPedida_LaBuscaEnTodasLasFechasYLaElige()
     {
         var consulta = new HistorialFalso();
         var detalle = new DetalleVentaViewModel(consulta, new VentasSinUso(), new CobrosSinUso(), new ImagenesSinUso(), _dialogos, TimeProvider.System);
         _ventaPorAbrir.Pedir(VentaDeLaura, 9);
-        var verVentas = new VerVentasViewModel(consulta, detalle, _ventaPorAbrir, TimeProvider.System);
+        var lista = new VentasViewModel(consulta, detalle, _ventaPorAbrir, new ImagenesSinUso(), TimeProvider.System);
 
-        await verVentas.CargarAsync();
+        await lista.CargarAsync();
 
         consulta.UltimoFiltro!.ShouldSatisfyAllConditions(
             f => f.Texto.ShouldBe("#9"),
             f => f.Desde.ShouldBeNull(),
             f => f.Hasta.ShouldBeNull());
-        verVentas.VentaSeleccionada!.Id.ShouldBe(VentaDeLaura);
+        lista.VentaSeleccionada!.Venta.Id.ShouldBe(VentaDeLaura);
     }
 
     [Fact]
@@ -208,7 +209,7 @@ public sealed class ClientesViewModelTests
             UltimoFiltro = filtro;
             return Task.FromResult(new ResultadoDeVentas(
                 [new VentaResumen(VentaDeLaura, 9, new DateTime(2026, 12, 2), "Laura", "Tienda física", CondicionDePago.Credito,
-                    "1 × Libreta", 80_000m, 0m, 70_000m, false)],
+                    "Libreta", 80_000m, 0m, 70_000m, false, [])],
                 80_000m, 70_000m, 1));
         }
 

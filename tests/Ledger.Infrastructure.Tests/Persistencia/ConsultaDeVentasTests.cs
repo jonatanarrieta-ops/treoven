@@ -50,7 +50,7 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
         todas.ClientesQueDeben.ShouldBe(1);
 
         var resumen = todas.Ventas[1];
-        resumen.Productos.ShouldBe("1 × Libreta larga, 1 × Termo acero");
+        resumen.Productos.ShouldBe("Libreta larga, Termo acero");
         resumen.Canal.ShouldBe("Tienda");
         resumen.Abonado.ShouldBe(10_000m);
         resumen.Estado.ShouldBe(EstadoVenta.ConSaldo);
@@ -68,6 +68,47 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
         diciembre.Ventas.Select(v => v.Id).ShouldBe([otra, conSaldo]);
         diciembre.TotalVendido.ShouldBe(2 * 66_000m);
         diciembre.PorCobrar.ShouldBe(56_000m);
+    }
+
+    [Fact]
+    public async Task Buscar_TraeHastaTresFotosPorVenta()
+    {
+        var productos = new ProductoRepository(_baseDeDatos.ComoFabrica());
+        Guid conFoto = await CrearProductoAsync(productos, "Gorra plana", "gorra");
+        Guid cuarto = await CrearProductoAsync(productos, "Gafas aviador", "gafas");
+        var fecha = new DateTime(2026, 12, 2, 9, 0, 0);
+        await VenderLineasAsync(fecha, (_libreta, 1), (conFoto, 1), (_termo, 1), (cuarto, 1));
+        await VenderLineasAsync(fecha.AddHours(1), (cuarto, 1));
+
+        var ventas = (await _consulta.BuscarAsync(new FiltroVentas(), Cancelacion)).Ventas;
+
+        ventas[0].Muestra.ShouldBe([new ProductoDeVenta("Gafas aviador", "gafas")]);
+        ventas[1].Muestra.ShouldBe(
+        [
+            new ProductoDeVenta("Libreta larga", null),
+            new ProductoDeVenta("Gorra plana", "gorra"),
+            new ProductoDeVenta("Termo acero", null),
+        ]);
+    }
+
+    [Fact]
+    public async Task Buscar_ResumeLosProductos()
+    {
+        var productos = new ProductoRepository(_baseDeDatos.ComoFabrica());
+        Guid jean = await CrearProductoAsync(productos, "Jean clásico azul");
+        Guid bermuda = await CrearProductoAsync(productos, "Bermuda drill");
+        Guid gorra = await CrearProductoAsync(productos, "Gorra plana");
+        Guid zapato = await CrearProductoAsync(productos, "Zapato casual");
+        Guid gafas = await CrearProductoAsync(productos, "Gafas aviador");
+        var fecha = new DateTime(2026, 12, 2, 9, 0, 0);
+        await VenderLineasAsync(fecha, (jean, 2));
+        await VenderLineasAsync(fecha.AddHours(1), (bermuda, 1), (gorra, 1));
+        await VenderLineasAsync(fecha.AddHours(2), (zapato, 1), (gafas, 1), (jean, 1));
+
+        var ventas = (await _consulta.BuscarAsync(new FiltroVentas(), Cancelacion)).Ventas;
+
+        ventas.Select(v => v.Productos).ShouldBe(
+            ["Zapato casual, Gafas aviador y 1 más", "Bermuda drill, Gorra plana", "Jean clásico azul × 2"]);
     }
 
     [Fact]
@@ -105,10 +146,15 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
         (await _consulta.BuscarAsync(new FiltroVentas(Estado: EstadoVenta.Anulada), Cancelacion)).Ventas.Count.ShouldBe(1);
     }
 
-    private static async Task<Guid> CrearProductoAsync(ProductoRepository repositorio, string nombre)
+    private static async Task<Guid> CrearProductoAsync(ProductoRepository repositorio, string nombre, string? imagenId = null)
     {
         var producto = Producto.Crear(
             new DatosDeProducto(null, nombre, null, Money.De(10_000m), Money.De(33_000m), null), new DateTime(2026, 11, 1)).Valor;
+        if (imagenId is not null)
+        {
+            producto.CambiarImagen(imagenId, new DateTime(2026, 11, 1));
+        }
+
         await repositorio.AgregarAsync(producto, producto.RegistrarStockInicial(10, new DateTime(2026, 11, 1)).Valor, Cancelacion);
         return producto.Id;
     }
@@ -125,5 +171,15 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
         var (venta, movimientos) = Venta.Registrar(datos, fecha).Valor;
         await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);
         return venta.Id;
+    }
+
+    private async Task VenderLineasAsync(DateTime fecha, params (Guid Producto, int Cantidad)[] lineas)
+    {
+        var productos = await _ventas.ObtenerProductosAsync([.. lineas.Select(l => l.Producto)], Cancelacion);
+        var datos = new DatosDeVenta(
+            null, Tienda, CondicionDePago.Contado, null, Efectivo, Money.Cero,
+            [.. lineas.Select(l => new LineaDeVenta(productos[l.Producto], l.Cantidad, Money.De(33_000m)))]);
+        var (venta, movimientos) = Venta.Registrar(datos, fecha).Valor;
+        await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);
     }
 }

@@ -13,7 +13,7 @@ public static partial class FormatoMoneda
         valor.ToString(EsEntero(valor) ? "#,0" : "#,0.00", CultureInfo.CurrentCulture);
 
     // Acepta "35000", "35.000", "$ 35.000" y "35.000,50". El punto solo separa miles: .NET lo ignora esté donde esté, y
-    // "45.50" se guardaría como 4.550.
+    // "45.50" se guardaría como 4.550. Tampoco adivina: en "35,000" y "0.500" no se sabe qué se quiso escribir.
     public static bool TryInterpretar(string? texto, out decimal valor)
     {
         valor = 0m;
@@ -23,7 +23,7 @@ public static partial class FormatoMoneda
         }
 
         string limpio = texto.Replace("$", string.Empty, StringComparison.Ordinal).Trim();
-        if (limpio.Contains('.', StringComparison.Ordinal) && !ConMiles().IsMatch(limpio))
+        if (DecimalesDeMas().IsMatch(limpio) || (limpio.Contains('.', StringComparison.Ordinal) && !ConMiles().IsMatch(limpio)))
         {
             return false;
         }
@@ -31,8 +31,11 @@ public static partial class FormatoMoneda
         return decimal.TryParse(limpio, NumberStyles.Number, CultureInfo.CurrentCulture, out valor);
     }
 
-    [GeneratedRegex(@"^-?[0-9]{1,3}(\.[0-9]{3})+(,[0-9]*)?$")]
+    [GeneratedRegex(@"^-?[1-9][0-9]{0,2}(\.[0-9]{3})+(,[0-9]*)?$")]
     private static partial Regex ConMiles();
+
+    [GeneratedRegex(",[0-9]{3}")]
+    private static partial Regex DecimalesDeMas();
 
     private static bool EsEntero(decimal valor) => valor == decimal.Truncate(valor);
 }

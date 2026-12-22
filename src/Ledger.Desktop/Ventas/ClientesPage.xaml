@@ -204,7 +204,7 @@
                     Padding="14,10"
                     Command="{Binding DataContext.AbrirVentaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                     CommandParameter="{Binding}"
-                    ToolTip="Abrir en Ver ventas">
+                    ToolTip="Abrir en Ventas">
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

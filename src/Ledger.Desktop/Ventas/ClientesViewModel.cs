@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Shell;
+using Ledger.Desktop.Ventas.Lista;
 
 namespace Ledger.Desktop.Ventas;
 
@@ -174,7 +175,7 @@ public sealed partial class ClientesViewModel(
         }
 
         ventaPorAbrir.Pedir(venta.Id, venta.Numero);
-        navegador.IrA(typeof(VerVentasPage));
+        navegador.IrA(typeof(VentasPage));
     }
 
     private async Task RefrescarYElegirAsync(Guid id, string exito)

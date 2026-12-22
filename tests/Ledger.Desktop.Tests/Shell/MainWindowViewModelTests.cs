@@ -8,6 +8,7 @@ using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
+using Ledger.Desktop.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -25,7 +26,7 @@ public class MainWindowViewModelTests
         [
             ("Inicio", typeof(InicioPage)),
             ("Vender", typeof(VenderPage)),
-            ("Ventas", typeof(VerVentasPage)),
+            ("Ventas", typeof(VentasPage)),
             ("Clientes", typeof(ClientesPage)),
             ("Productos", typeof(ProductosPage)),
             ("Compras", typeof(ComprasPage)),

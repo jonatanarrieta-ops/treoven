@@ -3,18 +3,18 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:aplicacion="clr-namespace:Ledger.Application.Ventas;assembly=Ledger.Application">
 
-  <!-- Insignia de estado: verde pagada, ámbar con saldo, gris anulada. Sirve para la lista y el detalle. -->
+  <!-- Insignia de estado: verde pagada, ámbar si debe, gris anulada. Sirve para la lista y el detalle. -->
   <DataTemplate x:Key="InsigniaEstado">
     <Border
       x:Name="Fondo"
-      Padding="10,3"
+      Padding="8,2"
       HorizontalAlignment="Left"
       VerticalAlignment="Center"
       Background="{DynamicResource SystemFillColorSuccessBackgroundBrush}"
       CornerRadius="10">
       <TextBlock
         x:Name="Texto"
-        FontSize="12"
+        FontSize="11"
         FontWeight="SemiBold"
         Foreground="{DynamicResource SystemFillColorSuccessBrush}"
         Text="Pagada" />
@@ -23,12 +23,13 @@
       <DataTrigger Binding="{Binding Estado}" Value="{x:Static aplicacion:EstadoVenta.ConSaldo}">
         <Setter TargetName="Fondo" Property="Background" Value="{DynamicResource SystemFillColorCautionBackgroundBrush}" />
         <Setter TargetName="Texto" Property="Foreground" Value="{DynamicResource SystemFillColorCautionBrush}" />
-        <Setter TargetName="Texto" Property="Text" Value="Con saldo" />
+        <Setter TargetName="Texto" Property="Text" Value="Debe" />
       </DataTrigger>
       <DataTrigger Binding="{Binding Estado}" Value="{x:Static aplicacion:EstadoVenta.Anulada}">
-        <Setter TargetName="Fondo" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
+        <Setter TargetName="Fondo" Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
         <Setter TargetName="Texto" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
         <Setter TargetName="Texto" Property="Text" Value="Anulada" />
+        <Setter TargetName="Texto" Property="TextDecorations" Value="Strikethrough" />
       </DataTrigger>
     </DataTemplate.Triggers>
   </DataTemplate>

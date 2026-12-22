@@ -16,6 +16,8 @@ public sealed class FormatoMonedaTests
     [InlineData("35.000,50", 35_000.50)]
     [InlineData("7,5", 7.5)]
     [InlineData("0", 0)]
+    [InlineData("0,50", 0.50)]
+    [InlineData("35.000,5", 35_000.5)]
     [InlineData("1.250.000", 1_250_000)]
     [InlineData("-4.900", -4_900)]
     public void TryInterpretar_FormatoColombiano(string texto, double esperado)
@@ -47,6 +49,22 @@ public sealed class FormatoMonedaTests
     [InlineData("35.000.")]
     [InlineData("35,000.50")]
     public void TryInterpretar_PuntoQueNoSeparaMiles_Falla(string texto)
+    {
+        FormatoMoneda.TryInterpretar(texto, out decimal valor).ShouldBeFalse();
+        valor.ShouldBe(0m);
+    }
+
+    // Leer 35 donde se quiso escribir 35.000 pesos cobra mal: un monto dudoso se rechaza.
+    [Theory]
+    [InlineData("35,000")]
+    [InlineData("$ 35,000")]
+    [InlineData("1250,000")]
+    [InlineData("35.000,500")]
+    [InlineData("7,125")]
+    [InlineData("0.500")]
+    [InlineData("-0.500")]
+    [InlineData("035.000")]
+    public void TryInterpretar_MasDeDosDecimalesOMilesQueEmpiezanEnCero_Falla(string texto)
     {
         FormatoMoneda.TryInterpretar(texto, out decimal valor).ShouldBeFalse();
         valor.ShouldBe(0m);

@@ -1,0 +1,252 @@
+<Page
+  x:Class="Ledger.Desktop.Ventas.Lista.VentasPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:lista="clr-namespace:Ledger.Desktop.Ventas.Lista"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=lista:VentasViewModel}"
+  Title="Ventas"
+  FontFamily="{StaticResource FuenteInterfaz}">
+
+  <Page.Resources>
+    <CollectionViewSource x:Key="VentasPorDia" Source="{Binding Ventas}">
+      <CollectionViewSource.GroupDescriptions>
+        <PropertyGroupDescription PropertyName="Dia" />
+      </CollectionViewSource.GroupDescriptions>
+    </CollectionViewSource>
+
+    <!--
+      El día y su total. Sin el margen que la plantilla de WPF les pone a las filas de un grupo, y con el ancho de la lista
+      puesto a mano: al achicar la ventana, un grupo que no se ve conserva el suyo y ensancharía a los demás.
+    -->
+    <Style x:Key="GrupoDeUnDia" TargetType="GroupItem">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Name.Titulo}" />
+      <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="GroupItem">
+            <StackPanel Margin="0,0,14,6">
+              <DockPanel x:Name="PART_Header" Margin="2,0,2,6">
+                <TextBlock
+                  DockPanel.Dock="Right"
+                  FontFamily="{StaticResource FuenteCifras}"
+                  FontSize="12"
+                  FontWeight="Medium"
+                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                  Text="{Binding Name.Total}" />
+                <TextBlock
+                  Margin="0,0,10,0"
+                  FontSize="12"
+                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                  Text="{Binding Name.Titulo}"
+                  TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <ItemsPresenter />
+            </StackPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="TarjetaDeVenta" BasedOn="{StaticResource TarjetaDeLista}" TargetType="ListBoxItem">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
+    </Style>
+
+    <DataTemplate x:Key="PlantillaDeFoto" DataType="{x:Type lista:FotoDeVenta}">
+      <Border
+        Width="30"
+        Height="30"
+        Margin="-9,0,0,0"
+        Background="{StaticResource BrochaSuperficie}"
+        CornerRadius="8">
+        <comun:FotoDeProducto
+          Margin="2"
+          AnchoDePixeles="60"
+          Esquinas="6"
+          Nombre="{Binding Nombre}"
+          Ruta="{Binding RutaMiniatura}" />
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PlantillaDeVenta" DataType="{x:Type lista:FilaDeVenta}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <ItemsControl
+          Margin="9,0,12,0"
+          VerticalAlignment="Center"
+          Focusable="False"
+          ItemTemplate="{StaticResource PlantillaDeFoto}"
+          ItemsSource="{Binding Fotos}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+        </ItemsControl>
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" ToolTip="{Binding Detalle}">
+          <TextBlock
+            FontSize="12.5"
+            Foreground="{StaticResource BrochaTextoTitulo}"
+            Text="{Binding Cliente}"
+            TextTrimming="CharacterEllipsis" />
+          <!-- La hora va primero para que, si falta sitio, se recorten los productos y no ella. -->
+          <DockPanel Margin="0,1,0,0" HorizontalAlignment="Left">
+            <TextBlock
+              DockPanel.Dock="Right"
+              FontSize="11.5"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding Hora, StringFormat={} · {0}}" />
+            <TextBlock
+              FontSize="11.5"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="{Binding Venta.Productos}"
+              TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </StackPanel>
+        <TextBlock
+          Grid.Column="2"
+          Margin="12,0"
+          VerticalAlignment="Center"
+          FontSize="13"
+          FontWeight="Bold"
+          Foreground="{StaticResource BrochaTextoTitulo}"
+          Text="{Binding Venta.Bruto, Converter={StaticResource Moneda}}" />
+        <ContentControl
+          Grid.Column="3"
+          VerticalAlignment="Center"
+          Content="{Binding Venta}"
+          ContentTemplate="{StaticResource InsigniaEstado}"
+          Focusable="False" />
+      </Grid>
+    </DataTemplate>
+  </Page.Resources>
+
+  <Grid Margin="20,16,20,0">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="14" />
+      <ColumnDefinition Width="*" MaxWidth="560" />
+    </Grid.ColumnDefinitions>
+
+    <comun:EncabezadoDePagina Grid.ColumnSpan="3" Subtitulo="{Binding Resumen}" Titulo="Ventas" />
+
+    <!-- El buscador conserva su ancho: si falta sitio, son los filtros los que pasan a otra línea. -->
+    <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,4">
+      <ui:TextBox
+        x:Name="Buscador"
+        Width="250"
+        Margin="12,0,0,8"
+        VerticalAlignment="Top"
+        AutomationProperties.Name="Buscar por número de venta o cliente"
+        DockPanel.Dock="Right"
+        FontSize="13"
+        Icon="{ui:SymbolIcon Search24}"
+        PlaceholderText="N° de venta o cliente"
+        Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
+        ToolTip="Buscar (F2)" />
+      <WrapPanel>
+        <!-- Tab entra una vez y las flechas recorren los filtros. -->
+        <ItemsControl
+          Margin="0,0,8,8"
+          VerticalAlignment="Center"
+          Focusable="False"
+          ItemsSource="{Binding Estados}"
+          KeyboardNavigation.DirectionalNavigation="Contained"
+          KeyboardNavigation.TabNavigation="Once">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type lista:OpcionDeEstado}">
+              <RadioButton
+                Content="{Binding Nombre}"
+                IsChecked="{Binding EsElegida}"
+                Style="{StaticResource FiltroDeLista}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ComboBox
+          Width="165"
+          Margin="0,0,12,8"
+          AutomationProperties.Name="Periodo"
+          DisplayMemberPath="Nombre"
+          FontSize="13"
+          ItemsSource="{Binding OpcionesDePeriodo}"
+          SelectedItem="{Binding PeriodoSeleccionado}" />
+        <StackPanel
+          Margin="0,0,0,8"
+          Orientation="Horizontal"
+          Visibility="{Binding EligeFechas, Converter={StaticResource BoolAVisibilidad}}">
+          <Label VerticalAlignment="Center" Content="Desde" FontSize="13" />
+          <DatePicker
+            Width="140"
+            Margin="8,0,12,0"
+            AutomationProperties.Name="Desde"
+            FontSize="13"
+            SelectedDate="{Binding Desde}"
+            SelectedDateFormat="Short" />
+          <Label VerticalAlignment="Center" Content="Hasta" FontSize="13" />
+          <DatePicker
+            Width="140"
+            Margin="8,0,0,0"
+            AutomationProperties.Name="Hasta"
+            FontSize="13"
+            SelectedDate="{Binding Hasta}"
+            SelectedDateFormat="Short" />
+        </StackPanel>
+      </WrapPanel>
+    </DockPanel>
+
+    <!--
+      Sobre una vista agrupada, la lista elegiría sola la primera venta si siguiera al elemento actual de la vista. La
+      barra de desplazamiento va en el espacio entre las dos columnas: encima taparía el estado de las ventas.
+    -->
+    <ListBox
+      x:Name="Lista"
+      Grid.Row="2"
+      Margin="0,0,-14,0"
+      AutomationProperties.Name="Ventas"
+      IsSynchronizedWithCurrentItem="False"
+      ItemContainerStyle="{StaticResource TarjetaDeVenta}"
+      ItemTemplate="{StaticResource PlantillaDeVenta}"
+      ItemsSource="{Binding Source={StaticResource VentasPorDia}}"
+      ScrollViewer.CanContentScroll="True"
+      SelectedItem="{Binding VentaSeleccionada}"
+      SelectionChanged="AlCambiarLaEleccion"
+      Style="{StaticResource ListaDeTarjetas}"
+      TextSearch.TextPath="Cliente">
+      <ListBox.GroupStyle>
+        <GroupStyle ContainerStyle="{StaticResource GrupoDeUnDia}" />
+      </ListBox.GroupStyle>
+    </ListBox>
+
+    <lista:PanelDetalleDeVenta
+      Grid.Row="2"
+      Grid.Column="2"
+      DataContext="{Binding Detalle}"
+      Visibility="{Binding DataContext.SinResultados, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource BoolAVisibilidadInverso}}" />
+
+    <comun:EstadoVacio
+      Grid.Row="2"
+      Grid.ColumnSpan="3"
+      Mensaje="No hay ventas con estos filtros."
+      Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
+  </Grid>
+</Page>

@@ -2,7 +2,7 @@ namespace Ledger.Desktop.Ventas;
 
 public sealed record VentaElegida(Guid Id, int Numero);
 
-// Otra pantalla (Inicio, Clientes) pide que "Ver ventas" se abra con una venta elegida. Se toma una sola vez.
+// Otra pantalla (Inicio, Clientes) pide que "Ventas" se abra con una venta elegida. Se toma una sola vez.
 public sealed class VentaPorAbrir
 {
     private VentaElegida? _venta;
