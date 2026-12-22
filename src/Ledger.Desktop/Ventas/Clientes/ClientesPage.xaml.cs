@@ -21,7 +21,7 @@ public partial class ClientesPage
         TeclaDeBusqueda.Conectar(this, Buscador);
         viewModel.PropertyChanged += AlCambiar;
         viewModel.Editor.PropertyChanged += AlCambiar;
-        Tarjetas.SizeChanged += AlCambiarElTamano;
+        SizeChanged += AlCambiarElTamano;
         Loaded += async (_, _) => await viewModel.CargarAsync();
     }
 
@@ -34,9 +34,10 @@ public partial class ClientesPage
         }
     }
 
+    // El tamaño de la página y no el de la lista, que también cambia al salir un aviso: eso no debe deslizarla.
     private void AlCambiarElTamano(object sender, SizeChangedEventArgs e)
     {
-        if (e.WidthChanged && _viewModel.Editor.HayCliente)
+        if (_viewModel.Editor.HayCliente)
         {
             PedirAcomodar();
         }
@@ -51,8 +52,8 @@ public partial class ClientesPage
         }
     }
 
-    // Al abrir el panel o cambiar el ancho de la ventana cambian las columnas y las tarjetas pasan a otra fila: la elegida,
-    // o la que se acaba de cerrar, tiene que seguir a la vista.
+    // Al abrir el panel o cambiar el tamaño de la ventana las tarjetas pasan a otra fila o quedan fuera: la elegida, o la
+    // que se acaba de cerrar, tiene que seguir a la vista.
     private void Acomodar()
     {
         _porAcomodar = false;

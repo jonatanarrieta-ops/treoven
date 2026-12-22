@@ -153,6 +153,49 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         }, 1500);
     }
 
+    // Con menos alto la fila de la elegida queda por debajo del borde, aunque las columnas no cambien.
+    [Fact]
+    public void CambiarSoloElAltoDeLaVentana_ConElPanelAbierto_NoPierdeLaElegida()
+    {
+        MuchosClientes(300);
+
+        ConLaPagina((marco, _) =>
+        {
+            marco.Height = 862;
+            AplicacionDePrueba.Esperar();
+            Tocar(Tarjetas(marco)[0]);
+            Deslizar(marco, 4000);
+            var elegida = Tarjetas(marco).Last(t => EstaALaVista(marco, t));
+            var cliente = (TarjetaDeCliente)elegida.DataContext;
+            Tocar(elegida);
+
+            marco.Height = 562;
+            AplicacionDePrueba.Esperar();
+
+            LaElegida(marco, cliente);
+        }, alto: 900);
+    }
+
+    // El aviso le quita alto a la lista, pero la ventana es la misma: lo que se estaba mirando no se mueve.
+    [Fact]
+    public void AlAparecerUnAviso_LaListaNoSeDesliza()
+    {
+        MuchosClientes(300);
+
+        ConLaPagina((marco, vm) =>
+        {
+            Tocar(Tarjetas(marco)[0]);
+            Deslizar(marco, 4000);
+            double alto = ListaDe(marco).ActualHeight;
+
+            vm.Editor.Aviso.MostrarError("No se pudo guardar.");
+            AplicacionDePrueba.Esperar();
+
+            ListaDe(marco).ActualHeight.ShouldBeLessThan(alto);
+            Barra(marco).VerticalOffset.ShouldBe(4000);
+        });
+    }
+
     [Fact]
     public void ALaPersonaSeLeHablaDeUsted() => ConLaPagina((marco, _) =>
         Textos(marco).Select(t => t.Text).ShouldContain("Le deben"));
@@ -323,7 +366,7 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
             i < cuantos / 2 ? Deuda(1_250_000m, 2_000_000m) : null)));
     }
 
-    private void ConLaPagina(Action<Frame, ClientesViewModel> prueba, double ancho = 818) => aplicacion.Ejecutar(() =>
+    private void ConLaPagina(Action<Frame, ClientesViewModel> prueba, double ancho = 818, double alto = 660) => aplicacion.Ejecutar(() =>
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(Ahora);
@@ -331,7 +374,7 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
             _clientes, _historial, new DialogosFalsos(), new NavegadorFalso(), new VentaPorAbrir(), reloj);
         var vm = new ClientesViewModel(_clientes, editor, reloj);
         var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden, Width = ancho };
-        var ventana = new Window { Content = marco, Width = ancho + 40, Height = 660 };
+        var ventana = new Window { Content = marco, Width = ancho + 40, Height = alto };
         AplicacionDePrueba.Mostrar(ventana);
         try
         {
