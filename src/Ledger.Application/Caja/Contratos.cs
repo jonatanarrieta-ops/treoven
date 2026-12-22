@@ -35,6 +35,10 @@ public sealed record EstadoDeCaja(
 {
     // Sin la plata con la que se empezó.
     public decimal EfectivoDeHoy => Hechos.Sum(h => h.Valor.Valor);
+
+    // Lo que entró, menos lo que salió, después del día de SinCerrar y hasta hoy: también está en el cajón y no es de esa caja.
+    // Cero si no hay ninguna sin cerrar.
+    public decimal EfectivoDespues { get; init; }
 }
 
 public interface ICajaRepository

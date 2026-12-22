@@ -159,7 +159,7 @@ public sealed class OperacionesDeCajaTests
         caja.Ventanas.Ventana = ventana.Task;
 
         var cierre = caja.ViewModel.CerrarCommand.ExecuteAsync(null);
-        caja.Ventanas.Cerradas.ShouldBe([(caja.Servicio.Estado.DeHoy!, 330_000m)]);
+        caja.Ventanas.Cerradas.ShouldBe([(caja.Servicio.Estado.DeHoy!, caja.Servicio.Estado)]);
         caja.Servicio.Estado = CerradaHoy();
         ventana.SetResult(true);
         await cierre;
@@ -173,7 +173,7 @@ public sealed class OperacionesDeCajaTests
     {
         var caja = await CargarAsync(SinCerrar() with { Hechos = [Hechos[^1]] });
         caja.ViewModel.TextoDeCerrarLaPendiente.ShouldBe("Cerrar la del lunes");
-        var pendiente = caja.Servicio.Estado.SinCerrar!;
+        var conLaPendiente = caja.Servicio.Estado;
         var ventana = new TaskCompletionSource<bool>();
         caja.Ventanas.Ventana = ventana.Task;
 
@@ -182,8 +182,7 @@ public sealed class OperacionesDeCajaTests
         ventana.SetResult(true);
         await cierre;
 
-        // Lo que ya entró hoy va aparte, para no contarlo.
-        caja.Ventanas.Cerradas.ShouldBe([(pendiente, 89_000m)]);
+        caja.Ventanas.Cerradas.ShouldBe([(conLaPendiente.SinCerrar!, conLaPendiente)]);
         caja.ViewModel.Vista.ShouldBe(VistaDeCaja.SinAbrir);
     }
 

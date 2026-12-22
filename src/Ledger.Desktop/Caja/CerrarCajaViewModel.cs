@@ -67,9 +67,9 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
     [ObservableProperty]
     public partial string Pie { get; private set; } = string.Empty;
 
-    // La plata que entró o salió hoy, si la caja es de otro día; vacío si no hubo.
+    // La plata que entró o salió después, si la caja es de otro día; vacío si no hubo.
     [ObservableProperty]
-    public partial string EfectivoDeHoy { get; private set; } = string.Empty;
+    public partial string EfectivoDespues { get; private set; } = string.Empty;
 
     // Sin contar billete por billete.
     [ObservableProperty]
@@ -114,9 +114,10 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
 
     private Money? Diferencia => ValorContado is decimal contado ? _caja?.Cuenta.DiferenciaCon(Money.De(contado)) : null;
 
-    public void Mostrar(DiaDeCaja caja, decimal efectivoDeHoy)
+    public void Mostrar(DiaDeCaja caja, EstadoDeCaja estado)
     {
         ArgumentNullException.ThrowIfNull(caja);
+        ArgumentNullException.ThrowIfNull(estado);
         _caja = caja;
         _comoLaDeHoy = caja.Dia == Hoy;
         Dia = FechasEnTexto.DiaCompleto(caja.Dia, Hoy);
@@ -124,9 +125,10 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         Pie = _comoLaDeHoy
             ? "Hoy todavía podrá volver a abrirla. Desde mañana ya no se puede cambiar."
             : "Es de un día que ya pasó: al cerrarla no se puede cambiar.";
-        EfectivoDeHoy = _comoLaDeHoy
+        EfectivoDespues = _comoLaDeHoy
             ? string.Empty
-            : FormatoMoneda.SinPartir(ContarElEfectivoDeHoy(FormatoMoneda.EnPesos(efectivoDeHoy)));
+            : FormatoMoneda.SinPartir(ContarElEfectivoDespues(
+                FormatoMoneda.EnPesos(estado.EfectivoDespues), soloDeHoy: estado.EfectivoDespues == estado.EfectivoDeHoy));
         AlContar();
     }
 
@@ -218,7 +220,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         var estado = await _servicio.ObtenerAsync();
         if (new[] { estado.DeHoy, estado.SinCerrar }.FirstOrDefault(c => c?.Id == id) is { } caja)
         {
-            Mostrar(caja, estado.EfectivoDeHoy);
+            Mostrar(caja, estado);
         }
 
         // El segundo toque de un doble clic la cerraría con una cuenta que nadie alcanzó a ver.
@@ -234,11 +236,13 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         : (Casillas.FirstOrDefault(c => !c.SeEntiende)?.CantidadMalEscrita
             ?? "Cuente lo que hay en el cajón. Si está vacío, escriba 0 en una casilla.", CampoDeCierre.Casillas);
 
-    private static string ContarElEfectivoDeHoy(decimal efectivo) => efectivo switch
+    private static string ContarElEfectivoDespues(decimal efectivo, bool soloDeHoy) => efectivo switch
     {
-        > 0m => $"Hoy ya entraron {FormatoMoneda.Formatear(efectivo)} en efectivo. No los cuente: son de la caja de hoy.",
-        < 0m => $"Hoy ya salieron {FormatoMoneda.Formatear(-efectivo)} en efectivo. "
-            + "Súmelos a lo que cuente: salieron del mismo cajón.",
+        > 0m when soloDeHoy =>
+            $"Hoy ya entraron {FormatoMoneda.Formatear(efectivo)} en efectivo. No los cuente: son de la caja de hoy.",
+        > 0m => $"Después de ese día entraron {FormatoMoneda.Formatear(efectivo)} en efectivo. "
+            + "No los cuente: no son de esta caja.",
+        < 0m => $"Después de ese día salieron {FormatoMoneda.Formatear(-efectivo)} en efectivo. Súmelos a lo que cuente.",
         _ => string.Empty,
     };
 }

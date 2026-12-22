@@ -95,7 +95,7 @@ internal sealed class VentanasDeCajaFalsas : IVentanasDeCaja
     // Lo que se vio como esperado cada vez que se abrió la ventana.
     public List<decimal> Movidas { get; } = [];
 
-    public List<(DiaDeCaja Caja, decimal EfectivoDeHoy)> Cerradas { get; } = [];
+    public List<(DiaDeCaja Caja, EstadoDeCaja Estado)> Cerradas { get; } = [];
 
     // La ventana sigue abierta hasta que la prueba la termine.
     public Task<bool> Ventana { get; set; } = Task.FromResult(true);
@@ -106,9 +106,9 @@ internal sealed class VentanasDeCajaFalsas : IVentanasDeCaja
         return Ventana;
     }
 
-    public Task<bool> CerrarAsync(DiaDeCaja caja, decimal efectivoDeHoy)
+    public Task<bool> CerrarAsync(DiaDeCaja caja, EstadoDeCaja estado)
     {
-        Cerradas.Add((caja, efectivoDeHoy));
+        Cerradas.Add((caja, estado));
         return Ventana;
     }
 }

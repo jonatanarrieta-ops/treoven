@@ -19,7 +19,7 @@ public sealed class CerrarCajaViewModelTests
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         _cierre = new CerrarCajaViewModel(_servicio, _reloj);
-        _cierre.Mostrar(_servicio.Estado.DeHoy!, _servicio.Estado.EfectivoDeHoy);
+        _cierre.Mostrar(_servicio.Estado.DeHoy!, _servicio.Estado);
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class CerrarCajaViewModelTests
         (_cierre.Dia, _cierre.Debe, _cierre.Contado).ShouldBe(("Martes 22 de diciembre", "$ 430.000", "–"));
         (_cierre.Resultado, _cierre.PideNota, _cierre.AdvertenciaAlCerrar).ShouldBe((null, false, null));
         _cierre.Pie.ShouldBe("Hoy todavía podrá volver a abrirla. Desde mañana ya no se puede cambiar.");
-        _cierre.EfectivoDeHoy.ShouldBeEmpty();
+        _cierre.EfectivoDespues.ShouldBeEmpty();
     }
 
     [Fact]
@@ -170,6 +170,7 @@ public sealed class CerrarCajaViewModelTests
     [InlineData("1,5")]
     [InlineData("1.000")]
     [InlineData("100000")]
+    [InlineData("012345")]
     public async Task CantidadNoEntendida_LoDiceYNoCierra(string cantidad)
     {
         var enfocados = Enfocados();
@@ -250,14 +251,19 @@ public sealed class CerrarCajaViewModelTests
     }
 
     [Theory]
-    [InlineData(89_000, "Hoy ya entraron $\u00a089.000 en efectivo. No los cuente: son de la caja de hoy.")]
-    [InlineData(-18_000, "Hoy ya salieron $\u00a018.000 en efectivo. Súmelos a lo que cuente: salieron del mismo cajón.")]
-    [InlineData(0, "")]
-    public void CajaDeAyerConEfectivoHoy_AvisaCuantoNoContar(int efectivo, string aviso)
+    [InlineData(89_000, 89_000, "Hoy ya entraron $\u00a089.000 en efectivo. No los cuente: son de la caja de hoy.")]
+    [InlineData(0, 150_000, "Después de ese día entraron $\u00a0150.000 en efectivo. No los cuente: no son de esta caja.")]
+    [InlineData(89_000, 239_000, "Después de ese día entraron $\u00a0239.000 en efectivo. No los cuente: no son de esta caja.")]
+    [InlineData(89_000, 39_000, "Después de ese día entraron $\u00a039.000 en efectivo. No los cuente: no son de esta caja.")]
+    [InlineData(-18_000, -18_000, "Después de ese día salieron $\u00a018.000 en efectivo. Súmelos a lo que cuente.")]
+    [InlineData(89_000, -11_000, "Después de ese día salieron $\u00a011.000 en efectivo. Súmelos a lo que cuente.")]
+    [InlineData(0, 0, "")]
+    [InlineData(89_000, 0, "")]
+    public void CajaDeOtroDia_AvisaDeLaPlataQueEntroDespues(int deHoy, int despues, string aviso)
     {
-        _cierre.Mostrar(Dia(21, 512_000m), efectivo);
+        _cierre.Mostrar(Dia(21, 512_000m), SinAbrir(Venta(deHoy)) with { EfectivoDespues = despues });
 
-        _cierre.EfectivoDeHoy.ShouldBe(aviso);
+        _cierre.EfectivoDespues.ShouldBe(aviso);
         (_cierre.Dia, _cierre.Debe).ShouldBe(("Lunes 21 de diciembre", "$ 512.000"));
         _cierre.Pie.ShouldBe("Es de un día que ya pasó: al cerrarla no se puede cambiar.");
     }
@@ -312,20 +318,35 @@ public sealed class CerrarCajaViewModelTests
     {
         Contar(4, 0, 1, 1);
         _reloj.Ahora = _reloj.Ahora.AddHours(6);
-        _servicio.Estado = SinAbrir(new HechoDeCaja(_reloj.Ahora.DateTime, RubroDeCaja.Ventas, Money.De(89_000m)))
-            with { Hoy = Hoy.AddDays(1), SinCerrar = _servicio.Estado.DeHoy };
+        _servicio.Estado = SinAbrir(Venta(89_000m))
+            with { Hoy = Hoy.AddDays(1), SinCerrar = _servicio.Estado.DeHoy, EfectivoDespues = 89_000m };
 
         await _cierre.CerrarCommand.ExecuteAsync(null);
 
         _servicio.Cierres.ShouldBeEmpty();
         _cierre.Aviso.Mensaje.ShouldBe("Ya es otro día: al cerrarla no se podrá cambiar. Revise y ciérrela otra vez.");
         _cierre.Pie.ShouldBe("Es de un día que ya pasó: al cerrarla no se puede cambiar.");
-        _cierre.EfectivoDeHoy.ShouldStartWith("Hoy ya entraron $\u00a089.000");
+        _cierre.EfectivoDespues.ShouldStartWith("Hoy ya entraron $\u00a089.000");
         _cierre.Contado.ShouldBe("$ 430.000");
 
         _reloj.Pasado = TimeSpan.FromSeconds(2);
         await _cierre.CerrarCommand.ExecuteAsync(null);
         _cierre.SeCerro.ShouldBeTrue();
+    }
+
+    // Al volver a leer también cambia lo que no hay que contar.
+    [Fact]
+    public async Task SiCambioLoEsperadoDeUnaPasada_ActualizaLoQueEntroDespues()
+    {
+        _servicio.Estado = SinCerrar() with { EfectivoDespues = 150_000m };
+        _cierre.Mostrar(_servicio.Estado.SinCerrar!, _servicio.Estado);
+        (_cierre.SoloElTotal, _cierre.Total) = (true, "512.000");
+        _servicio.Error = ServicioDeCaja.CambioLoEsperado;
+        _servicio.Estado = _servicio.Estado with { EfectivoDespues = 170_000m };
+
+        await _cierre.CerrarCommand.ExecuteAsync(null);
+
+        _cierre.EfectivoDespues.ShouldStartWith("Después de ese día entraron $\u00a0170.000");
     }
 
     [Fact]
@@ -366,6 +387,8 @@ public sealed class CerrarCajaViewModelTests
     }
 
     private Guid IdDeHoy => _servicio.Estado.DeHoy!.Id;
+
+    private static HechoDeCaja Venta(decimal valor) => new(A(9, 5), RubroDeCaja.Ventas, Money.De(valor));
 
     private void Contar(params int[] cantidades)
     {

@@ -11,6 +11,9 @@ public sealed partial class Denominacion(int valor, bool esBillete) : Observable
     // Muy por encima de lo que cabe en un cajón: un código de barras leído aquí por error no pasa por una cantidad.
     private const int CantidadMaxima = 99_999;
 
+    // Se cuentan también los ceros de adelante: la casilla recorta un código como 012345678905, y lo que queda no es una cantidad.
+    private const int CifrasMaximas = 5;
+
     private const string SinSubtotal = "–";
 
     public int Valor { get; } = valor;
@@ -46,9 +49,10 @@ public sealed partial class Denominacion(int valor, bool esBillete) : Observable
     // Vacía es cero; nula si lo escrito no es una cantidad.
     private int? Unidades =>
         EstaVacia ? 0
+        : Cantidad.Trim().Length > CifrasMaximas ? null
         : int.TryParse(
             Cantidad, NumberStyles.AllowLeadingWhite | NumberStyles.AllowTrailingWhite, CultureInfo.CurrentCulture, out int unidades)
-            && unidades <= CantidadMaxima ? unidades
+            ? unidades
         : null;
 
     [RelayCommand]

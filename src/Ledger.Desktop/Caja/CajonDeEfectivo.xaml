@@ -45,7 +45,8 @@
     <!-- El marco de foco es blanco y va por fuera: el de la marca casi no se vería sobre el cajón. -->
     <Style x:Key="CampoDeCasilla" TargetType="TextBox">
       <Setter Property="Height" Value="27" />
-      <Setter Property="MaxLength" Value="18" />
+      <!-- Una más de las que admite una cantidad: lo que se recorte no puede pasar por una. -->
+      <Setter Property="MaxLength" Value="6" />
       <Setter Property="FontSize" Value="14" />
       <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="TextAlignment" Value="Center" />
@@ -81,12 +82,15 @@
         </Setter.Value>
       </Setter>
       <Style.Triggers>
-        <!-- Una cantidad de cuatro o cinco cifras se ve más pequeña, nunca cortada. -->
+        <!-- Una cantidad de cuatro cifras o más se ve más pequeña, nunca cortada. -->
         <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="4">
           <Setter Property="FontSize" Value="11.5" />
         </DataTrigger>
         <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="5">
           <Setter Property="FontSize" Value="9.5" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="6">
+          <Setter Property="FontSize" Value="8.5" />
         </DataTrigger>
         <DataTrigger Binding="{Binding SeEntiende}" Value="False">
           <Setter Property="Background" Value="{StaticResource TonoPeligroFondo}" />
@@ -210,6 +214,7 @@
             AutomationProperties.HelpText="{Binding TextoDelSubtotal}"
             AutomationProperties.Name="{Binding Nombre}"
             PreviewKeyDown="AlPresionarEnUnaCasilla"
+            PreviewMouseLeftButtonDown="AlHacerClicEnUnaCasilla"
             Style="{StaticResource CampoDeCasilla}"
             Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}" />
         </DockPanel>

@@ -157,7 +157,7 @@
           MaxWidth="Infinity"
           Margin="0,0,0,11"
           HorizontalAlignment="Stretch"
-          Content="{Binding EfectivoDeHoy}"
+          Content="{Binding EfectivoDespues}"
           Style="{StaticResource RecuadroDeAdvertencia}" />
 
         <caja:CajonDeEfectivo

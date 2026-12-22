@@ -145,11 +145,11 @@ public sealed partial class CajaViewModel(
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task CerrarAsync() => HacerAsync(
-        VistaDeCaja.Abierta, () => ventanas.CerrarAsync(_estado!.DeHoy!, _estado.EfectivoDeHoy));
+        VistaDeCaja.Abierta, () => ventanas.CerrarAsync(_estado!.DeHoy!, _estado));
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task CerrarLaPendienteAsync() => HacerAsync(
-        VistaDeCaja.SinCerrar, () => ventanas.CerrarAsync(_estado!.SinCerrar!, _estado.EfectivoDeHoy));
+        VistaDeCaja.SinCerrar, () => ventanas.CerrarAsync(_estado!.SinCerrar!, _estado));
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task ReabrirAsync() => HacerAsync(VistaDeCaja.Cerrada, async () =>

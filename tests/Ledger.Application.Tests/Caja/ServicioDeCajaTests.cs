@@ -142,6 +142,46 @@ public sealed class ServicioDeCajaTests : PruebasDeCaja
         Cajas.Cajas[0].Cerrada.ShouldBe(Reloj.Ahora);
     }
 
+    // La del lunes se cierra el jueves: en el cajón también está lo del martes, lo del miércoles y lo de hoy.
+    [Fact]
+    public async Task EfectivoDespues_SumaTodosLosDiasQueSiguenALaSinCerrar()
+    {
+        var lunes = Ayer.AddDays(-2);
+        await AbrirElAsync(lunes);
+        Cobrar(lunes, 40_000m);
+        Cobrar(lunes.AddDays(-1), 7_000m);
+        Cobrar(lunes.AddDays(1), 90_000m, 60_000m);
+        Consulta.Agregar(lunes.AddDays(1).ToDateTime(new TimeOnly(12, 0)), RubroDeCaja.Gastos, -18_000m);
+        Consulta.Agregar(Ayer.ToDateTime(new TimeOnly(23, 59)), RubroDeCaja.Devoluciones, -35_000m, esAnulacion: true);
+        Cobrar(Hoy, 25_000m);
+        Cobrar(Hoy.AddDays(1), 3_000m);
+
+        var estado = await EstadoAsync();
+
+        (estado.EfectivoDespues, estado.EfectivoDeHoy).ShouldBe((122_000m, 25_000m));
+        estado.SinCerrar!.Cuenta.Esperado.ShouldBe(Money.De(140_000m));
+    }
+
+    [Fact]
+    public async Task EfectivoDespues_DeLaDeAyer_EsElDeHoy()
+    {
+        await AbrirElAsync(Ayer);
+        Cobrar(Ayer, 40_000m);
+        Cobrar(Hoy, 25_000m);
+
+        (await EstadoAsync()).EfectivoDespues.ShouldBe(25_000m);
+    }
+
+    [Fact]
+    public async Task EfectivoDespues_SinCajaSinCerrar_EsCero()
+    {
+        Cobrar(Ayer, 40_000m);
+        await AbrirAsync(100_000m);
+        Cobrar(Hoy, 25_000m);
+
+        (await EstadoAsync()).EfectivoDespues.ShouldBe(0m);
+    }
+
     [Fact]
     public async Task Cerrar_SiEntroUnaVentaMientrasContaba_NoCierra()
     {

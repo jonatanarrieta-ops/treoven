@@ -37,6 +37,20 @@ public partial class CajonDeEfectivo
         (Keyboard.FocusedElement as TextBox)?.SelectAll();
     }
 
+    // El primer clic selecciona lo que tiene, para reemplazarlo al escribir. El segundo ya pone el cursor.
+    private void AlHacerClicEnUnaCasilla(object sender, MouseButtonEventArgs e)
+    {
+        var campo = (TextBox)sender;
+        if (campo.IsKeyboardFocused)
+        {
+            return;
+        }
+
+        campo.Focus();
+        campo.SelectAll();
+        e.Handled = true;
+    }
+
     // Las flechas suman y restan. La cantidad queda seleccionada: el número que se escriba la reemplaza.
     private void AlPresionarEnUnaCasilla(object sender, KeyEventArgs e)
     {

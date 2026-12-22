@@ -36,9 +36,9 @@ public partial class VentanaCerrarCaja
     }
 
     // Verdadero si la caja quedó cerrada.
-    public bool Mostrar(DiaDeCaja caja, decimal efectivoDeHoy)
+    public bool Mostrar(DiaDeCaja caja, EstadoDeCaja estado)
     {
-        _viewModel.Mostrar(caja, efectivoDeHoy);
+        _viewModel.Mostrar(caja, estado);
         Owner = System.Windows.Application.Current.MainWindow;
         AjustarA(Owner.RenderSize);
         ShowDialog();

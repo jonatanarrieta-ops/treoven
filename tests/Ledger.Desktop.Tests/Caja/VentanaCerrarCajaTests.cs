@@ -24,7 +24,7 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
 
     private readonly DialogosFalsos _dialogos = new();
 
-    // Con lo que más ocupa a la vez: la nota, el aviso de la plata de hoy, un error y millones por todas partes.
+    // Con lo que más ocupa a la vez: la nota, el aviso más largo de la plata que entró después, un error y millones por todas partes.
     [Theory]
     [InlineData(900, 600, 876, 552)]
     [InlineData(1100, 700, 1010, 618)]
@@ -32,7 +32,7 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
     public void CabeEntera(double anchoDelPrograma, double altoDelPrograma, double ancho, double alto) => ConLaVentana(
         (ventana, cierre, _) =>
         {
-            cierre.Mostrar(Dia(21, Millones), Millones);
+            cierre.Mostrar(Dia(21, Millones), SinCerrar() with { EfectivoDespues = Millones });
             cierre.Billetes[0].Cantidad = "125";
             cierre.Billetes[1].Cantidad = "99999";
             cierre.Billetes[2].Cantidad = "1234";
@@ -50,6 +50,8 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
             EstanCompletos(ventana, "¿Cuánto hay en el cajón?", "Lunes 21 de diciembre", "¿Qué pasó?");
             Descendientes<TextBlock>(ventana).Where(t => t.IsVisible && t.Text.StartsWith("$ ", StringComparison.Ordinal)).ToList()
                 .ForEach(t => EstaCompleto(ventana, t));
+            EstanCompletos(
+                ventana, "Después de ese día entraron $\u00a012.500.000 en efectivo. No los cuente: no son de esta caja.");
             Casillas(ventana).ShouldAllBe(c => SinCortar(c));
             NadaSeMonta(Con<Panel>(ventana, "Cuenta"));
         },
@@ -108,6 +110,35 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
         Presionar(Key.Enter);
         Con<Button>(ventana, "Cerrar").IsKeyboardFocused.ShouldBeTrue();
         servicio.Cierres.ShouldBeEmpty();
+    });
+
+    // Un código de barras leído en una casilla: cabe lo justo para ver que no es una cantidad, y no pasa por una.
+    [Theory]
+    [InlineData("7701234567890")]
+    [InlineData("012345678905")]
+    public void LoQueNoCabeEnUnaCantidad_SeVeEnteroYNoSeEntiende(string leido) => ConLaVentana((ventana, cierre, _) =>
+    {
+        var casilla = Casillas(ventana)[0];
+        Escribir(casilla, leido);
+        AplicacionDePrueba.Esperar();
+
+        (casilla.Text, cierre.Billetes[0].SeEntiende).ShouldBe((leido[..6], false));
+        SinCortar(casilla).ShouldBeTrue();
+    });
+
+    // Como en la maqueta: al hacer clic en el 3 y escribir 5 queda 5. El segundo clic ya pone el cursor.
+    [Fact]
+    public void ClicEnUnaCasilla_SeleccionaLoQueTiene() => ConLaVentana((ventana, cierre, _) =>
+    {
+        cierre.Billetes[1].Cantidad = "3";
+        var casilla = Casillas(ventana)[1];
+
+        Pulsar(casilla).ShouldBeTrue();
+        (casilla.IsKeyboardFocused, casilla.SelectedText).ShouldBe((true, "3"));
+        Escribir(casilla, "5");
+        cierre.Billetes[1].Cantidad.ShouldBe("5");
+
+        Pulsar(casilla).ShouldBeFalse();
     });
 
     [Fact]
@@ -245,6 +276,20 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
     private static List<TextBox> Casillas(DependencyObject raiz) =>
         [.. Descendientes<TextBox>(Con<CajonDeEfectivo>(raiz, "Cajon"))];
 
+    private static void Escribir(TextBox casilla, string texto)
+    {
+        casilla.Focus();
+        TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, casilla, texto));
+    }
+
+    // Verdadero si el clic no llega al campo, que pondría el cursor donde está el ratón.
+    private static bool Pulsar(TextBox casilla)
+    {
+        var clic = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.PreviewMouseDownEvent };
+        casilla.RaiseEvent(clic);
+        return clic.Handled;
+    }
+
     private static bool SinCortar(TextBox casilla)
     {
         var zona = Descendientes<ScrollViewer>(casilla).First();
@@ -276,7 +321,7 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
             var servicio = new CajaFalsa { Estado = Abierta() };
             var cierre = new CerrarCajaViewModel(
                 servicio, new RelojDeGastos { Ahora = new(2026, 12, 22, 19, 0, 0, TimeSpan.FromHours(-5)) });
-            cierre.Mostrar(servicio.Estado.DeHoy!, 0m);
+            cierre.Mostrar(servicio.Estado.DeHoy!, servicio.Estado);
             var ventana = new VentanaCerrarCaja(cierre, _dialogos);
             ventana.AjustarA(programa ?? Pequena);
             AplicacionDePrueba.Mostrar(ventana);
