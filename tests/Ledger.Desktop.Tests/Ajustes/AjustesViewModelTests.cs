@@ -44,12 +44,50 @@ public sealed class AjustesViewModelTests
 
     // Volver a leerla borraría lo que se esté escribiendo en ella.
     [Fact]
-    public async Task Elegir_LaActual_NoLaVuelveACargar()
+    public async Task Elegir_UnaQueYaSeAbrio_NoLaVuelveACargar()
     {
         await _vm.ElegirCommand.ExecuteAsync(_vm.Pestanas[2]);
+        ((ListasViewModel)_vm.Pestanas[2].Seccion).NombreNuevo = "Neq";
+
+        await _vm.ElegirCommand.ExecuteAsync(_vm.Pestanas[1]);
+        await _vm.ElegirCommand.ExecuteAsync(_vm.Pestanas[2]);
+
+        _vm.Actual.Nombre.ShouldBe("Listas");
+        _listas.Lecturas.ShouldBe(1);
+        ((ListasViewModel)_vm.Actual.Seccion).NombreNuevo.ShouldBe("Neq");
+    }
+
+    [Fact]
+    public async Task Elegir_SiLaPrimeraCargaFallo_LaIntentaDeNuevo()
+    {
+        _listas.Espera = Task.FromException(new InvalidOperationException("No se pudo leer."));
+        await Should.ThrowAsync<InvalidOperationException>(() => _vm.ElegirCommand.ExecuteAsync(_vm.Pestanas[2]));
+        _listas.Espera = Task.CompletedTask;
 
         await _vm.ElegirCommand.ExecuteAsync(_vm.Pestanas[2]);
 
+        _listas.Lecturas.ShouldBe(2);
+        ((ListasViewModel)_vm.Actual.Seccion).Elementos.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task Elegir_OtraMientrasLaPrimeraCarga_QuedaLaSegunda()
+    {
+        var espera = new TaskCompletionSource();
+        _listas.Espera = espera.Task;
+        var primera = _vm.ElegirCommand.ExecuteAsync(_vm.Pestanas[2]);
+
+        await _vm.ElegirCommand.ExecuteAsync(_vm.Pestanas[4]);
+
+        primera.IsCompleted.ShouldBeFalse();
+        _vm.Actual.Nombre.ShouldBe("Respaldos");
+        ((RespaldosViewModel)_vm.Actual.Seccion).Respaldos.Count.ShouldBe(2);
+
+        espera.SetResult();
+        await primera;
+
+        _vm.Actual.Nombre.ShouldBe("Respaldos");
+        _respaldos.Lecturas.ShouldBe(1);
         _listas.Lecturas.ShouldBe(1);
     }
 }

@@ -13,12 +13,15 @@ internal sealed class ListasFalsas : IServicioDeListas
 
     public string? ErrorAlCambiarActivo { get; set; }
 
-    public Task<IReadOnlyList<ElementoDeLista>> ListarAsync(TipoDeLista tipo, CancellationToken cancellationToken = default)
+    // Lo que tarda en responder la lista; con una tarea fallida, no se puede leer.
+    public Task Espera { get; set; } = Task.CompletedTask;
+
+    public async Task<IReadOnlyList<ElementoDeLista>> ListarAsync(TipoDeLista tipo, CancellationToken cancellationToken = default)
     {
         UltimoTipo = tipo;
         Lecturas++;
-        return Task.FromResult<IReadOnlyList<ElementoDeLista>>(
-            [new(Guid.CreateVersion7(), "Efectivo", true, false, 1, 5), new(Guid.CreateVersion7(), "Transferencia", true, false, 2, 0)]);
+        await Espera;
+        return [new(Guid.CreateVersion7(), "Efectivo", true, false, 1, 5), new(Guid.CreateVersion7(), "Transferencia", true, false, 2, 0)];
     }
 
     public Task<Resultado> CrearAsync(TipoDeLista tipo, string? nombre, bool esVirtual, CancellationToken cancellationToken = default)

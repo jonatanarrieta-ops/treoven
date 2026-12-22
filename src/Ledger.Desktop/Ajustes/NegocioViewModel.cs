@@ -27,8 +27,6 @@ public sealed partial class NegocioViewModel(
         var datos = await configuracion.ObtenerAsync();
         NombreNegocio = datos.NombreNegocio;
         recibo.Mostrar(datos.Recibo);
-        Aviso.Ocultar();
-        logo.Aviso.Ocultar();
     }
 
     [RelayCommand]

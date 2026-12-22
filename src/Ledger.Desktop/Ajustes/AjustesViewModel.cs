@@ -9,6 +9,8 @@ public sealed record PestanaDeAjustes(string Nombre, SymbolRegular Icono, ISecci
 
 public sealed partial class AjustesViewModel : ObservableObject
 {
+    private readonly HashSet<ISeccionDeAjustes> _cargadas = [];
+
     public AjustesViewModel(
         NegocioViewModel negocio,
         ColoresViewModel colores,
@@ -32,16 +34,31 @@ public sealed partial class AjustesViewModel : ObservableObject
     [ObservableProperty]
     public partial PestanaDeAjustes Actual { get; private set; }
 
-    public Task CargarAsync() => Actual.Seccion.CargarAsync();
-
-    // Elegir la pestaña en la que ya se está no la vuelve a leer: borraría lo que se esté escribiendo en ella.
-    [RelayCommand]
-    public async Task ElegirAsync(PestanaDeAjustes pestana)
+    // Cada sección se lee una sola vez: volver a leerla borraría lo que se escribió en ella. Si no se pudo, se
+    // intenta de nuevo la próxima vez que se elija.
+    public async Task CargarAsync()
     {
-        if (pestana != Actual)
+        var seccion = Actual.Seccion;
+        if (!_cargadas.Add(seccion))
         {
-            Actual = pestana;
-            await CargarAsync();
+            return;
         }
+
+        try
+        {
+            await seccion.CargarAsync();
+        }
+        catch
+        {
+            _cargadas.Remove(seccion);
+            throw;
+        }
+    }
+
+    [RelayCommand]
+    public Task ElegirAsync(PestanaDeAjustes pestana)
+    {
+        Actual = pestana;
+        return CargarAsync();
     }
 }

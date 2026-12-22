@@ -24,14 +24,8 @@ public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : Obser
 
     public bool HayCodigoNuevo => CodigoNuevo.Length > 0;
 
-    // Al volver a la sección no queda a la vista nada de lo que se escribió ni el código que se generó antes.
-    public Task CargarAsync()
-    {
-        LimpiarContrasenas();
-        OcultarCodigo();
-        Aviso.Ocultar();
-        return Task.CompletedTask;
-    }
+    // No muestra nada guardado.
+    public Task CargarAsync() => Task.CompletedTask;
 
     [RelayCommand]
     private async Task CambiarContrasenaAsync()

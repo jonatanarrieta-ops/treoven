@@ -9,7 +9,7 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Respaldos;
 
-public sealed record FilaDeRespaldo(string Ruta, string Nombre, string Fecha, string Tipo, string Tamano, DateTime FechaReal);
+public sealed record FilaDeRespaldo(string Ruta, string Nombre, string Fecha, string Tipo, string Tamano);
 
 public sealed partial class RespaldosViewModel(
     IServicioDeRespaldos respaldos, IDialogos dialogos, IAccionesDelSistema sistema, TimeProvider reloj)
@@ -37,17 +37,11 @@ public sealed partial class RespaldosViewModel(
 
     private bool Libre => !Ocupado;
 
-    public Task CargarAsync()
-    {
-        Aviso.Ocultar();
-        return LeerAsync();
-    }
-
-    private async Task LeerAsync()
+    public async Task CargarAsync()
     {
         var lista = await respaldos.ListarAsync();
         Colecciones.Reemplazar(Respaldos, lista.Select(r => new FilaDeRespaldo(
-            r.Ruta, r.Nombre, r.Fecha.ToString("dddd d 'de' MMMM, h:mm tt", CultureInfo.CurrentCulture), NombreDelTipo(r.Tipo), Tamano(r.Bytes), r.Fecha)));
+            r.Ruta, r.Nombre, r.Fecha.ToString("dddd d 'de' MMMM, h:mm tt", CultureInfo.CurrentCulture), NombreDelTipo(r.Tipo), Tamano(r.Bytes))));
 
         var ultimo = lista.Count > 0 ? lista[0] : null;
         UltimoRespaldo = ultimo is null ? "Ninguno todavía" : ultimo.Fecha.ToString("d 'de' MMMM", CultureInfo.CurrentCulture);
@@ -159,7 +153,7 @@ public sealed partial class RespaldosViewModel(
         try
         {
             await trabajo();
-            await LeerAsync();
+            await CargarAsync();
         }
         finally
         {

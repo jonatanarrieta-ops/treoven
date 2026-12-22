@@ -42,8 +42,7 @@ public sealed class SeguridadViewModelTests
         _vm.HayCodigoNuevo.ShouldBeTrue();
         _vm.ContrasenaActual.ShouldBeEmpty();
 
-        // Al volver a la sección ya no está.
-        await _vm.CargarAsync();
+        _vm.OcultarCodigoCommand.Execute(null);
 
         _vm.CodigoNuevo.ShouldBeEmpty();
         _vm.HayCodigoNuevo.ShouldBeFalse();

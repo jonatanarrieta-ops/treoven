@@ -52,13 +52,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
         _ => "Para agrupar los productos y filtrar al vender.",
     };
 
-    public Task CargarAsync()
-    {
-        Aviso.Ocultar();
-        return LeerAsync();
-    }
-
-    private async Task LeerAsync()
+    public async Task CargarAsync()
     {
         string unidad = Tipo switch
         {
@@ -84,6 +78,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
 
     async partial void OnTipoChanged(TipoDeLista value)
     {
+        Aviso.Ocultar();
         NombreNuevo = string.Empty;
         await CargarAsync();
     }
@@ -147,7 +142,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
             Aviso.MostrarError(resultado.Error!);
 
             // El interruptor Activo ya cambió en pantalla: se vuelve a leer la lista para que muestre lo guardado.
-            await LeerAsync();
+            await CargarAsync();
             return false;
         }
 

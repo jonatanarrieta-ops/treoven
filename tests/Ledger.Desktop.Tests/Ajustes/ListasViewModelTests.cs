@@ -64,16 +64,4 @@ public sealed class ListasViewModelTests
         _vm.Aviso.Mensaje.ShouldBe(_servicio.ErrorAlCambiarActivo);
         _servicio.Lecturas.ShouldBe(lecturas + 1);
     }
-
-    [Fact]
-    public async Task Cargar_AlVolverALaSeccion_QuitaElAvisoAnterior()
-    {
-        _vm.NombreNuevo = "Efectivo";
-        await _vm.AgregarCommand.ExecuteAsync(null);
-        _vm.Aviso.EstaVisible.ShouldBeTrue();
-
-        await _vm.CargarAsync();
-
-        _vm.Aviso.EstaVisible.ShouldBeFalse();
-    }
 }

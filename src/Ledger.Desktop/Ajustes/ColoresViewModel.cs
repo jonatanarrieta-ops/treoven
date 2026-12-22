@@ -26,7 +26,6 @@ public sealed partial class ColoresViewModel : ObservableObject, ISeccionDeAjust
 
     public Task CargarAsync()
     {
-        Aviso.Ocultar();
         MarcarActual();
         return Task.CompletedTask;
     }
