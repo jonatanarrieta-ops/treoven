@@ -17,14 +17,14 @@ public sealed class ClientesViewModelTests
     private readonly DialogosFalsos _dialogos = new();
     private readonly NavegadorFalso _navegador = new();
     private readonly VentaPorAbrir _ventaPorAbrir = new();
+    private readonly RelojConPausas _reloj = new(Ahora);
     private readonly ClientesViewModel _vm;
 
     public ClientesViewModelTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        var reloj = new RelojFijo(Ahora);
         _vm = new ClientesViewModel(
-            _clientes, new EditorDeClienteViewModel(_clientes, _historial, _dialogos, _navegador, _ventaPorAbrir, reloj), reloj);
+            _clientes, new EditorDeClienteViewModel(_clientes, _historial, _dialogos, _navegador, _ventaPorAbrir, _reloj), _reloj);
     }
 
     [Fact]
@@ -144,7 +144,7 @@ public sealed class ClientesViewModelTests
         _vm.Editor.Aviso.Mensaje.ShouldBe("Cliente creado.");
 
         // Quitar el texto no es una búsqueda de alguien: pasada la pausa del buscador, el aviso sigue.
-        await Task.Delay(500, TestContext.Current.CancellationToken);
+        _reloj.TerminarPausas().ShouldBe(texto.Length > 0 ? 1 : 0);
         _vm.Editor.Aviso.EstaVisible.ShouldBeTrue();
         _vm.Editor.Cliente!.Cliente.Id.ShouldBe(Marta);
     }

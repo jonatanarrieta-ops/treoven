@@ -216,7 +216,7 @@ internal sealed class CobrosFalsos : IServicioDeCobros
     }
 }
 
-internal sealed class RelojFijo(DateTimeOffset ahora) : TimeProvider
+internal class RelojFijo(DateTimeOffset ahora) : TimeProvider
 {
     private static readonly TimeZoneInfo Colombia =
         TimeZoneInfo.CreateCustomTimeZone("Colombia", TimeSpan.FromHours(-5), "Colombia", "Colombia");

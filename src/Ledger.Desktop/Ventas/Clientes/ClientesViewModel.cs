@@ -11,7 +11,7 @@ public sealed partial class ClientesViewModel : ObservableObject
 {
     private readonly IServicioDeClientes _clientes;
     private readonly TimeProvider _reloj;
-    private readonly EsperaAlEscribir _espera = new();
+    private readonly EsperaAlEscribir _espera;
     private readonly TurnoDeConsulta _turnos = new();
     private bool _cargado;
     private bool _quitandoFiltros;
@@ -21,6 +21,7 @@ public sealed partial class ClientesViewModel : ObservableObject
     {
         _clientes = clientes;
         _reloj = reloj;
+        _espera = new EsperaAlEscribir(reloj);
         Editor = editor;
         Editor.Cambio += async (_, nuevo) =>
         {

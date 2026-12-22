@@ -1,5 +1,6 @@
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Shell;
+using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Domain.Common;
 using Ledger.Domain.Ventas;
 using static Ledger.Desktop.Tests.Ventas.Clientes.DatosDeClientes;
@@ -186,6 +187,42 @@ internal sealed class NavegadorFalso : INavegador
     public Type? Pagina { get; private set; }
 
     public void IrA(Type pagina) => Pagina = pagina;
+}
+
+// Las pausas terminan cuando la prueba lo pide, no con el tiempo.
+internal sealed class RelojConPausas(DateTimeOffset ahora) : RelojFijo(ahora)
+{
+    private readonly List<Action> _pausas = [];
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        _pausas.Add(() => callback(state));
+        return new Pausa();
+    }
+
+    // Devuelve cuántas había.
+    public int TerminarPausas()
+    {
+        Action[] pausas = [.. _pausas];
+        _pausas.Clear();
+        foreach (var terminar in pausas)
+        {
+            terminar();
+        }
+
+        return pausas.Length;
+    }
+
+    private sealed class Pausa : ITimer
+    {
+        public bool Change(TimeSpan dueTime, TimeSpan period) => true;
+
+        public void Dispose()
+        {
+        }
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
 }
 
 // Una lectura que falla al refrescar la lista no la espera nadie: en el programa la recoge el manejador general.
