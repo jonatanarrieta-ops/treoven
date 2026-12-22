@@ -118,7 +118,7 @@ public sealed partial class ClientesViewModel : ObservableObject
     {
         var hoy = DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
         Clientes = [.. resultado.Clientes.Select(c => TarjetaDeCliente.De(c, hoy))];
-        LeDeben = FormatoMoneda.Formatear(resultado.PorCobrar);
+        LeDeben = FormatoMoneda.FormatearPromedio(resultado.PorCobrar);
         ClientesQueDeben = resultado.ClientesQueDeben;
         ClientesVencidos = resultado.ClientesVencidos;
         SinResultados = Clientes.Count == 0;

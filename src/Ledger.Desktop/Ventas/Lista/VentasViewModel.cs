@@ -210,10 +210,10 @@ public sealed partial class VentasViewModel : ObservableObject
             (0, 0) => "Ninguna venta",
             (0, 1) => "1 venta anulada",
             (0, _) => $"{anuladas} ventas anuladas",
-            (1, _) => $"1 venta por {FormatoMoneda.Formatear(resultado.TotalVendido)}",
-            _ => $"{vigentes} ventas por {FormatoMoneda.Formatear(resultado.TotalVendido)}",
+            (1, _) => $"1 venta por {FormatoMoneda.FormatearPromedio(resultado.TotalVendido)}",
+            _ => $"{vigentes} ventas por {FormatoMoneda.FormatearPromedio(resultado.TotalVendido)}",
         };
-        Resumen = $"{vendido}. Por cobrar: {FormatoMoneda.Formatear(resultado.PorCobrar)}";
+        Resumen = $"{vendido}. Por cobrar: {FormatoMoneda.FormatearPromedio(resultado.PorCobrar)}";
         SinResultados = Ventas.Count == 0;
     }
 }

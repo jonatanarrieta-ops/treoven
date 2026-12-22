@@ -119,6 +119,18 @@ public sealed class VentasViewModelTests
         _vm.Resumen.ShouldBe(esperado);
     }
 
+    // Los totales, en pesos enteros como en Inicio y Balance.
+    [Fact]
+    public async Task Resumen_ConCentavos_VaEnPesosEnteros()
+    {
+        _consulta.TotalVendido = 144_000.50m;
+        _consulta.PorCobrar = 70_000.40m;
+
+        await _vm.CargarAsync();
+
+        _vm.Resumen.ShouldBe("2 ventas por $ 144.001. Por cobrar: $ 70.000");
+    }
+
     [Fact]
     public async Task ElegirUnFiltro_DesmarcaElAnteriorYBuscaUnaVez()
     {

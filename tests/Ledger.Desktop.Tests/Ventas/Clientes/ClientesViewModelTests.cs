@@ -53,6 +53,19 @@ public sealed class ClientesViewModelTests
         _vm.NombreDeVencidos.ShouldBe($"Más de {Cartera.DiasDeVencimiento} días");
     }
 
+    // El total, en pesos enteros como en Inicio y Balance; lo de cada cliente, exacto.
+    [Fact]
+    public async Task LeDeben_ConCentavos_VaEnPesosEnteros()
+    {
+        _clientes.Todos[0] = Cliente(Laura, "Laura", Deuda(70_000.50m));
+
+        await _vm.CargarAsync();
+
+        _vm.LeDeben.ShouldBe("$ 70.001");
+        _vm.Clientes[0].Cliente.Deuda!.Saldo.ShouldBe(70_000.50m);
+        _vm.Clientes[0].Lectura.ShouldContain("$ 70.000,50");
+    }
+
     [Fact]
     public async Task FiltroDeben_MuestraSoloLosQueDeben()
     {
