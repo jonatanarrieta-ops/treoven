@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -5,6 +6,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Tests.Ventas.Lista;
+using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Clientes;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
@@ -12,6 +15,34 @@ namespace Ledger.Desktop.Tests.Ventas.Clientes;
 // Lo que las pruebas tocan y miran en la pantalla de clientes.
 internal static class PantallaDeClientes
 {
+    public static void Abrir(
+        AplicacionDePrueba aplicacion,
+        ClientesFalsos clientes,
+        HistorialFalso historial,
+        Action<Frame, ClientesViewModel> prueba,
+        double ancho,
+        double alto) => aplicacion.Ejecutar(() =>
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
+        var reloj = new RelojFijo(DatosDeClientes.Ahora);
+        var editor = new EditorDeClienteViewModel(
+            clientes, historial, new DialogosFalsos(), new NavegadorFalso(), new VentaPorAbrir(), reloj);
+        var vm = new ClientesViewModel(clientes, editor, reloj);
+        var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden, Width = ancho };
+        var ventana = new Window { Content = marco, Width = ancho + 40, Height = alto };
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            marco.Navigate(new ClientesPage(vm));
+            AplicacionDePrueba.Esperar();
+            prueba(marco, vm);
+        }
+        finally
+        {
+            ventana.Close();
+        }
+    });
+
     public static Button LaElegida(Frame marco, TarjetaDeCliente cliente)
     {
         var tarjeta = Tarjetas(marco).SingleOrDefault(t => ((TarjetaDeCliente)t.DataContext).Cliente.Id == cliente.Cliente.Id);

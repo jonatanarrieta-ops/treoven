@@ -1,15 +1,11 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
-using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
-using Ledger.Desktop.Tests.Ventas.Lista;
-using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Clientes;
 using static Ledger.Desktop.Tests.Ventas.Clientes.DatosDeClientes;
 using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
@@ -27,7 +23,7 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void ConDosMilClientes_SoloDibujaLosQueSeVenYTodosDelMismoTamano()
     {
-        MuchosClientes(2000);
+        _clientes.Llenar(2000);
 
         ConLaPagina((marco, vm) =>
         {
@@ -104,118 +100,9 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBe(Tarjetas(marco)[0]);
     });
 
-    // Al abrir el panel caben menos columnas y la tarjeta cambia de fila.
-    [Fact]
-    public void LaTarjetaElegida_SigueALaVistaYConElFoco()
-    {
-        MuchosClientes(300);
-
-        ConLaPagina((marco, vm) =>
-        {
-            Deslizar(marco, 4000);
-            var elegida = Tarjetas(marco).First(t => EstaALaVista(marco, t));
-            var cliente = (TarjetaDeCliente)elegida.DataContext;
-            elegida.Focus();
-
-            Tocar(elegida);
-            LaElegida(marco, cliente).IsKeyboardFocused.ShouldBeTrue();
-
-            vm.Editor.GuardarCommand.Execute(null);
-            AplicacionDePrueba.Esperar();
-            LaElegida(marco, cliente);
-
-            vm.Editor.CerrarCommand.Execute(null);
-            AplicacionDePrueba.Esperar();
-            LaElegida(marco, cliente);
-        });
-    }
-
-    // Al cambiar el ancho cambian las columnas y la elegida pasa a otra fila.
-    [Fact]
-    public void CambiarElAnchoDeLaVentana_ConElPanelAbierto_NoPierdeLaElegida()
-    {
-        MuchosClientes(300);
-
-        ConLaPagina((marco, _) =>
-        {
-            Deslizar(marco, 4000);
-            var elegida = Tarjetas(marco).First(t => EstaALaVista(marco, t));
-            var cliente = (TarjetaDeCliente)elegida.DataContext;
-            Tocar(elegida);
-
-            marco.Width = 818;
-            AplicacionDePrueba.Esperar();
-            LaElegida(marco, cliente);
-
-            marco.Width = 1500;
-            AplicacionDePrueba.Esperar();
-            LaElegida(marco, cliente);
-        }, 1500);
-    }
-
-    // Con menos alto la fila de la elegida queda por debajo del borde, aunque las columnas no cambien.
-    [Fact]
-    public void CambiarSoloElAltoDeLaVentana_ConElPanelAbierto_NoPierdeLaElegida()
-    {
-        MuchosClientes(300);
-
-        ConLaPagina((marco, _) =>
-        {
-            marco.Height = 862;
-            AplicacionDePrueba.Esperar();
-            Tocar(Tarjetas(marco)[0]);
-            Deslizar(marco, 4000);
-            var elegida = Tarjetas(marco).Last(t => EstaALaVista(marco, t));
-            var cliente = (TarjetaDeCliente)elegida.DataContext;
-            Tocar(elegida);
-
-            marco.Height = 562;
-            AplicacionDePrueba.Esperar();
-
-            LaElegida(marco, cliente);
-        }, alto: 900);
-    }
-
-    // El aviso le quita alto a la lista, pero la ventana es la misma: lo que se estaba mirando no se mueve.
-    [Fact]
-    public void AlAparecerUnAviso_LaListaNoSeDesliza()
-    {
-        MuchosClientes(300);
-
-        ConLaPagina((marco, vm) =>
-        {
-            Tocar(Tarjetas(marco)[0]);
-            Deslizar(marco, 4000);
-            double alto = ListaDe(marco).ActualHeight;
-
-            vm.Editor.Aviso.MostrarError("No se pudo guardar.");
-            AplicacionDePrueba.Esperar();
-
-            ListaDe(marco).ActualHeight.ShouldBeLessThan(alto);
-            Barra(marco).VerticalOffset.ShouldBe(4000);
-        });
-    }
-
     [Fact]
     public void ALaPersonaSeLeHablaDeUsted() => ConLaPagina((marco, _) =>
         Textos(marco).Select(t => t.Text).ShouldContain("Le deben"));
-
-    [Fact]
-    public void TocarUnaTarjetaQueSeVe_NoMueveLaLista()
-    {
-        MuchosClientes(300);
-
-        ConLaPagina((marco, vm) =>
-        {
-            Tocar(Tarjetas(marco)[0]);
-            Deslizar(marco, 4000);
-            var otra = Tarjetas(marco).Last(t => EstaALaVista(marco, t));
-
-            Tocar(otra);
-
-            Barra(marco).VerticalOffset.ShouldBe(4000);
-        });
-    }
 
     [Fact]
     public void DespuesDeGuardar_LosLectoresDePantallaVenLasTarjetasYLasCompras() => ConLaPagina((marco, vm) =>
@@ -282,23 +169,6 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         AutomationProperties.GetName((DependencyObject)Keyboard.FocusedElement).ShouldBe("Nombre");
     });
 
-    // Los que más deben van primero: quedarse a mitad de la lista los escondería.
-    [Fact]
-    public void AlCambiarElFiltro_LaListaVuelveArriba()
-    {
-        MuchosClientes(200);
-
-        ConLaPagina((marco, vm) =>
-        {
-            Deslizar(marco, 400);
-
-            vm.SoloQueDeben = true;
-            AplicacionDePrueba.Esperar();
-
-            Barra(marco).VerticalOffset.ShouldBe(0);
-        });
-    }
-
     [Fact]
     public void ElegirOtroCliente_MuestraElPanelDesdeArriba()
     {
@@ -358,33 +228,6 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         });
     }
 
-    private void MuchosClientes(int cuantos)
-    {
-        _clientes.Todos.Clear();
-        _clientes.Todos.AddRange(Enumerable.Range(0, cuantos).Select(i => Cliente(
-            Guid.CreateVersion7(), i % 2 == 0 ? $"Ana {i}" : $"Un cliente con un nombre tan largo que no cabe en su tarjeta {i}",
-            i < cuantos / 2 ? Deuda(1_250_000m, 2_000_000m) : null)));
-    }
-
-    private void ConLaPagina(Action<Frame, ClientesViewModel> prueba, double ancho = 818, double alto = 660) => aplicacion.Ejecutar(() =>
-    {
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        var reloj = new RelojFijo(Ahora);
-        var editor = new EditorDeClienteViewModel(
-            _clientes, _historial, new DialogosFalsos(), new NavegadorFalso(), new VentaPorAbrir(), reloj);
-        var vm = new ClientesViewModel(_clientes, editor, reloj);
-        var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden, Width = ancho };
-        var ventana = new Window { Content = marco, Width = ancho + 40, Height = alto };
-        AplicacionDePrueba.Mostrar(ventana);
-        try
-        {
-            marco.Navigate(new ClientesPage(vm));
-            AplicacionDePrueba.Esperar();
-            prueba(marco, vm);
-        }
-        finally
-        {
-            ventana.Close();
-        }
-    });
+    private void ConLaPagina(Action<Frame, ClientesViewModel> prueba, double ancho = 818, double alto = 660) =>
+        Abrir(aplicacion, _clientes, _historial, prueba, ancho, alto);
 }

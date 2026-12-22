@@ -33,6 +33,15 @@ internal sealed class ClientesFalsos : IServicioDeClientes
 
     public int Vencidos { get; set; }
 
+    // La primera mitad debe.
+    public void Llenar(int cuantos)
+    {
+        Todos.Clear();
+        Todos.AddRange(Enumerable.Range(0, cuantos).Select(i => Cliente(
+            Guid.CreateVersion7(), i % 2 == 0 ? $"Ana {i}" : $"Un cliente con un nombre tan largo que no cabe en su tarjeta {i}",
+            i < cuantos / 2 ? Deuda(1_250_000m, 2_000_000m) : null)));
+    }
+
     public FiltroClientes? UltimoFiltro { get; private set; }
 
     public int Busquedas { get; private set; }
