@@ -1,4 +1,5 @@
 ﻿using Ledger.Application.Balance;
+using Ledger.Application.Caja;
 using Ledger.Application.Compras;
 using Ledger.Application.Configuracion;
 using Ledger.Application.Gastos;
@@ -42,6 +43,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddTransient<IConsultaDeClientes, ConsultaDeClientes>();
         services.AddTransient<IClienteRepository, ClienteRepository>();
         services.AddTransient<IGastoRepository, GastoRepository>();
+        services.AddTransient<ICajaRepository, CajaRepository>();
+        services.AddTransient<IConsultaDeCaja, ConsultaDeCaja>();
         services.AddTransient<IConsultaDeBalance, ConsultaDeBalance>();
         services.AddTransient<IBalanceRepository, BalanceRepository>();
         services.AddSingleton<IAlmacenDeImagenes, AlmacenDeImagenes>();

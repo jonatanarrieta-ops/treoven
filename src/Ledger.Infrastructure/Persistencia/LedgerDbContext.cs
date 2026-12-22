@@ -1,4 +1,5 @@
 using Ledger.Domain.Balance;
+using Ledger.Domain.Caja;
 using Ledger.Domain.Common;
 using Ledger.Domain.Compras;
 using Ledger.Domain.Configuracion;
@@ -46,6 +47,8 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
 
     public DbSet<BalanceGuardado> BalancesGuardados => Set<BalanceGuardado>();
 
+    public DbSet<CajaDiaria> CajasDiarias => Set<CajaDiaria>();
+
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         configurationBuilder.Properties<Money>().HaveConversion<MoneyConverter>();
@@ -60,7 +63,7 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
 
     // Reglas para todas las tablas: nombre en singular, clave asignada por el dominio (EF nunca la genera), sufijo
     // Centavos / PuntosBasicos en las columnas de dinero y porcentaje, y nada se borra en cascada (el historial
-    // contable no se pierde).
+    // contable no se pierde). Una columna que ya trae nombre en su configuración lo conserva.
     private static void AplicarConvencionesDelProyecto(ModelBuilder modelBuilder)
     {
         foreach (var entidad in modelBuilder.Model.GetEntityTypes())
@@ -78,7 +81,8 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
                 }
             }
 
-            foreach (var propiedad in entidad.GetProperties())
+            var sinNombrePropio = entidad.GetProperties().Where(p => p.FindAnnotation(RelationalAnnotationNames.ColumnName) is null);
+            foreach (var propiedad in sinNombrePropio)
             {
                 var tipo = Nullable.GetUnderlyingType(propiedad.ClrType) ?? propiedad.ClrType;
                 if (tipo == typeof(Money))

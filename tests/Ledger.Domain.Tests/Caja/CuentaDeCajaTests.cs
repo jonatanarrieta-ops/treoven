@@ -59,6 +59,10 @@ public sealed class CuentaDeCajaTests
         CuentaDeCaja.De(Money.De(100_000m), []).Esperado.ShouldBe(Money.De(100_000m));
 
     [Fact]
+    public void De_UnRubroQueNoExiste_EsUnErrorDePrograma() =>
+        Should.Throw<ArgumentOutOfRangeException>(() => CuentaDeCaja.De(Money.Cero, [Hecho((RubroDeCaja)9, 5_000m)]));
+
+    [Fact]
     public void Esperado_PuedeSerNegativo() =>
         CuentaDeCaja.De(Money.De(10_000m), [Hecho(RubroDeCaja.Gastos, -45_000m)]).Esperado.ShouldBe(Money.De(-35_000m));
 }

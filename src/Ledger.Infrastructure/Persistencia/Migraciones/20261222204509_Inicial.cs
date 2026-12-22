@@ -59,6 +59,31 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 });
 
             migrationBuilder.CreateTable(
+                name: "CajaDiaria",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Dia = table.Column<DateOnly>(type: "TEXT", nullable: false),
+                    BaseCentavos = table.Column<long>(type: "INTEGER", nullable: false),
+                    Abierta = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    Cerrada = table.Column<DateTime>(type: "TEXT", nullable: true),
+                    ContadoCentavos = table.Column<long>(type: "INTEGER", nullable: true),
+                    Nota = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                    CierreBaseCentavos = table.Column<long>(type: "INTEGER", nullable: true),
+                    CierreVentasCentavos = table.Column<long>(type: "INTEGER", nullable: true),
+                    CierreAbonosCentavos = table.Column<long>(type: "INTEGER", nullable: true),
+                    CierreGastosCentavos = table.Column<long>(type: "INTEGER", nullable: true),
+                    CierreEntradasCentavos = table.Column<long>(type: "INTEGER", nullable: true),
+                    CierreRetirosCentavos = table.Column<long>(type: "INTEGER", nullable: true),
+                    CierreDevolucionesCentavos = table.Column<long>(type: "INTEGER", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_CajaDiaria", x => x.Id);
+                    table.CheckConstraint("CK_CajaDiaria_Base", "\"BaseCentavos\" >= 0");
+                });
+
+            migrationBuilder.CreateTable(
                 name: "CanalVenta",
                 columns: table => new
                 {
@@ -151,6 +176,30 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Proveedor", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "MovimientoDeCaja",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    CajaId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    Tipo = table.Column<int>(type: "INTEGER", nullable: false),
+                    ValorCentavos = table.Column<long>(type: "INTEGER", nullable: false),
+                    Motivo = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
+                    Momento = table.Column<DateTime>(type: "TEXT", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MovimientoDeCaja", x => x.Id);
+                    table.CheckConstraint("CK_MovimientoDeCaja_Tipo", "\"Tipo\" IN (1, 2)");
+                    table.CheckConstraint("CK_MovimientoDeCaja_Valor", "\"ValorCentavos\" > 0");
+                    table.ForeignKey(
+                        name: "FK_MovimientoDeCaja_CajaDiaria_CajaId",
+                        column: x => x.CajaId,
+                        principalTable: "CajaDiaria",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Restrict);
                 });
 
             migrationBuilder.CreateTable(
@@ -465,6 +514,12 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 unique: true);
 
             migrationBuilder.CreateIndex(
+                name: "IX_CajaDiaria_Dia",
+                table: "CajaDiaria",
+                column: "Dia",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_CanalVenta_Nombre",
                 table: "CanalVenta",
                 column: "Nombre",
@@ -528,6 +583,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 table: "MetodoPago",
                 column: "Nombre",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MovimientoDeCaja_CajaId",
+                table: "MovimientoDeCaja",
+                column: "CajaId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MovimientoInventario_CompraId",
@@ -647,6 +707,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "Gasto");
 
             migrationBuilder.DropTable(
+                name: "MovimientoDeCaja");
+
+            migrationBuilder.DropTable(
                 name: "MovimientoInventario");
 
             migrationBuilder.DropTable(
@@ -654,6 +717,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             migrationBuilder.DropTable(
                 name: "VentaLinea");
+
+            migrationBuilder.DropTable(
+                name: "CajaDiaria");
 
             migrationBuilder.DropTable(
                 name: "Compra");

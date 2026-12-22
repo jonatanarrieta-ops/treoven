@@ -221,6 +221,17 @@ public sealed class CajaDiariaTests
     public void Cerrar_ContadoPasadoElMaximo_Falla() => ComprobarQueNoCierra(PasadoElMaximo, "Nota", DemasiadoGrande);
 
     [Fact]
+    public void Cerrar_ConLaCuentaDeOtraBase_EsUnErrorDePrograma()
+    {
+        var caja = Abierta();
+        var deOtraCaja = Cuenta with { Base = Money.De(80_000m) };
+
+        Should.Throw<ArgumentException>(() => caja.Cerrar(deOtraCaja, deOtraCaja.Esperado, null, AlCerrar));
+
+        ComprobarQueEstaAbierta(caja);
+    }
+
+    [Fact]
     public void Cerrar_ConNotaLarga_Falla()
     {
         string enElTope = new('a', CajaDiaria.LongitudMaximaNota);

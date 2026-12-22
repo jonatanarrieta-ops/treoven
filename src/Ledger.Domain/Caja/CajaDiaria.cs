@@ -75,6 +75,10 @@ public sealed class CajaDiaria : Entidad
     public Resultado Cerrar(CuentaDeCaja cuenta, Money contado, string? nota, DateTime ahora)
     {
         ArgumentNullException.ThrowIfNull(cuenta);
+        if (cuenta.Base != Base)
+        {
+            throw new ArgumentException("La cuenta es de otra caja: empieza con otra base.", nameof(cuenta));
+        }
 
         if (EstaCerrada)
         {

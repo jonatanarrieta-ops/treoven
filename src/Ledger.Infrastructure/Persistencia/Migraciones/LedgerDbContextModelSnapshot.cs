@@ -40,6 +40,78 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.ToTable("BalanceGuardado");
                 });
 
+            modelBuilder.Entity("Ledger.Domain.Caja.CajaDiaria", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Abierta")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Base")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("BaseCentavos");
+
+                    b.Property<DateTime?>("Cerrada")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("Contado")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("ContadoCentavos");
+
+                    b.Property<DateOnly>("Dia")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nota")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Dia")
+                        .IsUnique();
+
+                    b.ToTable("CajaDiaria", t =>
+                        {
+                            t.HasCheckConstraint("CK_CajaDiaria_Base", "\"BaseCentavos\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("Ledger.Domain.Caja.MovimientoDeCaja", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CajaId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Momento")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Valor")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("ValorCentavos");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CajaId");
+
+                    b.ToTable("MovimientoDeCaja", t =>
+                        {
+                            t.HasCheckConstraint("CK_MovimientoDeCaja_Tipo", "\"Tipo\" IN (1, 2)");
+
+                            t.HasCheckConstraint("CK_MovimientoDeCaja_Valor", "\"ValorCentavos\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("Ledger.Domain.Compras.Compra", b =>
                 {
                     b.Property<Guid>("Id")
@@ -869,6 +941,61 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ledger.Domain.Caja.CajaDiaria", b =>
+                {
+                    b.OwnsOne("Ledger.Domain.Caja.CuentaDeCaja", "Cierre", b1 =>
+                        {
+                            b1.Property<Guid>("CajaDiariaId")
+                                .HasColumnType("TEXT");
+
+                            b1.Property<long>("Abonos")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("CierreAbonosCentavos");
+
+                            b1.Property<long>("Base")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("CierreBaseCentavos");
+
+                            b1.Property<long>("Devoluciones")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("CierreDevolucionesCentavos");
+
+                            b1.Property<long>("Entradas")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("CierreEntradasCentavos");
+
+                            b1.Property<long>("Gastos")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("CierreGastosCentavos");
+
+                            b1.Property<long>("Retiros")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("CierreRetirosCentavos");
+
+                            b1.Property<long>("Ventas")
+                                .HasColumnType("INTEGER")
+                                .HasColumnName("CierreVentasCentavos");
+
+                            b1.HasKey("CajaDiariaId");
+
+                            b1.ToTable("CajaDiaria");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CajaDiariaId");
+                        });
+
+                    b.Navigation("Cierre");
+                });
+
+            modelBuilder.Entity("Ledger.Domain.Caja.MovimientoDeCaja", b =>
+                {
+                    b.HasOne("Ledger.Domain.Caja.CajaDiaria", null)
+                        .WithMany("Movimientos")
+                        .HasForeignKey("CajaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Ledger.Domain.Compras.Compra", b =>
                 {
                     b.HasOne("Ledger.Domain.Compras.Proveedor", "Proveedor")
@@ -991,6 +1118,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasForeignKey("VentaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Ledger.Domain.Caja.CajaDiaria", b =>
+                {
+                    b.Navigation("Movimientos");
                 });
 
             modelBuilder.Entity("Ledger.Domain.Compras.Compra", b =>

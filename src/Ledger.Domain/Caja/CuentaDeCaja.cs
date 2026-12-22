@@ -11,6 +11,12 @@ public sealed record CuentaDeCaja(
     public static CuentaDeCaja De(Money baseInicial, IEnumerable<HechoDeCaja> hechos)
     {
         var porRubro = hechos.ToLookup(h => h.Rubro, h => h.Valor);
+        var desconocidos = porRubro.Select(rubro => rubro.Key).Where(rubro => !Enum.IsDefined(rubro)).ToList();
+        if (desconocidos.Count > 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(hechos), desconocidos[0], "No es un rubro de la caja.");
+        }
+
         return new(
             baseInicial,
             Sumar(RubroDeCaja.Ventas),

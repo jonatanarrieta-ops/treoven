@@ -1,4 +1,5 @@
 ﻿using Ledger.Application.Balance;
+using Ledger.Application.Caja;
 using Ledger.Application.Compras;
 using Ledger.Application.Configuracion;
 using Ledger.Application.Gastos;
@@ -29,6 +30,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<IServicioDeConsultaDeVentas, ServicioDeConsultaDeVentas>();
         services.AddTransient<IServicioDeClientes, ServicioDeClientes>();
         services.AddTransient<IServicioDeGastos, ServicioDeGastos>();
+        services.AddTransient<IServicioDeCaja, ServicioDeCaja>();
         services.AddTransient<IServicioDeBalance, ServicioDeBalance>();
         services.AddTransient<IServicioDeInicio, ServicioDeInicio>();
         services.AddTransient<IServicioDeRespaldos, ServicioDeRespaldos>();
