@@ -45,7 +45,7 @@ public sealed class ClientesViewModelTests
 
         await _vm.CargarAsync();
 
-        _vm.TeDeben.ShouldBe("$ 70.000");
+        _vm.LeDeben.ShouldBe("$ 70.000");
         _vm.ClientesQueDeben.ShouldBe(1);
         _vm.ClientesVencidos.ShouldBe(vencidos);
         _vm.HayVencidos.ShouldBe(hay);
@@ -59,7 +59,7 @@ public sealed class ClientesViewModelTests
         _vm.SoloQueDeben = true;
 
         _vm.Clientes.Select(c => c.Cliente.Nombre).ShouldBe(["Laura"]);
-        _vm.TeDeben.ShouldBe("$ 70.000");
+        _vm.LeDeben.ShouldBe("$ 70.000");
     }
 
     [Fact]
@@ -204,6 +204,43 @@ public sealed class ClientesViewModelTests
         _vm.SoloQueDeben = true;
 
         _vm.Editor.EstaAbierto.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(true, "")]
+    [InlineData(false, "Laura")]
+    public async Task ElElegidoYaNoEntraEnElFiltro_ConCambiosSinGuardar_SuPanelSigue(bool soloQueDeben, string texto)
+    {
+        await _vm.CargarAsync();
+        await ElegirAsync(Carolina);
+        _vm.Editor.Contacto = "311";
+
+        _vm.SoloQueDeben = soloQueDeben;
+        _vm.Texto = texto;
+        await _vm.CargarAsync();
+
+        _vm.Clientes.ShouldHaveSingleItem().Cliente.Id.ShouldBe(Laura);
+        _vm.Editor.Cliente!.Cliente.Id.ShouldBe(Carolina);
+        _vm.Editor.Contacto.ShouldBe("311");
+
+        await _vm.Editor.GuardarCommand.ExecuteAsync(null);
+
+        _clientes.Editado.ShouldBe((Carolina, "Carolina", "311"));
+        _vm.Editor.EstaAbierto.ShouldBeFalse();
+        _vm.Editor.Aviso.Mensaje.ShouldBe("Datos del cliente guardados.");
+    }
+
+    [Fact]
+    public async Task BorrarElContacto_SeEnviaVacio()
+    {
+        await _vm.CargarAsync();
+        await ElegirAsync(Laura);
+        _vm.Editor.Contacto = string.Empty;
+
+        await _vm.Editor.GuardarCommand.ExecuteAsync(null);
+
+        _clientes.Editado.ShouldBe((Laura, "Laura", string.Empty));
+        _vm.Editor.Contacto.ShouldBeEmpty();
     }
 
     [Fact]

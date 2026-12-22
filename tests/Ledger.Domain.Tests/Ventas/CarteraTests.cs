@@ -13,6 +13,21 @@ public sealed class CarteraTests
     public void DiasSinAbonar_CuentaDesdeLoMasReciente(string venta, string? abono, int esperado) =>
         Cartera.DiasSinAbonar(Fecha(venta), abono is null ? null : Fecha(abono), new DateOnly(2026, 12, 21)).ShouldBe(esperado);
 
+    // Un abono con fecha de otro día se guarda a medianoche: el del mismo día de la venta también cuenta.
+    [Theory]
+    [InlineData("2026-12-18T10:00", null, false)]
+    [InlineData("2026-12-18T10:00", "2026-09-03T10:00", false)]
+    [InlineData("2026-12-18T10:00", "2026-12-17T23:59", false)]
+    [InlineData("2026-12-18T10:00", "2026-12-18T00:00", true)]
+    [InlineData("2026-12-18T10:00", "2026-12-18T10:00", true)]
+    [InlineData("2026-12-18T10:00", "2026-12-20T08:00", true)]
+    public void AbonoDeLaDeuda_NoTomaElDeUnaDeudaYaCerrada(string venta, string? abono, bool esDeEsta)
+    {
+        DateTime? fecha = abono is null ? null : Fecha(abono);
+
+        Cartera.AbonoDeLaDeuda(Fecha(venta), fecha).ShouldBe(esDeEsta ? fecha : null);
+    }
+
     [Theory]
     [InlineData(30, false)]
     [InlineData(31, true)]

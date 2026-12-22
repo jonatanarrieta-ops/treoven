@@ -103,8 +103,8 @@
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <StackPanel Margin="0,0,22,0">
-        <TextBlock Style="{StaticResource NombreDeLaCifra}" Text="Te deben" />
-        <TextBlock Style="{StaticResource Cifra}" Text="{Binding TeDeben}" />
+        <TextBlock Style="{StaticResource NombreDeLaCifra}" Text="Le deben" />
+        <TextBlock Style="{StaticResource Cifra}" Text="{Binding LeDeben}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Margin="0,0,22,0">
         <TextBlock Style="{StaticResource NombreDeLaCifra}" Text="Clientes que deben" />

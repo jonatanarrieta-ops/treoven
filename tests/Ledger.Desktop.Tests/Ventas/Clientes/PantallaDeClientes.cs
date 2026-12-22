@@ -61,6 +61,12 @@ internal static class PantallaDeClientes
         AplicacionDePrueba.Esperar();
     }
 
+    public static void Deslizar(Frame marco, double hasta)
+    {
+        Barra(marco).ScrollToVerticalOffset(hasta);
+        AplicacionDePrueba.Esperar();
+    }
+
     public static bool Presionar(Frame marco, Key tecla)
     {
         var tecleo = new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(marco)!, 0, tecla)

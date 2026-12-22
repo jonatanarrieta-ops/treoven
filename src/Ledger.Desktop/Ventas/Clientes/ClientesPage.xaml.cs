@@ -21,22 +21,38 @@ public partial class ClientesPage
         TeclaDeBusqueda.Conectar(this, Buscador);
         viewModel.PropertyChanged += AlCambiar;
         viewModel.Editor.PropertyChanged += AlCambiar;
+        Tarjetas.SizeChanged += AlCambiarElTamano;
         Loaded += async (_, _) => await viewModel.CargarAsync();
     }
 
     private void AlCambiar(object? sender, PropertyChangedEventArgs e)
     {
         _cambioElFiltro |= e.PropertyName is nameof(ClientesViewModel.Texto) or nameof(ClientesViewModel.SoloQueDeben);
-        if (!_porAcomodar
-            && e.PropertyName is nameof(ClientesViewModel.Clientes) or nameof(EditorDeClienteViewModel.EstaAbierto))
+        if (e.PropertyName is nameof(ClientesViewModel.Clientes) or nameof(EditorDeClienteViewModel.EstaAbierto))
+        {
+            PedirAcomodar();
+        }
+    }
+
+    private void AlCambiarElTamano(object sender, SizeChangedEventArgs e)
+    {
+        if (e.WidthChanged && _viewModel.Editor.HayCliente)
+        {
+            PedirAcomodar();
+        }
+    }
+
+    private void PedirAcomodar()
+    {
+        if (!_porAcomodar)
         {
             _porAcomodar = true;
             Dispatcher.InvokeAsync(Acomodar, DispatcherPriority.Loaded);
         }
     }
 
-    // Con el panel abierto caben menos columnas y las tarjetas cambian de fila: la elegida, o la que se acaba de cerrar,
-    // tiene que seguir a la vista.
+    // Al abrir el panel o cambiar el ancho de la ventana cambian las columnas y las tarjetas pasan a otra fila: la elegida,
+    // o la que se acaba de cerrar, tiene que seguir a la vista.
     private void Acomodar()
     {
         _porAcomodar = false;

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Ventas.Clientes;
+using Ledger.Domain.Ventas;
 using static Ledger.Desktop.Tests.Ventas.Clientes.DatosDeClientes;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
@@ -52,6 +53,24 @@ public sealed class TarjetaDeClienteTests
     [Fact]
     public void Nota_DeQuienYaAbono_DiceCuando() =>
         LaNota(De(Deuda(1m) with { UltimoAbono = new DateTime(2026, 12, 12) }), "Último abono: 12 dic.", enRojo: false);
+
+    [Theory]
+    [InlineData(0, "Compró hoy")]
+    [InlineData(3, "Hace 3 días sin abonar")]
+    public void Nota_SiElUltimoAbonoFueDeUnaDeudaCerrada_NoLoNombra(int dias, string esperada)
+    {
+        var venta = Hoy.AddDays(-dias).ToDateTime(new TimeOnly(9, 0));
+        var abono = new DateTime(2026, 9, 3);
+
+        LaNota(De(Deuda(1m, dias: dias) with { UltimoAbono = Cartera.AbonoDeLaDeuda(venta, abono) }), esperada, enRojo: false);
+    }
+
+    [Theory]
+    [InlineData(-1, "Quedó de pagar el 14 dic.", true)]
+    [InlineData(0, "Promete: 15 dic.", false)]
+    [InlineData(1, "Promete: 16 dic.", false)]
+    public void Nota_LaFechaAcordadaDeHoyTodaviaNoHaPasado(int dias, string esperada, bool enRojo) =>
+        LaNota(De(Deuda(1m) with { FechaAcordada = Hoy.AddDays(dias) }), esperada, enRojo);
 
     [Theory]
     [InlineData(0, "Compró hoy")]

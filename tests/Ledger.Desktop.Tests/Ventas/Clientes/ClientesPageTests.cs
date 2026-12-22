@@ -112,8 +112,7 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
 
         ConLaPagina((marco, vm) =>
         {
-            Barra(marco).ScrollToVerticalOffset(4000);
-            AplicacionDePrueba.Esperar();
+            Deslizar(marco, 4000);
             var elegida = Tarjetas(marco).First(t => EstaALaVista(marco, t));
             var cliente = (TarjetaDeCliente)elegida.DataContext;
             elegida.Focus();
@@ -131,6 +130,33 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         });
     }
 
+    // Al cambiar el ancho cambian las columnas y la elegida pasa a otra fila.
+    [Fact]
+    public void CambiarElAnchoDeLaVentana_ConElPanelAbierto_NoPierdeLaElegida()
+    {
+        MuchosClientes(300);
+
+        ConLaPagina((marco, _) =>
+        {
+            Deslizar(marco, 4000);
+            var elegida = Tarjetas(marco).First(t => EstaALaVista(marco, t));
+            var cliente = (TarjetaDeCliente)elegida.DataContext;
+            Tocar(elegida);
+
+            marco.Width = 818;
+            AplicacionDePrueba.Esperar();
+            LaElegida(marco, cliente);
+
+            marco.Width = 1500;
+            AplicacionDePrueba.Esperar();
+            LaElegida(marco, cliente);
+        }, 1500);
+    }
+
+    [Fact]
+    public void ALaPersonaSeLeHablaDeUsted() => ConLaPagina((marco, _) =>
+        Textos(marco).Select(t => t.Text).ShouldContain("Le deben"));
+
     [Fact]
     public void TocarUnaTarjetaQueSeVe_NoMueveLaLista()
     {
@@ -139,8 +165,7 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         ConLaPagina((marco, vm) =>
         {
             Tocar(Tarjetas(marco)[0]);
-            Barra(marco).ScrollToVerticalOffset(4000);
-            AplicacionDePrueba.Esperar();
+            Deslizar(marco, 4000);
             var otra = Tarjetas(marco).Last(t => EstaALaVista(marco, t));
 
             Tocar(otra);
@@ -222,8 +247,7 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
 
         ConLaPagina((marco, vm) =>
         {
-            Barra(marco).ScrollToVerticalOffset(400);
-            AplicacionDePrueba.Esperar();
+            Deslizar(marco, 400);
 
             vm.SoloQueDeben = true;
             AplicacionDePrueba.Esperar();

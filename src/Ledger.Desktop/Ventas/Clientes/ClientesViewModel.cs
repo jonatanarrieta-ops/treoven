@@ -41,7 +41,7 @@ public sealed partial class ClientesViewModel : ObservableObject
 
     // Las cifras son de toda la cartera, sin importar los filtros.
     [ObservableProperty]
-    public partial string TeDeben { get; private set; } = string.Empty;
+    public partial string LeDeben { get; private set; } = string.Empty;
 
     [ObservableProperty]
     public partial int ClientesQueDeben { get; private set; }
@@ -114,7 +114,7 @@ public sealed partial class ClientesViewModel : ObservableObject
     {
         var hoy = DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
         Clientes = [.. resultado.Clientes.Select(c => TarjetaDeCliente.De(c, hoy))];
-        TeDeben = FormatoMoneda.Formatear(resultado.PorCobrar);
+        LeDeben = FormatoMoneda.Formatear(resultado.PorCobrar);
         ClientesQueDeben = resultado.ClientesQueDeben;
         ClientesVencidos = resultado.ClientesVencidos;
         SinResultados = Clientes.Count == 0;

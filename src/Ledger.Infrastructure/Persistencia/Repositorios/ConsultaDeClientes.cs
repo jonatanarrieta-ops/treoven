@@ -71,14 +71,18 @@ public sealed class ConsultaDeClientes(IDbContextFactory<LedgerDbContext> fabric
     private static DeudaDeCliente? CalcularDeuda(IEnumerable<VentaDeCartera> ventas, DateTime? ultimoAbono, DateOnly hoy)
     {
         var conSaldo = ventas.Where(v => v.Saldo != Money.Cero).ToList();
-        return conSaldo.Count == 0
-            ? null
-            : new DeudaDeCliente(
-                conSaldo.Sum(v => v.Saldo.Valor),
-                conSaldo.Sum(v => v.TotalBruto.Valor),
-                Cartera.DiasSinAbonar(conSaldo.Min(v => v.Fecha), ultimoAbono, hoy),
-                ultimoAbono,
-                conSaldo.Min(v => v.FechaAcordada));
+        if (conSaldo.Count == 0)
+        {
+            return null;
+        }
+
+        var masAntigua = conSaldo.Min(v => v.Fecha);
+        return new DeudaDeCliente(
+            conSaldo.Sum(v => v.Saldo.Valor),
+            conSaldo.Sum(v => v.TotalBruto.Valor),
+            Cartera.DiasSinAbonar(masAntigua, ultimoAbono, hoy),
+            Cartera.AbonoDeLaDeuda(masAntigua, ultimoAbono),
+            conSaldo.Min(v => v.FechaAcordada));
     }
 
     private sealed record VentaDeCartera(Guid ClienteId, DateTime Fecha, Money TotalBruto, Money Saldo, DateOnly? FechaAcordada);

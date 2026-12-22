@@ -91,12 +91,16 @@ public sealed partial class EditorDeClienteViewModel(
         }
     }
 
-    // La lista se volvió a leer. Nulo: el cliente ya no entra en los filtros.
+    // La lista se volvió a leer. Nulo: el cliente ya no entra en los filtros; su panel sigue solo si hay algo sin guardar.
     public void Refrescar(TarjetaDeCliente? cliente)
     {
         if (cliente is null)
         {
-            Cerrar();
+            if (!TieneCambios)
+            {
+                Cerrar();
+            }
+
             return;
         }
 

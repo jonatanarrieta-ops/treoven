@@ -160,6 +160,28 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
         resultado.Clientes.Single().Compras.ShouldBe(1);
     }
 
+    [Fact]
+    public async Task Buscar_ElUltimoAbono_NoEsElDeUnaDeudaYaCerrada()
+    {
+        Guid laura = (await _clientes.CrearAsync("Laura", null, Cancelacion)).Valor;
+        await VenderAsync(laura, abono: 40_000m, fecha: new DateTime(2026, 9, 3, 10, 0, 0));
+        await VenderAsync(laura, abono: 0m, fecha: new DateTime(2026, 12, 18, 10, 0, 0));
+
+        var resultado = await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion);
+
+        resultado.Clientes.Single().Deuda.ShouldBe(new DeudaDeCliente(40_000m, 40_000m, 3, null, null));
+    }
+
+    [Fact]
+    public async Task Editar_ConElContactoVacio_LoBorra()
+    {
+        Guid laura = (await _clientes.CrearAsync("Laura", "300", Cancelacion)).Valor;
+
+        (await _clientes.EditarAsync(laura, "Laura", string.Empty, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        (await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion)).Clientes.Single().Contacto.ShouldBeNull();
+    }
+
     // Una compra de contado se paga en el momento: no es un abono a lo que ya debía.
     [Fact]
     public async Task Buscar_UnaVentaDeContado_NoCuentaComoAbono()
