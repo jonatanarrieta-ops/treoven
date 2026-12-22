@@ -33,5 +33,15 @@ public sealed class CarteraTests
     [InlineData(31, true)]
     public void EstaVencida_DesdeElDia31(int dias, bool esperado) => Cartera.EstaVencida(dias).ShouldBe(esperado);
 
+    [Theory]
+    [InlineData(1_000_000, 1, 99)]
+    [InlineData(1_000_000, 999_999, 0)]
+    [InlineData(112_000, 60_000, 46)]
+    [InlineData(112_000, 112_000, 0)]
+    [InlineData(112_000, 0, 100)]
+    [InlineData(0, 0, 100)]
+    public void PorcentajePagado_NoLlegaACienMientrasDeba(int total, int saldo, int esperado) =>
+        Cartera.PorcentajePagado(total, saldo).ShouldBe(esperado);
+
     private static DateTime Fecha(string texto) => DateTime.Parse(texto, CultureInfo.InvariantCulture);
 }

@@ -9,8 +9,7 @@ public sealed record FiltroClientes(string? Texto = null, bool SoloQueDeben = fa
 public sealed record DeudaDeCliente(
     decimal Saldo, decimal TotalDeLoQueDebe, int DiasSinAbonar, DateTime? UltimoAbono, DateOnly? FechaAcordada)
 {
-    // Hacia abajo: mientras deba algo nunca llega a 100.
-    public int PorcentajePagado => (int)Math.Floor((TotalDeLoQueDebe - Saldo) * 100 / TotalDeLoQueDebe);
+    public int PorcentajePagado => Cartera.PorcentajePagado(TotalDeLoQueDebe, Saldo);
 
     public bool Vencida => Cartera.EstaVencida(DiasSinAbonar);
 }

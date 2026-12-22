@@ -29,8 +29,7 @@ public sealed class TextosDeVenta(VentaDetalle venta, DateOnly hoy)
 
     public string Neto { get; } = FormatoMoneda.Formatear(venta.Neto);
 
-    // Hacia abajo: mientras deba un peso no llega a 100.
-    public int Avance { get; } = venta.Bruto > 0 ? (int)Math.Floor(venta.Abonado * 100 / venta.Bruto) : 100;
+    public int Avance { get; } = Cartera.PorcentajePagado(venta.Bruto, venta.Saldo);
 
     public string Pagado { get; } = $"Pagado {FormatoMoneda.Formatear(venta.Abonado)}";
 
