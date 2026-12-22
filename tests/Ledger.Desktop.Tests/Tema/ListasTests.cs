@@ -6,6 +6,7 @@ using System.Windows.Shapes;
 using Ledger.Desktop.Tema;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Domain.Configuracion;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Tema;
 
@@ -152,11 +153,6 @@ public class ListasTests(AplicacionDePrueba aplicacion)
     private static Style Estilo(string clave) => (Style)System.Windows.Application.Current.FindResource(clave);
 
     private static Color Color(Brush brocha) => ((SolidColorBrush)brocha).Color;
-
-    private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
-        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
-            .Select(i => VisualTreeHelper.GetChild(raiz, i))
-            .SelectMany(h => h is T encontrado ? [encontrado] : Descendientes<T>(h));
 
     private sealed class CadaCien : IValueConverter
     {

@@ -3,12 +3,12 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
-using System.Windows.Media;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Clientes;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
 
@@ -121,9 +121,4 @@ internal static class PantallaDeClientes
     public static IEnumerable<Button> Botones(DependencyObject raiz) => Descendientes<Button>(raiz);
 
     public static IEnumerable<TextBlock> Textos(DependencyObject raiz) => Descendientes<TextBlock>(raiz);
-
-    public static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
-        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
-            .Select(i => VisualTreeHelper.GetChild(raiz, i))
-            .SelectMany(h => h is T encontrado ? Descendientes<T>(h).Prepend(encontrado) : Descendientes<T>(h));
 }

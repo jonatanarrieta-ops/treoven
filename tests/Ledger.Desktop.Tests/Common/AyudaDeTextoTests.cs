@@ -1,4 +1,3 @@
-using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using Ledger.Desktop.Common;
@@ -29,28 +28,18 @@ public sealed class AyudaDeTextoTests(AplicacionDePrueba aplicacion)
         var ventana = Mostrar(texto);
         try
         {
-            Sale(texto).ShouldBeTrue();
+            AyudaFlotante.Sale(texto).ShouldBeTrue();
 
             texto.Width = 400;
             AplicacionDePrueba.Esperar();
 
-            Sale(texto).ShouldBeFalse();
+            AyudaFlotante.Sale(texto).ShouldBeFalse();
         }
         finally
         {
             ventana.Close();
         }
     });
-
-    // WPF pregunta con este evento antes de mostrar la ayuda, y no la muestra si alguien lo da por atendido.
-    public static bool Sale(FrameworkElement elemento)
-    {
-        ArgumentNullException.ThrowIfNull(elemento);
-        var pregunta = (ToolTipEventArgs)Activator.CreateInstance(
-            typeof(ToolTipEventArgs), BindingFlags.Instance | BindingFlags.NonPublic, null, [true], null)!;
-        elemento.RaiseEvent(pregunta);
-        return elemento.ToolTip is not null && !pregunta.Handled;
-    }
 
     private bool SaleLaAyuda(string contenido, double ancho, bool soloSiSeCorta)
     {
@@ -59,7 +48,7 @@ public sealed class AyudaDeTextoTests(AplicacionDePrueba aplicacion)
         {
             var texto = Crear(contenido, ancho, soloSiSeCorta);
             var ventana = Mostrar(texto);
-            sale = Sale(texto);
+            sale = AyudaFlotante.Sale(texto);
             ventana.Close();
         });
         return sale;

@@ -2,7 +2,6 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Inicio;
@@ -12,6 +11,7 @@ using Ledger.Desktop.Tests.Ventas.Vender;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.Logging.Abstractions;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Shell;
 
@@ -125,11 +125,6 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
 
     private static IEnumerable<string> Marcadas(MainWindow ventana) =>
         Descendientes<RadioButton>(ventana).Where(o => o.IsChecked == true).Select(o => ((OpcionDeMenu)o.DataContext).Texto);
-
-    private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
-        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
-            .Select(i => VisualTreeHelper.GetChild(raiz, i))
-            .SelectMany(hijo => hijo is T buscado ? [buscado] : Descendientes<T>(hijo));
 
     // Entrega una página vacía por cada una que se pida y recuerda cuáles fueron.
     private sealed class PaginasFalsas : IServiceProvider

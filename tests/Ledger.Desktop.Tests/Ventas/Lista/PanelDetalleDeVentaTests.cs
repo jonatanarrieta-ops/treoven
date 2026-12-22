@@ -8,6 +8,7 @@ using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Lista;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
@@ -285,9 +286,4 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
         copia.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         return copia.DesiredSize.Width;
     }
-
-    private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
-        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
-            .Select(i => VisualTreeHelper.GetChild(raiz, i))
-            .SelectMany(h => h is T encontrado ? Descendientes<T>(h).Prepend(encontrado) : Descendientes<T>(h));
 }

@@ -42,6 +42,7 @@ public sealed class SeguridadViewModelTests
         _vm.HayCodigoNuevo.ShouldBeTrue();
         _vm.ContrasenaActual.ShouldBeEmpty();
 
+        _vm.CodigoAnotado = true;
         _vm.OcultarCodigoCommand.Execute(null);
 
         _vm.CodigoNuevo.ShouldBeEmpty();

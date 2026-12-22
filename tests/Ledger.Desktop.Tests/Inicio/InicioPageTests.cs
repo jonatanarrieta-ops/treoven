@@ -14,6 +14,7 @@ using Ledger.Desktop.Tests.Ventas.Clientes;
 using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;
 using Wpf.Ui.Controls;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 using static Ledger.Desktop.Tests.Inicio.InicioFalso;
 using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 

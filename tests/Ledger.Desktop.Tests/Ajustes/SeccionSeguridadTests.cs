@@ -1,9 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Seguridad;
 using Ledger.Desktop.Tests.Dobles;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Ajustes;
 
@@ -43,9 +43,4 @@ public sealed class SeccionSeguridadTests(AplicacionDePrueba aplicacion)
             ventana.Close();
         }
     });
-
-    private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
-        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
-            .Select(i => VisualTreeHelper.GetChild(raiz, i))
-            .SelectMany(h => h is T encontrado ? Descendientes<T>(h).Prepend(encontrado) : Descendientes<T>(h));
 }

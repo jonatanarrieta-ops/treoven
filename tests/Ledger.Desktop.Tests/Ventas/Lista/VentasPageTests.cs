@@ -4,13 +4,12 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Tests.Common;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Lista;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
@@ -209,9 +208,9 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
             var textos = Descendientes<TextBlock>(fila).ToList();
 
             var productos = textos.Single(t => t.Text == LargoDeMas);
-            AyudaDeTextoTests.Sale(productos).ShouldBeTrue();
+            AyudaFlotante.Sale(productos).ShouldBeTrue();
             productos.ToolTip.ShouldBe(LargoDeMas);
-            AyudaDeTextoTests.Sale(textos.Single(t => t.Text == "Laura")).ShouldBeFalse();
+            AyudaFlotante.Sale(textos.Single(t => t.Text == "Laura")).ShouldBeFalse();
         });
     }
 
@@ -322,9 +321,4 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
 
     private static IEnumerable<AutomationPeer> Elementos(AutomationPeer raiz) =>
         (raiz.GetChildren() ?? []).SelectMany(e => Elementos(e).Prepend(e));
-
-    private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
-        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
-            .Select(i => VisualTreeHelper.GetChild(raiz, i))
-            .SelectMany(h => h is T encontrado ? [encontrado] : Descendientes<T>(h));
 }

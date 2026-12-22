@@ -7,6 +7,7 @@ using System.Windows.Media;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Clientes;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 using static Ledger.Desktop.Tests.Ventas.Clientes.DatosDeClientes;
 using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 

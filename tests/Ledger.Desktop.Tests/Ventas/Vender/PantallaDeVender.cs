@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
@@ -44,9 +44,4 @@ internal static class PantallaDeVender
         marco.Navigate(pagina);
         AplicacionDePrueba.Esperar();
     }
-
-    public static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
-        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
-            .Select(i => VisualTreeHelper.GetChild(raiz, i))
-            .SelectMany(h => h is T encontrado ? [encontrado] : Descendientes<T>(h));
 }

@@ -10,6 +10,7 @@ using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 using static Ledger.Desktop.Tests.Ventas.Vender.PantallaDeVender;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
