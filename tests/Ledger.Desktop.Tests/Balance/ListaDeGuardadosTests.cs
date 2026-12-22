@@ -1,4 +1,6 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -102,7 +104,9 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
         var contenido = Lista(balance).Child;
         var barra = Descendientes<ScrollBar>(contenido).Single(b => b.IsVisible && b.Orientation == Orientation.Vertical);
 
-        Raton.Clic(Descendientes<RepeatButton>(barra).Last(b => b.IsVisible && b.ActualHeight > 0));
+        var bajar = Descendientes<RepeatButton>(barra).Last(b => b.IsVisible && b.ActualHeight > 0);
+        ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(bajar).GetPattern(PatternInterface.Invoke)).Invoke();
+        AplicacionDePrueba.Esperar();
 
         barra.Value.ShouldBeGreaterThan(0);
         Lista(balance).IsOpen.ShouldBeTrue();
@@ -126,23 +130,24 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBeSameAs(boton);
     });
 
+    // Un clic fuera de la lista la cierra y después sigue su camino: si llegara al botón, la volvería a abrir.
     [Fact]
-    public void UnSegundoClicEnElBoton_LaCierraSinVolverlaAAbrir() => ConDosGuardados(balance =>
+    public void ElClicQueCierraLaLista_NoLeLlegaAlBoton_YElSiguienteSi() => ConDosGuardados(balance =>
     {
-        var boton = balance.Con<Button>("Boton");
-        int veces = 0;
-        Lista(balance).Opened += (_, _) => veces++;
-        Raton.Clic(boton);
-        Lista(balance).IsOpen.ShouldBeTrue();
+        var lista = Lista(balance);
+        lista.StaysOpen.ShouldBeFalse("Un clic fuera de la lista tiene que cerrarla.");
+        RecibeClics(balance).ShouldBeTrue();
+        AbrirLista(balance);
+        bool? alCerrarse = null;
+        lista.Closed += (_, _) => alCerrarse = RecibeClics(balance);
 
-        Raton.Clic(boton);
+        lista.IsOpen = false;
 
-        Lista(balance).IsOpen.ShouldBeFalse();
-        veces.ShouldBe(1);
-
-        Raton.Clic(boton);
-
-        Lista(balance).IsOpen.ShouldBeTrue();
+        RecibeClics(balance).ShouldBeFalse();
+        AplicacionDePrueba.Esperar();
+        alCerrarse.ShouldBe(false);
+        RecibeClics(balance).ShouldBeTrue();
+        lista.IsOpen.ShouldBeFalse();
     });
 
     private void ConOnceGuardados(Action<PantallaDeBalance> prueba) => PantallaDeBalance.Abrir(
@@ -163,8 +168,11 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
         ]),
         prueba);
 
+    // Windows cierra una lista así cuando otro programa pasa al frente, también a mitad de una prueba. Aquí solo la cierra
+    // la página.
     private static Button AbrirLista(PantallaDeBalance balance)
     {
+        Lista(balance).StaysOpen = true;
         var boton = balance.Con<Button>("Boton");
         boton.Focus().ShouldBeTrue();
         Pulsar();
@@ -173,6 +181,14 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
     }
 
     private static Popup Lista(PantallaDeBalance balance) => balance.Con<Popup>("Lista");
+
+    // Pregunta a la página qué hay en el centro del botón: el ratón de verdad y las ventanas de encima no cuentan.
+    private static bool RecibeClics(PantallaDeBalance balance)
+    {
+        var boton = balance.Con<Button>("Boton");
+        var centro = boton.TranslatePoint(new Point(boton.ActualWidth / 2, boton.ActualHeight / 2), balance.Ventana);
+        return balance.Ventana.InputHitTest(centro) is DependencyObject tocado && (tocado == boton || boton.IsAncestorOf(tocado));
+    }
 
     private static string ElDelFoco() =>
         System.Windows.Automation.AutomationProperties.GetName(Keyboard.FocusedElement.ShouldBeAssignableTo<Button>()!);
