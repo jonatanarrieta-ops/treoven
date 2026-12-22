@@ -16,5 +16,5 @@ public sealed record ProductoEnVitrina(ProductoResumen Producto, string? RutaIma
 
     // Lo que dice de la ficha un lector de pantalla.
     public string Descripcion =>
-        $"{Producto.Nombre}, {FormatoMoneda.Formatear(Producto.PrecioVenta)}, {Producto.StockActual} disponibles";
+        $"{Producto.Nombre}, {FormatoMoneda.Formatear(Producto.PrecioVenta)}, {Producto.StockActual} {(Producto.StockActual == 1 ? "disponible" : "disponibles")}";
 }

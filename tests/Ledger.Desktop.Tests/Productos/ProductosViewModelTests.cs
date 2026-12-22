@@ -165,6 +165,10 @@ public sealed class ProductosViewModelTests
 
         ViewModel.Texto = "zzz";
         ViewModel.MensajeSinResultados.ShouldBe("No hay productos con estos filtros.");
+        _bodega.Agregar(Producto("Gorra", vendidas: 2));
+        await ViewModel.CargarAsync();
+        ViewModel.Texto = "bota";
+        ViewModel.MensajeSinResultados.ShouldBe("Ninguno de estos productos se vendió en los últimos 60 días.");
     }
 
     [Fact]

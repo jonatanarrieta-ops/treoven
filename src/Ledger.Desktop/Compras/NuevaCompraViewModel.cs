@@ -112,8 +112,7 @@ public sealed partial class NuevaCompraViewModel(
 
     // Están todos en memoria: Enter puede llegar pegado a la última letra, como lo manda un lector de barras.
     partial void OnTextoChanged(string value) => Resultados = Buscando
-        ? [.. _todos.Where(p => BusquedaDeProductos.Coincide(p.Producto, value))
-            .OrderByDescending(p => BusquedaDeProductos.EsSuCodigo(p.Producto, value))]
+        ? BusquedaDeProductos.Buscar(_todos, p => p.Producto, value)
         : [];
 
     partial void OnProveedorChanged(string value) => Aviso.Ocultar();

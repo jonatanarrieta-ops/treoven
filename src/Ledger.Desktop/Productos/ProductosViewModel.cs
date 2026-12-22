@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
-using Ledger.Domain.Common;
 using Ledger.Domain.Productos;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -171,9 +170,10 @@ public sealed partial class ProductosViewModel : ObservableObject
 
         var visibles = Filtrar();
         bool masVendidos = Ordenes.First(o => o.EsElegida).Valor == OrdenDeBodega.MasVendidos;
-        MensajeSinResultados = masVendidos && visibles.Count > 0
-            ? $"No hay ventas en los últimos {Rotacion.DiasQuieto} días."
-            : "No hay productos con estos filtros.";
+        MensajeSinResultados =
+            !masVendidos || visibles.Count == 0 ? "No hay productos con estos filtros."
+            : _todos.Any(p => p.VendidasEnElPeriodo > 0) ? $"Ninguno de estos productos se vendió en los últimos {Rotacion.DiasQuieto} días."
+            : $"No hay ventas en los últimos {Rotacion.DiasQuieto} días.";
         _recarga.Hacer(() =>
         {
             Filas.Reemplazar(masVendidos ? PorVentas(visibles) : PorCategoria(visibles));
@@ -201,18 +201,13 @@ public sealed partial class ProductosViewModel : ObservableObject
     {
         var aviso = AvisoElegido;
         bool conInactivos = MostrarInactivos && PuedeMostrarInactivos;
-        string texto = TextoDeBusqueda.Normalizar(Texto);
         return
         [
             .. _todos
                 .Where(p => aviso.Incluye(p) || (conInactivos && !p.Producto.Activo))
-                .Where(p => texto.Length == 0 || Contiene(p.Producto, texto)),
+                .Where(p => BusquedaDeProductos.Coincide(p.Producto, Texto, tambienEnCategoria: true)),
         ];
     }
-
-    private static bool Contiene(ProductoResumen producto, string texto) =>
-        new[] { producto.Nombre, producto.Codigo, producto.Categoria }
-            .Any(t => TextoDeBusqueda.Normalizar(t).Contains(texto, StringComparison.Ordinal));
 
     private IEnumerable<FilaDeBodega> CrearGrupo(string titulo, IReadOnlyList<ProductoEnBodega> productos, bool verVendidas)
     {

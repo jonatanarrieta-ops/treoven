@@ -193,12 +193,8 @@ public sealed partial class VenderViewModel : ObservableObject
     private void Filtrar()
     {
         string? categoria = _categoria?.Valor is null ? null : _categoria.Nombre;
-        Productos =
-        [
-            .. _todos.Where(p =>
-                (categoria is null || p.Producto.Categoria == categoria)
-                && BusquedaDeProductos.Coincide(p.Producto, Texto)),
-        ];
+        Productos = BusquedaDeProductos.Buscar(
+            _todos.Where(p => categoria is null || p.Producto.Categoria == categoria), p => p.Producto, Texto);
     }
 
     private void AlCambiarElCarrito()
