@@ -20,10 +20,8 @@ public partial class RecursosDelTemaTests
     [Fact]
     public void CadaPaginaYVentana_DefineLaFuente()
     {
-        var raiz = Path.Combine(RaizDelRepositorio(), "src", "Ledger.Desktop");
-        var vistas = Directory.EnumerateFiles(raiz, "*.xaml", SearchOption.AllDirectories)
-            .Select(a => (Archivo: Path.GetRelativePath(raiz, a), Raiz: XDocument.Load(a).Root!))
-            .Where(v => v.Raiz.Name.LocalName is "Page" or "FluentWindow")
+        var vistas = Vistas()
+            .Where(v => v.Raiz.Name.LocalName is "Page" or "Window" or "FluentWindow")
             .ToList();
         vistas.ShouldNotBeEmpty();
 
@@ -31,6 +29,16 @@ public partial class RecursosDelTemaTests
             .Select(v => v.Archivo)
             .ShouldBeEmpty();
     }
+
+    // Sin el estilo, un importe que no cabe en su columna se corta a la mitad y parece otro.
+    [Fact]
+    public void CadaColumnaDeTexto_RecortaConPuntos() =>
+        Vistas()
+            .SelectMany(v => v.Raiz.Descendants()
+                .Where(e => e.Name.LocalName == "DataGridTextColumn"
+                    && (string?)e.Attribute("ElementStyle") != "{StaticResource TextoDeCelda}")
+                .Select(e => $"{v.Archivo}: {(string?)e.Attribute("Header")}"))
+            .ShouldBeEmpty();
 
     [Theory]
     [InlineData("Background=\"{StaticResource BrochaMarca}\"", true)]
@@ -42,6 +50,13 @@ public partial class RecursosDelTemaTests
     [InlineData("texto.Foreground = (Brush)FindResource(\"BrochaTextoTitulo\");", false)]
     public void RecursoDePaletaEstatico_ReconoceLasDosFormas(string linea, bool esperado) =>
         RecursoDePaletaEstatico().IsMatch(linea).ShouldBe(esperado);
+
+    private static IEnumerable<(string Archivo, XElement Raiz)> Vistas()
+    {
+        var raiz = Path.Combine(RaizDelRepositorio(), "src", "Ledger.Desktop");
+        return Directory.EnumerateFiles(raiz, "*.xaml", SearchOption.AllDirectories)
+            .Select(a => (Archivo: Path.GetRelativePath(raiz, a), Raiz: XDocument.Load(a).Root!));
+    }
 
     private static List<string> Coincidencias(Regex patron, Func<string, bool> incluir)
     {

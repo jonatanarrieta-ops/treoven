@@ -112,20 +112,22 @@
         VirtualizingPanel.VirtualizationMode="Recycling">
         <DataGrid.Columns>
           <DataGridTextColumn
+            ElementStyle="{StaticResource TextoDeCelda}"
             Width="150"
             Binding="{Binding Movimiento.Fecha, StringFormat='dd/MM/yyyy h:mm tt'}"
             Header="Fecha"
             SortMemberPath="Movimiento.Fecha" />
-          <DataGridTextColumn Width="130" Binding="{Binding Tipo}" Header="Movimiento" />
-          <DataGridTextColumn Width="80" Binding="{Binding Entrada}" Header="Entra" />
-          <DataGridTextColumn Width="80" Binding="{Binding Salida}" Header="Sale" />
-          <DataGridTextColumn Width="80" Binding="{Binding Movimiento.StockResultante}" Header="Queda" />
+          <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="130" Binding="{Binding Tipo}" Header="Movimiento" />
+          <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="80" Binding="{Binding Entrada}" Header="Entra" />
+          <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="80" Binding="{Binding Salida}" Header="Sale" />
+          <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="80" Binding="{Binding Movimiento.StockResultante}" Header="Queda" />
           <DataGridTextColumn
+            ElementStyle="{StaticResource TextoDeCelda}"
             Width="120"
             Binding="{Binding Movimiento.CostoUnitario, Converter={StaticResource Moneda}}"
             Header="Precio real"
             SortMemberPath="Movimiento.CostoUnitario" />
-          <DataGridTextColumn Width="*" Binding="{Binding Movimiento.Motivo}" Header="Motivo" />
+          <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="*" Binding="{Binding Movimiento.Motivo}" Header="Motivo" />
         </DataGrid.Columns>
       </DataGrid>
 

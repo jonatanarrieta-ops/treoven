@@ -134,13 +134,15 @@
           IsReadOnly="True"
           ItemsSource="{Binding Lineas}">
           <DataGrid.Columns>
-            <DataGridTextColumn Width="*" Binding="{Binding Producto}" Header="Producto" />
-            <DataGridTextColumn Width="90" Binding="{Binding Cantidad}" Header="Cantidad" />
+            <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="*" Binding="{Binding Producto}" Header="Producto" />
+            <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="90" Binding="{Binding Cantidad}" Header="Cantidad" />
             <DataGridTextColumn
+              ElementStyle="{StaticResource TextoDeCelda}"
               Width="140"
               Binding="{Binding CostoUnitario, Converter={StaticResource Moneda}}"
               Header="Precio por unidad" />
             <DataGridTextColumn
+              ElementStyle="{StaticResource TextoDeCelda}"
               Width="130"
               Binding="{Binding Subtotal, Converter={StaticResource Moneda}}"
               Header="Subtotal" />

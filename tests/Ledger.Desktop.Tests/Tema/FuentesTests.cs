@@ -54,7 +54,7 @@ public class FuentesTests(AplicacionDePrueba aplicacion)
         var campo = new Wpf.Ui.Controls.TextBox();
         var ventana = new Window { Content = campo, Width = 300, Height = 200 };
         var globo = new ToolTip { Content = "Ayuda", PlacementTarget = campo };
-        var menuDelCampo = campo.ContextMenu;
+        var menuDelCampo = campo.ContextMenu.ShouldNotBeNull();
         var menu = new ContextMenu { Items = { "Copiar" }, PlacementTarget = campo };
         var dialogo = new Wpf.Ui.Controls.MessageBox { Title = "Aviso", Content = "Mensaje" };
         AplicacionDePrueba.Mostrar(ventana);
@@ -66,7 +66,7 @@ public class FuentesTests(AplicacionDePrueba aplicacion)
             AplicacionDePrueba.Esperar();
 
             var esperada = System.Windows.Application.Current.FindResource("FuenteInterfaz");
-            foreach (var emergente in new Control?[] { globo, menu, menuDelCampo, dialogo }.OfType<Control>())
+            foreach (var emergente in new Control[] { globo, menu, menuDelCampo, dialogo })
             {
                 emergente.FontFamily.ShouldBe(esperada, emergente.GetType().Name);
             }

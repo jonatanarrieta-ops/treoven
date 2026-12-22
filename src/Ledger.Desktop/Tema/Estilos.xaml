@@ -22,6 +22,11 @@
     <Setter Property="FontFamily" Value="{StaticResource FuenteInterfaz}" />
   </Style>
 
+  <!-- Lo que no cabe en una celda termina en puntos: un importe cortado a la mitad parecería otro. -->
+  <Style x:Key="TextoDeCelda" BasedOn="{x:Static DataGridTextColumn.DefaultElementStyle}" TargetType="TextBlock">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
   <Style x:Key="Etiqueta" TargetType="TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
     <Setter Property="FontSize" Value="12" />

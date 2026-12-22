@@ -126,15 +126,17 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Width="90" Binding="{Binding Producto.Codigo}" Header="Código" />
+          <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="90" Binding="{Binding Producto.Codigo}" Header="Código" />
           <DataGridTextColumn
+            ElementStyle="{StaticResource TextoDeCelda}"
             Width="*"
             MinWidth="200"
             Binding="{Binding NombreVisible}"
             Header="Nombre"
             SortMemberPath="Producto.Nombre" />
-          <DataGridTextColumn Width="100" Binding="{Binding Producto.Categoria}" Header="Categoría" />
+          <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="100" Binding="{Binding Producto.Categoria}" Header="Categoría" />
           <DataGridTextColumn
+            ElementStyle="{StaticResource TextoDeCelda}"
             Width="110"
             Binding="{Binding Producto.Costo, Converter={StaticResource Moneda}}"
             Header="Precio real"
@@ -142,30 +144,41 @@
           <DataGridTemplateColumn Width="140" Header="Precio de venta" SortMemberPath="Producto.PrecioVenta">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate DataType="{x:Type productos:ProductoFila}">
-                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                  <TextBlock Text="{Binding Producto.PrecioVenta, Converter={StaticResource Moneda}}" />
+                <!-- A la izquierda, la primera columna mide lo que el texto, y aun así puede recortarlo. -->
+                <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Producto.PrecioVenta, Converter={StaticResource Moneda}}" TextTrimming="CharacterEllipsis" />
                   <ui:SymbolIcon
+                    Grid.Column="1"
                     Margin="6,0,0,0"
                     Foreground="{DynamicResource SystemFillColorCautionBrush}"
                     Symbol="Warning24"
                     ToolTip="El precio de venta es menor que el precio real"
                     Visibility="{Binding Producto.PrecioMenorQueCosto, Converter={StaticResource BoolAVisibilidad}}" />
-                </StackPanel>
+                </Grid>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
           <DataGridTemplateColumn Width="80" Header="Stock" SortMemberPath="Producto.StockActual">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate DataType="{x:Type productos:ProductoFila}">
-                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                  <TextBlock Text="{Binding Producto.StockActual}" />
+                <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{Binding Producto.StockActual}" TextTrimming="CharacterEllipsis" />
                   <ui:SymbolIcon
+                    Grid.Column="1"
                     Margin="6,0,0,0"
                     Foreground="{DynamicResource SystemFillColorCautionBrush}"
                     Symbol="Warning24"
                     ToolTip="Stock bajo: llegó al mínimo"
                     Visibility="{Binding Producto.StockBajo, Converter={StaticResource BoolAVisibilidad}}" />
-                </StackPanel>
+                </Grid>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>

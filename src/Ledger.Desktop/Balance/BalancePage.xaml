@@ -16,10 +16,10 @@
   <Page.Resources>
     <!-- Fila "concepto ........ valor" de las tarjetas. -->
     <DataTemplate x:Key="FilaDeDinero" DataType="{x:Type balance:LineaDeDinero}">
-      <Grid Margin="0,2">
-        <TextBlock Style="{StaticResource Etiqueta}" Text="{Binding Metodo}" />
-        <TextBlock HorizontalAlignment="Right" FontSize="12" Text="{Binding Monto}" />
-      </Grid>
+      <DockPanel Margin="0,2">
+        <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding Monto}" />
+        <TextBlock Style="{StaticResource Etiqueta}" Text="{Binding Metodo}" TextWrapping="Wrap" />
+      </DockPanel>
     </DataTemplate>
   </Page.Resources>
 
@@ -164,24 +164,24 @@
           <StackPanel>
             <comun:CabeceraDeTarjeta Icono="ShoppingBag24" Texto="Ventas brutas" Tono="Marca" />
             <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding VentasBrutas}" />
-            <Grid Margin="0,2">
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Comisiones" />
-              <TextBlock HorizontalAlignment="Right" FontSize="12" Text="{Binding Comisiones, StringFormat={}− {0}}" />
-            </Grid>
-            <Grid Margin="0,2">
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Ventas netas" />
-              <TextBlock HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Text="{Binding VentasNetas}" />
-            </Grid>
+            <DockPanel Margin="0,2">
+              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding Comisiones, StringFormat={}− {0}}" />
+              <TextBlock Style="{StaticResource Etiqueta}" Text="Comisiones" TextWrapping="Wrap" />
+            </DockPanel>
+            <DockPanel Margin="0,2">
+              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" FontWeight="SemiBold" Text="{Binding VentasNetas}" />
+              <TextBlock Style="{StaticResource Etiqueta}" Text="Ventas netas" TextWrapping="Wrap" />
+            </DockPanel>
           </StackPanel>
         </ui:Card>
         <ui:Card Margin="6,0,6,12" Padding="16,12">
           <StackPanel>
             <comun:CabeceraDeTarjeta Icono="BoxMultiple24" Texto="Costo de lo vendido" Tono="Informacion" />
             <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding CostoVendido}" />
-            <Grid Margin="0,2">
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Utilidad bruta" />
-              <TextBlock HorizontalAlignment="Right" FontSize="12" FontWeight="SemiBold" Text="{Binding UtilidadBruta}" />
-            </Grid>
+            <DockPanel Margin="0,2">
+              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" FontWeight="SemiBold" Text="{Binding UtilidadBruta}" />
+              <TextBlock Style="{StaticResource Etiqueta}" Text="Utilidad bruta" TextWrapping="Wrap" />
+            </DockPanel>
             <TextBlock Margin="0,4,0,0" Style="{StaticResource Etiqueta}" Text="Lo que costaron los productos vendidos." TextWrapping="Wrap" />
           </StackPanel>
         </ui:Card>
@@ -189,14 +189,14 @@
           <StackPanel>
             <comun:CabeceraDeTarjeta Icono="Wallet24" Texto="Gastos" Tono="Peligro" />
             <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding Gastos}" />
-            <Grid Margin="0,2">
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Fijos" />
-              <TextBlock HorizontalAlignment="Right" FontSize="12" Text="{Binding GastosFijos}" />
-            </Grid>
-            <Grid Margin="0,2">
-              <TextBlock Style="{StaticResource Etiqueta}" Text="Variables" />
-              <TextBlock HorizontalAlignment="Right" FontSize="12" Text="{Binding GastosVariables}" />
-            </Grid>
+            <DockPanel Margin="0,2">
+              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding GastosFijos}" />
+              <TextBlock Style="{StaticResource Etiqueta}" Text="Fijos" TextWrapping="Wrap" />
+            </DockPanel>
+            <DockPanel Margin="0,2">
+              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding GastosVariables}" />
+              <TextBlock Style="{StaticResource Etiqueta}" Text="Variables" TextWrapping="Wrap" />
+            </DockPanel>
           </StackPanel>
         </ui:Card>
         <ui:Card Margin="6,0,0,12" Padding="16,12">
@@ -227,14 +227,14 @@
           <StackPanel>
             <comun:CabeceraDeTarjeta Icono="BoxCheckmark24" Texto="{Binding CabeceraInventario}" Tono="Marca" />
             <TextBlock Style="{StaticResource ValorGrande}" Text="{Binding UnidadesEnStock}" />
-            <Grid Margin="0,2">
-              <TextBlock Style="{StaticResource Etiqueta}" Text="A precio real" />
-              <TextBlock HorizontalAlignment="Right" FontSize="12" Text="{Binding InventarioACosto}" />
-            </Grid>
-            <Grid Margin="0,2" Visibility="{Binding MuestraPrecioDeVenta, Converter={StaticResource BoolAVisibilidad}}">
-              <TextBlock Style="{StaticResource Etiqueta}" Text="A precio de venta" />
-              <TextBlock HorizontalAlignment="Right" FontSize="12" Text="{Binding InventarioAPrecioDeVenta}" />
-            </Grid>
+            <DockPanel Margin="0,2">
+              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding InventarioACosto}" />
+              <TextBlock Style="{StaticResource Etiqueta}" Text="A precio real" TextWrapping="Wrap" />
+            </DockPanel>
+            <DockPanel Margin="0,2" Visibility="{Binding MuestraPrecioDeVenta, Converter={StaticResource BoolAVisibilidad}}">
+              <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding InventarioAPrecioDeVenta}" />
+              <TextBlock Style="{StaticResource Etiqueta}" Text="A precio de venta" TextWrapping="Wrap" />
+            </DockPanel>
           </StackPanel>
         </ui:Card>
       </UniformGrid>
@@ -312,10 +312,10 @@
             <ItemsControl Margin="0,10,0,0" ItemsSource="{Binding Canales}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate DataType="{x:Type balance:LeyendaDeCanal}">
-                  <Grid Margin="0,2">
-                    <TextBlock Style="{StaticResource Etiqueta}" Text="{Binding Canal}" />
-                    <TextBlock HorizontalAlignment="Right" FontSize="12" Text="{Binding Valor}" />
-                  </Grid>
+                  <DockPanel Margin="0,2">
+                    <TextBlock DockPanel.Dock="Right" Margin="6,0,0,0" FontSize="12" Text="{Binding Valor}" />
+                    <TextBlock Style="{StaticResource Etiqueta}" Text="{Binding Canal}" TextWrapping="Wrap" />
+                  </DockPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>

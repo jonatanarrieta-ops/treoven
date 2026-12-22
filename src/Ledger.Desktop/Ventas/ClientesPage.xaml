@@ -17,7 +17,7 @@
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" />
       <ColumnDefinition Width="20" />
-      <ColumnDefinition Width="400" />
+      <ColumnDefinition Width="360" />
     </Grid.ColumnDefinitions>
 
     <!-- Cartera -->
@@ -81,15 +81,17 @@
             SelectedItem="{Binding ClienteSeleccionado}"
             SelectionMode="Single">
             <DataGrid.Columns>
-              <DataGridTextColumn Width="*" MinWidth="120" Binding="{Binding Nombre}" Header="Cliente" />
-              <DataGridTextColumn Width="130" Binding="{Binding Contacto}" Header="Contacto" />
-              <DataGridTextColumn Width="80" Binding="{Binding Compras}" Header="Compras" />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="*" MinWidth="110" Binding="{Binding Nombre}" Header="Cliente" />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="130" MinWidth="100" Binding="{Binding Contacto}" Header="Contacto" />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="80" MinWidth="40" Binding="{Binding Compras}" Header="Compras" />
               <DataGridTextColumn
+                ElementStyle="{StaticResource TextoDeCelda}"
                 Width="120"
+                MinWidth="100"
                 Binding="{Binding TotalComprado, Converter={StaticResource Moneda}}"
                 Header="Ha comprado"
                 SortMemberPath="TotalComprado" />
-              <DataGridTemplateColumn Width="115" Header="Debe" SortMemberPath="Debe">
+              <DataGridTemplateColumn Width="115" MinWidth="100" Header="Debe" SortMemberPath="Debe">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate DataType="{x:Type aplicacion:ClienteConSaldo}">
                     <TextBlock
@@ -97,7 +99,8 @@
                       VerticalAlignment="Center"
                       FontWeight="SemiBold"
                       Foreground="{DynamicResource SystemFillColorCautionBrush}"
-                      Text="{Binding Debe, Converter={StaticResource Moneda}}" />
+                      Text="{Binding Debe, Converter={StaticResource Moneda}}"
+                      TextTrimming="CharacterEllipsis" />
                     <DataTemplate.Triggers>
                       <DataTrigger Binding="{Binding Debe}" Value="0">
                         <Setter TargetName="Valor" Property="FontWeight" Value="Normal" />
@@ -108,7 +111,9 @@
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
               <DataGridTextColumn
+                ElementStyle="{StaticResource TextoDeCelda}"
                 Width="130"
+                MinWidth="94"
                 Binding="{Binding UltimaCompra, StringFormat={}{0:d}, TargetNullValue=—}"
                 Header="Última compra" />
             </DataGrid.Columns>

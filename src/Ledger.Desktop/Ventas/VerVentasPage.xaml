@@ -114,19 +114,23 @@
               </Style>
             </DataGrid.RowStyle>
             <DataGrid.Columns>
-              <DataGridTextColumn Width="60" Binding="{Binding Numero}" Header="N°" />
-              <DataGridTextColumn Width="150" Binding="{Binding Fecha, StringFormat={}{0:dd/MM/yy h:mm tt}}" Header="Fecha" />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="50" MinWidth="50" Binding="{Binding Numero}" Header="N°" />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="90" MinWidth="90" Binding="{Binding Fecha, StringFormat={}{0:dd/MM/yy}}" Header="Fecha" />
               <DataGridTextColumn
+                ElementStyle="{StaticResource TextoDeCelda}"
                 Width="130"
+                MinWidth="70"
                 Binding="{Binding Cliente, TargetNullValue=—}"
                 Header="Cliente" />
-              <DataGridTextColumn Width="*" MinWidth="160" Binding="{Binding Productos}" Header="Productos" />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="*" MinWidth="70" Binding="{Binding Productos}" Header="Productos" />
               <DataGridTextColumn
-                Width="105"
+                ElementStyle="{StaticResource TextoDeCelda}"
+                Width="110"
+                MinWidth="110"
                 Binding="{Binding Bruto, Converter={StaticResource Moneda}}"
                 Header="Total"
                 SortMemberPath="Bruto" />
-              <DataGridTemplateColumn Width="105" Header="Estado" SortMemberPath="Estado">
+              <DataGridTemplateColumn Width="110" MinWidth="110" Header="Estado" SortMemberPath="Estado">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
                     <ContentControl Content="{Binding}" ContentTemplate="{StaticResource InsigniaEstado}" />

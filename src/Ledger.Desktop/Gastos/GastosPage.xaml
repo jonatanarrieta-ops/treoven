@@ -116,8 +116,8 @@
             SelectedItem="{Binding GastoSeleccionado}"
             SelectionMode="Single">
             <DataGrid.Columns>
-              <DataGridTextColumn Width="100" Binding="{Binding Fecha, StringFormat={}{0:d}}" Header="Fecha" SortMemberPath="Fecha" />
-              <DataGridTemplateColumn Width="95" Header="Tipo" SortMemberPath="Tipo">
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="100" MinWidth="100" Binding="{Binding Fecha, StringFormat={}{0:d}}" Header="Fecha" SortMemberPath="Fecha" />
+              <DataGridTemplateColumn Width="95" MinWidth="90" Header="Tipo" SortMemberPath="Tipo">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate DataType="{x:Type aplicacion:GastoResumen}">
                     <Border
@@ -144,10 +144,12 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Width="*" MinWidth="150" Binding="{Binding Concepto}" Header="Concepto" />
-              <DataGridTextColumn Width="150" Binding="{Binding Proveedor, TargetNullValue=—}" Header="Proveedor" />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="*" MinWidth="150" Binding="{Binding Concepto}" Header="Concepto" />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="150" MinWidth="100" Binding="{Binding Proveedor, TargetNullValue=—}" Header="Proveedor" />
               <DataGridTextColumn
+                ElementStyle="{StaticResource TextoDeCelda}"
                 Width="115"
+                MinWidth="105"
                 Binding="{Binding Valor, Converter={StaticResource Moneda}}"
                 Header="Valor"
                 SortMemberPath="Valor" />

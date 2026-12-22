@@ -122,18 +122,20 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Width="85" Binding="{Binding Producto.Codigo}" Header="Código" />
+            <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="85" Binding="{Binding Producto.Codigo}" Header="Código" />
             <DataGridTextColumn
+              ElementStyle="{StaticResource TextoDeCelda}"
               Width="*"
               MinWidth="150"
               Binding="{Binding Producto.Nombre}"
               Header="Nombre" />
             <DataGridTextColumn
+              ElementStyle="{StaticResource TextoDeCelda}"
               Width="110"
               Binding="{Binding Producto.PrecioVenta, Converter={StaticResource Moneda}}"
               Header="Precio"
               SortMemberPath="Producto.PrecioVenta" />
-            <DataGridTextColumn Width="70" Binding="{Binding Producto.StockActual}" Header="Stock" />
+            <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="70" Binding="{Binding Producto.StockActual}" Header="Stock" />
           </DataGrid.Columns>
         </DataGrid>
       </Border>
@@ -187,13 +189,15 @@
             ItemsSource="{Binding Lineas}"
             SelectionMode="Single">
             <DataGrid.Columns>
-              <DataGridTextColumn Width="*" MinWidth="180" Binding="{Binding Producto}" Header="Producto" />
-              <DataGridTextColumn Width="80" Binding="{Binding Cantidad}" Header="Cant." />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="*" MinWidth="180" Binding="{Binding Producto}" Header="Producto" />
+              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="80" Binding="{Binding Cantidad}" Header="Cant." />
               <DataGridTextColumn
+                ElementStyle="{StaticResource TextoDeCelda}"
                 Width="120"
                 Binding="{Binding PrecioUnitario, Converter={StaticResource Moneda}}"
                 Header="Precio unit." />
               <DataGridTextColumn
+                ElementStyle="{StaticResource TextoDeCelda}"
                 Width="120"
                 Binding="{Binding Subtotal, Converter={StaticResource Moneda}}"
                 Header="Subtotal" />
