@@ -71,7 +71,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-VEN-03 | Cada venta registra el método de pago, el canal de venta (presencial o virtual) y una comisión opcional del canal. La comisión no cambia lo que paga ni lo que debe el cliente: solo resta de la ganancia. | Hecho |
 | RF-VEN-04 | Atajos: F2 busca el producto y F12 cobra. | Hecho |
 | RF-VEN-05 | Al elegir un cliente guardado se propone su contacto; un cliente nuevo se crea al vender. | Hecho |
-| RF-VEN-06 | Vender con la vitrina: fichas con foto grande, filtros por categoría, aviso de lo que queda por agotarse y venta en curso a la derecha. | 1.0 |
+| RF-VEN-06 | Vender con la vitrina: fichas con foto grande, filtros por categoría, aviso de lo que queda por agotarse y venta en curso a la derecha. | Hecho |
 
 ## 6. Consulta y gestión de ventas
 
@@ -80,11 +80,11 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-CON-01 | Ver las ventas con filtro por periodo, estado (pagada, debe, anulada) y texto (número de venta o nombre del cliente). Los totales nunca cuentan las anuladas. | Hecho |
 | RF-CON-02 | El día final del filtro se incluye completo. | Hecho |
 | RF-CON-03 | Detalle de una venta: líneas, pagos, saldo, comisión y estado. | Hecho |
-| RF-CON-04 | Después de vender solo se corrigen datos que no cambian montos ni inventario: cliente, canal y, en ventas de contado, el método de pago. | Hecho |
+| RF-CON-04 | Después de vender solo se corrigen datos que no cambian montos ni inventario: cliente y su contacto, canal, la fecha acordada en las ventas a crédito y el método de pago en las de contado. | Hecho |
 | RF-CON-05 | Anular una venta devuelve el stock con el costo con que salió, promediado con el del stock actual. | Hecho |
 | RF-CON-06 | Una venta anulada guarda el motivo; sus pagos dejan de contar. | Hecho |
 | RF-CON-07 | La comisión de una venta se puede cambiar o quitar sin alterar lo que debe el cliente. | Hecho |
-| RF-CON-08 | Lista de ventas agrupada por día con total diario, fotos de lo vendido y detalle al lado (línea de tiempo de abonos, barra de avance). | 1.0 |
+| RF-CON-08 | Lista de ventas agrupada por día con total diario, fotos de lo vendido y detalle al lado (línea de tiempo de abonos, barra de avance). | Hecho |
 
 ## 7. Crédito y clientes
 
@@ -99,7 +99,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-CRE-07 | El pago de una venta de contado no se anula por separado: si hubo un error, se anula la venta. | Hecho |
 | RF-CRE-08 | Un abono registrado por error no se borra: se anula con motivo. | Hecho |
 | RF-CRE-09 | Solo se elimina un cliente sin ventas; el historial nunca se pierde. | Hecho |
-| RF-CRE-10 | Clientes en tarjetas, con resumen de lo que deben, fecha acordada de pago opcional en las ventas a crédito y aviso de quienes llevan más de 30 días sin abonar. | 1.0 |
+| RF-CRE-10 | Clientes en tarjetas, con resumen de lo que deben, fecha acordada de pago opcional en las ventas a crédito y aviso de quienes llevan más de 30 días sin abonar. | Hecho |
 
 ## 8. Gastos
 
@@ -122,8 +122,8 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-BAL-04 | Balances guardados: una copia de los indicadores de un periodo para consultarla después. No cierra nada; los datos se pueden seguir corrigiendo. | Hecho |
 | RF-BAL-05 | La cartera y el inventario se calculan **al cierre del periodo** (lo que se debía y lo que valía el inventario en esa fecha), no con el estado de hoy. El precio de venta del inventario solo se muestra para el periodo actual. | Hecho |
 | RF-BAL-06 | Comparación con el periodo anterior: un mes completo con el mes anterior completo, un año con el anterior y cualquier otro rango con los mismos días justo antes. | Hecho |
-| RF-BAL-07 | Inicio: saludo, vendido hoy y en el mes, ganancia del mes, por cobrar con clientes que deben, productos por reponer y accesos directos a vender, registrar un gasto y ver productos. | Hecho |
-| RF-BAL-08 | Inicio con tira de cifras (vendido hoy, ganancia contra el mes anterior, por cobrar, en caja), gráfica de 14 días y lista "Por reponer" con foto. | 1.0 |
+| RF-BAL-07 | Inicio: saludo con la fecha, botón "Nueva venta" y tira de cifras: vendido hoy, ganancia del mes con la del mes anterior completo como referencia, por cobrar con aviso de los clientes que llevan más de 30 días sin abonar, y vendido en el mes. | Hecho |
+| RF-BAL-08 | Inicio con gráfica de ventas de los últimos 14 días, lista "Por reponer" con foto que lleva a Productos y, en la tira de cifras, el dinero en caja. | Hecho, salvo el dinero en caja |
 
 ## 10. Ajustes
 
@@ -163,9 +163,9 @@ anteriores. Donde la tabla no trae la columna Estado, todavía no existen.
 | Id | Requisito | Estado |
 |---|---|---|
 | RF-UI-01 | Estilo "libro de caja con menú de íconos": riel vertical oscuro a la izquierda con ícono y texto corto, el elemento activo pintado con el color del negocio, y arriba el logo del negocio o sus iniciales. Orden: Inicio, Vender, Ventas, Clientes, Productos, Compras, Gastos, Caja, Balance y, abajo, Ajustes. | Hecho, salvo Caja |
-| RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). | 1.0 |
-| RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. | 1.0 |
-| RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. | 1.0 |
+| RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). | Hecho |
+| RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. | Hecho, salvo Productos, Compras y Gastos |
+| RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. | Hecho, salvo Productos y Compras |
 | RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa: IBM Plex Sans para la interfaz e IBM Plex Mono para las cifras destacadas y los códigos, con su licencia junto al programa. | Hecho, salvo Bricolage Grotesque en Vender |
 | RF-UI-06 | Accesible: foco visible con teclado y contraste suficiente en todas las paletas. | Hecho |
 | RF-UI-07 | La barra de título lleva el nombre del negocio. | Hecho |
