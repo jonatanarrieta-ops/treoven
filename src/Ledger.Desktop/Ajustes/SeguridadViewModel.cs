@@ -22,6 +22,10 @@ public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : Obser
     [NotifyPropertyChangedFor(nameof(HayCodigoNuevo))]
     public partial string CodigoNuevo { get; private set; } = string.Empty;
 
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OcultarCodigoCommand))]
+    public partial bool CodigoAnotado { get; set; }
+
     public bool HayCodigoNuevo => CodigoNuevo.Length > 0;
 
     // No muestra nada guardado.
@@ -52,11 +56,12 @@ public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : Obser
         }
 
         LimpiarContrasenas();
+        CodigoAnotado = false;
         CodigoNuevo = resultado.Valor;
         Aviso.MostrarAdvertencia("Anote el código nuevo. El anterior ya no sirve.");
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CodigoAnotado))]
     private void OcultarCodigo() => CodigoNuevo = string.Empty;
 
     private void LimpiarContrasenas()

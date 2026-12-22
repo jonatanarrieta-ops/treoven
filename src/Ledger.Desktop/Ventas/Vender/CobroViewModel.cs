@@ -92,7 +92,7 @@ public sealed partial class CobroViewModel : ClienteDeLaVentaViewModel
     {
         if (CanalSeleccionado is null)
         {
-            return Resultado.Fallo<NuevaVenta>("Elija el canal de venta.");
+            return Resultado.Fallo<NuevaVenta>(ServicioDeVentas.FaltaElCanal);
         }
 
         decimal porcentaje = 0m;

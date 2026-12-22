@@ -7,6 +7,7 @@
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:ajustes="clr-namespace:Ledger.Desktop.Ajustes"
+  xmlns:seguridad="clr-namespace:Ledger.Desktop.Seguridad"
   xmlns:politica="clr-namespace:Ledger.Domain.Seguridad;assembly=Ledger.Domain"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=ajustes:SeguridadViewModel}">
@@ -81,16 +82,11 @@
         Margin="0,16,0,0"
         IsVisibleChanged="MostrarCodigoAlAparecer"
         Visibility="{Binding HayCodigoNuevo, Converter={StaticResource BoolAVisibilidad}}">
-        <ui:TextBox
-          HorizontalContentAlignment="Center"
-          FontFamily="{StaticResource FuenteCifras}"
-          FontSize="22"
-          IsReadOnly="True"
-          Text="{Binding CodigoNuevo, Mode=OneWay}" />
+        <seguridad:CodigoDeRecuperacion Anotado="{Binding CodigoAnotado}" Codigo="{Binding CodigoNuevo}" />
         <ui:Button
           Margin="0,12,0,0"
           Command="{Binding OcultarCodigoCommand}"
-          Content="Ya lo anoté, ocultarlo" />
+          Content="Ocultar el código" />
       </StackPanel>
     </StackPanel>
   </ui:Card>

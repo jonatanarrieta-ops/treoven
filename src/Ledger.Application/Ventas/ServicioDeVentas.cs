@@ -21,6 +21,9 @@ public interface IServicioDeVentas
 
 public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider reloj) : IServicioDeVentas
 {
+    // La pantalla lo dice igual cuando todavía no hay un canal elegido.
+    public const string FaltaElCanal = "Elija el canal de venta.";
+
     public async Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
         new(
             await repositorio.ListarCanalesActivosAsync(cancellationToken),
@@ -129,7 +132,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
 
         if ((await repositorio.ListarCanalesActivosAsync(cancellationToken)).All(c => c.Id != datos.CanalVentaId))
         {
-            return Resultado.Fallo("Elija el canal de venta.");
+            return Resultado.Fallo(FaltaElCanal);
         }
 
         if (datos.MetodoPagoDeContado is Guid metodo
@@ -178,7 +181,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         var canales = await repositorio.ListarCanalesActivosAsync(cancellationToken);
         if (canales.All(c => c.Id != datos.CanalVentaId))
         {
-            return Resultado.Fallo("Elija el canal de venta.");
+            return Resultado.Fallo(FaltaElCanal);
         }
 
         return datos.MetodoPagoId is Guid metodo

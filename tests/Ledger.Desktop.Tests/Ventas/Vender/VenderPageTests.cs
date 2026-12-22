@@ -272,6 +272,25 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
         });
     }
 
+    [Fact]
+    public void Vaciar_SeVeSoloConProductos_YDejaElCursorEnElBuscador() => ConLaPagina((marco, vm) =>
+    {
+        var vaciar = Descendientes<Button>(marco).Single(b => Equals(b.Content, "Vaciar"));
+        vaciar.IsVisible.ShouldBeFalse();
+
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+        AplicacionDePrueba.Esperar();
+        vaciar.IsVisible.ShouldBeTrue();
+        vaciar.Focus();
+
+        ((IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(vaciar).GetPattern(PatternInterface.Invoke)).Invoke();
+        AplicacionDePrueba.Esperar();
+
+        vm.Carrito.Lineas.ShouldBeEmpty();
+        vaciar.IsVisible.ShouldBeFalse();
+        Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador").IsKeyboardFocused.ShouldBeTrue();
+    });
+
     // Aparte, para que ninguna variable de la prueba mantenga viva la página.
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference Visitar(Frame marco, VenderViewModel vm)

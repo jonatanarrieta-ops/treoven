@@ -98,7 +98,7 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
     {
         if (Canal is null)
         {
-            return Resultado.Fallo<DatosDeVentaEditados>("Elija el canal de venta.");
+            return Resultado.Fallo<DatosDeVentaEditados>(ServicioDeVentas.FaltaElCanal);
         }
 
         if (EsCredito && _fechaNoEntendida)

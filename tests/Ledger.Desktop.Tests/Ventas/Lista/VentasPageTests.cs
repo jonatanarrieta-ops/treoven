@@ -7,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Tests.Common;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Lista;
@@ -180,6 +181,39 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
             fecha.TranslatePoint(new Point(fecha.ActualWidth, 0), marco).X.ShouldBeLessThanOrEqualTo(limite, nombre);
         }
     }, ancho);
+
+    [Fact]
+    public void VentaAnulada_LlevaElMontoTachado()
+    {
+        var dia = new DateTime(2026, 12, 15, 9, 0, 0);
+        _consulta.Ventas = [Venta(dia, 85_000m, anulada: true), Venta(dia, 48_000m)];
+
+        ConLaPagina((marco, _) =>
+        {
+            var textos = Descendientes<TextBlock>(Lista(marco)).ToList();
+
+            textos.Single(t => t.Name == "Monto" && t.Text == "$ 85.000").TextDecorations.ShouldBe(TextDecorations.Strikethrough);
+            textos.Single(t => t.Name == "Monto" && t.Text == "$ 48.000").TextDecorations.ShouldBeEmpty();
+        });
+    }
+
+    [Fact]
+    public void AyudaDeUnaFila_SaleSoloDeLoQueEstaRecortado()
+    {
+        const string LargoDeMas = "Chaqueta de cuero legítimo forrada, Tenis edición limitada coleccionista y 3 más";
+        _consulta.Ventas = [Venta(new DateTime(2026, 12, 14, 12, 40, 0), 85_000m) with { Cliente = "Laura", Productos = LargoDeMas }];
+
+        ConLaPagina((marco, _) =>
+        {
+            var fila = Descendientes<ListBoxItem>(marco).Single();
+            var textos = Descendientes<TextBlock>(fila).ToList();
+
+            var productos = textos.Single(t => t.Text == LargoDeMas);
+            AyudaDeTextoTests.Sale(productos).ShouldBeTrue();
+            productos.ToolTip.ShouldBe(LargoDeMas);
+            AyudaDeTextoTests.Sale(textos.Single(t => t.Text == "Laura")).ShouldBeFalse();
+        });
+    }
 
     [Fact]
     public void AchicarLaVentana_LasTarjetasSiguenElAnchoDeLaLista()

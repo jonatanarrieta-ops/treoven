@@ -16,6 +16,9 @@
         <ResourceDictionary Source="EstilosDeClientes.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
+      <!-- CollectionContainer no hereda el DataContext: las compras le llegan por aquí. -->
+      <CollectionViewSource x:Key="Compras" Source="{Binding Historial}" />
+
       <Style x:Key="Titulo" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
@@ -116,45 +119,71 @@
         </StackPanel>
       </Border>
 
-      <ScrollViewer
-        x:Name="Desplazamiento"
+      <!--
+        El formulario es el primer elemento de la lista: así todo se desliza junto y solo se dibujan las compras que se
+        ven. Dentro de un ScrollViewer se dibujarían todas.
+      -->
+      <comun:ListaSinEnvoltorio
+        x:Name="Contenido"
         Margin="0,10,0,0"
         Focusable="False"
+        ItemTemplate="{StaticResource PlantillaDeCompra}"
         KeyboardNavigation.TabIndex="2"
         KeyboardNavigation.TabNavigation="Local"
-        VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="16,0,16,8">
-          <ContentControl
-            Margin="0,0,0,12"
-            Content="{Binding Cliente}"
-            ContentTemplate="{StaticResource ComoVa}"
-            Focusable="False"
-            Visibility="{Binding HayCliente, Converter={StaticResource BoolAVisibilidad}}" />
-
-          <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Nombre" />
-          <ui:TextBox
-            x:Name="Nombre"
-            AutomationProperties.Name="Nombre"
-            ClearButtonEnabled="False"
-            FontSize="12.5"
-            Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" />
-          <TextBlock Margin="0,8,0,3" Style="{StaticResource Etiqueta}" Text="Contacto (opcional)" />
-          <ui:TextBox
-            AutomationProperties.Name="Contacto"
-            ClearButtonEnabled="False"
-            FontSize="12.5"
-            PlaceholderText="Teléfono, Instagram..."
-            Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" />
-
-          <StackPanel Margin="0,16,0,0" Visibility="{Binding HayCliente, Converter={StaticResource BoolAVisibilidad}}">
-            <TextBlock Margin="0,0,0,8" Style="{StaticResource Titulo}" Text="{Binding Resumen}" />
-            <comun:ListaSinEnvoltorio
+        VirtualizingPanel.IsVirtualizing="True"
+        VirtualizingPanel.ScrollUnit="Pixel"
+        VirtualizingPanel.VirtualizationMode="Recycling"
+        VirtualizingStackPanel.CleanUpVirtualizedItem="AlSoltarUnElemento">
+        <ItemsControl.Template>
+          <ControlTemplate TargetType="ItemsControl">
+            <ScrollViewer
+              x:Name="Desplazamiento"
+              CanContentScroll="True"
               Focusable="False"
-              ItemTemplate="{StaticResource PlantillaDeCompra}"
-              ItemsSource="{Binding Historial}" />
-          </StackPanel>
-        </StackPanel>
-      </ScrollViewer>
+              VerticalScrollBarVisibility="Auto">
+              <ItemsPresenter Margin="16,0,16,8" />
+            </ScrollViewer>
+          </ControlTemplate>
+        </ItemsControl.Template>
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemsSource>
+          <CompositeCollection>
+            <StackPanel x:Name="Formulario">
+              <ContentControl
+                Margin="0,0,0,12"
+                Content="{Binding Cliente}"
+                ContentTemplate="{StaticResource ComoVa}"
+                Focusable="False"
+                Visibility="{Binding HayCliente, Converter={StaticResource BoolAVisibilidad}}" />
+
+              <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Nombre" />
+              <ui:TextBox
+                x:Name="Nombre"
+                AutomationProperties.Name="Nombre"
+                ClearButtonEnabled="False"
+                FontSize="12.5"
+                Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" />
+              <TextBlock Margin="0,8,0,3" Style="{StaticResource Etiqueta}" Text="Contacto (opcional)" />
+              <ui:TextBox
+                AutomationProperties.Name="Contacto"
+                ClearButtonEnabled="False"
+                FontSize="12.5"
+                PlaceholderText="Teléfono, Instagram..."
+                Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" />
+              <TextBlock
+                Margin="0,16,0,8"
+                Style="{StaticResource Titulo}"
+                Text="{Binding Resumen}"
+                Visibility="{Binding HayCliente, Converter={StaticResource BoolAVisibilidad}}" />
+            </StackPanel>
+            <CollectionContainer Collection="{Binding Source={StaticResource Compras}}" />
+          </CompositeCollection>
+        </ItemsControl.ItemsSource>
+      </comun:ListaSinEnvoltorio>
     </DockPanel>
   </Border>
 </UserControl>

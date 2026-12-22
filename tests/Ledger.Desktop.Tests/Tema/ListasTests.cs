@@ -74,6 +74,36 @@ public class ListasTests(AplicacionDePrueba aplicacion)
         }
     });
 
+    // El borde de la marca también sale al pasar el ratón: en Carbón, sin la franja, las dos se confundían.
+    [Fact]
+    public void TarjetaElegida_LlevaUnaFranjaQueLaDistingueEnLasSeisPaletas() => aplicacion.Ejecutar(() =>
+    {
+        var lista = new ListBox { Style = Estilo("ListaDeTarjetas"), ItemsSource = Enumerable.Range(1, 2).ToList(), SelectedIndex = 0 };
+        var ventana = new Window { Content = lista, Width = 300, Height = 200 };
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            var superficie = Color((Brush)System.Windows.Application.Current.FindResource("BrochaSuperficie"));
+            foreach (var p in Paletas.Todas)
+            {
+                new AplicadorDeTema().Aplicar(p.Paleta);
+                AplicacionDePrueba.Esperar();
+
+                var (elegida, otra) = (Marca(lista, 0), Marca(lista, 1));
+                otra.IsVisible.ShouldBeFalse(p.Nombre);
+                elegida.IsVisible.ShouldBeTrue(p.Nombre);
+                elegida.BorderThickness.Left.ShouldBeGreaterThanOrEqualTo(elegida.BorderThickness.Right + 3, p.Nombre);
+                Color(elegida.BorderBrush).ShouldBe(p.Principal, p.Nombre);
+                PaletasTests.Contraste(p.Principal, superficie).ShouldBeGreaterThanOrEqualTo(3.0, p.Nombre);
+            }
+        }
+        finally
+        {
+            ventana.Close();
+            new AplicadorDeTema().Aplicar(Paleta.Petroleo);
+        }
+    });
+
     [Fact]
     public void ListaDeTarjetas_AgrupadaConMilesDeFilas_SoloDibujaLasQueSeVen() => aplicacion.Ejecutar(() =>
     {
@@ -112,6 +142,12 @@ public class ListasTests(AplicacionDePrueba aplicacion)
             ventana.Close();
         }
     });
+
+    private static Border Marca(ListBox lista, int indice)
+    {
+        var tarjeta = (ListBoxItem)lista.ItemContainerGenerator.ContainerFromIndex(indice);
+        return (Border)tarjeta.Template.FindName("Marca", tarjeta);
+    }
 
     private static Style Estilo(string clave) => (Style)System.Windows.Application.Current.FindResource(clave);
 

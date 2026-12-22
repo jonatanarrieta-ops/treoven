@@ -55,7 +55,7 @@
                 Grid.Column="2"
                 Padding="4,2"
                 AutomationProperties.Name="{Binding Producto.Producto.Nombre, StringFormat='Quitar {0}'}"
-                Click="AlQuitarLinea"
+                Click="AlQuitarLasLineas"
                 Command="{Binding DataContext.Carrito.QuitarCommand, RelativeSource={RelativeSource AncestorType=Page}}"
                 CommandParameter="{Binding}"
                 Style="{StaticResource BotonDiscreto}"
@@ -269,11 +269,22 @@
         <DockPanel>
           <Button
             Margin="0,0,-6,0"
+            Click="AlQuitarLasLineas"
             Command="{Binding VaciarCommand}"
             Content="Vaciar"
             DockPanel.Dock="Right"
-            Style="{StaticResource BotonDiscreto}"
-            ToolTip="Descartar esta venta y empezar otra" />
+            ToolTip="Descartar esta venta y empezar otra">
+            <Button.Style>
+              <Style BasedOn="{StaticResource BotonDiscreto}" TargetType="Button">
+                <Style.Triggers>
+                  <!-- Conserva su sitio, para que al agregar el primer producto no se corra nada. -->
+                  <DataTrigger Binding="{Binding SinLineas}" Value="True">
+                    <Setter Property="Visibility" Value="Hidden" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
           <TextBlock FontSize="15" Style="{StaticResource TituloDePagina}" Text="Esta venta" />
         </DockPanel>
 

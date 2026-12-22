@@ -48,6 +48,22 @@ public sealed class SeguridadViewModelTests
         _vm.HayCodigoNuevo.ShouldBeFalse();
     }
 
+    // Cada código se anota de nuevo: la marca del anterior no sirve.
+    [Fact]
+    public async Task OcultarCodigo_PideHaberloAnotado()
+    {
+        Escribir(AccesoFalso.Correcta);
+        await _vm.GenerarCodigoCommand.ExecuteAsync(null);
+        _vm.OcultarCodigoCommand.CanExecute(null).ShouldBeFalse();
+
+        _vm.CodigoAnotado = true;
+        _vm.OcultarCodigoCommand.CanExecute(null).ShouldBeTrue();
+
+        Escribir(AccesoFalso.Correcta);
+        await _vm.GenerarCodigoCommand.ExecuteAsync(null);
+        _vm.OcultarCodigoCommand.CanExecute(null).ShouldBeFalse();
+    }
+
     private void Escribir(string actual)
     {
         _vm.ContrasenaActual = actual;

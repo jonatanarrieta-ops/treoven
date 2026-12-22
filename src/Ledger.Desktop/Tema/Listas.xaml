@@ -93,7 +93,10 @@
     </Setter>
   </Style>
 
-  <!-- Cada elemento es una tarjeta: la elegida se marca con el borde de la marca. -->
+  <!--
+    Cada elemento es una tarjeta. La elegida se marca con el borde de la marca y una franja a la izquierda: solo con el
+    borde, en Carbón se confundía con la que tiene el ratón encima.
+  -->
   <Style x:Key="TarjetaDeLista" TargetType="ListBoxItem">
     <Setter Property="Margin" Value="0,0,0,6" />
     <Setter Property="Padding" Value="12,9" />
@@ -113,7 +116,7 @@
             <Border
               x:Name="Marca"
               BorderBrush="{DynamicResource BrochaMarca}"
-              BorderThickness="2"
+              BorderThickness="6,2,2,2"
               CornerRadius="9"
               Visibility="Collapsed" />
             <ContentPresenter

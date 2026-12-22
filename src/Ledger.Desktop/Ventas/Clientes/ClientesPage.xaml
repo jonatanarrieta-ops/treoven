@@ -81,7 +81,19 @@
     </Grid.RowDefinitions>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="*" />
-      <ColumnDefinition Width="Auto" />
+      <!-- Con un ancho "Auto" WPF mediría el panel sin límite de alto, y su historial dibujaría todas las compras. -->
+      <ColumnDefinition>
+        <ColumnDefinition.Style>
+          <Style TargetType="ColumnDefinition">
+            <Setter Property="Width" Value="0" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Editor.EstaAbierto}" Value="True">
+                <Setter Property="Width" Value="354" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ColumnDefinition.Style>
+      </ColumnDefinition>
     </Grid.ColumnDefinitions>
 
     <comun:EncabezadoDePagina Grid.ColumnSpan="2" Titulo="Clientes">
@@ -198,7 +210,6 @@
       Grid.Row="3"
       Grid.RowSpan="2"
       Grid.Column="1"
-      Width="340"
       Margin="14,12,0,16"
       DataContext="{Binding Editor}"
       Visibility="{Binding EstaAbierto, Converter={StaticResource BoolAVisibilidad}}" />

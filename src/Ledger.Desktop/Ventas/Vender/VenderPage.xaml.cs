@@ -124,8 +124,8 @@ public partial class VenderPage
 
     private void AlMostrarLinea(object sender, RoutedEventArgs e) => ((FrameworkElement)sender).BringIntoView();
 
-    // La línea se va con el botón que tiene el foco.
-    private void AlQuitarLinea(object sender, RoutedEventArgs e) => Buscador.Focus();
+    // Con la línea, o con la última, se va el botón que tiene el foco.
+    private void AlQuitarLasLineas(object sender, RoutedEventArgs e) => Buscador.Focus();
 
     // Las líneas y los datos del cobro se reparten el alto: cada parte se desliza por su lado si no cabe, y las líneas
     // nunca bajan de su mínimo.

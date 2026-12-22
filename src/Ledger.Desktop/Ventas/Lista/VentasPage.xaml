@@ -66,12 +66,14 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <comun:FotosSuperpuestas Margin="0,0,12,0" VerticalAlignment="Center" Fotos="{Binding Fotos}" />
-        <StackPanel Grid.Column="1" VerticalAlignment="Center" ToolTip="{Binding Detalle}">
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
           <TextBlock
+            comun:AyudaDeTexto.SoloSiSeCorta="True"
             FontSize="12.5"
             Foreground="{StaticResource BrochaTextoTitulo}"
             Text="{Binding Cliente}"
-            TextTrimming="CharacterEllipsis" />
+            TextTrimming="CharacterEllipsis"
+            ToolTip="{Binding Cliente}" />
           <!-- La hora va primero para que, si falta sitio, se recorten los productos y no ella. -->
           <DockPanel Margin="0,1,0,0" HorizontalAlignment="Left">
             <TextBlock
@@ -80,13 +82,16 @@
               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
               Text="{Binding Hora, StringFormat={} · {0}}" />
             <TextBlock
+              comun:AyudaDeTexto.SoloSiSeCorta="True"
               FontSize="11.5"
               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
               Text="{Binding Venta.Productos}"
-              TextTrimming="CharacterEllipsis" />
+              TextTrimming="CharacterEllipsis"
+              ToolTip="{Binding Venta.Productos}" />
           </DockPanel>
         </StackPanel>
         <TextBlock
+          x:Name="Monto"
           Grid.Column="2"
           Margin="12,0"
           VerticalAlignment="Center"
@@ -101,6 +106,12 @@
           ContentTemplate="{StaticResource InsigniaEstado}"
           Focusable="False" />
       </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Venta.Anulada}" Value="True">
+          <Setter TargetName="Monto" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+          <Setter TargetName="Monto" Property="TextDecorations" Value="Strikethrough" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
     </DataTemplate>
   </Page.Resources>
 
