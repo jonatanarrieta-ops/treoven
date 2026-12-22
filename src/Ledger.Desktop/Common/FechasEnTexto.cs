@@ -7,7 +7,8 @@ public static class FechasEnTexto
     // Lo que se dice cuando en el campo de una fecha se escribe algo que no lo es.
     public const string NoEntendida = "La fecha no se entendió. Escríbala como 15/01/2027 o elíjala en el calendario.";
 
-    private const int CuatroSemanas = 28;
+    // Con menos días que estos, "lunes 21" no se confunde con el de otro mes.
+    public const int CuatroSemanas = 28;
 
     private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
 

@@ -23,7 +23,7 @@ public sealed record FilaDeHecho(
     {
         ArgumentNullException.ThrowIfNull(caja);
         decimal queda = caja.Cuenta.Base.Valor;
-        List<FilaDeHecho> filas = [Apertura(caja)];
+        List<FilaDeHecho> filas = [Apertura(caja, conHora: hechos.All(h => h.Momento >= caja.Abierta))];
         foreach (var hecho in hechos.Reverse())
         {
             queda += hecho.Valor.Valor;
@@ -34,15 +34,16 @@ public sealed record FilaDeHecho(
         return filas;
     }
 
-    private static FilaDeHecho Apertura(DiaDeCaja caja)
+    // Debajo de una venta más temprana, su hora parecería un error: ahí no se dice. La página la muestra en el subtítulo.
+    private static FilaDeHecho Apertura(DiaDeCaja caja, bool conHora)
     {
         const string Titulo = "Abrió la caja";
         const string Detalle = "Plata para empezar";
-        string hora = FechasEnTexto.Hora(caja.Abierta);
+        string hora = conHora ? FechasEnTexto.Hora(caja.Abierta) : string.Empty;
         string valor = FormatoMoneda.Formatear(caja.Cuenta.Base.Valor);
         return new(
             hora, Titulo, Detalle, valor, FormatoMoneda.FormatearPromedio(caja.Cuenta.Base.Valor), SentidoDeHecho.Base,
-            EsDevolucion: false, $"{hora}, {Titulo}, {Detalle}, {valor}");
+            EsDevolucion: false, $"{(conHora ? $"{hora}, " : null)}{Titulo}, {Detalle}, {valor}");
     }
 
     private static FilaDeHecho De(HechoDeCaja hecho, string queda)

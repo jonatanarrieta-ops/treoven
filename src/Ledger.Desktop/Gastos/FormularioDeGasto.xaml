@@ -43,10 +43,7 @@
         <StackPanel Margin="6,0,13,0">
           <!-- Tab entra una vez y las flechas pasan de uno al otro. -->
           <Border Style="{StaticResource PistaDeSegmentos}">
-            <UniformGrid
-              KeyboardNavigation.DirectionalNavigation="Contained"
-              KeyboardNavigation.TabNavigation="Once"
-              Rows="1">
+            <UniformGrid Rows="1">
               <RadioButton Content="Fijo" IsChecked="{Binding EsFijo}" Style="{StaticResource Segmento}" />
               <RadioButton
                 Content="Variable"

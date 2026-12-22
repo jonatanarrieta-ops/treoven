@@ -42,7 +42,7 @@
         </Style.Triggers>
       </Style>
 
-      <!-- Con otra caja sin cerrar no se puede usar todavía. -->
+      <!-- El campo desactivado, con otra caja sin cerrar. -->
       <Style x:Key="LoQueEspera" TargetType="FrameworkElement">
         <Style.Triggers>
           <DataTrigger Binding="{Binding EstaSinCerrar}" Value="True">
@@ -206,9 +206,18 @@
           <Grid>
             <StackPanel Visibility="{Binding PreguntaLaBase, Converter={StaticResource BoolAVisibilidad}}">
               <StackPanel Style="{StaticResource Interior}">
-                <StackPanel Style="{StaticResource LoQueEspera}">
-                  <TextBlock Style="{StaticResource Pregunta}" Text="¿Con cuánta plata empieza hoy?" />
-                </StackPanel>
+                <TextBlock Text="¿Con cuánta plata empieza hoy?">
+                  <TextBlock.Style>
+                    <!-- Más discreta mientras no se puede usar, sin atenuarla: tiene que leerse. -->
+                    <Style BasedOn="{StaticResource Pregunta}" TargetType="TextBlock">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding EstaSinCerrar}" Value="True">
+                          <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </TextBlock.Style>
+                </TextBlock>
                 <TextBlock Style="{StaticResource Explicacion}" Text="{Binding Indicacion}" />
                 <Grid
                   Margin="0,18,0,6"

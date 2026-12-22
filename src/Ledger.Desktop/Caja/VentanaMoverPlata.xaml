@@ -38,12 +38,8 @@
     <!-- Mientras se registra no se cambia nada: se vería, pero no quedaría guardado. -->
     <StackPanel Margin="20,16,20,18">
       <StackPanel IsEnabled="{Binding Registrando, Converter={StaticResource Negacion}}">
-        <!-- Tab entra una vez y las flechas pasan de uno al otro. -->
         <Border Style="{StaticResource PistaDeSegmentos}">
-          <UniformGrid
-            KeyboardNavigation.DirectionalNavigation="Contained"
-            KeyboardNavigation.TabNavigation="Once"
-            Rows="1">
+          <UniformGrid Rows="1">
             <RadioButton x:Name="Meter" Content="Meter" IsChecked="{Binding EsEntrada}" Style="{StaticResource Segmento}" />
             <RadioButton
               x:Name="Sacar"

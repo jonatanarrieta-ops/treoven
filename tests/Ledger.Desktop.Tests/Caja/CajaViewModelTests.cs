@@ -156,6 +156,17 @@ public sealed class CajaViewModelTests
         caja.ViewModel.Hechos[^1].Lectura.ShouldBe("8:12 a.\u00a0m., Abrió la caja, Plata para empezar, $ 100.000");
     }
 
+    // "4:45 p. m." debajo de "9:05 a. m." parecería un error. El subtítulo ya dice a qué hora se abrió.
+    [Fact]
+    public async Task AbiertaDespuesDeVender_LaAperturaNoDiceLaHora()
+    {
+        var caja = await CargarAsync(Abierta([Hechos[^1] with { Momento = A(8, 0) }]));
+
+        caja.ViewModel.Hechos[^1].Hora.ShouldBeEmpty();
+        caja.ViewModel.Hechos[^1].Lectura.ShouldBe("Abrió la caja, Plata para empezar, $ 100.000");
+        caja.ViewModel.Hechos[0].Hora.ShouldBe("8:00 a.\u00a0m.");
+    }
+
     [Fact]
     public async Task AnularElMismoDia_SeVeEnLaLista_YNoCuentaComoVenta()
     {

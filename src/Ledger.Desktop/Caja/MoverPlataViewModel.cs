@@ -115,12 +115,17 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
             SeRegistro = resultado.EsExitoso;
             if (!SeRegistro)
             {
-                Avisar(resultado.Error!, CampoDeMover.Valor);
+                Aviso.MostrarError(resultado.Error!);
             }
         }
         finally
         {
             Registrando = false;
+            if (!SeRegistro)
+            {
+                // Después de reactivar los campos: uno desactivado no recibe el foco.
+                CampoPorEnfocar?.Invoke(this, CampoDeMover.Valor);
+            }
         }
 
         if (SeRegistro)

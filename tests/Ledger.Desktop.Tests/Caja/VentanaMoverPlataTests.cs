@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Ledger.Desktop.Caja;
@@ -94,6 +96,58 @@ public sealed class VentanaMoverPlataTests(AplicacionDePrueba aplicacion)
 
         Con<ComboBox>(ventana, "Motivo").IsKeyboardFocusWithin.ShouldBeTrue();
         mover.Aviso.Mensaje.ShouldBe("Escriba el motivo.");
+    });
+
+    // Mientras se registra los campos están desactivados: el foco se lleva cuando ya se pueden usar otra vez.
+    [Theory]
+    [InlineData("Motivo", false)]
+    [InlineData("Motivo", true)]
+    [InlineData("Registrar", false)]
+    [InlineData("Registrar", true)]
+    public void SiElServicioLoRechaza_ElFocoVuelveAlValor(string desde, bool conDemora) => ConLaVentana((ventana, mover, servicio) =>
+    {
+        var espera = new TaskCompletionSource();
+        servicio.Espera = conDemora ? espera.Task : Task.CompletedTask;
+        servicio.Error = "No puede sacar más de lo que debe haber en el cajón.";
+        (mover.Valor, mover.Motivo) = ("900.000", "Otra cosa");
+        Con<Control>(ventana, desde).Focus();
+        Con<Control>(ventana, desde).IsKeyboardFocusWithin.ShouldBeTrue();
+
+        Presionar(Key.Enter);
+        espera.SetResult();
+        AplicacionDePrueba.Esperar();
+
+        mover.Aviso.Mensaje.ShouldBe(servicio.Error);
+        Con<TextBox>(ventana, "Valor").IsKeyboardFocused.ShouldBeTrue();
+    });
+
+    [Fact]
+    public void ElMotivo_DiceSuNombre() => ConLaVentana((ventana, _, _) =>
+    {
+        Con<ComboBox>(ventana, "Motivo").Focus();
+
+        UIElementAutomationPeer.CreatePeerForElement((UIElement)Keyboard.FocusedElement).GetName().ShouldBe("Motivo");
+    });
+
+    [Fact]
+    public void Tab_EntraPorElCasoElegido_YLasFlechasLoCambian() => ConLaVentana((ventana, mover, _) =>
+    {
+        var (meter, sacar) = (Con<RadioButton>(ventana, "Meter"), Con<RadioButton>(ventana, "Sacar"));
+        Con<TextBox>(ventana, "Valor").Focus().ShouldBeTrue();
+
+        Teclado.Presionar(Key.Tab, mayus: true);
+        sacar.IsKeyboardFocused.ShouldBeTrue();
+        Presionar(Key.Left);
+        (meter.IsKeyboardFocused, mover.EsEntrada).ShouldBe((true, true));
+        Presionar(Key.Left);
+        (sacar.IsKeyboardFocused, mover.EsEntrada).ShouldBe((true, false));
+        Presionar(Key.Right);
+        (meter.IsKeyboardFocused, mover.EsEntrada).ShouldBe((true, true));
+
+        Presionar(Key.Tab);
+        Con<TextBox>(ventana, "Valor").IsKeyboardFocused.ShouldBeTrue();
+        Teclado.Presionar(Key.Tab, mayus: true);
+        meter.IsKeyboardFocused.ShouldBeTrue();
     });
 
     private void ConLaVentana(Action<VentanaMoverPlata, MoverPlataViewModel, CajaFalsa> prueba) => aplicacion.Ejecutar(() =>

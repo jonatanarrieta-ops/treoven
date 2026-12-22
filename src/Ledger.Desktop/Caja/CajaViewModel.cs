@@ -19,8 +19,8 @@ public enum VistaDeCaja
 public sealed partial class CajaViewModel(
     IServicioDeCaja servicio, IVentanasDeCaja ventanas, IDialogos dialogos, TimeProvider reloj) : ObservableObject
 {
-    // Menos de cuatro semanas: así cada día se reconoce sin decir el mes.
-    private const int DiasQueSeRevisan = 27;
+    // Los que se reconocen sin decir el mes.
+    private const int DiasQueSeRevisan = FechasEnTexto.CuatroSemanas - 1;
 
     private readonly TurnoDeConsulta _turnos = new();
     private EstadoDeCaja? _estado;

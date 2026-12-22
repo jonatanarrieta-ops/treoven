@@ -105,6 +105,17 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
             alto);
     }
 
+    // Lo que se atenúa deja de tener contraste: solo se admite en el campo desactivado.
+    [Fact]
+    public void SinCerrar_LaPreguntaNoSeAtenua() => Abrir(aplicacion, SinCerrar(), (marco, _) =>
+    {
+        DependencyObject? parte = Descendientes<TextBlock>(marco).Single(t => t.Text == "¿Con cuánta plata empieza hoy?");
+        for (; parte is not null; parte = System.Windows.Media.VisualTreeHelper.GetParent(parte))
+        {
+            (parte as UIElement)?.Opacity.ShouldBe(1);
+        }
+    });
+
     [Fact]
     public void Enter_AbreLaCajaYElFocoPasaALaApertura() => Abrir(aplicacion, SinAbrir(), (marco, caja) =>
     {
