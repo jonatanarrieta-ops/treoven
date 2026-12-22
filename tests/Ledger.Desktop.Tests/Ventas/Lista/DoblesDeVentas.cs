@@ -139,6 +139,9 @@ internal sealed class VentasFalsas : IServicioDeVentas
             MetodosPago,
             Clientes));
 
+    public Task<Resultado> RevisarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException();
+
     public Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
 

@@ -57,10 +57,10 @@ public sealed class AbrirAntesDeCobrarTests
     [Fact]
     public async Task ConLaCajaAbiertaOCerrada_NoPregunta()
     {
-        _servicio.Estado = Abierta() with { HayVentasHoy = false };
+        _servicio.Estado = Abierta();
         (await PreguntarAsync()).ShouldBe(AntesDeCobrar.Cobrar);
 
-        _servicio.Estado = CerradaHoy() with { HayVentasHoy = false };
+        _servicio.Estado = CerradaHoy();
         (await PreguntarAsync()).ShouldBe(AntesDeCobrar.Cobrar);
 
         _mostradas.ShouldBe(0);
@@ -147,9 +147,72 @@ public sealed class AbrirAntesDeCobrarTests
         _pregunta.Decision.ShouldBe(AntesDeCobrar.Cobrar);
     }
 
-    private Task<AntesDeCobrar> PreguntarAsync(Action? responder = null) => _pregunta.PreguntarAsync(() =>
+    // Cada venta pasa por aquí: lo que tarda se deja para cuando sí se va a preguntar.
+    [Fact]
+    public async Task SiNoHayQuePreguntar_NoRevisaNiLeeLaCajaCompleta()
     {
-        _mostradas++;
-        responder?.Invoke();
-    });
+        _servicio.Estado = Abierta();
+        int revisadas = 0;
+
+        await PreguntarAsync(revisar: () =>
+        {
+            revisadas++;
+            return true;
+        });
+
+        (revisadas, _servicio.Lecturas).ShouldBe((0, 0));
+    }
+
+    [Fact]
+    public async Task SiLaVentaNoPasaLaRevision_NoPreguntaNiCobra()
+    {
+        (await PreguntarAsync(revisar: () => false)).ShouldBe(AntesDeCobrar.Cancelar);
+
+        (_mostradas, _servicio.Lecturas).ShouldBe((0, 0));
+    }
+
+    [Fact]
+    public async Task SiFallaSoloLaLecturaCompleta_SeCobraSinPreguntarYQuedaEnElRegistro()
+    {
+        var falla = new InvalidOperationException("base dañada");
+
+        var decision = await PreguntarAsync(revisar: () =>
+        {
+            _servicio.ErrorAlLeer = falla;
+            return true;
+        });
+
+        (decision, _mostradas).ShouldBe((AntesDeCobrar.Cobrar, 0));
+        _registro.Errores.ShouldBe([falla]);
+    }
+
+    [Fact]
+    public async Task SiLaVentanaNoSePuedeMostrar_SeCobraYQuedaEnElRegistro()
+    {
+        var falla = new InvalidOperationException("la ventana no se pudo crear");
+
+        (await PreguntarAsync(() => throw falla)).ShouldBe(AntesDeCobrar.Cobrar);
+
+        _registro.Errores.ShouldBe([falla]);
+        _servicio.Abiertas.ShouldBeEmpty();
+    }
+
+    // Lo que falla al revisar es de la venta, no de la caja: no se cobra.
+    [Fact]
+    public async Task SiRevisarFalla_NoSeCobraNiSeTomaComoFallaDeLaCaja()
+    {
+        var falla = new InvalidOperationException("base dañada");
+
+        (await Should.ThrowAsync<InvalidOperationException>(() => PreguntarAsync(revisar: () => throw falla))).ShouldBe(falla);
+
+        _registro.Errores.ShouldBeEmpty();
+    }
+
+    private Task<AntesDeCobrar> PreguntarAsync(Action? responder = null, Func<bool>? revisar = null) => _pregunta.PreguntarAsync(
+        () => Task.FromResult(revisar?.Invoke() ?? true),
+        () =>
+        {
+            _mostradas++;
+            responder?.Invoke();
+        });
 }

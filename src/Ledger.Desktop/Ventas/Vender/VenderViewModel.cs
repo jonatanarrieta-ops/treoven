@@ -128,7 +128,7 @@ public sealed partial class VenderViewModel : ObservableObject
         _cobrando = true;
         try
         {
-            if (Armar() is { } venta && await _caja.PreguntarPorLaCajaAsync() == AntesDeCobrar.Cobrar)
+            if (Armar() is { } venta && await _caja.PreguntarPorLaCajaAsync(() => RevisarAsync(venta)) == AntesDeCobrar.Cobrar)
             {
                 await RegistrarAsync(venta);
             }
@@ -159,6 +159,18 @@ public sealed partial class VenderViewModel : ObservableObject
         // El error anterior ya se corrigió: si se cancela el cobro, no puede quedar como la razón.
         Aviso.Ocultar();
         return datos.Valor;
+    }
+
+    // Antes de ofrecer abrir la caja: si la venta no se pudiera registrar, quedaría abierta sin haber vendido.
+    private async Task<bool> RevisarAsync(NuevaVenta venta)
+    {
+        var revision = await _ventas.RevisarAsync(venta);
+        if (!revision.EsExitoso)
+        {
+            Aviso.MostrarError(revision.Error!);
+        }
+
+        return revision.EsExitoso;
     }
 
     private async Task RegistrarAsync(NuevaVenta venta)

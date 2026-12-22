@@ -30,19 +30,18 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
     // Cerrar la ventana sin responder cancela el cobro.
     public AntesDeCobrar Decision { get; private set; } = AntesDeCobrar.Cancelar;
 
-    // Mostrar: abre la ventana y vuelve cuando se cierra. Si no hay que preguntar, no se llama.
-    public async Task<AntesDeCobrar> PreguntarAsync(Action mostrar)
+    // Revisar: falso si la venta no se puede registrar; ya lo dijo, y no se cobra. Mostrar: abre la ventana y vuelve cuando se
+    // cierra. Si no hay que preguntar, no se llama a ninguna de las dos.
+    public async Task<AntesDeCobrar> PreguntarAsync(Func<Task<bool>> revisar, Action mostrar)
     {
+        ArgumentNullException.ThrowIfNull(revisar);
         ArgumentNullException.ThrowIfNull(mostrar);
-        if (await LeerAsync() is not { HayVentasHoy: false } estado || CajaViewModel.Elegir(estado) != VistaDeCaja.SinAbrir)
+        if (!await HayQuePreguntarAsync())
         {
             return AntesDeCobrar.Cobrar;
         }
 
-        Base = PlataParaEmpezar.Proponer(estado);
-        EfectivoPrevio = PlataParaEmpezar.ContarElEfectivoPrevio(estado);
-        mostrar();
-        return Decision;
+        return await revisar() ? await MostrarAsync(mostrar) : AntesDeCobrar.Cancelar;
     }
 
     partial void OnBaseChanged(string value) => Aviso.Ocultar();
@@ -106,19 +105,36 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
     }
 
     // Una falla de la caja no impide vender.
-    private async Task<EstadoDeCaja?> LeerAsync()
+    private async Task<bool> HayQuePreguntarAsync()
     {
         try
         {
-            return await servicio.ObtenerAsync();
+            return await servicio.EsPrimeraVentaSinCajaAsync();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            LogCajaIlegible(logger, ex);
-            return null;
+            LogSinPregunta(logger, ex);
+            return false;
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo leer la caja antes de cobrar; se cobró sin preguntar")]
-    private static partial void LogCajaIlegible(ILogger logger, Exception excepcion);
+    private async Task<AntesDeCobrar> MostrarAsync(Action mostrar)
+    {
+        try
+        {
+            var estado = await servicio.ObtenerAsync();
+            Base = PlataParaEmpezar.Proponer(estado);
+            EfectivoPrevio = PlataParaEmpezar.ContarElEfectivoPrevio(estado);
+            mostrar();
+            return Decision;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            LogSinPregunta(logger, ex);
+            return AntesDeCobrar.Cobrar;
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo preguntar por la caja; se cobró sin preguntar")]
+    private static partial void LogSinPregunta(ILogger logger, Exception excepcion);
 }

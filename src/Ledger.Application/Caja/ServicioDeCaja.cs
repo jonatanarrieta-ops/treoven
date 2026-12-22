@@ -8,6 +8,9 @@ public interface IServicioDeCaja
 {
     Task<EstadoDeCaja> ObtenerAsync(CancellationToken cancellationToken = default);
 
+    // Verdadero si hoy no hay ventas ni caja, ni quedó otra sin cerrar. Se lee en cada venta: no trae la cuenta.
+    Task<bool> EsPrimeraVentaSinCajaAsync(CancellationToken cancellationToken = default);
+
     Task<HistorialDeCaja> ListarAsync(DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken = default);
 
     Task<Resultado> AbrirAsync(decimal baseInicial, CancellationToken cancellationToken = default);
@@ -42,13 +45,20 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
             sinCerrar is null ? null : Resumir(sinCerrar, await LeerHechosAsync(sinCerrar.Dia, sinCerrar, cancellationToken)),
             hechos,
             await consulta.LeerOtrosPagosAsync(hoy, cancellationToken),
-            (await repositorio.UltimaAsync(cancellationToken))?.Base.Valor,
-            await consulta.HayVentasAsync(hoy, cancellationToken))
+            (await repositorio.UltimaAsync(cancellationToken))?.Base.Valor)
         {
             EfectivoDespues = sinCerrar is null ? 0m
                 : hechos.Concat(await consulta.LeerHechosAsync(sinCerrar.Dia.AddDays(1), hoy.AddDays(-1), cancellationToken))
                     .Sum(h => h.Valor.Valor),
         };
+    }
+
+    public async Task<bool> EsPrimeraVentaSinCajaAsync(CancellationToken cancellationToken = default)
+    {
+        var hoy = DateOnly.FromDateTime(Ahora());
+        return await repositorio.DelDiaAsync(hoy, cancellationToken) is null
+            && await repositorio.SinCerrarAntesDeAsync(hoy, cancellationToken) is null
+            && !await consulta.HayVentasAsync(hoy, cancellationToken);
     }
 
     public async Task<HistorialDeCaja> ListarAsync(

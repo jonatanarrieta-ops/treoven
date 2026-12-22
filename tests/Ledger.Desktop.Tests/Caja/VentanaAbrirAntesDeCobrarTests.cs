@@ -120,7 +120,7 @@ public sealed class VentanaAbrirAntesDeCobrarTests(AplicacionDePrueba aplicacion
             .BuildServiceProvider();
         int antes = System.Windows.Application.Current.Windows.Count;
 
-        var decision = new VentanasDeCaja(servicios).PreguntarPorLaCajaAsync();
+        var decision = new VentanasDeCaja(servicios).PreguntarPorLaCajaAsync(() => Task.FromResult(true));
 
         decision.IsCompletedSuccessfully.ShouldBeTrue();
         decision.GetAwaiter().GetResult().ShouldBe(AntesDeCobrar.Cobrar);
@@ -134,7 +134,7 @@ public sealed class VentanaAbrirAntesDeCobrarTests(AplicacionDePrueba aplicacion
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
             var servicio = new CajaFalsa { Estado = estado ?? SinAbrir() };
             var pregunta = new AbrirAntesDeCobrarViewModel(servicio, NullLogger<AbrirAntesDeCobrarViewModel>.Instance);
-            pregunta.PreguntarAsync(() => { }).IsCompletedSuccessfully.ShouldBeTrue();
+            pregunta.PreguntarAsync(() => Task.FromResult(true), () => { }).IsCompletedSuccessfully.ShouldBeTrue();
             var ventana = new VentanaAbrirAntesDeCobrar(pregunta);
             AplicacionDePrueba.Mostrar(ventana);
             try

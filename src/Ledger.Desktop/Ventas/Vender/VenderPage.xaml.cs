@@ -83,10 +83,16 @@ public partial class VenderPage
             BotonCobrar.Focus();
         }
 
-        await _viewModel.CobrarCommand.ExecuteAsync(null);
-        if (fecha is not null && BotonCobrar.IsFocused)
+        try
         {
-            fecha.Focus();
+            await _viewModel.CobrarCommand.ExecuteAsync(null);
+        }
+        finally
+        {
+            if (fecha is not null && BotonCobrar.IsFocused)
+            {
+                fecha.Focus();
+            }
         }
     }
 

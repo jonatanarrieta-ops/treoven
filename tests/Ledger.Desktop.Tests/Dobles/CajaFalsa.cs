@@ -9,6 +9,8 @@ internal sealed class CajaFalsa : IServicioDeCaja
 {
     public required EstadoDeCaja Estado { get; set; }
 
+    public bool HayVentasHoy { get; set; }
+
     public HistorialDeCaja Historial { get; set; } = new([], []);
 
     // Para responder distinto según las fechas, o cuando la prueba lo diga. Nulo: siempre Historial.
@@ -45,6 +47,10 @@ internal sealed class CajaFalsa : IServicioDeCaja
         Lecturas++;
         return ErrorAlLeer is null ? Task.FromResult(Estado) : Task.FromException<EstadoDeCaja>(ErrorAlLeer);
     }
+
+    public Task<bool> EsPrimeraVentaSinCajaAsync(CancellationToken cancellationToken = default) => ErrorAlLeer is null
+        ? Task.FromResult(!HayVentasHoy && Estado is { DeHoy: null, SinCerrar: null })
+        : Task.FromException<bool>(ErrorAlLeer);
 
     public Task<HistorialDeCaja> ListarAsync(DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken = default)
     {
@@ -118,14 +124,14 @@ internal sealed class VentanasDeCajaFalsas : IVentanasDeCaja
         return Ventana;
     }
 
-    // Lo que pasa al preguntar por la caja antes de cobrar.
-    public Func<Task<AntesDeCobrar>> AlPreguntar { get; set; } = () => Task.FromResult(AntesDeCobrar.Cobrar);
+    // Lo que pasa al preguntar por la caja antes de cobrar. Recibe cómo se revisa la venta.
+    public Func<Func<Task<bool>>, Task<AntesDeCobrar>> AlPreguntar { get; set; } = _ => Task.FromResult(AntesDeCobrar.Cobrar);
 
     public int Preguntas { get; private set; }
 
-    public Task<AntesDeCobrar> PreguntarPorLaCajaAsync()
+    public Task<AntesDeCobrar> PreguntarPorLaCajaAsync(Func<Task<bool>> revisar)
     {
         Preguntas++;
-        return AlPreguntar();
+        return AlPreguntar(revisar);
     }
 }

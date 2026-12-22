@@ -30,8 +30,7 @@ public sealed record EstadoDeCaja(
     DiaDeCaja? SinCerrar,
     IReadOnlyList<HechoDeCaja> Hechos,
     IReadOnlyList<OtroPago> OtrosPagos,
-    decimal? BaseSugerida,
-    bool HayVentasHoy)
+    decimal? BaseSugerida)
 {
     // Sin la plata con la que se empezó.
     public decimal EfectivoDeHoy => Hechos.Sum(h => h.Valor.Valor);

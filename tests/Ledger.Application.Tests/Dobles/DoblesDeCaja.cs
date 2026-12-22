@@ -51,6 +51,9 @@ internal sealed class HechosEnMemoria : IConsultaDeCaja
 {
     public List<HechoDeCaja> Hechos { get; } = [];
 
+    // Cuántas veces se leyó la plata, que es lo que tarda.
+    public int Lecturas { get; private set; }
+
     public HechoDeCaja Agregar(DateTime momento, RubroDeCaja rubro, decimal valor, bool esAnulacion = false)
     {
         var hecho = new HechoDeCaja(momento, rubro, Money.De(valor), esAnulacion);
@@ -59,12 +62,18 @@ internal sealed class HechosEnMemoria : IConsultaDeCaja
     }
 
     public Task<IReadOnlyList<HechoDeCaja>> LeerHechosAsync(
-        DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<HechoDeCaja>>(
+        DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken)
+    {
+        Lecturas++;
+        return Task.FromResult<IReadOnlyList<HechoDeCaja>>(
             [.. Hechos.Where(h => CajasEnMemoria.EnRango(DateOnly.FromDateTime(h.Momento), desde, hasta))]);
+    }
 
-    public Task<IReadOnlyList<OtroPago>> LeerOtrosPagosAsync(DateOnly dia, CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<OtroPago>>([]);
+    public Task<IReadOnlyList<OtroPago>> LeerOtrosPagosAsync(DateOnly dia, CancellationToken cancellationToken)
+    {
+        Lecturas++;
+        return Task.FromResult<IReadOnlyList<OtroPago>>([]);
+    }
 
     public Task<bool> HayVentasAsync(DateOnly dia, CancellationToken cancellationToken) =>
         Task.FromResult(Hechos.Any(h => h.Rubro == RubroDeCaja.Ventas && DateOnly.FromDateTime(h.Momento) == dia));

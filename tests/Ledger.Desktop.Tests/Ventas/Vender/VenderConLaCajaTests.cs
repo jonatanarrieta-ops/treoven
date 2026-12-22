@@ -21,10 +21,10 @@ public sealed class VenderConLaCajaTests
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         _vm = new VenderViewModel(_ventas, new ProductosFalsos(), new ImagenesFalsas(), _ventanas);
-        _ventanas.AlPreguntar = () =>
+        _ventanas.AlPreguntar = revisar =>
         {
             var pregunta = new AbrirAntesDeCobrarViewModel(_caja, NullLogger<AbrirAntesDeCobrarViewModel>.Instance);
-            return pregunta.PreguntarAsync(() =>
+            return pregunta.PreguntarAsync(revisar, () =>
             {
                 _mostrada = pregunta;
                 _ventas.Llamadas.ShouldBe(0, "La venta se registró antes de preguntar.");
@@ -107,7 +107,7 @@ public sealed class VenderConLaCajaTests
     [Fact]
     public async Task ConVentasHoy_NoPregunta()
     {
-        _caja.Estado = SinAbrir() with { HayVentasHoy = true };
+        _caja.HayVentasHoy = true;
 
         await CobraSinPreguntarAsync();
     }
@@ -141,6 +141,29 @@ public sealed class VenderConLaCajaTests
         _vm.Aviso.EstaVisible.ShouldBeTrue();
     }
 
+    // Un crédito sin cliente o sin existencias: si se preguntara antes, la caja quedaría abierta sin haber vendido.
+    [Fact]
+    public async Task VentaQueElServicioRechaza_LoDiceSinPreguntar()
+    {
+        await ConUnaLineaAsync();
+        _ventas.ErrorAlRevisar = "Una venta a crédito necesita el cliente: escriba su nombre.";
+
+        await _vm.CobrarCommand.ExecuteAsync(null);
+
+        (_mostrada, _ventas.Llamadas, _vm.SinLineas).ShouldBe((null, 0, false));
+        (_vm.Aviso.EstaVisible, _vm.Aviso.Mensaje).ShouldBe((true, _ventas.ErrorAlRevisar));
+    }
+
+    [Fact]
+    public async Task SiNoHayQuePreguntar_NiSeRevisaAparteNiSeLeeLaCajaCompleta()
+    {
+        _caja.Estado = Abierta();
+
+        await CobraSinPreguntarAsync();
+
+        (_ventas.Revisadas, _caja.Lecturas).ShouldBe((0, 0));
+    }
+
     [Fact]
     public async Task SiAbrirFalla_MuestraElErrorYNoCobra()
     {
@@ -160,7 +183,7 @@ public sealed class VenderConLaCajaTests
     {
         await ConUnaLineaAsync();
         var respuesta = new TaskCompletionSource<AntesDeCobrar>();
-        _ventanas.AlPreguntar = () => respuesta.Task;
+        _ventanas.AlPreguntar = _ => respuesta.Task;
 
         var primera = _vm.CobrarCommand.ExecuteAsync(null);
         await _vm.CobrarCommand.ExecuteAsync(null);

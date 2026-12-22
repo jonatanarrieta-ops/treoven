@@ -44,6 +44,36 @@ public sealed class VenderPageConLaCajaTests(AplicacionDePrueba aplicacion)
         vm.SinLineas.ShouldBeFalse();
     });
 
+    // El error lo dice el programa. El cursor no se queda en el botón, donde lo puso la página y no la persona.
+    [Fact]
+    public void SiCobrarFalla_ElFocoVuelveALaFecha() => ConLaPagina((marco, vm) =>
+    {
+        vm.Cobro.EsCredito = true;
+        AplicacionDePrueba.Esperar();
+        Descendientes<System.Windows.Controls.Primitives.DatePickerTextBox>(marco).Single().Focus().ShouldBeTrue();
+        var conElFoco = Keyboard.FocusedElement;
+        var falla = new InvalidOperationException("base dañada");
+        _ventanas.AlPreguntar = _ => Task.FromException<AntesDeCobrar>(falla);
+        var errores = new List<Exception>();
+        DispatcherUnhandledExceptionEventHandler anotar = (_, e) =>
+        {
+            errores.Add(e.Exception);
+            e.Handled = true;
+        };
+        marco.Dispatcher.UnhandledException += anotar;
+        try
+        {
+            CobrarConF12();
+        }
+        finally
+        {
+            marco.Dispatcher.UnhandledException -= anotar;
+        }
+
+        errores.ShouldBe([falla]);
+        Keyboard.FocusedElement.ShouldBeSameAs(conElFoco);
+    });
+
     [Fact]
     public void F12OtraVezConLaPreguntaAbierta_CobraUnaSolaVez() => ConLaPagina((marco, vm) =>
     {
@@ -65,12 +95,12 @@ public sealed class VenderPageConLaCajaTests(AplicacionDePrueba aplicacion)
     }
 
     // Abre la ventana como en el programa, después de lo que tarda leer la caja, y presiona estas teclas en ella.
-    private void Responder(params Key[] teclas) => _ventanas.AlPreguntar = async () =>
+    private void Responder(params Key[] teclas) => _ventanas.AlPreguntar = async revisar =>
     {
         await Dispatcher.Yield(DispatcherPriority.Background);
         var pregunta = new AbrirAntesDeCobrarViewModel(
             new CajaFalsa { Estado = SinAbrir() }, NullLogger<AbrirAntesDeCobrarViewModel>.Instance);
-        return await pregunta.PreguntarAsync(() =>
+        return await pregunta.PreguntarAsync(revisar, () =>
         {
             var ventana = new VentanaAbrirAntesDeCobrar(pregunta);
             AplicacionDePrueba.SacarDeLaPantalla(ventana);

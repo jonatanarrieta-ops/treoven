@@ -62,7 +62,7 @@ internal sealed class CajaDePrueba
     public static DateTime A(int hora, int minuto) => new(2026, 12, 22, hora, minuto, 0);
 
     public static EstadoDeCaja SinAbrir(params HechoDeCaja[] hechos) =>
-        new(Hoy, null, null, hechos, [], 100_000m, HayVentasHoy: hechos.Length > 0);
+        new(Hoy, null, null, hechos, [], 100_000m);
 
     public static EstadoDeCaja SinCerrar() => SinAbrir() with { SinCerrar = Dia(21, 512_000m) };
 
@@ -75,8 +75,7 @@ internal sealed class CajaDePrueba
             null,
             hechos,
             [new("Transferencia", 240_000m), new("Nequi", 156_000m), new("Daviplata", 62_000m)],
-            baseInicial,
-            HayVentasHoy: true);
+            baseInicial);
     }
 
     public static EstadoDeCaja CerradaHoy(

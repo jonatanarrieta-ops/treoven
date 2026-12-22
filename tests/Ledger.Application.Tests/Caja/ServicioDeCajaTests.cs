@@ -17,7 +17,41 @@ public sealed class ServicioDeCajaTests : PruebasDeCaja
         estado.DeHoy!.Cuenta.Ventas.ShouldBe(Money.De(213_000m));
         estado.DeHoy.Cuenta.Esperado.ShouldBe(Money.De(313_000m));
         estado.EfectivoDeHoy.ShouldBe(213_000m);
-        estado.HayVentasHoy.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task EsPrimeraVentaSinCaja_SoloSinVentasNiCajaNiOtraSinCerrar()
+    {
+        (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeTrue();
+
+        await AbrirElAsync(Ayer);
+        (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeFalse();
+
+        await CerrarAsync(100_000m);
+        Cobrar(Ayer, 20_000m);
+        (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeTrue();
+
+        Cobrar(Hoy, 20_000m);
+        (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task EsPrimeraVentaSinCaja_ConLaDeHoyAbiertaOCerrada_EsFalso()
+    {
+        await AbrirAsync(100_000m);
+        (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeFalse();
+
+        await CerrarAsync(100_000m);
+        (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeFalse();
+    }
+
+    // Se pregunta en cada venta.
+    [Fact]
+    public async Task EsPrimeraVentaSinCaja_NoLeeLaPlata()
+    {
+        await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion);
+
+        Consulta.Lecturas.ShouldBe(0);
     }
 
     [Fact]

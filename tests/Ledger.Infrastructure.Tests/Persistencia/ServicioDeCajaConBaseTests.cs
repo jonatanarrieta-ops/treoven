@@ -56,6 +56,23 @@ public sealed class ServicioDeCajaConBaseTests : IAsyncLifetime
         await ComprobarAsync(alCerrar, Cuenta(ventas: 20_000m));
     }
 
+    // Revisar arma la venta entera, con su cliente y la salida del producto: nada de eso puede llegar a la base.
+    [Fact]
+    public async Task RevisarLaPrimeraVenta_NoGuardaNada_YRegistrarlaDespuesDescuentaUnaVez()
+    {
+        var venta = Venta(50_000m) with { Cliente = "Laura", Contacto = "3001234567" };
+
+        (await _ventas.RevisarAsync(venta, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        (await _caja.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeTrue();
+        (await _ventas.ObtenerOpcionesAsync(Cancelacion)).Clientes.ShouldBeEmpty();
+        (await StockAsync()).ShouldBe(10);
+
+        (await _ventas.RegistrarAsync(venta, Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _caja.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeFalse();
+        (await StockAsync()).ShouldBe(9);
+    }
+
     private static CuentaDeCaja Cuenta(decimal ventas) => new(
         Base: Money.De(100_000m),
         Ventas: Money.De(ventas),
@@ -75,13 +92,15 @@ public sealed class ServicioDeCajaConBaseTests : IAsyncLifetime
 
     private async Task<DiaDeCaja> DeHoyAsync() => (await _caja.ObtenerAsync(Cancelacion)).DeHoy.ShouldNotBeNull();
 
-    private async Task<Guid> VenderAsync(decimal precio)
-    {
-        var venta = new NuevaVenta(
-            null, null, CatalogosIniciales.Tienda, EsCredito: false, null, CatalogosIniciales.Efectivo, 0m,
-            [new LineaVentaNueva(_libreta, 1, precio)], null);
-        return (await _ventas.RegistrarAsync(venta, Cancelacion)).Valor.Id;
-    }
+    private async Task<int> StockAsync() =>
+        (await new ProductoRepository(_baseDeDatos.ComoFabrica()).ObtenerAsync(_libreta, Cancelacion))!.StockActual;
+
+    private NuevaVenta Venta(decimal precio) => new(
+        null, null, CatalogosIniciales.Tienda, EsCredito: false, null, CatalogosIniciales.Efectivo, 0m,
+        [new LineaVentaNueva(_libreta, 1, precio)], null);
+
+    private async Task<Guid> VenderAsync(decimal precio) =>
+        (await _ventas.RegistrarAsync(Venta(precio), Cancelacion)).Valor.Id;
 
     private sealed class RelojAjustable : TimeProvider
     {

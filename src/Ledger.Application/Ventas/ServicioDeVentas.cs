@@ -1,5 +1,6 @@
 using Ledger.Application.Productos;
 using Ledger.Domain.Common;
+using Ledger.Domain.Inventario;
 using Ledger.Domain.Productos;
 using Ledger.Domain.Ventas;
 
@@ -11,6 +12,9 @@ public sealed record VentaRegistrada(Guid Id, int Numero);
 public interface IServicioDeVentas
 {
     Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default);
+
+    // Dice lo mismo que rechazaría RegistrarAsync, sin guardar nada.
+    Task<Resultado> RevisarAsync(NuevaVenta datos, CancellationToken cancellationToken = default);
 
     Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default);
 
@@ -32,44 +36,22 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             [.. (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).Select(m => new OpcionDeLista(m.Id, m.Nombre))],
             await repositorio.ListarClientesAsync(cancellationToken));
 
+    public async Task<Resultado> RevisarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
+    {
+        var preparada = await PrepararAsync(datos, cancellationToken);
+        return preparada.EsExitoso ? Resultado.Exito() : Resultado.Fallo(preparada.Error!);
+    }
+
     public async Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(datos);
-        var ahora = reloj.GetLocalNow().DateTime;
-
-        var opciones = await ValidarOpcionesAsync(datos, cancellationToken);
-        if (!opciones.EsExitoso)
+        var preparada = await PrepararAsync(datos, cancellationToken);
+        if (!preparada.EsExitoso)
         {
-            return Resultado.Fallo<VentaRegistrada>(opciones.Error!);
+            return Resultado.Fallo<VentaRegistrada>(preparada.Error!);
         }
 
-        var forma = await ElegirFormaDePagoAsync(datos.MetodoPagoId, cancellationToken);
-        if (!forma.EsExitoso)
-        {
-            return Resultado.Fallo<VentaRegistrada>(forma.Error!);
-        }
-
-        var cliente = await ElegirClienteAsync(datos.Cliente, datos.Contacto, borrarContacto: false, ahora, cancellationToken);
-        if (!cliente.EsExitoso)
-        {
-            return Resultado.Fallo<VentaRegistrada>(cliente.Error!);
-        }
-
-        var productos = await repositorio.ObtenerProductosAsync(
-            datos.Lineas.Select(l => l.ProductoId).Distinct(), cancellationToken);
-        if (datos.Lineas.Any(l => !productos.ContainsKey(l.ProductoId)))
-        {
-            return Resultado.Fallo<VentaRegistrada>("Uno de los productos de la venta ya no existe.");
-        }
-
-        var registro = Venta.Registrar(ParaElDominio(datos, forma.Valor, cliente.Valor, productos), ahora);
-        if (!registro.EsExitoso)
-        {
-            return Resultado.Fallo<VentaRegistrada>(registro.Error!);
-        }
-
-        var (venta, movimientos) = registro.Valor;
-        await repositorio.RegistrarAsync(venta, [.. productos.Values], movimientos, cancellationToken);
+        var (venta, productos, movimientos) = preparada.Valor;
+        await repositorio.RegistrarAsync(venta, productos, movimientos, cancellationToken);
         return Resultado.Exito(new VentaRegistrada(venta.Id, venta.Numero));
     }
 
@@ -155,6 +137,46 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         return resultado;
     }
 
+    // La venta armada y revisada, todavía sin guardar.
+    private async Task<Resultado<VentaPreparada>> PrepararAsync(NuevaVenta datos, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(datos);
+        var ahora = reloj.GetLocalNow().DateTime;
+
+        var opciones = await ValidarOpcionesAsync(datos, cancellationToken);
+        if (!opciones.EsExitoso)
+        {
+            return Resultado.Fallo<VentaPreparada>(opciones.Error!);
+        }
+
+        var forma = await ElegirFormaDePagoAsync(datos.MetodoPagoId, cancellationToken);
+        if (!forma.EsExitoso)
+        {
+            return Resultado.Fallo<VentaPreparada>(forma.Error!);
+        }
+
+        var cliente = await ElegirClienteAsync(datos.Cliente, datos.Contacto, borrarContacto: false, ahora, cancellationToken);
+        if (!cliente.EsExitoso)
+        {
+            return Resultado.Fallo<VentaPreparada>(cliente.Error!);
+        }
+
+        var productos = await repositorio.ObtenerProductosAsync(
+            datos.Lineas.Select(l => l.ProductoId).Distinct(), cancellationToken);
+        if (datos.Lineas.Any(l => !productos.ContainsKey(l.ProductoId)))
+        {
+            return Resultado.Fallo<VentaPreparada>("Uno de los productos de la venta ya no existe.");
+        }
+
+        var registro = Venta.Registrar(ParaElDominio(datos, forma.Valor, cliente.Valor, productos), ahora);
+        if (!registro.EsExitoso)
+        {
+            return Resultado.Fallo<VentaPreparada>(registro.Error!);
+        }
+
+        return Resultado.Exito(new VentaPreparada(registro.Valor.Venta, [.. productos.Values], registro.Valor.Movimientos));
+    }
+
     private async Task<Resultado> ValidarOpcionesAsync(NuevaVenta datos, CancellationToken cancellationToken)
     {
         if (datos.PorcentajeComision is decimal porcentaje && !Percentage.EstaEnRango(porcentaje))
@@ -217,4 +239,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
 
         return Resultado.Exito<Cliente?>(existente);
     }
+
+    private sealed record VentaPreparada(
+        Venta Venta, IReadOnlyCollection<Producto> Productos, IReadOnlyList<MovimientoInventario> Movimientos);
 }

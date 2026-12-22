@@ -35,6 +35,11 @@ internal sealed class VentasFalsas : IServicioDeVentas
 
     public string? Error { get; set; }
 
+    // Lo que rechaza el servicio al revisar la venta sin guardarla.
+    public string? ErrorAlRevisar { get; set; }
+
+    public int Revisadas { get; private set; }
+
     // Con una tarea pendiente, el servicio sigue "trabajando" hasta que la prueba la termine.
     public Task Registro { get; set; } = Task.CompletedTask;
 
@@ -46,6 +51,12 @@ internal sealed class VentasFalsas : IServicioDeVentas
     {
         await Lectura;
         return Opciones;
+    }
+
+    public Task<Resultado> RevisarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
+    {
+        Revisadas++;
+        return Task.FromResult(ErrorAlRevisar is null ? Resultado.Exito() : Resultado.Fallo(ErrorAlRevisar));
     }
 
     public async Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
