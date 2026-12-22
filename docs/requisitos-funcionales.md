@@ -7,7 +7,7 @@ Este documento dice **qué hace el programa**. Cada requisito tiene un identific
 también se cita en los comentarios del código cuando explican una regla de fondo.
 
 **Estado de cada requisito**
-- **Hecho:** ya está en el programa (versión 0.1).
+- **Hecho:** ya está en el programa (versión 0.1). "Hecho, salvo…" dice qué parte falta para la 1.0.
 - **1.0:** planeado para la primera versión pública.
 - **2.ª versión:** fuera de alcance por ahora (ver la sección final).
 
@@ -32,9 +32,9 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-SEG-01 | La primera vez se crea la contraseña de acceso (mínimo 8 caracteres, máximo 128) y se entrega un código de recuperación de 20 símbolos, legible, que se muestra una sola vez. | Hecho |
 | RF-SEG-02 | Cada vez que se abre el programa se pide la contraseña. Contraseña y código se guardan con derivación PBKDF2, nunca en claro. | Hecho |
 | RF-SEG-03 | Con el código de recuperación se puede definir una contraseña nueva. | Hecho |
-| RF-SEG-04 | Desde Configuración se cambia la contraseña y se genera un código de recuperación nuevo. | Hecho |
+| RF-SEG-04 | Desde Ajustes se cambia la contraseña y se genera un código de recuperación nuevo. | Hecho |
 | RF-SEG-05 | Al cerrar la ventana con la X se pide confirmación. | Hecho |
-| RF-SEG-06 | El acceso y la recuperación toman el estilo y la identidad del negocio. | 1.0 |
+| RF-SEG-06 | El acceso y la recuperación toman el estilo y la identidad del negocio. | Hecho |
 
 ## 3. Productos e inventario
 
@@ -125,15 +125,15 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-BAL-07 | Inicio: saludo, vendido hoy y en el mes, ganancia del mes, por cobrar con clientes que deben, productos por reponer y accesos directos a vender, registrar un gasto y ver productos. | Hecho |
 | RF-BAL-08 | Inicio con tira de cifras (vendido hoy, ganancia contra el mes anterior, por cobrar, en caja), gráfica de 14 días y lista "Por reponer" con foto. | 1.0 |
 
-## 10. Configuración
+## 10. Ajustes
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-CFG-01 | Datos del negocio (nombre y contacto) y logo propio opcional; sin logo se usa el que trae el programa. | Hecho |
+| RF-CFG-01 | Datos del negocio (nombre y contacto) y logo propio opcional; sin logo se muestran las iniciales del negocio. | Hecho |
 | RF-CFG-02 | Listas editables: métodos de pago, canales de venta (con marca de presencial o virtual) y categorías. Se pueden crear, renombrar, ordenar y desactivar; un elemento en uso no se borra, solo se desactiva. | Hecho |
 | RF-CFG-03 | Hay una sola configuración por base de datos. | Hecho |
-| RF-CFG-04 | El negocio elige entre seis paletas de color probadas (contraste AA); el cambio se ve al instante, sin reiniciar. Ninguna paleta es la de otra marca. | 1.0 |
-| RF-CFG-05 | Datos del recibo: NIT o cédula, dirección, teléfono, mensaje al pie y formato por defecto. | 1.0 |
+| RF-CFG-04 | El negocio elige entre seis paletas de color probadas (contraste AA); el cambio se ve al instante, sin reiniciar. Ninguna paleta es la de otra marca. | Hecho |
+| RF-CFG-05 | Datos del recibo: NIT o cédula, dirección, teléfono, mensaje al pie y formato por defecto. | Hecho |
 | RF-CFG-06 | Los métodos de pago llevan la marca "es efectivo". | 1.0 |
 
 ## 11. Respaldos
@@ -155,27 +155,27 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 
 ## 13. Funciones nuevas de la 1.0
 
-Estas funciones no existen todavía y son las que completan la primera versión pública, además de los requisitos
-marcados "1.0" en las secciones anteriores.
+Estas funciones completan la primera versión pública, además de los requisitos marcados "1.0" en las secciones
+anteriores. Donde la tabla no trae la columna Estado, todavía no existen.
 
 ### 13.1 Interfaz y estilo (RF-UI)
 
-| Id | Requisito |
-|---|---|
-| RF-UI-01 | Estilo "libro de caja con menú de íconos": riel vertical oscuro a la izquierda con ícono y texto corto, el elemento activo pintado con el color del negocio, y arriba el logo del negocio o sus iniciales. Orden: Inicio, Vender, Ventas, Clientes, Productos, Compras, Gastos, Caja, Balance y, abajo, Ajustes. |
-| RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). |
-| RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. |
-| RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. |
-| RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa. |
-| RF-UI-06 | Accesible: foco visible con teclado y contraste suficiente en todas las paletas. |
-| RF-UI-07 | La barra de título lleva el nombre del negocio. |
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-UI-01 | Estilo "libro de caja con menú de íconos": riel vertical oscuro a la izquierda con ícono y texto corto, el elemento activo pintado con el color del negocio, y arriba el logo del negocio o sus iniciales. Orden: Inicio, Vender, Ventas, Clientes, Productos, Compras, Gastos, Caja, Balance y, abajo, Ajustes. | Hecho, salvo Caja |
+| RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). | 1.0 |
+| RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. | 1.0 |
+| RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. | 1.0 |
+| RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa. | 1.0 |
+| RF-UI-06 | Accesible: foco visible con teclado y contraste suficiente en todas las paletas. | Hecho |
+| RF-UI-07 | La barra de título lleva el nombre del negocio. | Hecho |
 
 ### 13.2 Identidad del negocio (RF-IDE)
 
-| Id | Requisito |
-|---|---|
-| RF-IDE-01 | El nombre del negocio aparece en la barra de título, el menú, los recibos y el saludo. |
-| RF-IDE-02 | Logo opcional (PNG, hasta 800 px); sin logo se muestran las iniciales del negocio sobre el color de la paleta. |
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-IDE-01 | El nombre del negocio aparece en la barra de título, el menú, los recibos y el saludo. | Hecho, salvo recibos |
+| RF-IDE-02 | Logo opcional (PNG, hasta 800 px); sin logo se muestran las iniciales del negocio sobre el color de la paleta. | Hecho |
 
 ### 13.3 Recibo de venta en PDF (RF-REC)
 
@@ -207,8 +207,8 @@ marcados "1.0" en las secciones anteriores.
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-ASI-01 | Paso a paso: nombre del negocio; contraseña y código de recuperación; logo y paleta con vista previa; tipo de tienda; datos del recibo (opcionales). | 1.0 |
-| RF-ASI-02 | Tipo de tienda: Ropa, Calzado, Ropa y calzado o General. Según el tipo se crean categorías iniciales, editables después. | 1.0 |
+| RF-ASI-01 | Paso a paso: nombre del negocio; contraseña y código de recuperación; logo y paleta con vista previa; tipo de tienda; datos del recibo (opcionales). | Hecho |
+| RF-ASI-02 | Tipo de tienda: Ropa, Calzado, Ropa y calzado o General. Según el tipo se crean categorías iniciales, editables después. | Hecho |
 | RF-ASI-03 | Los métodos de pago iniciales (Efectivo, Nequi, Daviplata, Transferencia y Tarjeta) y los canales iniciales (Tienda presencial; WhatsApp y Redes sociales, virtuales) ya se crean con la base de datos; el asistente no los cambia. | Hecho |
 
 ### 13.6 Preparado por dentro, sin pantalla

@@ -5,7 +5,8 @@ necesita servidores ni conexión a internet.
 
 ## Qué hace
 
-Ventas, inventario con kardex, compras, gastos, cartera de clientes, balance, respaldos y acceso con contraseña. El
+Ventas, inventario con kardex, compras, gastos, cartera de clientes, balance, respaldos y acceso con contraseña. Cada
+negocio le pone su nombre, su logo (o sus iniciales) y una de seis paletas de color; un asistente guía el primer uso. El
 detalle, con lo que ya hace y lo planeado para la 1.0, está en [docs/requisitos-funcionales.md](docs/requisitos-funcionales.md).
 
 ## Tecnologías
