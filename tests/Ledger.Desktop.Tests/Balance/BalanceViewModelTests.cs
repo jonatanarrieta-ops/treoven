@@ -94,6 +94,7 @@ public sealed class BalanceViewModelTests
         _vm.UnidadesEnStock.ShouldBe("40 unidades");
         _vm.DineroPorMetodo.Single().ShouldBe(new LineaDeDinero("Efectivo", "$ 800.000"));
         _vm.OpcionesDePeriodo.ShouldNotContain(p => p.Periodo == Ledger.Desktop.Common.Periodo.Todo);
+        _vm.OpcionesDePeriodo.ShouldNotContain(p => p.Periodo == Periodo.UltimosTresMeses);
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Domain.Common;
 using Ledger.Domain.Ventas;
@@ -9,9 +10,6 @@ namespace Ledger.Infrastructure.Persistencia.Repositorios;
 // Lecturas de "Ventas": listado con filtros, totales y detalle.
 public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica) : IConsultaDeVentas
 {
-    private const int MaximoProductosEnResumen = 2;
-    private const int MaximoFotosPorVenta = 3;
-
     public async Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(filtro);
@@ -29,9 +27,8 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             .ToListAsync(cancellationToken);
 
         var canales = await contexto.CanalesVenta.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Nombre, cancellationToken);
-        var fotos = await LeerFotosAsync(
-            contexto,
-            [.. filas.SelectMany(f => f.Lineas.Take(MaximoFotosPorVenta)).Select(l => l.PresentacionId).Distinct()],
+        var fotos = await contexto.LeerFotosAsync(
+            [.. filas.SelectMany(f => f.Lineas.Take(MuestraDeProductos.Maximo)).Select(l => l.PresentacionId).Distinct()],
             cancellationToken);
         var ventas = filas.Select(f => new VentaResumen(
             f.Id,
@@ -40,12 +37,12 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             f.Cliente,
             canales.GetValueOrDefault(f.CanalVentaId, string.Empty),
             f.Condicion,
-            ResumirProductos(f.Lineas.Select(l => (l.NombreProducto, l.Cantidad)).ToList()),
+            MuestraDeProductos.Resumir([.. f.Lineas.Select(l => (l.NombreProducto, l.Cantidad))]),
             f.TotalBruto.Valor,
             f.Comision.Valor,
             f.Saldo.Valor,
             f.Anulada,
-            [.. f.Lineas.Take(MaximoFotosPorVenta).Select(l => new ProductoDeVenta(
+            [.. f.Lineas.Take(MuestraDeProductos.Maximo).Select(l => new ProductoDeMuestra(
                 l.NombreProducto, fotos.GetValueOrDefault(l.PresentacionId)))])).ToList();
 
         var cartera = await contexto.Ventas.AsNoTracking()
@@ -154,24 +151,5 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
         }
 
         return ventas;
-    }
-
-    // Una sola lectura para todas las ventas de la lista.
-    private static async Task<Dictionary<Guid, string?>> LeerFotosAsync(
-        LedgerDbContext contexto, List<Guid> presentaciones, CancellationToken cancellationToken) =>
-        await (
-            from presentacion in contexto.Presentaciones.AsNoTracking()
-            join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
-            where presentaciones.Contains(presentacion.Id)
-            select new { presentacion.Id, producto.ImagenId })
-            .ToDictionaryAsync(p => p.Id, p => (string?)p.ImagenId, cancellationToken);
-
-    // "Libreta larga × 2, Termo acero y 2 más".
-    private static string ResumirProductos(List<(string Nombre, int Cantidad)> lineas)
-    {
-        var primeras = lineas.Take(MaximoProductosEnResumen).Select(l => l.Cantidad == 1 ? l.Nombre : $"{l.Nombre} × {l.Cantidad}");
-        string resumen = string.Join(", ", primeras);
-        int resto = lineas.Count - MaximoProductosEnResumen;
-        return resto > 0 ? $"{resumen} y {resto} más" : resumen;
     }
 }

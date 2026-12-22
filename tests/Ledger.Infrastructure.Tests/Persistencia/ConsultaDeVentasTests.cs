@@ -1,3 +1,4 @@
+using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Domain.Common;
 using Ledger.Domain.Inventario;
@@ -82,12 +83,12 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
 
         var ventas = (await _consulta.BuscarAsync(new FiltroVentas(), Cancelacion)).Ventas;
 
-        ventas[0].Muestra.ShouldBe([new ProductoDeVenta("Gafas aviador", "gafas")]);
+        ventas[0].Muestra.ShouldBe([new ProductoDeMuestra("Gafas aviador", "gafas")]);
         ventas[1].Muestra.ShouldBe(
         [
-            new ProductoDeVenta("Libreta larga", null),
-            new ProductoDeVenta("Gorra plana", "gorra"),
-            new ProductoDeVenta("Termo acero", null),
+            new ProductoDeMuestra("Libreta larga", null),
+            new ProductoDeMuestra("Gorra plana", "gorra"),
+            new ProductoDeMuestra("Termo acero", null),
         ]);
     }
 

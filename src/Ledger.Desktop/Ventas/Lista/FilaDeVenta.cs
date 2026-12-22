@@ -6,14 +6,8 @@ namespace Ledger.Desktop.Ventas.Lista;
 // Total nulo: ese día solo tiene ventas anuladas.
 public sealed record DiaDeVentas(DateOnly Fecha, string Titulo, string? Total);
 
-public sealed record FotoDeVenta(string Nombre, string? RutaMiniatura)
-{
-    // Es lo que lee un lector de pantalla.
-    public override string ToString() => Nombre;
-}
-
 public sealed record FilaDeVenta(
-    VentaResumen Venta, DiaDeVentas Dia, string Cliente, string Detalle, IReadOnlyList<FotoDeVenta> Fotos)
+    VentaResumen Venta, DiaDeVentas Dia, string Cliente, string Detalle, IReadOnlyList<FotoDeMuestra> Fotos)
 {
     public const string SinCliente = "Cliente de mostrador";
 

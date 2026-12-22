@@ -1,3 +1,4 @@
+using Ledger.Application.Productos;
 using Ledger.Domain.Ventas;
 
 namespace Ledger.Application.Ventas;
@@ -13,8 +14,6 @@ public enum EstadoVenta
 public sealed record FiltroVentas(
     string? Texto = null, EstadoVenta? Estado = null, DateOnly? Desde = null, DateOnly? Hasta = null, Guid? ClienteId = null);
 
-public sealed record ProductoDeVenta(string Nombre, string? ImagenId);
-
 // Muestra: los primeros productos de la venta, para sus fotos. Son tres como máximo.
 public sealed record VentaResumen(
     Guid Id,
@@ -28,7 +27,7 @@ public sealed record VentaResumen(
     decimal Comision,
     decimal Saldo,
     bool Anulada,
-    IReadOnlyList<ProductoDeVenta> Muestra)
+    IReadOnlyList<ProductoDeMuestra> Muestra)
 {
     public decimal Abonado => Bruto - Saldo;
 

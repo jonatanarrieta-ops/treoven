@@ -24,6 +24,9 @@ public sealed record ProductoResumen(
     public bool StockBajo => Producto.EsStockBajo(StockActual, StockMinimo);
 }
 
+// Lo que se ve de un producto en una fila de Ventas o de Compras.
+public sealed record ProductoDeMuestra(string Nombre, string? ImagenId);
+
 public sealed record ProductoDetalle(
     Guid Id,
     string? Codigo,

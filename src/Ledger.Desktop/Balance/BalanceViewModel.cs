@@ -15,9 +15,10 @@ public sealed partial class BalanceViewModel(IServicioDeBalance servicio, IDialo
 
     public Aviso Aviso { get; } = new();
 
-    // "Todas las fechas" no aplica: un balance siempre es de un periodo con su periodo anterior.
+    // "Todas las fechas" no aplica: un balance siempre es de un periodo con su periodo anterior. "Últimos 3 meses" tampoco:
+    // termina en un mes a medias y se compararía con uno que no es igual.
     public IReadOnlyList<OpcionDePeriodo> OpcionesDePeriodo { get; } =
-        [.. Periodos.Opciones.Where(p => p.Periodo != Periodo.Todo)];
+        [.. Periodos.Opciones.Where(p => p.Periodo is not (Periodo.Todo or Periodo.UltimosTresMeses))];
 
     public ObservableCollection<LineaDeDinero> DineroPorMetodo { get; } = [];
 

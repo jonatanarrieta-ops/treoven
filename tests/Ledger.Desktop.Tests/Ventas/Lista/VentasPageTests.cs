@@ -21,6 +21,8 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
 
     private static readonly string[] NuncaSeCortan = ["$ 125.250.000", " · 12:40 p.\u00a0m.", "Debe"];
 
+    private static readonly string[] LasDosFechas = ["Desde", "Hasta"];
+
     private readonly ConsultaFalsa _consulta = new();
     private readonly CobrosFalsos _cobros = new();
     private readonly VentaPorAbrir _ventaPorAbrir = new();
@@ -84,7 +86,7 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         AplicacionDePrueba.Esperar();
 
         vm.VentaSeleccionada.ShouldNotBeNull();
-        vm.PeriodoSeleccionado.ShouldNotBeNull();
+        vm.Fechas.Seleccionado.ShouldNotBeNull();
         vm.EstadoSeleccionado!.Nombre.ShouldBe("Deben");
         (_consulta.Busquedas, _consulta.Detalles).ShouldBe((busquedas, detalles));
     });
@@ -156,6 +158,28 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
             Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador").ActualWidth.ShouldBeGreaterThanOrEqualTo(180);
         }, ancho);
     }
+
+    // 818 y 1018: lo que le queda a la página en ventanas de 900 y 1100.
+    [Theory]
+    [InlineData(818)]
+    [InlineData(1018)]
+    public void ElegirFechas_LasDosSeVenCompletasYNadaSeMueveDeSitio(double ancho) => ConLaPagina((marco, vm) =>
+    {
+        var lista = Descendientes<ComboBox>(marco).Single(c => AutomationProperties.GetName(c) == "Periodo");
+        var antes = lista.TranslatePoint(default, marco);
+
+        lista.SelectedItem = vm.Fechas.Opciones.Single(o => o.Periodo == Periodo.Rango);
+        AplicacionDePrueba.Esperar();
+
+        lista.TranslatePoint(default, marco).ShouldBe(antes);
+        double limite = Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador").TranslatePoint(default, marco).X;
+        foreach (string nombre in LasDosFechas)
+        {
+            var fecha = Descendientes<DatePicker>(marco).Single(d => AutomationProperties.GetName(d) == nombre);
+            fecha.IsVisible.ShouldBeTrue(nombre);
+            fecha.TranslatePoint(new Point(fecha.ActualWidth, 0), marco).X.ShouldBeLessThanOrEqualTo(limite, nombre);
+        }
+    }, ancho);
 
     [Fact]
     public void AchicarLaVentana_LasTarjetasSiguenElAnchoDeLaLista()

@@ -37,6 +37,8 @@ public sealed partial class VentasViewModel : ObservableObject
             new(EstadoVenta.Pagada, "Pagadas", ElegirEstado),
             new(EstadoVenta.Anulada, "Anuladas", ElegirEstado),
         ];
+        Fechas = new PeriodoElegido(reloj, Periodos.Opciones, Periodo.EsteMes);
+        Fechas.Cambio += async (_, _) => await BuscarSiYaCargoAsync();
         Detalle = detalle;
         Detalle.Cambio += async (_, _) => await BuscarAsync();
     }
@@ -47,23 +49,13 @@ public sealed partial class VentasViewModel : ObservableObject
 
     public IReadOnlyList<OpcionDeFiltro<EstadoVenta?>> Estados { get; }
 
-    public IReadOnlyList<OpcionDePeriodo> OpcionesDePeriodo { get; } = Periodos.Opciones;
+    public PeriodoElegido Fechas { get; }
 
     [ObservableProperty]
     public partial string Texto { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial OpcionDeFiltro<EstadoVenta?>? EstadoSeleccionado { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EligeFechas))]
-    public partial OpcionDePeriodo? PeriodoSeleccionado { get; set; }
-
-    [ObservableProperty]
-    public partial DateTime? Desde { get; set; }
-
-    [ObservableProperty]
-    public partial DateTime? Hasta { get; set; }
 
     [ObservableProperty]
     public partial FilaDeVenta? VentaSeleccionada { get; set; }
@@ -77,8 +69,6 @@ public sealed partial class VentasViewModel : ObservableObject
     [ObservableProperty]
     public partial string MensajeVacio { get; private set; } = string.Empty;
 
-    public bool EligeFechas => PeriodoSeleccionado?.Periodo == Periodo.Rango;
-
     private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
 
     public async Task CargarAsync()
@@ -86,10 +76,7 @@ public sealed partial class VentasViewModel : ObservableObject
         if (!_cargado)
         {
             EstadoSeleccionado = Estados[0];
-            PeriodoSeleccionado = Periodos.Opciones.First(p => p.Periodo == Periodo.EsteMes);
-            var hoy = _reloj.GetLocalNow().Date;
-            Desde = new DateTime(hoy.Year, hoy.Month, 1);
-            Hasta = hoy;
+            Fechas.Elegir(Periodo.EsteMes);
         }
 
         // Si se llegó desde otra pantalla con una venta elegida, se muestra esa venta sin importar su fecha.
@@ -97,7 +84,7 @@ public sealed partial class VentasViewModel : ObservableObject
         {
             _cargado = false;
             EstadoSeleccionado = Estados[0];
-            PeriodoSeleccionado = Periodos.Opciones.First(p => p.Periodo == Periodo.Todo);
+            Fechas.Elegir(Periodo.Todo);
             Texto = $"#{elegida.Numero}";
 
             // Se elige en la primera búsqueda que sí se muestre, aunque otra más nueva le gane a esta.
@@ -128,19 +115,6 @@ public sealed partial class VentasViewModel : ObservableObject
         await BuscarSiYaCargoAsync();
     }
 
-    // Nulo solo lo escribe la lista desplegable al soltarse de la pantalla: no es un periodo que alguien haya pedido.
-    async partial void OnPeriodoSeleccionadoChanged(OpcionDePeriodo? value)
-    {
-        if (value is not null)
-        {
-            await BuscarSiYaCargoAsync();
-        }
-    }
-
-    async partial void OnDesdeChanged(DateTime? value) => await BuscarSiYaCargoAsync(soloRango: true);
-
-    async partial void OnHastaChanged(DateTime? value) => await BuscarSiYaCargoAsync(soloRango: true);
-
     async partial void OnVentaSeleccionadaChanged(FilaDeVenta? value)
     {
         // Al refrescar, la tabla suelta la venta elegida y luego se vuelve a elegir: el detalle (y su aviso) no se toca.
@@ -152,9 +126,9 @@ public sealed partial class VentasViewModel : ObservableObject
 
     private void ElegirEstado(OpcionDeFiltro<EstadoVenta?> opcion) => EstadoSeleccionado = opcion;
 
-    private async Task BuscarSiYaCargoAsync(bool soloRango = false)
+    private async Task BuscarSiYaCargoAsync()
     {
-        if (_cargado && (!soloRango || EligeFechas))
+        if (_cargado)
         {
             // Quien cambia los filtros ya pasó a otra cosa: el aviso de lo último que hizo hablaría de una venta que no está.
             Detalle.Aviso.Ocultar();
@@ -183,11 +157,7 @@ public sealed partial class VentasViewModel : ObservableObject
 
     private FiltroVentas FiltroActual()
     {
-        var (desde, hasta) = Periodos.Resolver(
-            PeriodoSeleccionado?.Periodo ?? Periodo.EsteMes,
-            Hoy,
-            Desde is DateTime d ? DateOnly.FromDateTime(d) : null,
-            Hasta is DateTime h ? DateOnly.FromDateTime(h) : null);
+        var (desde, hasta) = Fechas.Rango;
         return new FiltroVentas(Texto, EstadoSeleccionado?.Valor, desde, hasta);
     }
 
@@ -231,7 +201,7 @@ public sealed partial class VentasViewModel : ObservableObject
             vigentes.Count == 0 ? null : FormatoMoneda.Formatear(vigentes.Sum(v => v.Bruto)));
     }
 
-    private FotoDeVenta CrearFoto(ProductoDeVenta producto) =>
+    private FotoDeMuestra CrearFoto(ProductoDeMuestra producto) =>
         new(producto.Nombre, producto.ImagenId is null ? null : _imagenes.RutaMiniatura(producto.ImagenId));
 
     private void MostrarResumen(ResultadoDeVentas resultado)

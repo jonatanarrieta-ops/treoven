@@ -18,7 +18,7 @@ internal static class DatosDeVentas
 
     public static VentaResumen Venta(DateTime fecha, decimal bruto, bool anulada = false, int numero = 1) =>
         new(Guid.CreateVersion7(), numero, fecha, null, "Tienda física", CondicionDePago.Contado, "Termo", bruto, 0m, 0m, anulada,
-            [new ProductoDeVenta("Termo", null)]);
+            [new ProductoDeMuestra("Termo", null)]);
 }
 
 internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
@@ -55,9 +55,9 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
     public IReadOnlyList<VentaResumen> Ventas { get; set; } =
     [
         new VentaResumen(VentaDos, 2, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", "Tienda física", CondicionDePago.Credito,
-            "Libreta larga × 2", 96_000m, 9_600m, 70_000m, false, [new ProductoDeVenta("Libreta larga", "abc")]),
+            "Libreta larga × 2", 96_000m, 9_600m, 70_000m, false, [new ProductoDeMuestra("Libreta larga", "abc")]),
         new VentaResumen(VentaUno, 1, new DateTime(2026, 12, 10, 9, 0, 0), null, "WhatsApp", CondicionDePago.Contado,
-            "Termo", 48_000m, 0m, 0m, false, [new ProductoDeVenta("Termo", null)]),
+            "Termo", 48_000m, 0m, 0m, false, [new ProductoDeMuestra("Termo", null)]),
     ];
 
     public IReadOnlyList<PagoRegistrado> Pagos { get; set; } =

@@ -27,24 +27,6 @@ public sealed class VentasViewModelTests
         _vm = new VentasViewModel(_consulta, detalle, _ventaPorAbrir, new ImagenesFalsas(), reloj);
     }
 
-    [Theory]
-    [InlineData(Periodo.Hoy, "2026-12-15", "2026-12-15")]
-    [InlineData(Periodo.UltimosSieteDias, "2026-12-09", "2026-12-15")]
-    [InlineData(Periodo.EsteMes, "2026-12-01", "2026-12-31")]
-    [InlineData(Periodo.MesAnterior, "2026-11-01", "2026-11-30")]
-    [InlineData(Periodo.EsteAnio, "2026-01-01", "2026-12-31")]
-    public void Periodos_SeResuelvenDesdeHoy(Periodo periodo, string desde, string hasta)
-    {
-        var (inicio, fin) = Periodos.Resolver(periodo, new DateOnly(2026, 12, 15), null, null);
-
-        inicio.ShouldBe(DateOnly.Parse(desde, CultureInfo.InvariantCulture));
-        fin.ShouldBe(DateOnly.Parse(hasta, CultureInfo.InvariantCulture));
-    }
-
-    [Fact]
-    public void Periodos_TodoNoTieneLimites() =>
-        Periodos.Resolver(Periodo.Todo, new DateOnly(2026, 12, 15), null, null).ShouldBe((null, null));
-
     [Fact]
     public async Task Cargar_BuscaEsteMesYMuestraElResumen()
     {
@@ -108,8 +90,8 @@ public sealed class VentasViewModelTests
         fila.Detalle.ShouldBe("Libreta larga × 2 · 9:00 a.\u00a0m.");
         fila.Hora.ShouldBe("9:00 a.\u00a0m.");
         fila.Lectura.ShouldBe("Laura, Libreta larga × 2 · 9:00 a.\u00a0m., $ 96.000, debe");
-        fila.Fotos.ShouldBe([new FotoDeVenta("Libreta larga", "miniaturas/abc.jpg")]);
-        _vm.Ventas[1].Fotos.ShouldBe([new FotoDeVenta("Termo", null)]);
+        fila.Fotos.ShouldBe([new FotoDeMuestra("Libreta larga", "miniaturas/abc.jpg")]);
+        _vm.Ventas[1].Fotos.ShouldBe([new FotoDeMuestra("Termo", null)]);
     }
 
     [Fact]
@@ -157,7 +139,7 @@ public sealed class VentasViewModelTests
         await _vm.CargarAsync();
         int busquedas = _consulta.Busquedas;
 
-        _vm.PeriodoSeleccionado = null;
+        _vm.Fechas.Seleccionado = null;
 
         _consulta.Busquedas.ShouldBe(busquedas);
     }
@@ -168,7 +150,7 @@ public sealed class VentasViewModelTests
         await _vm.CargarAsync();
 
         _vm.EstadoSeleccionado = _vm.Estados.Single(e => e.Valor == EstadoVenta.ConSaldo);
-        _vm.PeriodoSeleccionado = _vm.OpcionesDePeriodo.Single(p => p.Periodo == Periodo.Todo);
+        _vm.Fechas.Seleccionado = _vm.Fechas.Opciones.Single(p => p.Periodo == Periodo.Todo);
 
         _consulta.UltimoFiltro.ShouldBe(new FiltroVentas(string.Empty, EstadoVenta.ConSaldo, null, null));
     }

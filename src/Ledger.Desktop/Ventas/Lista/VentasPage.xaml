@@ -57,22 +57,6 @@
       <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
     </Style>
 
-    <DataTemplate x:Key="PlantillaDeFoto" DataType="{x:Type lista:FotoDeVenta}">
-      <Border
-        Width="30"
-        Height="30"
-        Margin="-9,0,0,0"
-        Background="{StaticResource BrochaSuperficie}"
-        CornerRadius="8">
-        <comun:FotoDeProducto
-          Margin="2"
-          AnchoDePixeles="60"
-          Esquinas="6"
-          Nombre="{Binding Nombre}"
-          Ruta="{Binding RutaMiniatura}" />
-      </Border>
-    </DataTemplate>
-
     <DataTemplate x:Key="PlantillaDeVenta" DataType="{x:Type lista:FilaDeVenta}">
       <Grid>
         <Grid.ColumnDefinitions>
@@ -81,18 +65,7 @@
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
-        <ItemsControl
-          Margin="9,0,12,0"
-          VerticalAlignment="Center"
-          Focusable="False"
-          ItemTemplate="{StaticResource PlantillaDeFoto}"
-          ItemsSource="{Binding Fotos}">
-          <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate>
-              <StackPanel Orientation="Horizontal" />
-            </ItemsPanelTemplate>
-          </ItemsControl.ItemsPanel>
-        </ItemsControl>
+        <comun:FotosSuperpuestas Margin="0,0,12,0" VerticalAlignment="Center" Fotos="{Binding Fotos}" />
         <StackPanel Grid.Column="1" VerticalAlignment="Center" ToolTip="{Binding Detalle}">
           <TextBlock
             FontSize="12.5"
@@ -145,7 +118,7 @@
 
     <comun:EncabezadoDePagina Grid.ColumnSpan="3" Subtitulo="{Binding Resumen}" Titulo="Ventas" />
 
-    <!-- El buscador conserva su ancho: si falta sitio, son los filtros los que pasan a otra línea. -->
+    <!-- El buscador conserva su ancho: si falta sitio, son las fechas las que pasan a otra línea. -->
     <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,4">
       <ui:TextBox
         x:Name="Buscador"
@@ -159,12 +132,13 @@
         PlaceholderText="N° de venta o cliente"
         Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
         ToolTip="Buscar (F2)" />
-      <WrapPanel>
+      <DockPanel>
         <!-- Tab entra una vez y las flechas recorren los filtros. -->
         <comun:ListaSinEnvoltorio
           x:Name="Filtros"
-          Margin="0,0,8,8"
-          VerticalAlignment="Center"
+          Margin="0,3,8,8"
+          VerticalAlignment="Top"
+          DockPanel.Dock="Left"
           Focusable="False"
           ItemsSource="{Binding Estados}"
           KeyboardNavigation.DirectionalNavigation="Contained"
@@ -183,36 +157,8 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </comun:ListaSinEnvoltorio>
-        <ComboBox
-          Width="165"
-          Margin="0,0,12,8"
-          AutomationProperties.Name="Periodo"
-          DisplayMemberPath="Nombre"
-          FontSize="13"
-          ItemsSource="{Binding OpcionesDePeriodo}"
-          SelectedItem="{Binding PeriodoSeleccionado}" />
-        <StackPanel
-          Margin="0,0,0,8"
-          Orientation="Horizontal"
-          Visibility="{Binding EligeFechas, Converter={StaticResource BoolAVisibilidad}}">
-          <Label VerticalAlignment="Center" Content="Desde" FontSize="13" />
-          <DatePicker
-            Width="140"
-            Margin="8,0,12,0"
-            AutomationProperties.Name="Desde"
-            FontSize="13"
-            SelectedDate="{Binding Desde}"
-            SelectedDateFormat="Short" />
-          <Label VerticalAlignment="Center" Content="Hasta" FontSize="13" />
-          <DatePicker
-            Width="140"
-            Margin="8,0,0,0"
-            AutomationProperties.Name="Hasta"
-            FontSize="13"
-            SelectedDate="{Binding Hasta}"
-            SelectedDateFormat="Short" />
-        </StackPanel>
-      </WrapPanel>
+        <comun:SelectorDePeriodo DataContext="{Binding Fechas}" />
+      </DockPanel>
     </DockPanel>
 
     <!--
