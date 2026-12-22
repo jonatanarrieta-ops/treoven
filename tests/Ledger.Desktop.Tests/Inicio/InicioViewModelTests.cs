@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Tests.Dobles;
@@ -232,6 +233,9 @@ public sealed class InicioViewModelTests
     {
         _vm.NuevaVentaCommand.Execute(null);
         _navegador.Pagina.ShouldBe(typeof(VenderPage));
+
+        _vm.RegistrarGastoCommand.Execute(null);
+        _navegador.Pagina.ShouldBe(typeof(GastosPage));
 
         _vm.VerProductosCommand.Execute(null);
         _navegador.Pagina.ShouldBe(typeof(ProductosPage));

@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Tests.Dobles;
@@ -173,10 +174,13 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
     }
 
     [Fact]
-    public void LosBotones_LlevanAVenderYAProductos() => ConLaPagina(Grande, (marco, _) =>
+    public void LosBotones_LlevanASuPantalla() => ConLaPagina(Grande, (marco, _) =>
     {
         Tocar(Botones(marco).Single(b => Equals(b.Content, "Nueva venta")));
         _navegador.Pagina.ShouldBe(typeof(VenderPage));
+
+        Tocar(Botones(marco).Single(b => Equals(b.Content, "Registrar gasto")));
+        _navegador.Pagina.ShouldBe(typeof(GastosPage));
 
         Tocar(Botones(marco).Single(b => Equals(b.Content, "6 productos")));
         _navegador.Pagina.ShouldBe(typeof(ProductosPage));

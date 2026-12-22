@@ -6,6 +6,7 @@ using Ledger.Application.Configuracion;
 using Ledger.Application.Inicio;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Ventas.Vender;
@@ -113,6 +114,9 @@ public sealed partial class InicioViewModel(
 
     [RelayCommand]
     private void NuevaVenta() => navegador.IrA(typeof(VenderPage));
+
+    [RelayCommand]
+    private void RegistrarGasto() => navegador.IrA(typeof(GastosPage));
 
     [RelayCommand]
     private void VerProductos() => navegador.IrA(typeof(ProductosPage));

@@ -109,12 +109,20 @@
 
       <comun:EncabezadoDePagina Margin="20,16,20,0" Subtitulo="{Binding Fecha}" Titulo="{Binding Saludo}">
         <comun:EncabezadoDePagina.Acciones>
-          <ui:Button
-            Appearance="Primary"
-            Command="{Binding NuevaVentaCommand}"
-            Content="Nueva venta"
-            FontSize="13"
-            Icon="{ui:SymbolIcon Add24}" />
+          <StackPanel Orientation="Horizontal">
+            <ui:Button
+              Command="{Binding RegistrarGastoCommand}"
+              Content="Registrar gasto"
+              FontSize="13"
+              Icon="{ui:SymbolIcon Wallet24}" />
+            <ui:Button
+              Margin="8,0,0,0"
+              Appearance="Primary"
+              Command="{Binding NuevaVentaCommand}"
+              Content="Nueva venta"
+              FontSize="13"
+              Icon="{ui:SymbolIcon Add24}" />
+          </StackPanel>
         </comun:EncabezadoDePagina.Acciones>
       </comun:EncabezadoDePagina>
 
