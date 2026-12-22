@@ -103,6 +103,80 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
+    public void F12_DosVecesMientrasSeGuarda_RegistraUnaSolaVenta() => ConLaPagina((marco, vm) =>
+    {
+        var guardado = new TaskCompletionSource();
+        _ventas.Registro = guardado.Task;
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+
+        Presionar(marco, Key.F12);
+        Presionar(marco, Key.F12);
+        guardado.SetResult();
+        AplicacionDePrueba.Esperar();
+
+        _ventas.Llamadas.ShouldBe(1);
+        vm.Carrito.Lineas.ShouldBeEmpty();
+        vm.Aviso.Mensaje.ShouldBe("Venta N° 7 registrada.");
+    });
+
+    [Fact]
+    public void F12_MientrasSeVuelveALeer_NoRepiteLaVentaNiTapaElAviso() => ConLaPagina((marco, vm) =>
+    {
+        var lectura = new TaskCompletionSource();
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+        _ventas.Lectura = lectura.Task;
+
+        Presionar(marco, Key.F12);
+        Presionar(marco, Key.F12);
+        lectura.SetResult();
+        AplicacionDePrueba.Esperar();
+        Presionar(marco, Key.F12);
+
+        _ventas.Llamadas.ShouldBe(1);
+        vm.Aviso.EstaVisible.ShouldBeTrue();
+        vm.Aviso.Mensaje.ShouldBe("Venta N° 7 registrada.");
+    });
+
+    [Fact]
+    public void Linea_LaCantidadYElPrecioCabenCompletos() => ConLaPagina((marco, vm) =>
+    {
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+        AplicacionDePrueba.Esperar();
+        var campos = Descendientes<TextBox>(marco).Where(t => t.DataContext is LineaEnVenta).ToList();
+        campos.Count.ShouldBe(2);
+
+        foreach (var (campo, texto) in new[] { (CampoDePrecio(marco), "1.250.000"), (campos.Single(c => c.Text == "1"), "1250") })
+        {
+            campo.Text = texto;
+            AplicacionDePrueba.Esperar();
+
+            campo.ViewportWidth.ShouldBeGreaterThan(0);
+            campo.ExtentWidth.ShouldBeLessThanOrEqualTo(campo.ViewportWidth, texto);
+        }
+    });
+
+    [Fact]
+    public void EscribirDesdeUnaFicha_ReemplazaLaBusquedaSeleccionada() => ConLaPagina((marco, vm) =>
+    {
+        var buscador = Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador");
+        buscador.Text = "li";
+        buscador.SelectAll();
+        AplicacionDePrueba.Esperar();
+        Fichas(marco)[0].Focus();
+        Keyboard.FocusedElement.ShouldBeOfType<Button>();
+
+        Escribir(marco, "7");
+        vm.Texto.ShouldBe("7");
+
+        Fichas(marco).ShouldBeEmpty();
+        buscador.Text = "li";
+        AplicacionDePrueba.Esperar();
+        Fichas(marco)[0].Focus();
+        Escribir(marco, "b");
+        vm.Texto.ShouldBe("lib");
+    });
+
+    [Fact]
     public void ActivarLaMismaFicha_DosVeces_SumaDosUnidades() => ConLaPagina((marco, vm) =>
     {
         var ficha = (IInvokeProvider)UIElementAutomationPeer.CreatePeerForElement(Fichas(marco)[0]).GetPattern(PatternInterface.Invoke);
@@ -201,6 +275,16 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
         marco.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(marco)!, 0, tecla)
         {
             RoutedEvent = Keyboard.PreviewKeyDownEvent,
+        });
+        AplicacionDePrueba.Esperar();
+    }
+
+    private static void Escribir(Frame marco, string texto)
+    {
+        marco.RaiseEvent(new TextCompositionEventArgs(
+            Keyboard.PrimaryDevice, new TextComposition(InputManager.Current, marco, texto))
+        {
+            RoutedEvent = TextCompositionManager.PreviewTextInputEvent,
         });
         AplicacionDePrueba.Esperar();
     }

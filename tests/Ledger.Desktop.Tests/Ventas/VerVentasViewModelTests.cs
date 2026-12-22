@@ -150,6 +150,31 @@ public sealed class VerVentasViewModelTests
         _ventas.ComisionCorregida.ShouldBe((VentaDos, (decimal?)null));
     }
 
+    [Theory]
+    [InlineData("7,5")]
+    [InlineData("7.5")]
+    public async Task CorregirComision_ConPuntoOConComa_EsElMismoDecimal(string escrita)
+    {
+        await ElegirLaPrimeraAsync();
+        _vm.Detalle.Comision = escrita;
+
+        await _vm.Detalle.GuardarComisionCommand.ExecuteAsync(null);
+
+        _ventas.ComisionCorregida.ShouldBe((VentaDos, 7.5m));
+    }
+
+    [Fact]
+    public async Task CorregirComision_MalEscrita_AvisaYNoGuarda()
+    {
+        await ElegirLaPrimeraAsync();
+        _vm.Detalle.Comision = "1.000";
+
+        await _vm.Detalle.GuardarComisionCommand.ExecuteAsync(null);
+
+        _ventas.ComisionCorregida.ShouldBeNull();
+        _vm.Detalle.Aviso.Mensaje.ShouldStartWith("Escriba el porcentaje");
+    }
+
     [Fact]
     public async Task Anular_SinMotivo_AvisaSinPreguntar()
     {

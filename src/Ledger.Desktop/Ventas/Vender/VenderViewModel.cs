@@ -5,6 +5,7 @@ using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
 using Ledger.Domain.Common;
+using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Ventas.Vender;
 
@@ -105,6 +106,12 @@ public sealed partial class VenderViewModel : ObservableObject
     [RelayCommand]
     private async Task CobrarAsync()
     {
+        // F12 otra vez tras vender: pedir productos taparía el aviso y parecería que la venta falló.
+        if (SinLineas && Aviso is { EstaVisible: true, Severidad: InfoBarSeverity.Success })
+        {
+            return;
+        }
+
         var lineas = Carrito.LineasParaCobrar();
         if (!lineas.EsExitoso)
         {

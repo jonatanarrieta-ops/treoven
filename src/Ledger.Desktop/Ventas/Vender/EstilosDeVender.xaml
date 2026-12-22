@@ -102,7 +102,10 @@
     <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
   </Style>
 
-  <!-- Precio y cantidad de una línea. Con Tag, eso se ve en gris mientras el campo está vacío. -->
+  <!--
+    Precio y cantidad de una línea. Con Tag, eso se ve en gris mientras el campo está vacío. El Padding lo aplica WPF
+    dentro de PART_ContentHost: ponerlo también como margen lo duplica y corta las cifras.
+  -->
   <Style x:Key="CampoDeLinea" TargetType="TextBox">
     <Setter Property="Height" Value="24" />
     <Setter Property="Padding" Value="4,0" />
@@ -133,7 +136,6 @@
                 Visibility="Collapsed" />
               <ScrollViewer
                 x:Name="PART_ContentHost"
-                Margin="{TemplateBinding Padding}"
                 VerticalAlignment="Center"
                 Focusable="False"
                 HorizontalScrollBarVisibility="Hidden"
@@ -147,7 +149,7 @@
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="Marco" Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
               <Setter TargetName="Marco" Property="BorderThickness" Value="2" />
-              <Setter TargetName="PART_ContentHost" Property="Margin" Value="3,-1" />
+              <Setter TargetName="PART_ContentHost" Property="Margin" Value="-1" />
             </Trigger>
             <Trigger Property="Text" Value="">
               <Setter TargetName="Sugerencia" Property="Visibility" Value="Visible" />

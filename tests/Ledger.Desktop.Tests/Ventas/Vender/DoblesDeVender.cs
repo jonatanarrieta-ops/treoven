@@ -35,21 +35,31 @@ internal sealed class VentasFalsas : IServicioDeVentas
 
     public string? Error { get; set; }
 
+    // Con una tarea pendiente, el servicio sigue "trabajando" hasta que la prueba la termine.
+    public Task Registro { get; set; } = Task.CompletedTask;
+
+    public Task Lectura { get; set; } = Task.CompletedTask;
+
     public Action<NuevaVenta> AlRegistrar { get; set; } = _ => { };
 
-    public Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) => Task.FromResult(Opciones);
+    public async Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default)
+    {
+        await Lectura;
+        return Opciones;
+    }
 
-    public Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
+    public async Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
     {
         Llamadas++;
+        await Registro;
         if (Error is not null)
         {
-            return Task.FromResult(Resultado.Fallo<VentaRegistrada>(Error));
+            return Resultado.Fallo<VentaRegistrada>(Error);
         }
 
         Registrada = datos;
         AlRegistrar(datos);
-        return Task.FromResult(Resultado.Exito(new VentaRegistrada(Guid.CreateVersion7(), 7)));
+        return Resultado.Exito(new VentaRegistrada(Guid.CreateVersion7(), 7));
     }
 
     public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default) =>

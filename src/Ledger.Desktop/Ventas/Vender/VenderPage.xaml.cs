@@ -89,9 +89,13 @@ public partial class VenderPage
     {
         if (Keyboard.FocusedElement is ButtonBase or Window && !string.IsNullOrWhiteSpace(e.Text) && !char.IsControl(e.Text[0]))
         {
+            // Lo seleccionado se reemplaza, como en cualquier campo. Se mira antes: al recibir el foco se suelta.
+            int seleccionado = Buscador.SelectionLength;
+            int inicio = seleccionado > 0 ? Buscador.SelectionStart : Buscador.Text.Length;
             Buscador.Focus();
-            Buscador.Text += e.Text;
-            Buscador.CaretIndex = Buscador.Text.Length;
+            Buscador.Select(inicio, seleccionado);
+            Buscador.SelectedText = e.Text;
+            Buscador.CaretIndex = Buscador.SelectionStart + Buscador.SelectionLength;
             e.Handled = true;
         }
     }

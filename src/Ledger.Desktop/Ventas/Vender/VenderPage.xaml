@@ -72,7 +72,7 @@
                     Content="−"
                     Style="{StaticResource BotonDeCantidad}" />
                   <TextBox
-                    Width="34"
+                    Width="48"
                     Margin="3,0"
                     HorizontalContentAlignment="Center"
                     AutomationProperties.Name="{Binding Producto.Producto.Nombre, StringFormat='Cantidad de {0}'}"
@@ -88,7 +88,7 @@
                 </StackPanel>
                 <TextBlock Style="{StaticResource NombreDelCampo}" Text="$" />
                 <TextBox
-                  Margin="4,0,10,0"
+                  Margin="4,0,8,0"
                   AutomationProperties.Name="{Binding Producto.Producto.Nombre, StringFormat='Precio por unidad de {0}'}"
                   Style="{StaticResource CampoDeLinea}"
                   Tag="{Binding PrecioDeLista}"
@@ -139,9 +139,9 @@
       <Grid Grid.Row="1" Margin="0,8,14,0">
         <ui:TextBox
           x:Name="Buscador"
-          AutomationProperties.Name="Buscar producto"
+          AutomationProperties.Name="Buscar por nombre o código"
           Icon="{ui:SymbolIcon Search24}"
-          PlaceholderText="Buscar por nombre o código de barras"
+          PlaceholderText="Buscar por nombre o código"
           PreviewKeyDown="AlPresionarEnElBuscador"
           Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" />
         <Border
@@ -331,7 +331,6 @@
             <!-- Un total enorme se ve más pequeño, nunca cortado. -->
             <Viewbox Height="34" HorizontalAlignment="Right" StretchDirection="DownOnly">
               <TextBlock
-                FontFamily="{StaticResource FuenteCifras}"
                 FontSize="26"
                 FontWeight="SemiBold"
                 Foreground="{StaticResource BrochaTextoTitulo}"

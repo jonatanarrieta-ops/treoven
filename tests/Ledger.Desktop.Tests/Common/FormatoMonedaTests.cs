@@ -16,6 +16,8 @@ public sealed class FormatoMonedaTests
     [InlineData("35.000,50", 35_000.50)]
     [InlineData("7,5", 7.5)]
     [InlineData("0", 0)]
+    [InlineData("1.250.000", 1_250_000)]
+    [InlineData("-4.900", -4_900)]
     public void TryInterpretar_FormatoColombiano(string texto, double esperado)
     {
         FormatoMoneda.TryInterpretar(texto, out decimal valor).ShouldBeTrue();
@@ -31,6 +33,23 @@ public sealed class FormatoMonedaTests
     public void TryInterpretar_TextoInvalido_Falla(string? texto)
     {
         FormatoMoneda.TryInterpretar(texto, out _).ShouldBeFalse();
+    }
+
+    // El punto solo separa miles: leído de otra forma, "45.50" se guardaría como 4.550.
+    [Theory]
+    [InlineData("45.50")]
+    [InlineData("20.00")]
+    [InlineData("1.25")]
+    [InlineData("12.3456")]
+    [InlineData("35.00,5")]
+    [InlineData("1250.000")]
+    [InlineData("1..250")]
+    [InlineData("35.000.")]
+    [InlineData("35,000.50")]
+    public void TryInterpretar_PuntoQueNoSeparaMiles_Falla(string texto)
+    {
+        FormatoMoneda.TryInterpretar(texto, out decimal valor).ShouldBeFalse();
+        valor.ShouldBe(0m);
     }
 
     [Theory]

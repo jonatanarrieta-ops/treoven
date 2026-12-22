@@ -165,7 +165,7 @@ public sealed partial class DetalleVentaViewModel(
         decimal? porcentaje = null;
         if (AplicarComision)
         {
-            if (!decimal.TryParse(Comision, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal valor))
+            if (!FormatoPorcentaje.TryInterpretar(Comision, out decimal valor))
             {
                 Aviso.MostrarError("Escriba el porcentaje de la comisión, por ejemplo 10 o 7,5.");
                 return;

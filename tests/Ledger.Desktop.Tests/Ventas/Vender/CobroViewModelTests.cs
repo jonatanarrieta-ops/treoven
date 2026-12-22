@@ -41,6 +41,27 @@ public sealed class CobroViewModelTests
         _cobro.Neto.ShouldBe("$ 43.200");
     }
 
+    [Theory]
+    [InlineData("7,5")]
+    [InlineData("7.5")]
+    public void Comision_ConPuntoOConComa_EsElMismoDecimal(string escrita)
+    {
+        _cobro.AplicarComision = true;
+        _cobro.Comision = escrita;
+
+        _cobro.ComisionValor.ShouldBe("$ 3.600");
+        _cobro.Armar(Lineas).Valor.PorcentajeComision.ShouldBe(7.5m);
+    }
+
+    [Fact]
+    public void Armar_ConElAbonoEnDecimalesConPunto_NoLoTomaPorMiles()
+    {
+        _cobro.EsCredito = true;
+        _cobro.Abono = "20.00";
+
+        _cobro.Armar(Lineas).Error!.ShouldStartWith("Escriba el abono");
+    }
+
     [Fact]
     public void Credito_MuestraLoQueQuedaDebiendo()
     {
@@ -152,6 +173,69 @@ public sealed class CobroViewModelTests
         _cobro.Cliente = "Laura";
         _cobro.Cliente = "Pedro";
 
+        _cobro.Contacto.ShouldBe("3110000000");
+    }
+
+    // Al escribir un nombre nuevo se pasa por el de clientes guardados: la lista lo completa sola.
+    [Fact]
+    public void ContactoAntesQueElNombre_SirveParaUnClienteNuevo()
+    {
+        _cobro.Contacto = "3110000000";
+
+        foreach (string escrito in new[] { "L", "Laura", "Laura ", "Laura G", "Laura Gómez" })
+        {
+            _cobro.Cliente = escrito;
+        }
+
+        _cobro.Contacto.ShouldBe("3110000000");
+    }
+
+    [Theory]
+    [InlineData("Laura", "Pedro", "")]
+    [InlineData("Pedro", "Laura", "3001234567")]
+    [InlineData("Pedro", "Pablo", "")]
+    [InlineData("Laura", "Marta", "3209999999")]
+    [InlineData("Laura", "", "")]
+    public void CambiarDeCliente_NoLeLlevaElContactoCorregidoDelAnterior(string anterior, string siguiente, string esperado)
+    {
+        _cobro.MostrarOpciones(_ventas.Opciones with
+        {
+            Clientes = [.. _ventas.Opciones.Clientes, new ClienteResumen(Guid.CreateVersion7(), "Marta", "3209999999")],
+        });
+        _cobro.Cliente = anterior;
+        _cobro.Contacto = "3110000000";
+
+        for (int i = 1; i <= siguiente.Length; i++)
+        {
+            _cobro.Cliente = siguiente[..i];
+        }
+
+        _cobro.Cliente = siguiente;
+
+        _cobro.Contacto.ShouldBe(esperado);
+    }
+
+    [Fact]
+    public void TerminarDeEscribirUnNombreNuevo_ConservaSuContacto()
+    {
+        _cobro.Cliente = "Pedro";
+        _cobro.Contacto = "3110000000";
+
+        _cobro.Cliente = "Pedro Pérez";
+
+        _cobro.Contacto.ShouldBe("3110000000");
+    }
+
+    [Fact]
+    public void VolverAlMismoCliente_RecuperaElContactoCorregido()
+    {
+        _cobro.Cliente = "Laura";
+        _cobro.Contacto = "3110000000";
+
+        _cobro.Cliente = "Laur";
+        _cobro.Contacto.ShouldBeEmpty();
+
+        _cobro.Cliente = "Laura";
         _cobro.Contacto.ShouldBe("3110000000");
     }
 

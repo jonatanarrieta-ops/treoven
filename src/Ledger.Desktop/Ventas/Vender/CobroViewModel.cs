@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
@@ -17,7 +16,12 @@ public sealed partial class CobroViewModel : ObservableObject
     private const string SinAbono = "0";
 
     private decimal _total;
-    private string _contactoPropuesto = string.Empty;
+
+    // El contacto escrito a mano y el nombre que había en ese momento: es de esa persona, no de la siguiente.
+    private string _contactoEscrito = string.Empty;
+    private string _duenoDelContacto = string.Empty;
+    private bool _proponiendoContacto;
+
     private bool _fechaNoEntendida;
 
     public ObservableCollection<CanalResumen> Canales { get; } = [];
@@ -88,7 +92,7 @@ public sealed partial class CobroViewModel : ObservableObject
 
         var canal = CanalSeleccionado?.Id;
         var metodo = MetodoSeleccionado?.Id;
-        var (cliente, contacto, propuesto) = (Cliente, Contacto, _contactoPropuesto);
+        string cliente = Cliente;
 
         Canales.Reemplazar(opciones.Canales);
         MetodosPago.Reemplazar(opciones.MetodosPago);
@@ -97,8 +101,7 @@ public sealed partial class CobroViewModel : ObservableObject
         CanalSeleccionado = Canales.FirstOrDefault(c => c.Id == canal) ?? Canales.FirstOrDefault();
         MetodoSeleccionado = MetodosPago.FirstOrDefault(m => m.Id == metodo) ?? MetodosPago.FirstOrDefault();
         Cliente = cliente;
-        Contacto = contacto;
-        _contactoPropuesto = propuesto;
+        ProponerContacto();
     }
 
     // El campo de fecha borra lo que no entiende. Sin esto, el crédito se guardaría sin fecha y sin decir nada.
@@ -143,9 +146,10 @@ public sealed partial class CobroViewModel : ObservableObject
 
     public void Limpiar()
     {
+        _contactoEscrito = string.Empty;
+        _duenoDelContacto = string.Empty;
         Cliente = string.Empty;
-        Contacto = string.Empty;
-        _contactoPropuesto = string.Empty;
+        ProponerContacto();
         EsCredito = false;
         AplicarComision = false;
         Comision = string.Empty;
@@ -158,23 +162,58 @@ public sealed partial class CobroViewModel : ObservableObject
 
     partial void OnFechaAcordadaChanged(DateTime? value) => _fechaNoEntendida = false;
 
-    // Al elegir un cliente guardado se propone su contacto, y se retira si después se cambia de cliente. Lo que se
-    // escribió a mano no se toca.
-    partial void OnClienteChanged(string value)
+    partial void OnContactoChanged(string value)
     {
-        if (!string.IsNullOrWhiteSpace(Contacto) && Contacto != _contactoPropuesto)
+        if (!_proponiendoContacto)
         {
-            return;
+            _contactoEscrito = value;
+            _duenoDelContacto = Cliente;
         }
-
-        string buscado = TextoDeBusqueda.Normalizar(value);
-        _contactoPropuesto =
-            Clientes.FirstOrDefault(c => TextoDeBusqueda.Normalizar(c.Nombre) == buscado)?.Contacto ?? string.Empty;
-        Contacto = _contactoPropuesto;
     }
 
-    private bool TryLeerComision(out decimal porcentaje) =>
-        decimal.TryParse(Comision, NumberStyles.Number, CultureInfo.CurrentCulture, out porcentaje);
+    partial void OnClienteChanged(string value) => ProponerContacto();
+
+    // El contacto queda guardado en el cliente de la venta: el de otra persona borraría el suyo.
+    private void ProponerContacto()
+    {
+        _proponiendoContacto = true;
+        Contacto = ContactoPara(TextoDeBusqueda.Normalizar(Cliente));
+        _proponiendoContacto = false;
+    }
+
+    // Depende solo del nombre que se ve, no de los anteriores: al escribir uno nuevo la lista lo completa con los
+    // guardados, y se pasa por ellos sin haberlos elegido.
+    private string ContactoPara(string nombre)
+    {
+        string dueno = TextoDeBusqueda.Normalizar(_duenoDelContacto);
+        string guardado = Guardado(nombre)?.Contacto ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(_contactoEscrito))
+        {
+            return guardado;
+        }
+
+        if (nombre == dueno)
+        {
+            return _contactoEscrito;
+        }
+
+        if (guardado.Length > 0)
+        {
+            return guardado;
+        }
+
+        // Escrito antes que el nombre, o con un nombre nuevo a medio escribir.
+        bool esElMismo = dueno.Length == 0
+            || (nombre.Length > 0
+                && Guardado(dueno) is null
+                && (nombre.StartsWith(dueno, StringComparison.Ordinal) || dueno.StartsWith(nombre, StringComparison.Ordinal)));
+        return esElMismo ? _contactoEscrito : string.Empty;
+    }
+
+    private ClienteResumen? Guardado(string nombre) =>
+        Clientes.FirstOrDefault(c => TextoDeBusqueda.Normalizar(c.Nombre) == nombre);
+
+    private bool TryLeerComision(out decimal porcentaje) => FormatoPorcentaje.TryInterpretar(Comision, out porcentaje);
 
     private decimal CalcularComision() =>
         AplicarComision && TryLeerComision(out decimal porcentaje) && Percentage.EstaEnRango(porcentaje)
