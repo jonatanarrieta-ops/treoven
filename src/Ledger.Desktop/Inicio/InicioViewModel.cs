@@ -126,11 +126,11 @@ public sealed partial class InicioViewModel(
         VendidoHoy = FormatoMoneda.Formatear(resumen.VendidoHoy);
         VentasDeHoy = resumen.VentasDeHoy == 0 ? "Aún no hay ventas hoy" : Contar(resumen.VentasDeHoy, "venta", "ventas");
 
-        GananciaDelMes = ConSigno(resumen.GananciaDelMes);
+        GananciaDelMes = FormatoMoneda.Formatear(resumen.GananciaDelMes);
         MesConPerdida = resumen.GananciaDelMes < 0;
         string anterior = NombreDelMes(hoy.AddMonths(-1));
         MesAnterior = resumen.GananciaDelMesAnterior is decimal ganancia
-            ? $"{char.ToUpper(anterior[0], CultureInfo.CurrentCulture)}{anterior[1..]} completo: {ConSigno(ganancia)}"
+            ? $"{char.ToUpper(anterior[0], CultureInfo.CurrentCulture)}{anterior[1..]} completo: {FormatoMoneda.Formatear(ganancia)}"
             : $"Sin datos de {anterior}";
 
         PorCobrar = FormatoMoneda.Formatear(resumen.PorCobrar);
@@ -170,10 +170,6 @@ public sealed partial class InicioViewModel(
     }
 
     private static string Contar(int cuantos, string uno, string varios) => $"{cuantos} {(cuantos == 1 ? uno : varios)}";
-
-    // El signo menos y no el guion: en una cifra grande el guion casi no se ve.
-    private static string ConSigno(decimal monto) =>
-        monto < 0 ? $"−{FormatoMoneda.Formatear(-monto)}" : FormatoMoneda.Formatear(monto);
 
     private static string NombreDelMes(DateOnly dia) => dia.ToString("MMMM", CultureInfo.CurrentCulture);
 }

@@ -73,7 +73,8 @@ public sealed class FormatoMonedaTests
     [Theory]
     [InlineData(35_000, "$ 35.000")]
     [InlineData(35_000.5, "$ 35.000,50")]
-    [InlineData(-4_900, "-$ 4.900")]
+    [InlineData(-4_900, "−$ 4.900")]
+    [InlineData(-4_900.5, "−$ 4.900,50")]
     [InlineData(0, "$ 0")]
     public void Formatear_SinDecimalesSiNoLosHay(double valor, string esperado)
     {
@@ -83,8 +84,11 @@ public sealed class FormatoMonedaTests
     [Theory]
     [InlineData(14_900, "14.900")]
     [InlineData(14_900.5, "14.900,50")]
+    [InlineData(-4_900, "-4.900")]
     public void ParaEditar_SinSimboloYConSeparadorDeMiles(double valor, string esperado)
     {
         FormatoMoneda.ParaEditar((decimal)valor).ShouldBe(esperado);
+        FormatoMoneda.TryInterpretar(esperado, out decimal leido).ShouldBeTrue();
+        leido.ShouldBe((decimal)valor);
     }
 }

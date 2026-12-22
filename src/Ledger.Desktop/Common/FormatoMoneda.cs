@@ -6,8 +6,10 @@ namespace Ledger.Desktop.Common;
 // Pesos colombianos: "$ 35.000" y solo se muestran decimales si los hay ("$ 35.000,50").
 public static partial class FormatoMoneda
 {
+    // Con el signo menos y no el guion, que junto a una cifra grande casi no se ve. Es solo para mostrar: lo que se va a
+    // volver a leer sale de ParaEditar.
     public static string Formatear(decimal valor) =>
-        valor.ToString(EsEntero(valor) ? "$ #,0;-$ #,0" : "$ #,0.00;-$ #,0.00", CultureInfo.CurrentCulture);
+        valor.ToString(EsEntero(valor) ? "$ #,0;−$ #,0" : "$ #,0.00;−$ #,0.00", CultureInfo.CurrentCulture);
 
     public static string ParaEditar(decimal valor) =>
         valor.ToString(EsEntero(valor) ? "#,0" : "#,0.00", CultureInfo.CurrentCulture);
