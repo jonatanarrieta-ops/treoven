@@ -19,20 +19,26 @@ public static class CursorEnCampo
     }
 
     // Al llegar a un campo con Tab, lo que se escriba reemplaza lo que tenía. Al volver de otra ventana o de un menú no: ahí
-    // se sigue escribiendo. Por eso GotFocus y no GotKeyboardFocus, que también se da al volver.
+    // se sigue escribiendo. Por eso lo decide GotFocus, que al volver no se da. Se selecciona en GotKeyboardFocus, que llega
+    // después: los campos de WPF-UI quitan ahí la selección.
     public static void SeleccionarAlLlegarConTab(FrameworkElement raiz)
     {
         ArgumentNullException.ThrowIfNull(raiz);
 
         bool llegaConTab = false;
+        TextBox? porSeleccionar = null;
         raiz.PreviewKeyDown += (_, e) => llegaConTab = e.Key == Key.Tab;
         raiz.PreviewMouseDown += (_, _) => llegaConTab = false;
         raiz.AddHandler(UIElement.GotFocusEvent, new RoutedEventHandler((_, e) =>
+            porSeleccionar = llegaConTab ? e.OriginalSource as TextBox : null));
+        raiz.AddHandler(Keyboard.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, e) =>
         {
-            if (llegaConTab && e.OriginalSource is TextBox campo)
+            if (porSeleccionar is not null && ReferenceEquals(e.OriginalSource, porSeleccionar))
             {
-                campo.SelectAll();
+                porSeleccionar.SelectAll();
             }
+
+            porSeleccionar = null;
         }));
     }
 }

@@ -150,6 +150,22 @@ public sealed class VentanaMoverPlataTests(AplicacionDePrueba aplicacion)
         meter.IsKeyboardFocused.ShouldBeTrue();
     });
 
+    // Si lo escrito se sumara a lo que había, "150000" sobre "50000" serían millones.
+    [Theory]
+    [InlineData("Motivo", true)]
+    [InlineData("Sacar", false)]
+    public void AlVolverAlValorConTab_LoQueSeEscribaLoReemplaza(string desde, bool mayus) => ConLaVentana((ventana, mover, _) =>
+    {
+        mover.Valor = "50000";
+        Con<Control>(ventana, desde).Focus();
+
+        Teclado.Presionar(Key.Tab, mayus);
+        AplicacionDePrueba.Esperar();
+
+        var valor = Con<TextBox>(ventana, "Valor");
+        (valor.IsKeyboardFocused, valor.SelectedText).ShouldBe((true, "50000"));
+    });
+
     private void ConLaVentana(Action<VentanaMoverPlata, MoverPlataViewModel, CajaFalsa> prueba) => aplicacion.Ejecutar(() =>
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
