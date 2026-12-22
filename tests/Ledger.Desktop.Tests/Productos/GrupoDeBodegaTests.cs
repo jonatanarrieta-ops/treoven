@@ -16,4 +16,18 @@ public sealed class GrupoDeBodegaTests
         GrupoDeBodega.Resumir(productos).ShouldBe("Inventario a precio real $ 195.501 · 4 unidades");
         GrupoDeBodega.De("Jeans", productos).Valor.ShouldBe("$ 195.501");
     }
+
+    // Los inactivos no suman, pero lo que valen se dice aparte: así se entiende la cifra de Balance, que sí los cuenta.
+    [Theory]
+    [InlineData(10, 1_000, " · más 10 unidades de inactivos por $\u00a010.000")]
+    [InlineData(1, 1_000, " · más 1 unidad de inactivos por $\u00a01.000")]
+    [InlineData(2, 0, " · más 2 unidades de inactivos por $\u00a00")]
+    [InlineData(0, 1_000, "")]
+    public void LosInactivosConUnidades_SeDicenAparte(int unidades, int costo, string esperado)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
+        var productos = new[] { Producto("Clásico", stock: 3, costo: 5_000m), Producto("Retirado", stock: unidades, costo: costo, activo: false) };
+
+        GrupoDeBodega.Resumir(productos).ShouldBe($"Inventario a precio real $ 15.000 · 3 unidades{esperado}");
+    }
 }

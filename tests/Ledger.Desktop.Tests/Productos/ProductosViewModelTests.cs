@@ -118,7 +118,7 @@ public sealed class ProductosViewModelTests
             new GrupoDeBodega("Gorras", " · solo inactivos", null, null),
             new GrupoDeBodega("Jeans", " · 1 producto", "2 unidades · ", "$ 100.000"),
         ]);
-        ViewModel.Resumen.ShouldBe("Inventario a precio real $ 100.000 · 2 unidades");
+        ViewModel.Resumen.ShouldBe("Inventario a precio real $ 100.000 · 2 unidades · más 17 unidades de inactivos por $\u00a0340.000");
     }
 
     [Fact]

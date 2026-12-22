@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Balance;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Productos;
 using Ledger.Domain.Balance;
 using Ledger.Domain.Common;
 
@@ -225,7 +224,7 @@ public sealed partial class BalanceViewModel : ObservableObject
         yield return new(
             "Mercancía a precio real",
             FormatoMoneda.Formatear(indicadores.InventarioACosto.Valor),
-            GrupoDeBodega.EnUnidades(indicadores.UnidadesEnStock));
+            CantidadEnTexto.EnUnidades(indicadores.UnidadesEnStock));
 
         // El precio de venta de una fecha pasada no se conoce: solo se guarda el de ahora.
         if (esDeHoy)

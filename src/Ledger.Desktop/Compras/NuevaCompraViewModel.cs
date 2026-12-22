@@ -5,7 +5,6 @@ using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Compras;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Productos;
 using ProveedorDeCompra = Ledger.Domain.Compras.Proveedor;
 
 namespace Ledger.Desktop.Compras;
@@ -75,7 +74,7 @@ public sealed partial class NuevaCompraViewModel(
             ? "Todavía no hay productos. Agréguelos primero en Productos."
             : "Busque cada producto que llegó para agregarlo.";
 
-    public string Unidades => GrupoDeBodega.EnUnidades(Lineas.Sum(l => l.Cantidad));
+    public string Unidades => CantidadEnTexto.EnUnidades(Lineas.Sum(l => l.Cantidad));
 
     public string Subtotal => FormatoMoneda.Formatear(SumaDeLineas);
 

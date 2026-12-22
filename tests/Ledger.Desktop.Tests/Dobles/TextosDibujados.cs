@@ -19,6 +19,19 @@ internal static class TextosDibujados
         }
     }
 
+    // El que puede ocupar varios renglones: con el ancho que tiene, no le falta alto.
+    public static void SeLeeEntero(FrameworkElement dentroDe, TextBlock texto)
+    {
+        var copia = new TextBlock
+        {
+            Text = texto.Text, FontFamily = texto.FontFamily, FontSize = texto.FontSize, FontWeight = texto.FontWeight,
+            TextWrapping = TextWrapping.Wrap,
+        };
+        copia.Measure(new Size(texto.ActualWidth + Holgura, double.PositiveInfinity));
+        texto.ActualHeight.ShouldBeGreaterThanOrEqualTo(copia.DesiredSize.Height - Holgura, texto.Text);
+        texto.TranslatePoint(new Point(texto.ActualWidth, 0), dentroDe).X.ShouldBeLessThanOrEqualTo(dentroDe.ActualWidth + Holgura, texto.Text);
+    }
+
     public static void EstaCompleto(FrameworkElement dentroDe, TextBlock texto)
     {
         var copia = new TextBlock

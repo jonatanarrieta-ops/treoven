@@ -17,23 +17,30 @@ public sealed record GrupoDeBodega(string Titulo, string Cantidad, string? Unida
 
         var (unidades, valor) = Sumar(activos);
         return new GrupoDeBodega(
-            titulo, activos.Count == 1 ? " · 1 producto" : $" · {activos.Count} productos", $"{EnUnidades(unidades)} · ", valor);
+            titulo,
+            activos.Count == 1 ? " · 1 producto" : $" · {activos.Count} productos",
+            $"{CantidadEnTexto.EnUnidades(unidades)} · ",
+            FormatoMoneda.Formatear(valor));
     }
 
-    // "Inventario a precio real $ 14.250.000 · 412 unidades".
-    public static string Resumir(IEnumerable<ProductoEnBodega> productos)
+    // "Inventario a precio real $ 14.250.000 · 412 unidades · más 10 unidades de inactivos por $ 10.000". Lo último es lo
+    // que falta para la cifra de Balance, que los cuenta a todos; sale de restar para que los centavos no la descuadren.
+    public static string Resumir(IReadOnlyCollection<ProductoEnBodega> productos)
     {
         var (unidades, valor) = Sumar(productos.Where(p => p.Producto.Activo));
-        return $"Inventario a precio real {valor} · {EnUnidades(unidades)}";
+        var (todas, valorDeTodas) = Sumar(productos);
+        string resumen = $"Inventario a precio real {FormatoMoneda.Formatear(valor)} · {CantidadEnTexto.EnUnidades(unidades)}";
+        return todas == unidades
+            ? resumen
+            : $"{resumen} · más {CantidadEnTexto.EnUnidades(todas - unidades)} de inactivos por "
+                + FormatoMoneda.SinPartir(FormatoMoneda.Formatear(valorDeTodas - valor));
     }
 
-    public static string EnUnidades(int cantidad) =>
-        cantidad == 1 ? "1 unidad" : $"{cantidad:N0} unidades";
-
-    private static (int Unidades, string Valor) Sumar(IEnumerable<ProductoEnBodega> productos)
+    // El valor, en pesos enteros.
+    private static (int Unidades, decimal Valor) Sumar(IEnumerable<ProductoEnBodega> productos)
     {
         var lista = productos.Select(p => p.Producto).ToList();
-        return (lista.Sum(p => p.StockActual), FormatoMoneda.FormatearPromedio(lista.Sum(p => p.StockActual * p.Costo)));
+        return (lista.Sum(p => p.StockActual), FormatoMoneda.EnPesos(lista.Sum(p => p.StockActual * p.Costo)));
     }
 }
 
@@ -82,7 +89,7 @@ public sealed record FilaDeBodega(ProductoEnBodega Bodega, GrupoDeBodega Grupo, 
                 Producto.Activo ? null : "inactivo",
                 Producto.Codigo is null ? null : $"código {Producto.Codigo}",
                 VerVendidas ? EnVendidas : null,
-                Producto.PorReponer ? $"{GrupoDeBodega.EnUnidades(Producto.StockActual)}, por reponer" : GrupoDeBodega.EnUnidades(Producto.StockActual),
+                Producto.PorReponer ? $"{CantidadEnTexto.EnUnidades(Producto.StockActual)}, por reponer" : CantidadEnTexto.EnUnidades(Producto.StockActual),
                 FormatoMoneda.Formatear(Producto.PrecioVenta),
                 SinPrecioDeVenta ? "sin precio de venta" : Ganancia is null ? null : $"ganancia {Ganancia}",
                 $"última venta: {UltimaVenta.ToLower(CultureInfo.CurrentCulture)}",

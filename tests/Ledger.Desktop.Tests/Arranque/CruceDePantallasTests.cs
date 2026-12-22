@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using Ledger.Application.Balance;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Inventario;
@@ -75,6 +76,47 @@ public sealed class CruceDePantallasTests
 
             bodega.Filas.Select(f => f.Producto.Nombre).ShouldBe(["Gorra"]);
             (bodega.Ficha.Producto!.Producto.Nombre, bodega.Ficha.Producto.Producto.StockActual).ShouldBe(("Bota", 20));
+        });
+
+    // Con centavos: redondear cada parte por su lado daría un peso menos que Balance.
+    [Fact]
+    public Task InventarioAPrecioReal_EnProductosActivosMasInactivosEsLoDeBalance() => ConElProgramaAsync(
+        async (servicios, cancelacion) =>
+        {
+            var servicioDeProductos = servicios.GetRequiredService<IServicioDeProductos>();
+            await servicioDeProductos.CrearAsync(new ProductoEditado(null, "Bota", null, 10_000.40m, 40_000m, null), 1, cancelacion);
+            var retirado = new ProductoEditado(null, "Retirado", null, 5_000.40m, 40_000m, null);
+            Guid id = (await servicioDeProductos.CrearAsync(retirado, 1, cancelacion)).Valor;
+            (await servicioDeProductos.EditarAsync(id, retirado with { Activo = false }, cancelacion)).EsExitoso.ShouldBeTrue();
+
+            var bodega = servicios.GetRequiredService<ProductosViewModel>();
+            await bodega.CargarAsync();
+            var hoy = DateOnly.FromDateTime(DateTime.Today);
+            var balance = (await servicios.GetRequiredService<IServicioDeBalance>().CalcularAsync(hoy, hoy, cancelacion)).Datos.Indicadores;
+
+            (balance.UnidadesEnStock, balance.InventarioACosto.Valor).ShouldBe((2, 15_001m));
+            bodega.Resumen.ShouldBe(
+                "Inventario a precio real $ 10.000 · 1 unidad · más 1 unidad de inactivos por $\u00a05.001");
+        });
+
+    [Fact]
+    public Task VentaPorEncimaDelTope_NoSeRegistraYLaVentaEnCursoSigueIgual() => ConElProgramaAsync(
+        async (servicios, cancelacion) =>
+        {
+            var servicioDeProductos = servicios.GetRequiredService<IServicioDeProductos>();
+            await servicioDeProductos.CrearAsync(new ProductoEditado(null, "Bota", null, 10_000m, 40_000m, null), 5, cancelacion);
+            var vender = servicios.GetRequiredService<VenderViewModel>();
+            await vender.CargarAsync();
+            vender.AgregarCommand.Execute(vender.Productos[0]);
+            var linea = vender.Carrito.Lineas[0];
+            (linea.TextoCantidad, linea.TextoPrecio) = ("2", "999.999.999.999");
+
+            await vender.CobrarCommand.ExecuteAsync(null);
+
+            vender.Aviso.Mensaje.ShouldBe("El valor de \"Bota\" es demasiado grande. Revise la cantidad y el precio de venta.");
+            vender.Carrito.Lineas.ShouldHaveSingleItem().ShouldBeSameAs(linea);
+            (linea.TextoCantidad, linea.TextoPrecio).ShouldBe(("2", "999.999.999.999"));
+            (await servicioDeProductos.ListarActivosAsync(cancelacion)).Single().StockActual.ShouldBe(5);
         });
 
     private static async Task ConElProgramaAsync(Func<IServiceProvider, CancellationToken, Task> prueba)

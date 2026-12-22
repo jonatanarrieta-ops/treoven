@@ -4,7 +4,6 @@ using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Compras;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Productos;
 
 namespace Ledger.Desktop.Compras;
 
@@ -46,7 +45,7 @@ public sealed partial class DetalleCompraViewModel(
     public string Momento =>
         Compra is null ? string.Empty : $"{FechasEnTexto.DiaCompleto(Compra.Fecha, Hoy)}, compra N° {Compra.Numero}";
 
-    public string Unidades => Compra is null ? string.Empty : GrupoDeBodega.EnUnidades(Compra.Unidades);
+    public string Unidades => Compra is null ? string.Empty : CantidadEnTexto.EnUnidades(Compra.Unidades);
 
     public string Anulacion =>
         Compra?.FechaAnulacion is { } fecha ? $"Anulada · {FechasEnTexto.Momento(fecha, Hoy)}" : string.Empty;

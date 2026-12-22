@@ -33,7 +33,7 @@
     </Grid.RowDefinitions>
 
     <!-- Sin productos, el botón va junto al mensaje. -->
-    <comun:EncabezadoDePagina Subtitulo="{Binding Resumen}" Titulo="Productos">
+    <comun:EncabezadoDePagina Subtitulo="{Binding Resumen}" SubtituloEnVariosRenglones="True" Titulo="Productos">
       <comun:EncabezadoDePagina.Acciones>
         <StackPanel
           Orientation="Horizontal"

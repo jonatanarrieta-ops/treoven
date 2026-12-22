@@ -284,6 +284,17 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
         ancho,
         alto);
 
+    // Con los inactivos no cabe en un renglón: baja a otro, sin puntos suspensivos ni quedar debajo de los botones.
+    [Theory]
+    [InlineData(818, 562)]
+    [InlineData(1018, 662)]
+    public void Encabezado_ConInactivos_SeLeeCompleto(double ancho, double alto) => ConLaPagina(
+        bodega => bodega.Productos.Bodega.AddRange(
+            [Producto("Bota", stock: 1_250, costo: 12_500_000m), Producto("Gorra", stock: 1_250, costo: 12_500_000m, activo: false)]),
+        (marco, bodega) => SeLeeEntero(marco, Descendientes<TextBlock>(marco).Single(t => t.Text == bodega.ViewModel.Resumen)),
+        ancho,
+        alto);
+
     private static void DoscientosProductos(BodegaDePrueba bodega)
     {
         foreach (int i in Enumerable.Range(0, 200))

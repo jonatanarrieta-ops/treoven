@@ -4,7 +4,6 @@ using System.Windows.Automation.Peers;
 using System.Windows.Documents;
 using System.Windows.Media;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Productos;
 
 namespace Ledger.Desktop.Inventario;
 
@@ -96,7 +95,7 @@ public sealed class GraficoDeExistencias : FrameworkElement
 
     // Lo que dice un lector de pantalla: "De 15 a 26 unidades; mínimo 6".
     public string Lectura => Puntos is { Count: >= PuntosParaDibujar } puntos
-        ? $"De {puntos[0].Unidades:N0} a {GrupoDeBodega.EnUnidades(puntos[^1].Unidades)}{(Minimo > 0 ? $"; mínimo {Minimo:N0}" : null)}"
+        ? $"De {puntos[0].Unidades:N0} a {CantidadEnTexto.EnUnidades(puntos[^1].Unidades)}{(Minimo > 0 ? $"; mínimo {Minimo:N0}" : null)}"
         : string.Empty;
 
     // Lo más alto de la escala: un número redondo cuya mitad también es entera.
