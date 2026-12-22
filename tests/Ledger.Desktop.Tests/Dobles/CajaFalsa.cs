@@ -19,6 +19,9 @@ internal sealed class CajaFalsa : IServicioDeCaja
     // Lo que falla sin que nadie lo espere, como una base dañada.
     public Exception? Excepcion { get; set; }
 
+    // La caja no se puede ni leer.
+    public Exception? ErrorAlLeer { get; set; }
+
     // Con una tarea pendiente, abrir, mover, cerrar y reabrir tardan hasta que la prueba la termine.
     public Task Espera { get; set; } = Task.CompletedTask;
 
@@ -40,7 +43,7 @@ internal sealed class CajaFalsa : IServicioDeCaja
     public Task<EstadoDeCaja> ObtenerAsync(CancellationToken cancellationToken = default)
     {
         Lecturas++;
-        return Task.FromResult(Estado);
+        return ErrorAlLeer is null ? Task.FromResult(Estado) : Task.FromException<EstadoDeCaja>(ErrorAlLeer);
     }
 
     public Task<HistorialDeCaja> ListarAsync(DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken = default)
@@ -113,5 +116,16 @@ internal sealed class VentanasDeCajaFalsas : IVentanasDeCaja
     {
         Cerradas.Add((caja, estado));
         return Ventana;
+    }
+
+    // Lo que pasa al preguntar por la caja antes de cobrar.
+    public Func<Task<AntesDeCobrar>> AlPreguntar { get; set; } = () => Task.FromResult(AntesDeCobrar.Cobrar);
+
+    public int Preguntas { get; private set; }
+
+    public Task<AntesDeCobrar> PreguntarPorLaCajaAsync()
+    {
+        Preguntas++;
+        return AlPreguntar();
     }
 }

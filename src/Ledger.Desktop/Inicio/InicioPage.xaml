@@ -20,6 +20,35 @@
       <Setter Property="BorderThickness" Value="1,1,0,0" />
     </Style>
 
+    <!-- Una celda que, al tocarla, abre su pantalla. El fondo va por dentro, para no tapar las líneas ni las esquinas. -->
+    <Style x:Key="CeldaQueLleva" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Padding="3" Background="Transparent" BorderBrush="{StaticResource BrochaBordeSuave}" BorderThickness="1,1,0,0">
+              <Border
+                x:Name="Fondo"
+                Padding="11,8"
+                Background="Transparent"
+                CornerRadius="6">
+                <ContentPresenter />
+              </Border>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Fondo" Property="Background" Value="{StaticResource BrochaFilaResaltada}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Fondo" Property="Background" Value="{DynamicResource BrochaMarcaSuave}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="Cifra" TargetType="TextBlock">
       <Setter Property="Margin" Value="0,1,0,2" />
       <Setter Property="FontFamily" Value="{StaticResource FuenteCifras}" />
@@ -156,13 +185,17 @@
                 </TextBlock>
               </StackPanel>
             </Border>
-            <Border Style="{StaticResource Celda}">
+            <Button
+              x:Name="EnCaja"
+              AutomationProperties.Name="{Binding EnCaja.Lectura}"
+              Command="{Binding VerCajaCommand}"
+              Style="{StaticResource CeldaQueLleva}">
               <StackPanel>
-                <TextBlock Style="{StaticResource Etiqueta}" Text="Vendido este mes" />
-                <TextBlock Style="{StaticResource Cifra}" Text="{Binding VendidoDelMes}" />
-                <TextBlock Style="{StaticResource Detalle}" Text="{Binding MesEnCurso}" />
+                <TextBlock Style="{StaticResource Etiqueta}" Text="En caja ahora" />
+                <TextBlock Style="{StaticResource Cifra}" Text="{Binding EnCaja.Cifra}" />
+                <TextBlock Style="{StaticResource Detalle}" Text="{Binding EnCaja.Detalle}" />
               </StackPanel>
-            </Border>
+            </Button>
           </UniformGrid>
         </Border>
       </Border>

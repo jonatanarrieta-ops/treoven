@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
+using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
 using Wpf.Ui.Controls;
 
@@ -15,7 +16,7 @@ public sealed class VenderViewModelTests
     public VenderViewModelTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        _vm = new VenderViewModel(_ventas, _productos, new ImagenesFalsas());
+        _vm = new VenderViewModel(_ventas, _productos, new ImagenesFalsas(), new VentanasDeCajaFalsas());
     }
 
     private async Task<LineaEnVenta> ConUnaLineaAsync(int indice = 0)

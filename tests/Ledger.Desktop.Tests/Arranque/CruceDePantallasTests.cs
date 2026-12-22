@@ -1,11 +1,15 @@
 using System.Globalization;
 using System.IO;
 using Ledger.Application.Balance;
+using Ledger.Application.Caja;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
+using Ledger.Desktop.Caja;
+using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
+using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Clientes;
 using Ledger.Desktop.Ventas.Vender;
 using Ledger.Infrastructure.Almacenamiento;
@@ -78,6 +82,38 @@ public sealed class CruceDePantallasTests
             (bodega.Ficha.Producto!.Producto.Nombre, bodega.Ficha.Producto.Producto.StockActual).ShouldBe(("Bota", 20));
         });
 
+    [Fact]
+    public Task AbrirLaCajaConLaPrimeraVenta_InicioYCajaDicenLoMismo()
+    {
+        var ventanas = new VentanasDeCajaFalsas();
+        return ConElProgramaAsync(
+            async (servicios, cancelacion) =>
+            {
+                ventanas.AlPreguntar = () =>
+                {
+                    var pregunta = servicios.GetRequiredService<AbrirAntesDeCobrarViewModel>();
+                    return pregunta.PreguntarAsync(() =>
+                    {
+                        pregunta.Base = "100.000";
+                        pregunta.AbrirYCobrarCommand.ExecuteAsync(null).IsCompletedSuccessfully.ShouldBeTrue();
+                    });
+                };
+                await servicios.GetRequiredService<IServicioDeProductos>()
+                    .CrearAsync(new ProductoEditado(null, "Libreta", null, 10_000m, 40_000m, 5), 10, cancelacion);
+                var vender = servicios.GetRequiredService<VenderViewModel>();
+                await vender.CargarAsync();
+                vender.AgregarCommand.Execute(vender.Productos[0]);
+
+                await vender.CobrarCommand.ExecuteAsync(null);
+
+                var caja = servicios.GetRequiredService<CajaViewModel>();
+                await caja.CargarAsync();
+                var enInicio = CajaAhora.De(await servicios.GetRequiredService<IServicioDeCaja>().ObtenerAsync(cancelacion));
+                (caja.Vista, caja.Esperado, enInicio.Cifra).ShouldBe((VistaDeCaja.Abierta, "$ 140.000", "$ 140.000"));
+            },
+            ventanas);
+    }
+
     // Con centavos: redondear cada parte por su lado daría un peso menos que Balance.
     [Fact]
     public Task InventarioAPrecioReal_EnProductosActivosMasInactivosEsLoDeBalance() => ConElProgramaAsync(
@@ -119,14 +155,18 @@ public sealed class CruceDePantallasTests
             (await servicioDeProductos.ListarActivosAsync(cancelacion)).Single().StockActual.ShouldBe(5);
         });
 
-    private static async Task ConElProgramaAsync(Func<IServiceProvider, CancellationToken, Task> prueba)
+    private static async Task ConElProgramaAsync(
+        Func<IServiceProvider, CancellationToken, Task> prueba, VentanasDeCajaFalsas? ventanas = null)
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var cancelacion = TestContext.Current.CancellationToken;
         string carpeta = Directory.CreateTempSubdirectory("ledger-cruce-").FullName;
         try
         {
-            using var host = App.CrearConstructor(new RutasDeDatos(carpeta)).Build();
+            // Sin pantalla no hay quien responda la pregunta de la caja: se cobra sin abrirla.
+            var constructor = App.CrearConstructor(new RutasDeDatos(carpeta));
+            constructor.Services.AddSingleton<IVentanasDeCaja>(ventanas ?? new VentanasDeCajaFalsas());
+            using var host = constructor.Build();
             await host.Services.GetRequiredService<InicializadorBaseDeDatos>().InicializarAsync(cancelacion);
             await prueba(host.Services, cancelacion);
         }

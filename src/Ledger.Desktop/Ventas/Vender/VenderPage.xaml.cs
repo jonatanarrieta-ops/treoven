@@ -60,22 +60,33 @@ public partial class VenderPage
         Buscador.Focus();
     }
 
-    private void AlPresionarTecla(object sender, KeyEventArgs e)
+    private async void AlPresionarTecla(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.F12)
         {
             e.Handled = true;
 
             // Dejarla presionada intentaría cobrar otra vez, ya sin productos, y el error taparía el aviso de la venta.
-            if (!e.IsRepeat && _viewModel.CobrarCommand.CanExecute(null))
+            if (!e.IsRepeat)
             {
-                if (Cobro.EscribiendoLaFecha)
-                {
-                    BotonCobrar.Focus();
-                }
-
-                _viewModel.CobrarCommand.Execute(null);
+                await CobrarAsync();
             }
+        }
+    }
+
+    // El campo de fecha solo toma lo escrito al perder el foco. Si al final no se cobró, el cursor vuelve a él.
+    private async Task CobrarAsync()
+    {
+        var fecha = Cobro.EscribiendoLaFecha ? Keyboard.FocusedElement : null;
+        if (fecha is not null)
+        {
+            BotonCobrar.Focus();
+        }
+
+        await _viewModel.CobrarCommand.ExecuteAsync(null);
+        if (fecha is not null && BotonCobrar.IsFocused)
+        {
+            fecha.Focus();
         }
     }
 

@@ -2,10 +2,12 @@ using System.Globalization;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Productos;
+using Ledger.Desktop.Tests.Caja;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Clientes;
 using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;
+using Microsoft.Extensions.Logging.Abstractions;
 using static Ledger.Desktop.Tests.Inicio.InicioFalso;
 
 namespace Ledger.Desktop.Tests.Inicio;
@@ -13,6 +15,7 @@ namespace Ledger.Desktop.Tests.Inicio;
 public sealed class InicioViewModelTests
 {
     private readonly InicioFalso _inicio = new();
+    private readonly CajaFalsa _caja = new() { Estado = CajaDePrueba.SinAbrir() };
     private readonly NavegadorFalso _navegador = new();
     private readonly ConfiguracionFalsa _configuracion = new();
     private readonly GastoPorRegistrar _gastoPorRegistrar = new();
@@ -45,18 +48,16 @@ public sealed class InicioViewModelTests
         (_vm.VendidoHoy, _vm.VentasDeHoy).ShouldBe(("$ 1.284.000", "14 ventas"));
         _vm.GananciaDelMes.ShouldBe("$ 6.950.000");
         _vm.PorCobrar.ShouldBe("$ 940.000");
-        (_vm.VendidoDelMes, _vm.MesEnCurso).ShouldBe(("$ 9.870.000", "En lo que va de diciembre"));
     }
 
-    // En pesos enteros, como en Balance: las dos pantallas muestran la misma cifra de ventas.
     [Fact]
-    public async Task VendidoDelMesYLasBarras_ConCentavos_VanEnPesosEnteros()
+    public async Task LasBarras_ConCentavos_VanEnPesosEnteros()
     {
-        _inicio.Resumen = _inicio.Resumen with { VendidoDelMes = 9_870_000.50m, UltimosDias = [new(Hoy, 580_000.49m)] };
+        _inicio.Resumen = _inicio.Resumen with { UltimosDias = [new(Hoy, 580_000.49m)] };
 
         await _vm.CargarAsync();
 
-        (_vm.VendidoDelMes, _vm.Barras.Single().Valor).ShouldBe(("$ 9.870.001", "$ 580.000"));
+        _vm.Barras.Single().Valor.ShouldBe("$ 580.000");
     }
 
     // El total es la misma cifra que "Le deben sus clientes" en Balance.
@@ -221,7 +222,6 @@ public sealed class InicioViewModelTests
         await vm.CargarAsync();
 
         vm.Fecha.ShouldBe("Sábado 19 de diciembre");
-        vm.MesEnCurso.ShouldBe("En lo que va de diciembre");
         vm.MesAnterior.ShouldStartWith("Noviembre");
         vm.Barras.Where(b => !b.Tenue).ShouldHaveSingleItem().Etiqueta.ShouldBe("19");
     }
@@ -266,6 +266,6 @@ public sealed class InicioViewModelTests
     }
 
     private InicioViewModel ConLaHora(DateTime ahora) => new(
-        _inicio, _configuracion, new ImagenesFalsas(), _navegador, _gastoPorRegistrar,
-        new RelojFijo(new DateTimeOffset(ahora, TimeSpan.FromHours(-5))));
+        _inicio, _caja, _configuracion, new ImagenesFalsas(), _navegador, _gastoPorRegistrar,
+        new RelojFijo(new DateTimeOffset(ahora, TimeSpan.FromHours(-5))), NullLogger<InicioViewModel>.Instance);
 }

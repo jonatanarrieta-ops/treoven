@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
+using Ledger.Desktop.Caja;
 using Ledger.Desktop.Common;
 using Wpf.Ui.Controls;
 
@@ -15,16 +16,19 @@ public sealed partial class VenderViewModel : ObservableObject
     private readonly IServicioDeVentas _ventas;
     private readonly IServicioDeProductos _productos;
     private readonly IAlmacenDeImagenes _imagenes;
+    private readonly IVentanasDeCaja _caja;
     private readonly TurnoDeConsulta _turno = new();
     private IReadOnlyList<ProductoEnVitrina> _todos = [];
     private OpcionDeFiltro<Guid?>? _categoria;
     private bool _leidos;
+    private bool _cobrando;
 
-    public VenderViewModel(IServicioDeVentas ventas, IServicioDeProductos productos, IAlmacenDeImagenes imagenes)
+    public VenderViewModel(IServicioDeVentas ventas, IServicioDeProductos productos, IAlmacenDeImagenes imagenes, IVentanasDeCaja caja)
     {
         _ventas = ventas;
         _productos = productos;
         _imagenes = imagenes;
+        _caja = caja;
         Carrito.Cambio += (_, _) => AlCambiarElCarrito();
     }
 
@@ -110,30 +114,56 @@ public sealed partial class VenderViewModel : ObservableObject
         Cobro.Limpiar();
     }
 
-    [RelayCommand]
+    // Con ejecuciones a la vez, el botón no pierde el foco del teclado al cancelar la pregunta de la caja. La segunda se
+    // detiene aquí.
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task CobrarAsync()
     {
         // F12 otra vez tras vender: pedir productos taparía el aviso y parecería que la venta falló.
-        if (SinLineas && Aviso is { EstaVisible: true, Severidad: InfoBarSeverity.Success })
+        if (_cobrando || (SinLineas && Aviso is { EstaVisible: true, Severidad: InfoBarSeverity.Success }))
         {
             return;
         }
 
+        _cobrando = true;
+        try
+        {
+            if (Armar() is { } venta && await _caja.PreguntarPorLaCajaAsync() == AntesDeCobrar.Cobrar)
+            {
+                await RegistrarAsync(venta);
+            }
+        }
+        finally
+        {
+            _cobrando = false;
+        }
+    }
+
+    // Nulo si falta algo por corregir, y lo dice.
+    private NuevaVenta? Armar()
+    {
         var lineas = Carrito.LineasParaCobrar();
         if (!lineas.EsExitoso)
         {
             Aviso.MostrarError(lineas.Error!);
-            return;
+            return null;
         }
 
         var datos = Cobro.Armar(lineas.Valor);
         if (!datos.EsExitoso)
         {
             Aviso.MostrarError(datos.Error!);
-            return;
+            return null;
         }
 
-        var resultado = await _ventas.RegistrarAsync(datos.Valor);
+        // El error anterior ya se corrigió: si se cancela el cobro, no puede quedar como la razón.
+        Aviso.Ocultar();
+        return datos.Valor;
+    }
+
+    private async Task RegistrarAsync(NuevaVenta venta)
+    {
+        var resultado = await _ventas.RegistrarAsync(venta);
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarError(resultado.Error!);

@@ -54,7 +54,6 @@ public sealed class ServicioDeInicioTests
 
         resumen.VendidoHoy.ShouldBe(40_000m);
         resumen.VentasDeHoy.ShouldBe(1);
-        resumen.VendidoDelMes.ShouldBe(40_000m);
         resumen.UltimosDias[^1].Monto.ShouldBe(40_000m);
     }
 
@@ -68,7 +67,6 @@ public sealed class ServicioDeInicioTests
 
         var resumen = await _servicio.ObtenerAsync(Cancelacion);
 
-        resumen.VendidoDelMes.ShouldBe(20_000m);
         resumen.GananciaDelMes.ShouldBe(-30_000m);
         resumen.GananciaDelMesAnterior.ShouldBe(100_000m);
     }

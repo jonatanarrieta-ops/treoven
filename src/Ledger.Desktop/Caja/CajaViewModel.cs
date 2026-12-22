@@ -129,7 +129,7 @@ public sealed partial class CajaViewModel(
     {
         if (!FormatoMoneda.TryInterpretar(Base, out decimal baseInicial))
         {
-            Aviso.MostrarError("Escriba con cuánta plata empieza, por ejemplo 100.000. Si el cajón está vacío, escriba 0.");
+            Aviso.MostrarError(PlataParaEmpezar.NoEntendida);
             BasePorCorregir?.Invoke(this, EventArgs.Empty);
             return;
         }
@@ -246,11 +246,15 @@ public sealed partial class CajaViewModel(
         Vista = vista;
     }
 
-    private static VistaDeCaja Elegir(EstadoDeCaja estado) =>
-        estado.SinCerrar is not null ? VistaDeCaja.SinCerrar
-        : estado.DeHoy is null ? VistaDeCaja.SinAbrir
-        : estado.DeHoy.Cerrada is null ? VistaDeCaja.Abierta
-        : VistaDeCaja.Cerrada;
+    // También decide lo que dice Inicio y si Vender pregunta por la caja.
+    public static VistaDeCaja Elegir(EstadoDeCaja estado)
+    {
+        ArgumentNullException.ThrowIfNull(estado);
+        return estado.SinCerrar is not null ? VistaDeCaja.SinCerrar
+            : estado.DeHoy is null ? VistaDeCaja.SinAbrir
+            : estado.DeHoy.Cerrada is null ? VistaDeCaja.Abierta
+            : VistaDeCaja.Cerrada;
+    }
 
     private static string Titular(EstadoDeCaja estado)
     {
@@ -276,8 +280,8 @@ public sealed partial class CajaViewModel(
     {
         UltimosDias = UltimoDia.De(historial, estado.Hoy, estado.SinCerrar?.Dia);
         ConCuantoEmpezo = FormatoMoneda.SinPartir(ContarLaBaseAnterior(estado, historial));
-        EfectivoPrevio = FormatoMoneda.SinPartir(ContarElEfectivoPrevio(FormatoMoneda.EnPesos(estado.EfectivoDeHoy)));
-        ProponerLaBase(estado.BaseSugerida);
+        EfectivoPrevio = PlataParaEmpezar.ContarElEfectivoPrevio(estado);
+        ProponerLaBase(estado);
         if (estado.SinCerrar is not { } sinCerrar)
         {
             Indicacion = "Cuente lo que hay en el cajón para dar vueltas.";
@@ -294,11 +298,11 @@ public sealed partial class CajaViewModel(
     }
 
     // Lo que ya se escribió no se cambia por volver a leer.
-    private void ProponerLaBase(decimal? sugerida)
+    private void ProponerLaBase(EstadoDeCaja estado)
     {
         if (Base == _basePropuesta)
         {
-            Base = _basePropuesta = sugerida is decimal valor ? FormatoMoneda.ParaEditar(valor) : string.Empty;
+            Base = _basePropuesta = PlataParaEmpezar.Proponer(estado);
         }
     }
 
@@ -314,13 +318,4 @@ public sealed partial class CajaViewModel(
             : $"El {FechasEnTexto.DiaEnFrase(historial.Dias[0].Dia, estado.Hoy)}";
         return $"{cuando} empezó con {FormatoMoneda.Formatear(valor)}.";
     }
-
-    private static string ContarElEfectivoPrevio(decimal efectivo) => efectivo switch
-    {
-        > 0m => $"Hoy ya entraron {FormatoMoneda.Formatear(efectivo)} en efectivo. "
-            + "Al abrir la caja quedan incluidos: no los cuente aquí.",
-        < 0m => $"Hoy ya salieron {FormatoMoneda.Formatear(-efectivo)} en efectivo. "
-            + "Al abrir la caja quedan incluidos: súmelos a lo que cuente.",
-        _ => string.Empty,
-    };
 }

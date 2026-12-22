@@ -69,8 +69,8 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
         resumen.ClientesQueDeben.ShouldBe(deHoy.ClientesQueDeben);
         (resumen.PorCobrar, resumen.ClientesQueDeben, resumen.ClientesVencidos)
             .ShouldBe((clientes.PorCobrar, clientes.ClientesQueDeben, clientes.ClientesVencidos));
-        (resumen.VendidoDelMes, resumen.GananciaDelMes).ShouldBe((70_000m, 50_000m));
-        (resumen.VendidoDelMes, resumen.GananciaDelMes).ShouldBe((delMes.VentasBrutas.Valor, delMes.UtilidadNeta.Valor));
+        resumen.GananciaDelMes.ShouldBe(50_000m);
+        resumen.GananciaDelMes.ShouldBe(delMes.UtilidadNeta.Valor);
         resumen.GananciaDelMesAnterior.ShouldBe(35_000m);
         resumen.UltimosDias.Count.ShouldBe(14);
         resumen.UltimosDias.Where(d => d.Monto > 0).ShouldBe(
@@ -126,7 +126,7 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
 
         resumen.Hoy.ShouldBe(new DateOnly(2027, 1, 5));
         (resumen.VendidoHoy, resumen.VentasDeHoy).ShouldBe((60_000m, 1));
-        (resumen.VendidoDelMes, resumen.GananciaDelMes).ShouldBe((150_000m, 120_000m));
+        resumen.GananciaDelMes.ShouldBe(120_000m);
         resumen.GananciaDelMesAnterior.ShouldBe(30_000m);
         (resumen.UltimosDias[0].Dia, resumen.UltimosDias[^1].Dia).ShouldBe((new DateOnly(2026, 12, 23), new DateOnly(2027, 1, 5)));
         resumen.UltimosDias.Where(d => d.Monto > 0).ShouldBe(

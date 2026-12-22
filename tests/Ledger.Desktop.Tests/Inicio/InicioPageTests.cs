@@ -9,10 +9,12 @@ using Ledger.Desktop.Common;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Productos;
+using Ledger.Desktop.Tests.Caja;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Clientes;
 using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;
+using Microsoft.Extensions.Logging.Abstractions;
 using Wpf.Ui.Controls;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 using static Ledger.Desktop.Tests.Inicio.InicioFalso;
@@ -31,6 +33,7 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
     private static readonly string[] Paneles = ["PanelDeVentas", "PanelPorReponer"];
 
     private readonly InicioFalso _inicio = new();
+    private readonly CajaFalsa _caja = new() { Estado = CajaDePrueba.SinAbrir() };
     private readonly NavegadorFalso _navegador = new();
 
     [Theory]
@@ -44,7 +47,6 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         _inicio.Resumen = _inicio.Resumen with
         {
             VendidoHoy = enorme, GananciaDelMes = signo * enorme, GananciaDelMesAnterior = -enorme, PorCobrar = enorme,
-            VendidoDelMes = enorme,
         };
 
         ConLaPagina(enChica ? Chica : Grande, (marco, _) =>
@@ -106,6 +108,8 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         Botones(marco).Single(b => Equals(b.Content, "Nueva venta")).Focus().ShouldBeTrue();
 
         PasarAlSiguiente();
+        ((FrameworkElement)Keyboard.FocusedElement).Name.ShouldBe("EnCaja");
+        PasarAlSiguiente();
         BarraEnfocada().ShouldBe(vm.Barras[0]);
         Oprimir(Key.Left);
         BarraEnfocada().ShouldBe(vm.Barras[0]);
@@ -163,7 +167,7 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void UnNegocioSinVentas_VeQueHacer()
     {
-        _inicio.Resumen = new(Hoy, 0, 0, 0, 0, null, 0, 0, 0, Dias(new int[14]), [], HayVentas: false);
+        _inicio.Resumen = new(Hoy, 0, 0, 0, null, 0, 0, 0, Dias(new int[14]), [], HayVentas: false);
 
         ConLaPagina(Chica, (marco, _) =>
         {
@@ -241,8 +245,8 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         var configuracion = new ConfiguracionFalsa();
         configuracion.Identidad = configuracion.Identidad with { NombreNegocio = "Variedades y Confecciones La Esquina del Centro" };
         var vm = new InicioViewModel(
-            _inicio, configuracion, new ImagenesFalsas(), _navegador, new GastoPorRegistrar(),
-            new RelojFijo(new DateTimeOffset(Hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.FromHours(-5))));
+            _inicio, _caja, configuracion, new ImagenesFalsas(), _navegador, new GastoPorRegistrar(),
+            new RelojFijo(new DateTimeOffset(Hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.FromHours(-5))), NullLogger<InicioViewModel>.Instance);
         var marco = new Frame
         {
             NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden,

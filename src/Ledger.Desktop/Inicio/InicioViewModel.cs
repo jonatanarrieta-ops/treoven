@@ -2,25 +2,30 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Balance;
+using Ledger.Application.Caja;
 using Ledger.Application.Configuracion;
 using Ledger.Application.Inicio;
 using Ledger.Application.Productos;
+using Ledger.Desktop.Caja;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Ventas.Vender;
 using Ledger.Domain.Ventas;
+using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Inicio;
 
 public sealed partial class InicioViewModel(
     IServicioDeInicio inicio,
+    IServicioDeCaja caja,
     IServicioDeConfiguracion configuracion,
     IAlmacenDeImagenes imagenes,
     INavegador navegador,
     GastoPorRegistrar gastoPorRegistrar,
-    TimeProvider reloj) : ObservableObject
+    TimeProvider reloj,
+    ILogger<InicioViewModel> logger) : ObservableObject
 {
     // Un día con pocas ventas se distingue de uno sin ninguna, aunque otro sea enorme.
     private const double AltoSinVentas = 2;
@@ -60,11 +65,9 @@ public sealed partial class InicioViewModel(
     [ObservableProperty]
     public partial bool HayVencidos { get; private set; }
 
+    // Nulo mientras se lee.
     [ObservableProperty]
-    public partial string VendidoDelMes { get; private set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string MesEnCurso { get; private set; } = string.Empty;
+    public partial CajaAhora? EnCaja { get; private set; }
 
     [ObservableProperty]
     public partial IReadOnlyList<BarraVertical> Barras { get; private set; } = [];
@@ -93,6 +96,7 @@ public sealed partial class InicioViewModel(
         int turno = _turnos.Pedir();
         var negocio = await configuracion.ObtenerAsync();
         var resumen = await inicio.ObtenerAsync();
+        var enCaja = await LeerLaCajaAsync();
         if (!_turnos.EsVigente(turno))
         {
             return;
@@ -101,6 +105,7 @@ public sealed partial class InicioViewModel(
         Saludo = $"{SaludoSegunLaHora(reloj.GetLocalNow().Hour)}, {negocio.NombreNegocio}";
         Fecha = FechasEnTexto.DiaCompleto(resumen.Hoy, resumen.Hoy);
         MostrarCifras(resumen);
+        EnCaja = enCaja;
         MostrarVentasPorDia(resumen);
         MostrarPorReponer(resumen.PorReponer);
     }
@@ -124,7 +129,24 @@ public sealed partial class InicioViewModel(
     }
 
     [RelayCommand]
+    private void VerCaja() => navegador.IrA(typeof(CajaPage));
+
+    [RelayCommand]
     private void VerProductos() => navegador.IrA(typeof(ProductosPage));
+
+    // Una falla de la caja no esconde las demás cifras.
+    private async Task<CajaAhora> LeerLaCajaAsync()
+    {
+        try
+        {
+            return CajaAhora.De(await caja.ObtenerAsync());
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            LogCajaIlegible(logger, ex);
+            return CajaAhora.SinLeer;
+        }
+    }
 
     private void MostrarCifras(ResumenDeInicio resumen)
     {
@@ -144,9 +166,6 @@ public sealed partial class InicioViewModel(
             ? $"{Contar(resumen.ClientesVencidos, "cliente", "clientes")} con más de {Cartera.DiasDeVencimiento} días"
             : resumen.ClientesQueDeben == 0 ? "Nadie le debe"
             : Contar(resumen.ClientesQueDeben, "cliente debe", "clientes deben");
-
-        VendidoDelMes = FormatoMoneda.FormatearPromedio(resumen.VendidoDelMes);
-        MesEnCurso = $"En lo que va de {FechasEnTexto.NombreDelMes(resumen.Hoy)}";
     }
 
     private void MostrarVentasPorDia(ResumenDeInicio resumen)
@@ -176,4 +195,7 @@ public sealed partial class InicioViewModel(
     }
 
     private static string Contar(int cuantos, string uno, string varios) => $"{cuantos} {(cuantos == 1 ? uno : varios)}";
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo leer la caja; Inicio muestra las demás cifras")]
+    private static partial void LogCajaIlegible(ILogger logger, Exception excepcion);
 }

@@ -2,6 +2,7 @@ using System.Globalization;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Compras;
 using Ledger.Desktop.Tests.Compras;
+using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Desktop.Tests.Ventas.Vender;
 using Ledger.Desktop.Ventas.Vender;
@@ -22,7 +23,7 @@ public sealed class BusquedaDeProductosTests
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(new DateTimeOffset(ComprasDePrueba.Ahora, TimeSpan.FromHours(-5)));
         _compra = new NuevaCompraViewModel(new ComprasFalsas(), _productos, new ImagenesFalsas(), reloj);
-        _vender = new VenderViewModel(new VentasFalsas(), _productos, new ImagenesFalsas());
+        _vender = new VenderViewModel(new VentasFalsas(), _productos, new ImagenesFalsas(), new VentanasDeCajaFalsas());
         _productos.Todos.Clear();
     }
 

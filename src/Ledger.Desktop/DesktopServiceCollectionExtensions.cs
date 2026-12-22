@@ -125,6 +125,7 @@ public static class DesktopServiceCollectionExtensions
         services.AddTransient<VentanaMoverPlata>();
         services.AddTransient<CerrarCajaViewModel>();
         services.AddTransient<VentanaCerrarCaja>();
+        services.AddTransient<AbrirAntesDeCobrarViewModel>();
         services.AddSingleton<IVentanasDeCaja, VentanasDeCaja>();
         services.AddTransient<BalanceViewModel>();
         services.AddTransient<BalancesGuardadosViewModel>();

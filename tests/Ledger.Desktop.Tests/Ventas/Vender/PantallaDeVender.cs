@@ -14,10 +14,11 @@ internal static class PantallaDeVender
         AplicacionDePrueba aplicacion,
         VentasFalsas ventas,
         ProductosFalsos productos,
-        Action<Frame, VenderViewModel> prueba) => aplicacion.Ejecutar(() =>
+        Action<Frame, VenderViewModel> prueba,
+        VentanasDeCajaFalsas? caja = null) => aplicacion.Ejecutar(() =>
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        var vm = new VenderViewModel(ventas, productos, new ImagenesFalsas());
+        var vm = new VenderViewModel(ventas, productos, new ImagenesFalsas(), caja ?? new VentanasDeCajaFalsas());
         var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden };
         var ventana = new Window { Content = marco, Width = 1016, Height = 660 };
         marco.Navigated += (_, _) =>

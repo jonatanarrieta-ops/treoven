@@ -122,7 +122,7 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         }
     });
 
-    private static VenderViewModel VenderDePrueba() => new(new VentasFalsas(), new ProductosFalsos(), new ImagenesFalsas());
+    private static VenderViewModel VenderDePrueba() => new(new VentasFalsas(), new ProductosFalsos(), new ImagenesFalsas(), new VentanasDeCajaFalsas());
 
     private static MainWindowViewModel MenuDePrueba() =>
         new(new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance));
