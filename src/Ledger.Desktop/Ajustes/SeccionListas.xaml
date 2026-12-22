@@ -93,6 +93,7 @@
                     Padding="6"
                     Appearance="Transparent"
                     BorderThickness="0"
+                    AutomationProperties.Name="{Binding Nombre, StringFormat='Subir {0}'}"
                     Command="{Binding DataContext.SubirCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                     CommandParameter="{Binding}"
                     Icon="{ui:SymbolIcon ChevronUp24}"
@@ -101,6 +102,7 @@
                     Padding="6"
                     Appearance="Transparent"
                     BorderThickness="0"
+                    AutomationProperties.Name="{Binding Nombre, StringFormat='Bajar {0}'}"
                     Command="{Binding DataContext.BajarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                     CommandParameter="{Binding}"
                     Icon="{ui:SymbolIcon ChevronDown24}"
@@ -155,6 +157,7 @@
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Orientation="Horizontal">
                   <ui:Button
                     Appearance="Transparent"
+                    AutomationProperties.Name="{Binding Nombre, StringFormat='Cambiar el nombre de {0}'}"
                     Command="{Binding DataContext.RenombrarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                     CommandParameter="{Binding}"
                     Icon="{ui:SymbolIcon Edit24}"
@@ -162,6 +165,7 @@
                   <ui:Button
                     Margin="4,0,0,0"
                     Appearance="Transparent"
+                    AutomationProperties.Name="{Binding Nombre, StringFormat='Eliminar {0}'}"
                     Command="{Binding DataContext.EliminarCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                     CommandParameter="{Binding}"
                     Icon="{ui:SymbolIcon Delete24}"
@@ -169,6 +173,7 @@
                     Visibility="{Binding SePuedeBorrar, Converter={StaticResource BoolAVisibilidad}}" />
                   <ui:ToggleSwitch
                     Margin="12,0,0,0"
+                    AutomationProperties.Name="{Binding Nombre, StringFormat='Ofrecer {0}'}"
                     Command="{Binding DataContext.CambiarActivoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                     CommandParameter="{Binding}"
                     IsChecked="{Binding Activo, Mode=OneWay}"

@@ -10,6 +10,8 @@ namespace Ledger.Desktop.Tests.Ajustes;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class ListasDeAjustesTests(AplicacionDePrueba aplicacion)
 {
+    private static readonly string[] BotonesDeCadaFila = ["Subir", "Bajar", "Cambiar el nombre de", "Eliminar", "Ofrecer"];
+
     [Fact]
     public void DespuesDeVolverALeer_LosLectoresVenCadaElementoDeLaLista()
     {
@@ -20,6 +22,12 @@ public sealed class ListasDeAjustesTests(AplicacionDePrueba aplicacion)
         leido.Where(e => e.SeVe).Select(e => e.Nombre).ShouldContain("Efectivo");
         leido.Where(e => e.SeVe).Select(e => e.Nombre).ShouldContain("Transferencia");
         leido.ShouldAllBe(e => !e.Nombre.Contains('{'));
+        foreach (string boton in BotonesDeCadaFila)
+        {
+            leido.Where(e => e.EsBoton && e.SeVe).Select(e => e.Nombre).ShouldContain($"{boton} Transferencia");
+        }
+
+        leido.Where(e => e.EsBoton && e.SeVe).ShouldAllBe(e => e.Nombre.Length > 0);
     }
 
     [Fact]
