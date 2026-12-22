@@ -1,4 +1,5 @@
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Ledger.Desktop.Shell;
@@ -8,7 +9,8 @@ public partial class MainWindow
     private readonly MainWindowViewModel _viewModel;
     private readonly IServiceProvider _servicios;
 
-    public MainWindow(MainWindowViewModel viewModel, IServiceProvider servicios, IDialogos dialogos)
+    public MainWindow(
+        MainWindowViewModel viewModel, IServiceProvider servicios, IDialogos dialogos, VenderViewModel vender)
     {
         _viewModel = viewModel;
         _servicios = servicios;
@@ -31,7 +33,7 @@ public partial class MainWindow
                 MostrarPaginaActual();
             }
         };
-        ConfirmacionDeCierre.Activar(this, dialogos);
+        ConfirmacionDeCierre.Activar(this, dialogos, advertencia: () => vender.AdvertenciaAlCerrar);
     }
 
     private void MostrarPaginaActual() => Contenido.Navigate(_servicios.GetRequiredService(_viewModel.PaginaActual));

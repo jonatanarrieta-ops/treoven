@@ -37,6 +37,18 @@ public sealed class VenderViewModelTests
     }
 
     [Fact]
+    public async Task AdvertenciaAlCerrar_SoloConUnaVentaSinCobrar()
+    {
+        _vm.AdvertenciaAlCerrar.ShouldBeNull();
+
+        await ConUnaLineaAsync();
+        _vm.AdvertenciaAlCerrar.ShouldBe("Hay una venta sin cobrar en Vender. Si cierra ahora, se pierde.");
+
+        await _vm.CobrarCommand.ExecuteAsync(null);
+        _vm.AdvertenciaAlCerrar.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Buscar_IgnoraTildesYMayusculasYFiltraPorCodigo()
     {
         await _vm.CargarAsync();

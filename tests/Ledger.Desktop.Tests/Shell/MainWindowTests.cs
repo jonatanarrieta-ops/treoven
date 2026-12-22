@@ -8,6 +8,7 @@ using Ledger.Desktop.Common;
 using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Tests.Ventas.Vender;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -62,13 +63,46 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         paginas.Pedidas.ShouldBe([typeof(InicioPage)]);
     });
 
+    [Fact]
+    public void Cerrar_ConUnaVentaSinCobrar_AvisaQueSePierdeYSePuedeSeguir() => aplicacion.Ejecutar(() =>
+    {
+        var vender = VenderDePrueba();
+        var dialogos = new DialogosFalsos { Confirmar = false };
+        var ventana = new MainWindow(MenuDePrueba(), new PaginasFalsas(), dialogos, vender);
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+            dialogos.UltimoMensaje.ShouldBe("¿Seguro que quiere cerrar el programa?");
+
+            vender.CargarAsync().GetAwaiter().GetResult();
+            vender.AgregarCommand.Execute(vender.Productos[0]);
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+
+            dialogos.UltimoMensaje.ShouldBe($"{vender.AdvertenciaAlCerrar}\n\n¿Seguro que quiere cerrar el programa?");
+            ventana.IsVisible.ShouldBeTrue();
+        }
+        finally
+        {
+            dialogos.Confirmar = true;
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+        }
+    });
+
+    private static VenderViewModel VenderDePrueba() => new(new VentasFalsas(), new ProductosFalsos(), new ImagenesFalsas());
+
+    private static MainWindowViewModel MenuDePrueba() =>
+        new(new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance));
+
     private void ConLaVentanaAbierta(Action<MainWindow, MainWindowViewModel, PaginasFalsas> prueba) =>
         aplicacion.Ejecutar(() =>
         {
-            var menu = new MainWindowViewModel(
-                new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance));
+            var menu = MenuDePrueba();
             var paginas = new PaginasFalsas();
-            var ventana = new MainWindow(menu, paginas, new DialogosFalsos());
+            var ventana = new MainWindow(menu, paginas, new DialogosFalsos(), VenderDePrueba());
             AplicacionDePrueba.Mostrar(ventana);
             try
             {

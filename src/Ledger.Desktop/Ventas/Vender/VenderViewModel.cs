@@ -55,6 +55,9 @@ public sealed partial class VenderViewModel : ObservableObject
 
     public bool SinLineas => Carrito.Lineas.Count == 0;
 
+    public string? AdvertenciaAlCerrar =>
+        SinLineas ? null : "Hay una venta sin cobrar en Vender. Si cierra ahora, se pierde.";
+
     // Al mostrar la pantalla. El aviso y la búsqueda eran de la visita anterior.
     public async Task CargarAsync()
     {
