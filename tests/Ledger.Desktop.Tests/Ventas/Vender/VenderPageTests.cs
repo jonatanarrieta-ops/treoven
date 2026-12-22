@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows;
@@ -57,9 +58,12 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
     {
         var pagina = Visitar(marco, vm);
 
-        for (int i = 0; i < 5 && pagina.IsAlive; i++)
+        // Con el equipo ocupado, WPF aplaza dos segundos la medida de un campo de texto, y ese reloj retiene la página.
+        var espera = Stopwatch.StartNew();
+        while (pagina.IsAlive && espera.Elapsed < TimeSpan.FromSeconds(10))
         {
             AplicacionDePrueba.Esperar();
+            Thread.Sleep(20);
             GC.Collect();
             GC.WaitForPendingFinalizers();
         }
