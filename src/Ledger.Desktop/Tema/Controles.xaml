@@ -139,6 +139,17 @@
     </Setter>
   </Style>
 
+  <!--
+    Casilla dentro de un formulario, alineada con los campos: lo que crece a la izquierda es el espacio entre el cuadro y su
+    marco de foco. Si el formulario se desliza, el ScrollViewer debe dejar ese espacio o cortaría el marco.
+  -->
+  <Style x:Key="CasillaDeFormulario" BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="CheckBox">
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Margin" Value="-4,0,0,0" />
+    <Setter Property="Padding" Value="4,2,6,2" />
+    <Setter Property="FontSize" Value="12.5" />
+  </Style>
+
   <!-- "De contado | A crédito": dos opciones dentro de una misma pista gris. -->
   <Style x:Key="PistaDeSegmentos" TargetType="Border">
     <Setter Property="Padding" Value="3" />

@@ -104,11 +104,10 @@
             MaxLength="6"
             Text="{Binding Correccion.Comision, UpdateSourceTrigger=PropertyChanged}" />
           <CheckBox
-            Margin="-11,0,0,0"
             VerticalAlignment="Center"
             Content="Comisión (%)"
-            FontSize="12.5"
-            IsChecked="{Binding Correccion.AplicarComision}" />
+            IsChecked="{Binding Correccion.AplicarComision}"
+            Style="{StaticResource CasillaDeFormulario}" />
         </DockPanel>
         <TextBlock
           Margin="0,4,0,0"

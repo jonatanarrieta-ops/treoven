@@ -37,10 +37,10 @@
       <ScrollViewer
         x:Name="ZonaDeDatos"
         Grid.Row="1"
-        Margin="0,8,-13,0"
+        Margin="-6,8,-13,0"
         Focusable="False"
         VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="0,0,13,0">
+        <StackPanel Margin="6,0,13,0">
           <!-- Tab entra una vez y las flechas pasan de uno al otro. -->
           <Border Style="{StaticResource PistaDeSegmentos}">
             <UniformGrid
@@ -116,11 +116,11 @@
 
           <CheckBox
             x:Name="DeCaja"
-            Margin="-11,2,0,-6"
+            Margin="-4,2,0,2"
             AutomationProperties.HelpText="{Binding PistaDeCaja, Mode=OneWay}"
             Content="Pagado con plata de la caja"
-            FontSize="12.5"
-            IsChecked="{Binding DeCaja}" />
+            IsChecked="{Binding DeCaja}"
+            Style="{StaticResource CasillaDeFormulario}" />
           <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding PistaDeCaja, Mode=OneWay}" />
 
           <TextBlock Style="{StaticResource EtiquetaJunta}" Text="Proveedor (opcional)" />

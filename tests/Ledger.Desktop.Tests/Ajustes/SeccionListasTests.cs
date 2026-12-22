@@ -45,6 +45,12 @@ public sealed class SeccionListasTests(AplicacionDePrueba aplicacion)
         var nombre = Descendientes<TextBlock>(ventana).Single(t => t.Name == "Nombre" && t.Text == "Transferencia");
 
         nombre.TextTrimming.ShouldBe(TextTrimming.CharacterEllipsis);
+        var entero = new TextBlock
+        {
+            Text = nombre.Text, FontFamily = nombre.FontFamily, FontSize = nombre.FontSize, FontWeight = nombre.FontWeight,
+        };
+        entero.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        entero.DesiredSize.Width.ShouldBeGreaterThan(nombre.ActualWidth);
         double fin = nombre.TranslatePoint(new Point(nombre.ActualWidth, 0), ventana).X;
         var casilla = Descendientes<CheckBox>(ventana).Single(c => c.DataContext == nombre.DataContext);
         fin.ShouldBeLessThanOrEqualTo(casilla.TranslatePoint(default, ventana).X);

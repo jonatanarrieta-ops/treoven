@@ -56,4 +56,32 @@ public sealed class PlataDeLaCajaEnGastosTests(AplicacionDePrueba aplicacion)
         ancho,
         alto,
         gastos => gastos.Servicio.Gastos[1] = Bolsas with { DeCaja = true, Proveedor = null });
+
+    [Theory]
+    [InlineData(818, 562, false)]
+    [InlineData(818, 562, true)]
+    [InlineData(1018, 662, false)]
+    [InlineData(1018, 662, true)]
+    public void ElMarcoDeFocoDeLaCasilla_SeVeCompletoYNoTocaLaPista(double ancho, double alto, bool corrigiendo) => Abrir(
+        aplicacion,
+        (marco, gastos) =>
+        {
+            if (corrigiendo)
+            {
+                Renglon(marco, Bolsas.Id).Focus();
+                Presionar(Key.Enter);
+            }
+
+            var casilla = Con<CheckBox>(marco, "DeCaja");
+            var pista = Descendientes<TextBlock>(marco).Single(t => t.Text == gastos.Formulario.PistaDeCaja);
+
+            MarcoDeFoco.EstaCompleto(casilla, marco);
+            MarcoDeFoco.De(casilla, marco).Bottom.ShouldBeLessThan(Lugar(marco, pista).Y);
+            MarcoDeFoco.De(casilla, marco).Top.ShouldBeGreaterThan(
+                Lugar(marco, Con<DatePicker>(marco, "Fecha")).Y + Con<DatePicker>(marco, "Fecha").ActualHeight);
+            Con<ScrollViewer>(marco, "ZonaDeDatos").ScrollableHeight.ShouldBe(0);
+        },
+        ancho,
+        alto,
+        preparar: null);
 }

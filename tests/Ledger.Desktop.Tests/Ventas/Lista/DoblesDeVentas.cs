@@ -221,9 +221,11 @@ internal class RelojFijo(DateTimeOffset ahora) : TimeProvider
     private static readonly TimeZoneInfo Colombia =
         TimeZoneInfo.CreateCustomTimeZone("Colombia", TimeSpan.FromHours(-5), "Colombia", "Colombia");
 
+    public DateTimeOffset Ahora { get; set; } = ahora;
+
     public override TimeZoneInfo LocalTimeZone => Colombia;
 
-    public override DateTimeOffset GetUtcNow() => ahora.ToUniversalTime();
+    public override DateTimeOffset GetUtcNow() => Ahora.ToUniversalTime();
 }
 
 internal sealed class ImagenesFalsas : IAlmacenDeImagenes

@@ -292,10 +292,10 @@
           <ScrollViewer
             x:Name="ZonaDeCobro"
             Grid.Row="1"
-            Margin="0,12,-15,0"
+            Margin="-6,12,-15,0"
             Focusable="False"
             VerticalScrollBarVisibility="Auto">
-            <vender:PanelDeCobro x:Name="Cobro" Margin="0,0,15,0" DataContext="{Binding Cobro}" />
+            <vender:PanelDeCobro x:Name="Cobro" Margin="6,0,15,0" DataContext="{Binding Cobro}" />
           </ScrollViewer>
         </Grid>
 

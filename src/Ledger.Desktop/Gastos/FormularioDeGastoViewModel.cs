@@ -73,7 +73,9 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
     [ObservableProperty]
     public partial string Nota { get; set; } = string.Empty;
 
+    // Con el formulario abierto puede pasar la medianoche: al tocar la casilla, la pista se vuelve a leer.
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PistaDeCaja))]
     public partial bool DeCaja { get; set; }
 
     // Mientras se guarda o se elimina no se cambia nada: se vería, pero no quedaría guardado.

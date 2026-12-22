@@ -8,12 +8,13 @@ namespace Ledger.Desktop.Tests.Gastos;
 public sealed class FormularioConPlataDeLaCajaTests
 {
     private readonly GastosFalsos _servicio = new();
+    private readonly RelojDeGastos _reloj = new();
     private readonly FormularioDeGastoViewModel _formulario;
 
     public FormularioConPlataDeLaCajaTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        _formulario = new FormularioDeGastoViewModel(_servicio, new DialogosFalsos(), new RelojDeGastos());
+        _formulario = new FormularioDeGastoViewModel(_servicio, new DialogosFalsos(), _reloj);
     }
 
     [Fact]
@@ -66,6 +67,20 @@ public sealed class FormularioConPlataDeLaCajaTests
         });
 
         _formulario.PistaDeCaja.ShouldBe(pista);
+    }
+
+    [Fact]
+    public async Task Corregir_ConElProgramaAbiertoAlPasarLaMedianoche_LaPistaDejaDeDecirHoy()
+    {
+        await _formulario.CorregirAsync(Bolsas with { Registrado = new DateTime(2026, 12, 15, 9, 0, 0) });
+        string enPantalla = _formulario.PistaDeCaja;
+        _formulario.PropertyChanged += (_, e) =>
+            enPantalla = e.PropertyName == nameof(_formulario.PistaDeCaja) ? _formulario.PistaDeCaja : enPantalla;
+        _reloj.Ahora = _reloj.Ahora.AddDays(1);
+
+        _formulario.DeCaja = true;
+
+        enPantalla.ShouldBe("Cambia la cuenta del día en que lo registró, no la de hoy.");
     }
 
     [Fact]

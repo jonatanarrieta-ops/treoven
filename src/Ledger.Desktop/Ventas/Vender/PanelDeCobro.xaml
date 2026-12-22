@@ -181,11 +181,10 @@
           <ColumnDefinition Width="72" />
         </Grid.ColumnDefinitions>
         <CheckBox
-          Margin="-11,0,0,0"
           VerticalAlignment="Center"
           Content="Comisión (%)"
-          FontSize="12.5"
-          IsChecked="{Binding AplicarComision}" />
+          IsChecked="{Binding AplicarComision}"
+          Style="{StaticResource CasillaDeFormulario}" />
         <ui:TextBox
           Grid.Column="1"
           AutomationProperties.Name="Porcentaje de comisión"
