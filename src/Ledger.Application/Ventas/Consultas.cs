@@ -88,6 +88,8 @@ public interface IServicioDeConsultaDeVentas
 {
     Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken = default);
 
+    Task<bool> HayVentasAsync(CancellationToken cancellationToken = default);
+
     Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken = default);
 }
 
@@ -100,6 +102,9 @@ public sealed class ServicioDeConsultaDeVentas(IConsultaDeVentas consulta) : ISe
             filtro.Desde > filtro.Hasta ? filtro with { Desde = filtro.Hasta, Hasta = filtro.Desde } : filtro,
             cancellationToken);
     }
+
+    public Task<bool> HayVentasAsync(CancellationToken cancellationToken = default) =>
+        consulta.HayVentasAsync(cancellationToken);
 
     public Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken = default) =>
         consulta.ObtenerDetalleAsync(id, cancellationToken);

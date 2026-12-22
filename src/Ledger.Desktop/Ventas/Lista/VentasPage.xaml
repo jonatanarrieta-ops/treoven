@@ -256,7 +256,7 @@
     <comun:EstadoVacio
       Grid.Row="2"
       Grid.ColumnSpan="3"
-      Mensaje="No hay ventas con estos filtros."
+      Mensaje="{Binding MensajeVacio}"
       Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
   </Grid>
 </Page>

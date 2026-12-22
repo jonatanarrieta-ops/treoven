@@ -38,6 +38,8 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
 
     public bool SinResultados { get; set; }
 
+    public bool HayVentas { get; set; } = true;
+
     // Deja los detalles sin responder hasta llamar a ResponderDetalle, para cruzarlos.
     public bool RetenerDetalles { get; set; }
 
@@ -74,6 +76,8 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
 
         return Task.FromResult(SinResultados ? new ResultadoDeVentas([], 0m, 0m, 0) : Resultado(soloUna: false));
     }
+
+    public Task<bool> HayVentasAsync(CancellationToken cancellationToken = default) => Task.FromResult(HayVentas);
 
     public void Responder(int busqueda, bool soloUna) => _pendientes[busqueda].SetResult(Resultado(soloUna));
 

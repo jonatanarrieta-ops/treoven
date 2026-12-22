@@ -74,6 +74,9 @@ public sealed partial class VentasViewModel : ObservableObject
     [ObservableProperty]
     public partial bool SinResultados { get; set; }
 
+    [ObservableProperty]
+    public partial string MensajeVacio { get; private set; } = string.Empty;
+
     public bool EligeFechas => PeriodoSeleccionado?.Periodo == Periodo.Rango;
 
     private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
@@ -163,12 +166,14 @@ public sealed partial class VentasViewModel : ObservableObject
     {
         int turno = _turnos.Pedir();
         var resultado = await _consulta.BuscarAsync(FiltroActual());
+        bool hayVentas = resultado.Ventas.Count > 0 || await _consulta.HayVentasAsync();
         if (!_turnos.EsVigente(turno))
         {
             return;
         }
 
         MostrarVentas(resultado.Ventas);
+        MensajeVacio = hayVentas ? "No hay ventas con estos filtros." : "Todavía no hay ventas. Registre la primera en Vender.";
         MostrarResumen(resultado);
         _cargado = true;
 

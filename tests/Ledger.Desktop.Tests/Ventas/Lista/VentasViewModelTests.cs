@@ -239,6 +239,20 @@ public sealed class VentasViewModelTests
         _consulta.Detalles.ShouldBe(1);
     }
 
+    [Theory]
+    [InlineData(false, "Todavía no hay ventas. Registre la primera en Vender.")]
+    [InlineData(true, "No hay ventas con estos filtros.")]
+    public async Task SinResultados_DiceElMotivo(bool hayVentas, string mensaje)
+    {
+        _consulta.SinResultados = true;
+        _consulta.HayVentas = hayVentas;
+
+        await _vm.CargarAsync();
+
+        _vm.SinResultados.ShouldBeTrue();
+        _vm.MensajeVacio.ShouldBe(mensaje);
+    }
+
     [Fact]
     public async Task VentaQueSaleDelFiltro_CierraElDetalle()
     {

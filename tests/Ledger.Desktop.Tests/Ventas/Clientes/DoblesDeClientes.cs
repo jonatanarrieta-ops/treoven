@@ -173,6 +173,8 @@ internal sealed class HistorialFalso : IServicioDeConsultaDeVentas
         return new ResultadoDeVentas(Compras(filtro.ClienteId), 80_000m, 70_000m, 1);
     }
 
+    public Task<bool> HayVentasAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
     public void Responder(int lectura) => _pendientes[lectura].SetResult();
 
     public Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken = default) =>
