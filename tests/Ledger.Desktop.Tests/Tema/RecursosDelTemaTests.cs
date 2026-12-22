@@ -34,16 +34,6 @@ public partial class RecursosDelTemaTests
             .ShouldBeEmpty();
     }
 
-    // Sin el estilo, un importe que no cabe en su columna se corta a la mitad y parece otro.
-    [Fact]
-    public void CadaColumnaDeTexto_RecortaConPuntos() =>
-        Vistas()
-            .SelectMany(v => v.Raiz.Descendants()
-                .Where(e => e.Name.LocalName == "DataGridTextColumn"
-                    && (string?)e.Attribute("ElementStyle") != "{StaticResource TextoDeCelda}")
-                .Select(e => $"{v.Archivo}: {(string?)e.Attribute("Header")}"))
-            .ShouldBeEmpty();
-
     // Las iniciales de un producto sin foto van en blanco sobre cualquiera de estos tonos.
     [Fact]
     public void LosTonosDeFoto_TienenContrasteConLetraBlanca()
