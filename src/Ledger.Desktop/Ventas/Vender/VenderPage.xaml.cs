@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Ventas.Vender;
 
@@ -17,6 +18,7 @@ public partial class VenderPage
         _viewModel = viewModel;
         DataContext = viewModel;
         InitializeComponent();
+        TeclaDeBusqueda.Conectar(this, Buscador);
         Loaded += async (_, _) =>
         {
             Conectar();
@@ -60,13 +62,7 @@ public partial class VenderPage
 
     private void AlPresionarTecla(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.F2)
-        {
-            Buscador.Focus();
-            Buscador.SelectAll();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.F12)
+        if (e.Key == Key.F12)
         {
             e.Handled = true;
 

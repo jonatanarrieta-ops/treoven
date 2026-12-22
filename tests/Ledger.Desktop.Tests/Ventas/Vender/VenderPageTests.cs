@@ -72,6 +72,21 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
+    public void F2_LlevaAlBuscadorYSeleccionaLoEscrito() => ConLaPagina((marco, vm) =>
+    {
+        vm.Texto = "li";
+        AplicacionDePrueba.Esperar();
+        Fichas(marco)[0].Focus();
+        var buscador = Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador");
+        buscador.IsKeyboardFocused.ShouldBeFalse();
+
+        Presionar(marco, Key.F2);
+
+        buscador.IsKeyboardFocused.ShouldBeTrue();
+        buscador.SelectedText.ShouldBe("li");
+    });
+
+    [Fact]
     public void F12_DesdeOtraPantalla_NoCobra() => ConLaPagina((marco, vm) =>
     {
         vm.AgregarCommand.Execute(vm.Productos[0]);
