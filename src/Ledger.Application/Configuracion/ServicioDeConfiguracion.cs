@@ -70,8 +70,6 @@ public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repo
 
     public async Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default)
     {
-        var configuracion = await ObtenerConfiguracionAsync(cancellationToken);
-        string? anterior = configuracion.Logo;
         string? nuevo = null;
         if (rutaOrigen is not null)
         {
@@ -84,8 +82,22 @@ public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repo
             nuevo = guardado.Valor;
         }
 
-        configuracion.CambiarLogo(nuevo);
-        await repositorio.ActualizarAsync(configuracion, cancellationToken);
+        string? anterior;
+        try
+        {
+            // Se lee después de procesar la imagen, que demora: se guarda completa, y lo leído antes desharía otro
+            // ajuste cambiado mientras tanto.
+            var configuracion = await ObtenerConfiguracionAsync(cancellationToken);
+            anterior = configuracion.Logo;
+            configuracion.CambiarLogo(nuevo);
+            await repositorio.ActualizarAsync(configuracion, cancellationToken);
+        }
+        catch when (nuevo is not null)
+        {
+            logos.Eliminar(nuevo);
+            throw;
+        }
+
         if (anterior is not null)
         {
             logos.Eliminar(anterior);

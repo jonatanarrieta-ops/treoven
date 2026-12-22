@@ -79,13 +79,18 @@ public sealed class AplicacionDePrueba : IDisposable
     // Abre la ventana fuera de la pantalla y sin quitarle el foco a nadie.
     public static void Mostrar(Window ventana)
     {
+        SacarDeLaPantalla(ventana);
+        ventana.Show();
+        Esperar();
+    }
+
+    public static void SacarDeLaPantalla(Window ventana)
+    {
         ventana.WindowStartupLocation = WindowStartupLocation.Manual;
         ventana.Left = -5000;
         ventana.Top = -5000;
         ventana.ShowInTaskbar = false;
         ventana.ShowActivated = false;
-        ventana.Show();
-        Esperar();
     }
 
     public static void Esperar() =>

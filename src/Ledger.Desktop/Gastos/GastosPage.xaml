@@ -130,7 +130,7 @@
                         x:Name="Texto"
                         FontSize="12"
                         FontWeight="SemiBold"
-                        Foreground="{DynamicResource SystemAccentColorPrimaryBrush}"
+                        Foreground="{DynamicResource BrochaMarcaOscuro}"
                         Text="Fijo" />
                     </Border>
                     <DataTemplate.Triggers>

@@ -9,7 +9,8 @@ public partial class VentanaAcceso
         DataContext = viewModel;
         InitializeComponent();
         viewModel.AccesoConcedido += (_, _) => DialogResult = true;
-        ConfirmacionDeCierre.Activar(this, dialogos, () => DialogResult != true);
+        ConfirmacionDeCierre.Activar(
+            this, dialogos, () => DialogResult != true, () => viewModel.AdvertenciaAlCerrar);
     }
 
     // Devuelve false si se cerró sin entrar.

@@ -11,18 +11,6 @@
   d:DataContext="{d:DesignInstance Type=inicio:InicioViewModel}"
   Title="Inicio">
 
-  <Page.Resources>
-    <Style x:Key="BotonDelBanner" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
-      <Setter Property="Margin" Value="8,0,0,0" />
-      <Setter Property="Padding" Value="14,8" />
-      <Setter Property="Foreground" Value="White" />
-      <Setter Property="Background" Value="{StaticResource BlancoTranslucido}" />
-      <Setter Property="MouseOverBackground" Value="{StaticResource BlancoTranslucidoResaltado}" />
-      <Setter Property="PressedBackground" Value="{StaticResource BlancoTranslucidoPresionado}" />
-      <Setter Property="BorderBrush" Value="{StaticResource BlancoTranslucidoBorde}" />
-    </Style>
-  </Page.Resources>
-
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="32,24,32,32">
 

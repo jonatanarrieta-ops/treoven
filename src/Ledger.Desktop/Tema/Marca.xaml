@@ -7,10 +7,10 @@
     AplicadorDeTema, y por eso se usan con DynamicResource.
   -->
 
-  <!-- Botones sobre el degradado (banner de Inicio). -->
-  <SolidColorBrush x:Key="BlancoTranslucido" Color="#33FFFFFF" />
-  <SolidColorBrush x:Key="BlancoTranslucidoResaltado" Color="#55FFFFFF" />
-  <SolidColorBrush x:Key="BlancoTranslucidoPresionado" Color="#22FFFFFF" />
+  <!-- Botones sobre el degradado (banner de Inicio): oscurecen, porque aclarar dejaría la letra blanca sin contraste. -->
+  <SolidColorBrush x:Key="NegroTranslucido" Color="#26000000" />
+  <SolidColorBrush x:Key="NegroTranslucidoResaltado" Color="#4D000000" />
+  <SolidColorBrush x:Key="NegroTranslucidoPresionado" Color="#66000000" />
   <SolidColorBrush x:Key="BlancoTranslucidoBorde" Color="#66FFFFFF" />
 
   <!-- Superficies: contenido sobre un gris muy claro y tarjetas blancas con borde suave. -->

@@ -36,10 +36,10 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
         // WPF-UI deja sus brochas ya creadas con el acento anterior: un diccionario nuevo las vuelve a crear.
         var diccionarios = recursos.MergedDictionaries;
         int tema = diccionarios.IndexOf(diccionarios.OfType<ThemesDictionary>().Single());
-        diccionarios[tema] = CrearTemaClaro();
+        diccionarios[tema] = CrearTemaClaro(colores);
     }
 
-    private static ThemesDictionary CrearTemaClaro()
+    private static ThemesDictionary CrearTemaClaro(ColoresDePaleta colores)
     {
         var tema = new ThemesDictionary { Theme = ApplicationTheme.Light };
         var principal = (Color)tema["TextFillColorPrimary"];
@@ -64,6 +64,10 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
 
         // El gris terciario también lo usan bordes y barras de desplazamiento, que no son texto: solo cambia este.
         tema["TextFillColorTertiaryBrush"] = Brocha(TextoTerciario);
+
+        // WPF-UI aclara el botón principal con transparencia y la letra blanca pierde contraste: aquí se oscurece.
+        tema["AccentButtonBackgroundPointerOver"] = Brocha(Mezclar(colores.Principal, colores.Oscuro));
+        tema["AccentButtonBackgroundPressed"] = Brocha(colores.Oscuro);
 
         // Las páginas y los campos de fecha toman el color, no la brocha.
         tema["TextFillColorPrimary"] = TextoPrincipal;

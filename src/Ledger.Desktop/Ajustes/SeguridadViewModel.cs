@@ -38,7 +38,7 @@ public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : Obser
         }
 
         LimpiarContrasenas();
-        Aviso.MostrarExito("Contraseña cambiada. Úsela la próxima vez que abra el sistema.");
+        Aviso.MostrarExito("Contraseña cambiada. Úsela la próxima vez que abra el programa.");
     }
 
     [RelayCommand]

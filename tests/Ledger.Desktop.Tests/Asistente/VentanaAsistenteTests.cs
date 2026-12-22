@@ -1,3 +1,5 @@
+using System.Windows.Threading;
+using Ledger.Application.Configuracion;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Asistente;
 using Ledger.Desktop.Common;
@@ -45,19 +47,59 @@ public class VentanaAsistenteTests(AplicacionDePrueba aplicacion)
         _dialogos.UltimoMensaje.ShouldBe(Pregunta);
     });
 
-    private void ConLaContrasenaEnviada(Action<VentanaAsistente, AsistenteViewModel> prueba) => aplicacion.Ejecutar(() =>
+    // Terminado llega cuando todavía se está guardando: ese cierre no se debe cancelar.
+    [Fact]
+    public void Terminar_MientrasSeGuarda_CierraLaVentana() => aplicacion.Ejecutar(() =>
+    {
+        var vm = NuevoViewModel(new AccesoFalso());
+        var ventana = new VentanaAsistente(vm, _dialogos);
+        AplicacionDePrueba.SacarDeLaPantalla(ventana);
+        bool guardando = false;
+        bool cerrada = false;
+        vm.Terminado += (_, _) => guardando = vm.Guardando;
+
+        // ShowDialog no vuelve hasta que la ventana se cierra: los pasos se dan con ella ya abierta.
+        ventana.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
+        {
+            try
+            {
+                vm.ContinuarCommand.Execute(null);
+                vm.TiendaElegida = vm.Tiendas[0];
+                vm.ContinuarCommand.Execute(null);
+                vm.ContinuarCommand.Execute(null);
+                cerrada = !ventana.IsVisible;
+            }
+            finally
+            {
+                // Si no se cerró sola, la prueba no se debe quedar esperando.
+                _dialogos.Confirmar = true;
+                ventana.Close();
+            }
+        });
+        var completar = ventana.CompletarAsync(EstadoDelAsistente.PorPersonalizar);
+
+        guardando.ShouldBeTrue();
+        cerrada.ShouldBeTrue();
+        completar.Result.ShouldBeTrue();
+        _dialogos.Preguntas.ShouldBe(0);
+    });
+
+    private AsistenteViewModel NuevoViewModel(AccesoFalso acceso)
     {
         var marca = new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance);
-        var vm = new AsistenteViewModel(
-            new AccesoFalso { AlConfigurar = (_, _, _) => _respuesta.Task },
+        return new AsistenteViewModel(
+            acceso,
             new AsistenteFalso(),
             marca,
             new LogoViewModel(marca, _dialogos),
             new ColoresViewModel(marca),
-            new DatosDelReciboViewModel())
-        {
-            NombreNegocio = "Moda Urbana",
-        };
+            new DatosDelReciboViewModel());
+    }
+
+    private void ConLaContrasenaEnviada(Action<VentanaAsistente, AsistenteViewModel> prueba) => aplicacion.Ejecutar(() =>
+    {
+        var vm = NuevoViewModel(new AccesoFalso { AlConfigurar = (_, _, _) => _respuesta.Task });
+        vm.NombreNegocio = "Moda Urbana";
         var ventana = new VentanaAsistente(vm, _dialogos);
         AplicacionDePrueba.Mostrar(ventana);
         vm.ContinuarCommand.Execute(null);

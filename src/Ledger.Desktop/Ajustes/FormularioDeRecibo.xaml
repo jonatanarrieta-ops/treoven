@@ -18,26 +18,40 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
       <StackPanel>
-        <Label Content="NIT o cédula (opcional)" />
+        <Label Content="NIT o cédula (opcional)" Target="{Binding ElementName=CampoDocumento}" />
         <ui:TextBox
+          x:Name="CampoDocumento"
+          AutomationProperties.Name="NIT o cédula (opcional)"
           MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaDocumento}"
           Text="{Binding Documento, UpdateSourceTrigger=PropertyChanged}" />
       </StackPanel>
       <StackPanel Grid.Column="2">
-        <Label Content="Teléfono (opcional)" />
+        <Label Content="Teléfono (opcional)" Target="{Binding ElementName=CampoTelefono}" />
         <ui:TextBox
+          x:Name="CampoTelefono"
+          AutomationProperties.Name="Teléfono (opcional)"
           MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaTelefono}"
           Text="{Binding Telefono, UpdateSourceTrigger=PropertyChanged}" />
       </StackPanel>
     </Grid>
 
-    <Label Margin="0,12,0,0" Content="Dirección (opcional)" />
+    <Label
+      Margin="0,12,0,0"
+      Content="Dirección (opcional)"
+      Target="{Binding ElementName=CampoDireccion}" />
     <ui:TextBox
+      x:Name="CampoDireccion"
+      AutomationProperties.Name="Dirección (opcional)"
       MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaDireccion}"
       Text="{Binding Direccion, UpdateSourceTrigger=PropertyChanged}" />
 
-    <Label Margin="0,12,0,0" Content="Mensaje al pie del recibo (opcional)" />
+    <Label
+      Margin="0,12,0,0"
+      Content="Mensaje al pie del recibo (opcional)"
+      Target="{Binding ElementName=CampoMensaje}" />
     <ui:TextBox
+      x:Name="CampoMensaje"
+      AutomationProperties.Name="Mensaje al pie del recibo (opcional)"
       MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaMensaje}"
       PlaceholderText="Por ejemplo: Gracias por su compra"
       Text="{Binding Mensaje, UpdateSourceTrigger=PropertyChanged}" />

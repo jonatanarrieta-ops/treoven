@@ -15,8 +15,13 @@
     <StackPanel MaxWidth="680" HorizontalAlignment="Left">
       <comun:CabeceraDeTarjeta Icono="LockClosed24" Texto="Contraseña" Tono="Advertencia" EsTitulo="True" />
 
-      <Label Margin="0,10,0,0" Content="Contraseña actual" />
+      <Label
+        Margin="0,10,0,0"
+        Content="Contraseña actual"
+        Target="{Binding ElementName=CampoContrasenaActual}" />
       <ui:PasswordBox
+        x:Name="CampoContrasenaActual"
+        AutomationProperties.Name="Contraseña actual"
         MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
         Password="{Binding ContrasenaActual, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
@@ -27,14 +32,18 @@
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <StackPanel>
-          <Label Content="Contraseña nueva" />
+          <Label Content="Contraseña nueva" Target="{Binding ElementName=CampoContrasenaNueva}" />
           <ui:PasswordBox
+            x:Name="CampoContrasenaNueva"
+            AutomationProperties.Name="Contraseña nueva"
             MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
             Password="{Binding ContrasenaNueva, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </StackPanel>
         <StackPanel Grid.Column="2">
-          <Label Content="Repita la contraseña nueva" />
+          <Label Content="Repita la contraseña nueva" Target="{Binding ElementName=CampoConfirmacion}" />
           <ui:PasswordBox
+            x:Name="CampoConfirmacion"
+            AutomationProperties.Name="Repita la contraseña nueva"
             MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
             Password="{Binding Confirmacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         </StackPanel>

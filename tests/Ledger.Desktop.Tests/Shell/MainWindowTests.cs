@@ -41,6 +41,10 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         Marcadas(ventana).ShouldBe(["Inicio"]);
     });
 
+    [Fact]
+    public void Riel_ElEmblemaDiceElNombreDelNegocio() => ConLaVentanaAbierta((ventana, menu, _) =>
+        Descendientes<EmblemaDelNegocio>(ventana).ShouldHaveSingleItem().ToolTip.ShouldBe(menu.Marca.Nombre));
+
     // Cambiar el tema de Windows vuelve a lanzar Loaded: crear otra página perdería, por ejemplo, una venta a medias.
     [Fact]
     public void Loaded_OtraVez_ConservaLaPagina() => ConLaVentanaAbierta((ventana, _, paginas) =>
@@ -59,28 +63,32 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
             var paginas = new PaginasFalsas();
             var ventana = new MainWindow(menu, paginas, new DialogosFalsos());
             AplicacionDePrueba.Mostrar(ventana);
-
-            prueba(ventana, menu, paginas);
-
-            ventana.Close();
-            AplicacionDePrueba.Esperar();
+            try
+            {
+                prueba(ventana, menu, paginas);
+            }
+            finally
+            {
+                ventana.Close();
+                AplicacionDePrueba.Esperar();
+            }
         });
 
     private static void Elegir(MainWindow ventana, string texto)
     {
-        var opcion = Opciones(ventana).Single(o => ((OpcionDeMenu)o.DataContext).Texto == texto);
+        var opcion = Descendientes<RadioButton>(ventana).Single(o => ((OpcionDeMenu)o.DataContext).Texto == texto);
         var automatizacion = UIElementAutomationPeer.CreatePeerForElement(opcion);
         ((ISelectionItemProvider)automatizacion.GetPattern(PatternInterface.SelectionItem)).Select();
         AplicacionDePrueba.Esperar();
     }
 
     private static IEnumerable<string> Marcadas(MainWindow ventana) =>
-        Opciones(ventana).Where(o => o.IsChecked == true).Select(o => ((OpcionDeMenu)o.DataContext).Texto);
+        Descendientes<RadioButton>(ventana).Where(o => o.IsChecked == true).Select(o => ((OpcionDeMenu)o.DataContext).Texto);
 
-    private static IEnumerable<RadioButton> Opciones(DependencyObject raiz) =>
+    private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
         Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
             .Select(i => VisualTreeHelper.GetChild(raiz, i))
-            .SelectMany(hijo => hijo is RadioButton opcion ? [opcion] : Opciones(hijo));
+            .SelectMany(hijo => hijo is T buscado ? [buscado] : Descendientes<T>(hijo));
 
     // Entrega una página vacía por cada una que se pida y recuerda cuáles fueron.
     private sealed class PaginasFalsas : IServiceProvider

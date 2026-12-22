@@ -4,6 +4,7 @@ using Ledger.Application.Configuracion;
 using Ledger.Application.Seguridad;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Seguridad;
 using Ledger.Domain.Configuracion;
 using Wpf.Ui.Controls;
 
@@ -158,11 +159,8 @@ public sealed partial class AsistenteViewModel : ObservableObject
         _ => "Son opcionales: puede dejarlos vacíos y llenarlos después, en Ajustes.",
     };
 
-    // El código solo se muestra en ese paso: cerrar sin anotarlo es perderlo.
-    public string? AdvertenciaAlCerrar => EsCodigo && !CodigoAnotado
-        ? "Todavía no ha anotado el código de recuperación y no se volverá a mostrar. Si cierra, podrá generar otro " +
-          "en Ajustes, en Seguridad."
-        : null;
+    public string? AdvertenciaAlCerrar =>
+        EsCodigo && !CodigoAnotado ? CodigoDeRecuperacion.AdvertenciaSinAnotar : null;
 
     public string TextoDeContinuar => EsRecibo ? "Terminar" : "Continuar";
 

@@ -37,7 +37,7 @@ public sealed class ConfiguracionNegocio : Entidad
     // Falso mientras falte terminar el asistente de primer uso; así se retoma si se cierra a la mitad.
     public bool AsistenteCompletado { get; private set; }
 
-    // Nombre del archivo del logo propio; null = el logo de la marca que trae el programa.
+    // Nombre del archivo del logo propio; null = se muestran las iniciales del negocio.
     public string? Logo { get; private set; }
 
     public static Resultado<ConfiguracionNegocio> Crear(string? nombreNegocio)

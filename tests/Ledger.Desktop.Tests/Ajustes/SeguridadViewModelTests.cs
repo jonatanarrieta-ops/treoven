@@ -17,7 +17,7 @@ public sealed class SeguridadViewModelTests
         _vm.ContrasenaActual.ShouldBeEmpty();
         _vm.ContrasenaNueva.ShouldBeEmpty();
         _vm.Confirmacion.ShouldBeEmpty();
-        _vm.Aviso.Mensaje.ShouldBe("Contraseña cambiada. Úsela la próxima vez que abra el sistema.");
+        _vm.Aviso.Mensaje.ShouldBe("Contraseña cambiada. Úsela la próxima vez que abra el programa.");
     }
 
     [Fact]

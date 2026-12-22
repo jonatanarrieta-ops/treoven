@@ -103,6 +103,18 @@
     <Setter Property="ButtonsForeground" Value="White" />
   </Style>
 
+  <!-- Botón secundario sobre el degradado de Inicio. -->
+  <Style x:Key="BotonDelBanner" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+    <Setter Property="Margin" Value="8,0,0,0" />
+    <Setter Property="Padding" Value="14,8" />
+    <Setter Property="Foreground" Value="White" />
+    <Setter Property="Background" Value="{StaticResource NegroTranslucido}" />
+    <Setter Property="MouseOverBackground" Value="{StaticResource NegroTranslucidoResaltado}" />
+    <Setter Property="PressedBackground" Value="{StaticResource NegroTranslucidoPresionado}" />
+    <Setter Property="PressedForeground" Value="White" />
+    <Setter Property="BorderBrush" Value="{StaticResource BlancoTranslucidoBorde}" />
+  </Style>
+
   <!-- Opción del menú lateral. -->
   <Style x:Key="FocoDeOpcion">
     <Setter Property="Control.Template">

@@ -65,9 +65,10 @@
 
       <!-- Inicio de sesión -->
       <StackPanel Visibility="{Binding EsIniciarSesion, Converter={StaticResource BoolAVisibilidad}}">
-        <Label Content="Contraseña" />
+        <Label Content="Contraseña" Target="{Binding ElementName=CampoContrasena}" />
         <ui:PasswordBox
           x:Name="CampoContrasena"
+          AutomationProperties.Name="Contraseña"
           MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
           Password="{Binding Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         <ui:Button
@@ -86,18 +87,30 @@
 
       <!-- Recuperación -->
       <StackPanel Visibility="{Binding EsRecuperar, Converter={StaticResource BoolAVisibilidad}}">
-        <Label Content="Código de recuperación" />
+        <Label Content="Código de recuperación" Target="{Binding ElementName=CampoCodigo}" />
         <ui:TextBox
+          x:Name="CampoCodigo"
+          AutomationProperties.Name="Código de recuperación"
           CharacterCasing="Upper"
           FontFamily="Consolas"
           PlaceholderText="XXXXX-XXXXX-XXXXX-XXXXX"
           Text="{Binding CodigoEscrito, UpdateSourceTrigger=PropertyChanged}" />
-        <Label Margin="0,12,0,0" Content="Contraseña nueva" />
+        <Label
+          Margin="0,12,0,0"
+          Content="Contraseña nueva"
+          Target="{Binding ElementName=CampoContrasenaNueva}" />
         <ui:PasswordBox
+          x:Name="CampoContrasenaNueva"
+          AutomationProperties.Name="Contraseña nueva"
           MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
           Password="{Binding Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-        <Label Margin="0,12,0,0" Content="Repita la contraseña nueva" />
+        <Label
+          Margin="0,12,0,0"
+          Content="Repita la contraseña nueva"
+          Target="{Binding ElementName=CampoConfirmacion}" />
         <ui:PasswordBox
+          x:Name="CampoConfirmacion"
+          AutomationProperties.Name="Repita la contraseña nueva"
           MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
           Password="{Binding Confirmacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
         <Grid Margin="0,24,0,0">

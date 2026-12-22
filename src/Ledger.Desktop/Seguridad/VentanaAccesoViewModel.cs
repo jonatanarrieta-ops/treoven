@@ -52,6 +52,9 @@ public sealed partial class VentanaAccesoViewModel(IServicioDeAcceso servicio) :
         _ => "Escriba su contraseña para entrar.",
     };
 
+    public string? AdvertenciaAlCerrar =>
+        EsMostrarCodigo && !CodigoAnotado ? CodigoDeRecuperacion.AdvertenciaSinAnotar : null;
+
     partial void OnPasoChanged(PasoDeAcceso value) => Aviso.Ocultar();
 
     [RelayCommand]

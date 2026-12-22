@@ -23,8 +23,13 @@
       <StackPanel>
         <comun:CabeceraDeTarjeta Icono="BuildingShop24" Texto="Datos del negocio" Tono="Marca" EsTitulo="True" />
 
-        <Label Margin="0,10,0,0" Content="Nombre del negocio" />
+        <Label
+          Margin="0,10,0,0"
+          Content="Nombre del negocio"
+          Target="{Binding ElementName=CampoNombreNegocio}" />
         <ui:TextBox
+          x:Name="CampoNombreNegocio"
+          AutomationProperties.Name="Nombre del negocio"
           MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaNombre}"
           Text="{Binding NombreNegocio, UpdateSourceTrigger=PropertyChanged}" />
 
