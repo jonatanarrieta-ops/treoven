@@ -142,7 +142,8 @@ public partial class App : System.Windows.Application
         base.OnExit(e);
     }
 
-    private static IHost CrearHost(RutasDeDatos rutas)
+    // Público para que una prueba arme estos mismos registros sobre una carpeta temporal.
+    public static IHost CrearHost(RutasDeDatos rutas)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
         {
