@@ -22,10 +22,6 @@
   FontFamily="{StaticResource FuenteInterfaz}">
 
   <ui:FluentWindow.Resources>
-    <Style x:Key="EtiquetaDeCampo" BasedOn="{StaticResource Etiqueta}" TargetType="TextBlock">
-      <Setter Property="Margin" Value="0,10,0,4" />
-    </Style>
-
     <Style x:Key="Suma" BasedOn="{StaticResource TextoDelDetalle}" TargetType="TextBlock">
       <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
     </Style>

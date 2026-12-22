@@ -112,8 +112,10 @@ public static class DesktopServiceCollectionExtensions
 
     private static IServiceCollection AddDinero(this IServiceCollection services)
     {
+        services.AddTransient<FormularioDeGastoViewModel>();
         services.AddTransient<GastosViewModel>();
         services.AddTransient<GastosPage>();
+        services.AddSingleton<GastoPorRegistrar>();
         services.AddTransient<BalanceViewModel>();
         services.AddTransient<BalancePage>();
         return services;

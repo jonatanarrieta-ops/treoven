@@ -8,7 +8,6 @@ namespace Ledger.Desktop.Compras;
 public partial class VentanaNuevaCompra
 {
     private readonly NuevaCompraViewModel _viewModel;
-    private bool _llegaConTab;
 
     public VentanaNuevaCompra(NuevaCompraViewModel viewModel, IDialogos dialogos)
     {
@@ -20,7 +19,7 @@ public partial class VentanaNuevaCompra
         viewModel.LineaPorEnfocar += (_, linea) => Enfocar(linea);
         viewModel.CampoPorEnfocar += (_, campo) => Enfocar(campo);
         viewModel.Registrada += (_, _) => Close();
-        AddHandler(GotFocusEvent, new RoutedEventHandler(AlEnfocar));
+        CursorEnCampo.SeleccionarAlLlegarConTab(this);
         Loaded += (_, _) => Buscador.Focus();
 
         // A medio guardar no se cierra ni se pregunta: al terminar se cierra sola, o dice por qué no se guardó.
@@ -38,18 +37,6 @@ public partial class VentanaNuevaCompra
         Owner = System.Windows.Application.Current.MainWindow;
         ShowDialog();
         return _viewModel.NumeroRegistrado;
-    }
-
-    protected override void OnPreviewKeyDown(KeyEventArgs e)
-    {
-        base.OnPreviewKeyDown(e);
-        _llegaConTab = e.Key == Key.Tab;
-    }
-
-    protected override void OnPreviewMouseDown(MouseButtonEventArgs e)
-    {
-        base.OnPreviewMouseDown(e);
-        _llegaConTab = false;
     }
 
     // Esc cierra primero la búsqueda, como cierra una lista desplegada. Las del proveedor y la fecha la atienden antes de
@@ -109,29 +96,14 @@ public partial class VentanaNuevaCompra
 
     private void Enfocar(CampoDeCompra campo)
     {
-        Control control = campo switch
+        CursorEnCampo.Llevar(campo switch
         {
             CampoDeCompra.Buscador => Buscador,
             CampoDeCompra.Proveedor => Proveedor,
             CampoDeCompra.Fecha => Fecha,
             CampoDeCompra.Cargos => Cargos,
             _ => Guardar,
-        };
-        control.Focus();
-        if (Keyboard.FocusedElement is TextBox texto)
-        {
-            texto.SelectAll();
-        }
-    }
-
-    // Al llegar a un campo con Tab, lo que se escriba reemplaza lo que tenía. Al volver de otra ventana o de un menú no: ahí
-    // se sigue escribiendo. Por eso GotFocus y no GotKeyboardFocus, que también se da al volver.
-    private void AlEnfocar(object sender, RoutedEventArgs e)
-    {
-        if (_llegaConTab && e.OriginalSource is TextBox campo)
-        {
-            campo.SelectAll();
-        }
+        });
     }
 
     private void AlNoEntenderLaFecha(object? sender, DatePickerDateValidationErrorEventArgs e) =>

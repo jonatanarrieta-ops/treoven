@@ -45,6 +45,18 @@ public sealed class Gasto : Entidad
         return resultado.EsExitoso ? Resultado.Exito(gasto) : Resultado.Fallo<Gasto>(resultado.Error!);
     }
 
+    // Cada dato por aparte, para que la pantalla pueda señalar cuál es el que está mal.
+    public static Resultado RevisarConcepto(string? concepto) =>
+        string.IsNullOrWhiteSpace(concepto) ? Resultado.Fallo("Escriba el concepto del gasto, por ejemplo Arriendo o Bolsas.")
+        : concepto.Trim().Length > LongitudMaximaConcepto
+            ? Resultado.Fallo($"El concepto no puede tener más de {LongitudMaximaConcepto} caracteres.")
+        : Resultado.Exito();
+
+    public static Resultado RevisarValor(Money valor) =>
+        valor <= Money.Cero ? Resultado.Fallo("El valor del gasto debe ser mayor que cero.")
+        : valor > Money.MaximoRegistrable ? Resultado.Fallo("El valor del gasto es demasiado grande. Revíselo.")
+        : Resultado.Exito();
+
     public Resultado Actualizar(DatosDeGasto datos)
     {
         ArgumentNullException.ThrowIfNull(datos);
@@ -54,20 +66,9 @@ public sealed class Gasto : Entidad
             return Resultado.Fallo("Elija si el gasto es fijo o variable.");
         }
 
-        if (string.IsNullOrWhiteSpace(datos.Concepto))
+        if ((RevisarConcepto(datos.Concepto).Error ?? RevisarValor(datos.Valor).Error) is { } error)
         {
-            return Resultado.Fallo("Escriba el concepto del gasto, por ejemplo Arriendo o Bolsas.");
-        }
-
-        if (datos.Concepto.Trim().Length > LongitudMaximaConcepto)
-        {
-            return Resultado.Fallo($"El concepto no puede tener más de {LongitudMaximaConcepto} caracteres.");
-        }
-
-        // No se aceptan valores negativos.
-        if (datos.Valor <= Money.Cero)
-        {
-            return Resultado.Fallo("El valor del gasto debe ser mayor que cero.");
+            return Resultado.Fallo(error);
         }
 
         if (datos.Nota?.Trim().Length > LongitudMaximaNota)
@@ -76,7 +77,7 @@ public sealed class Gasto : Entidad
         }
 
         Tipo = datos.Tipo;
-        Concepto = datos.Concepto.Trim();
+        Concepto = datos.Concepto!.Trim();
         Fecha = datos.Fecha;
         Valor = datos.Valor;
         Proveedor = datos.Proveedor;
@@ -85,18 +86,7 @@ public sealed class Gasto : Entidad
         return Resultado.Exito();
     }
 
-    // RF-GAS-04: el mismo gasto fijo en otro mes, el mismo día (o el último día si ese mes es más corto).
-    public Gasto CopiarAlMes(int anio, int mes)
-    {
-        int dia = Math.Min(Fecha.Day, DateTime.DaysInMonth(anio, mes));
-        return new Gasto
-        {
-            Tipo = Tipo,
-            Concepto = Concepto,
-            Fecha = new DateOnly(anio, mes, dia),
-            Valor = Valor,
-            ProveedorId = ProveedorId,
-            Nota = Nota,
-        };
-    }
+    // RF-GAS-04: el mismo día en otro mes, o el último si ese mes es más corto.
+    public DateOnly FechaEnMes(int anio, int mes) =>
+        new(anio, mes, Math.Min(Fecha.Day, DateTime.DaysInMonth(anio, mes)));
 }

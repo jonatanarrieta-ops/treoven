@@ -1,5 +1,3 @@
-using System.Collections.ObjectModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Gastos;
@@ -8,319 +6,181 @@ using Ledger.Domain.Gastos;
 
 namespace Ledger.Desktop.Gastos;
 
-public sealed record OpcionDeTipo(TipoGasto? Tipo, string Nombre);
-
-// Lista de gastos con filtros y, a la derecha, el formulario para registrar uno nuevo o corregir el elegido.
-public sealed partial class GastosViewModel(IServicioDeGastos servicio, IDialogos dialogos, TimeProvider reloj) : ObservableObject
+// Los gastos del periodo en dos listas, fijos y variables. Lo que se escribe a la derecha está en FormularioDeGastoViewModel.
+public sealed partial class GastosViewModel : ObservableObject
 {
-    private readonly EsperaAlEscribir _espera = new();
+    private readonly IServicioDeGastos _servicio;
+    private readonly GastoPorRegistrar _porRegistrar;
+    private readonly TimeProvider _reloj;
+    private readonly EsperaAlEscribir _espera;
     private readonly TurnoDeConsulta _turnos = new();
     private bool _cargado;
-    private readonly RecargaDeLista _recarga = new();
 
-    public Aviso Aviso { get; } = new();
+    public GastosViewModel(
+        IServicioDeGastos servicio, FormularioDeGastoViewModel formulario, GastoPorRegistrar porRegistrar, TimeProvider reloj)
+    {
+        _servicio = servicio;
+        _porRegistrar = porRegistrar;
+        _reloj = reloj;
+        _espera = new EsperaAlEscribir(reloj);
+        Fechas = new PeriodoElegido(reloj, Periodos.Opciones, Periodo.EsteMes);
+        Fechas.Cambio += async (_, _) => await FiltrarAsync();
+        Formulario = formulario;
+        Formulario.Cambio += async (_, _) => await LeerAsync();
+    }
 
-    public ObservableCollection<GastoResumen> Gastos { get; } = [];
+    // Las listas ya no son las de antes: se ven desde arriba.
+    public event EventHandler? Filtrados;
 
-    public ObservableCollection<string> Conceptos { get; } = [];
+    public FormularioDeGastoViewModel Formulario { get; }
 
-    public ObservableCollection<string> Proveedores { get; } = [];
+    public PeriodoElegido Fechas { get; }
 
-    public IReadOnlyList<OpcionDeTipo> Tipos { get; } =
-    [
-        new(null, "Todos"),
-        new(TipoGasto.Fijo, "Fijos"),
-        new(TipoGasto.Variable, "Variables"),
-    ];
-
-    public IReadOnlyList<OpcionDePeriodo> OpcionesDePeriodo { get; } = Periodos.Opciones;
+    // Se llegó con "Registrar gasto" de Inicio: la página pone el cursor en el concepto.
+    public bool VieneARegistrar { get; private set; }
 
     [ObservableProperty]
     public partial string Texto { get; set; } = string.Empty;
 
+    // Los del periodo (FilaDeGasto) y, al final, los que faltan este mes (FilaQueFalta).
     [ObservableProperty]
-    public partial OpcionDeTipo? TipoSeleccionado { get; set; }
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(EligeFechas))]
-    public partial OpcionDePeriodo? PeriodoSeleccionado { get; set; }
+    [NotifyPropertyChangedFor(nameof(SinFijos), nameof(SinResultados))]
+    public partial IReadOnlyList<object> Fijos { get; private set; } = [];
 
     [ObservableProperty]
-    public partial DateTime? Desde { get; set; }
+    [NotifyPropertyChangedFor(nameof(SinVariables), nameof(SinResultados))]
+    public partial IReadOnlyList<FilaDeGasto> Variables { get; private set; } = [];
+
+    // "Gastos de diciembre".
+    [ObservableProperty]
+    public partial string Titulo { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial DateTime? Hasta { get; set; }
+    public partial string Total { get; private set; } = string.Empty;
+
+    // Lo del mes anterior al que se ve; vacía si no se está viendo un mes.
+    [ObservableProperty]
+    public partial string Comparacion { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial string Total { get; set; } = string.Empty;
+    [NotifyPropertyChangedFor(nameof(HayGastos))]
+    public partial decimal TotalFijos { get; private set; }
 
     [ObservableProperty]
-    public partial string TotalFijos { get; set; } = string.Empty;
+    [NotifyPropertyChangedFor(nameof(HayGastos))]
+    public partial decimal TotalVariables { get; private set; }
 
+    // "Faltan 2"; vacío si no falta ninguno.
     [ObservableProperty]
-    public partial string TotalVariables { get; set; } = string.Empty;
+    public partial string CuantosFaltan { get; private set; } = string.Empty;
 
+    // Termina la frase "No hay gastos...".
     [ObservableProperty]
-    public partial bool SinResultados { get; set; }
+    public partial string PorQueNoHay { get; private set; } = string.Empty;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Editando), nameof(TituloFormulario))]
-    public partial GastoResumen? GastoSeleccionado { get; set; }
+    public bool HayGastos => TotalFijos + TotalVariables > 0;
 
-    // ----- Formulario -----
+    // Falso mientras se leen: uno que sí los tiene no debe decir que no.
+    public bool SinFijos => _cargado && Fijos.Count == 0;
 
-    [ObservableProperty]
-    public partial bool EsFijo { get; set; } = true;
+    public bool SinVariables => _cargado && Variables.Count == 0;
 
-    [ObservableProperty]
-    public partial string Concepto { get; set; } = string.Empty;
+    public bool SinResultados => SinFijos && SinVariables;
 
-    [ObservableProperty]
-    public partial string Valor { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial DateTime? Fecha { get; set; }
-
-    [ObservableProperty]
-    public partial string Proveedor { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Contacto { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Nota { get; set; } = string.Empty;
-
-    public bool EligeFechas => PeriodoSeleccionado?.Periodo == Periodo.Rango;
-
-    public bool Editando => GastoSeleccionado is not null;
-
-    public string TituloFormulario => Editando ? "Corregir gasto" : "Nuevo gasto";
-
-    public string TextoCopiar
-    {
-        get
-        {
-            var hoy = reloj.GetLocalNow().Date;
-            return $"Copiar fijos de {hoy.AddMonths(-1).ToString("MMMM", CultureInfo.CurrentCulture)}";
-        }
-    }
+    private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
 
     public async Task CargarAsync()
     {
-        if (!_cargado)
-        {
-            TipoSeleccionado = Tipos[0];
-            PeriodoSeleccionado = Periodos.Opciones.First(p => p.Periodo == Periodo.EsteMes);
-            var hoy = reloj.GetLocalNow().Date;
-            Desde = new DateTime(hoy.Year, hoy.Month, 1);
-            Hasta = hoy;
-            LimpiarFormulario();
-        }
-
-        await CargarSugerenciasAsync();
-        await BuscarAsync();
+        VieneARegistrar = _porRegistrar.Tomar();
+        await LeerAsync();
     }
 
     async partial void OnTextoChanged(string value)
     {
         if (await _espera.EsperarAsync())
         {
+            await FiltrarAsync();
+        }
+    }
+
+    // Los demás renglones siguen activos mientras se atiende uno: si no, el siguiente toque se perdería.
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task CorregirAsync(FilaDeGasto? fila) => fila is null ? Task.CompletedTask : Formulario.CorregirAsync(fila.Gasto);
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task RegistrarAsync(FilaQueFalta? fila) => fila is null ? Task.CompletedTask : Formulario.ProponerAsync(fila.Fijo);
+
+    private async Task FiltrarAsync()
+    {
+        if (_cargado)
+        {
+            // Quien cambia los filtros ya pasó a otra cosa: el aviso de lo último que hizo no viene al caso.
+            Formulario.Aviso.Ocultar();
             await BuscarAsync();
+            Filtrados?.Invoke(this, EventArgs.Empty);
         }
     }
 
-    async partial void OnTipoSeleccionadoChanged(OpcionDeTipo? value) => await BuscarSiYaCargoAsync();
-
-    async partial void OnPeriodoSeleccionadoChanged(OpcionDePeriodo? value) => await BuscarSiYaCargoAsync();
-
-    async partial void OnDesdeChanged(DateTime? value) => await BuscarSiYaCargoAsync(soloRango: true);
-
-    async partial void OnHastaChanged(DateTime? value) => await BuscarSiYaCargoAsync(soloRango: true);
-
-    partial void OnGastoSeleccionadoChanged(GastoResumen? value)
+    private async Task LeerAsync()
     {
-        // Al refrescar la lista se vuelve a elegir el mismo gasto: no se pisa lo que se está corrigiendo.
-        if (value is null || _recarga.EnCurso)
-        {
-            return;
-        }
-
-        Aviso.Ocultar();
-        EsFijo = value.Tipo == TipoGasto.Fijo;
-        Concepto = value.Concepto;
-        Valor = FormatoMoneda.ParaEditar(value.Valor);
-        Fecha = value.Fecha.ToDateTime(TimeOnly.MinValue);
-        Proveedor = value.Proveedor ?? string.Empty;
-        Contacto = value.Contacto ?? string.Empty;
-        Nota = value.Nota ?? string.Empty;
-    }
-
-    [RelayCommand]
-    private void Nuevo()
-    {
-        GastoSeleccionado = null;
-        LimpiarFormulario();
-        Aviso.Ocultar();
-    }
-
-    [RelayCommand]
-    private async Task GuardarAsync()
-    {
-        if (!FormatoMoneda.TryInterpretar(Valor, out decimal valor))
-        {
-            Aviso.MostrarError("Escriba el valor del gasto, por ejemplo 95.000.");
-            return;
-        }
-
-        if (Fecha is not DateTime fecha)
-        {
-            Aviso.MostrarError("Elija la fecha del gasto.");
-            return;
-        }
-
-        var datos = new GastoEditado(
-            EsFijo ? TipoGasto.Fijo : TipoGasto.Variable, Concepto, DateOnly.FromDateTime(fecha), valor, Proveedor, Contacto, Nota);
-        if (GastoSeleccionado is { } gasto)
-        {
-            var editado = await servicio.EditarAsync(gasto.Id, datos);
-            if (!editado.EsExitoso)
-            {
-                Aviso.MostrarError(editado.Error!);
-                return;
-            }
-
-            await TerminarAsync("Gasto corregido.");
-            return;
-        }
-
-        var creado = await servicio.CrearAsync(datos);
-        if (!creado.EsExitoso)
-        {
-            Aviso.MostrarError(creado.Error!);
-            return;
-        }
-
-        await TerminarAsync($"Gasto registrado: {Concepto.Trim()} por {FormatoMoneda.Formatear(valor)}.");
-    }
-
-    [RelayCommand]
-    private async Task EliminarAsync()
-    {
-        if (GastoSeleccionado is not { } gasto
-            || !await dialogos.ConfirmarAsync(
-                "Eliminar gasto",
-                $"¿Eliminar \"{gasto.Concepto}\" de {FormatoMoneda.Formatear(gasto.Valor)} del {gasto.Fecha:d}?",
-                "Eliminar"))
-        {
-            return;
-        }
-
-        var resultado = await servicio.EliminarAsync(gasto.Id);
-        if (!resultado.EsExitoso)
-        {
-            Aviso.MostrarError(resultado.Error!);
-            return;
-        }
-
-        await TerminarAsync("Gasto eliminado.");
-    }
-
-    [RelayCommand]
-    private async Task CopiarFijosAsync()
-    {
-        var resultado = await servicio.CopiarFijosDelMesAnteriorAsync();
-        if (!resultado.EsExitoso)
-        {
-            Aviso.MostrarAdvertencia(resultado.Error!);
-            return;
-        }
-
-        if (PeriodoSeleccionado?.Periodo != Periodo.EsteMes)
-        {
-            _cargado = false;
-            PeriodoSeleccionado = Periodos.Opciones.First(p => p.Periodo == Periodo.EsteMes);
-        }
-
-        await TerminarAsync(resultado.Valor == 1
-            ? "Se copió 1 gasto fijo. Revise los valores por si cambiaron este mes."
-            : $"Se copiaron {resultado.Valor} gastos fijos. Revise los valores por si cambiaron este mes.");
-    }
-
-    private async Task TerminarAsync(string exito)
-    {
-        GastoSeleccionado = null;
-        LimpiarFormulario();
-        await CargarSugerenciasAsync();
+        await Formulario.CargarSugerenciasAsync();
         await BuscarAsync();
-        Aviso.MostrarExito(exito);
-    }
-
-    private void LimpiarFormulario()
-    {
-        EsFijo = true;
-        Concepto = string.Empty;
-        Valor = string.Empty;
-        Fecha = reloj.GetLocalNow().Date;
-        Proveedor = string.Empty;
-        Contacto = string.Empty;
-        Nota = string.Empty;
-    }
-
-    private async Task CargarSugerenciasAsync()
-    {
-        Conceptos.Reemplazar(await servicio.ListarConceptosAsync());
-        Proveedores.Reemplazar((await servicio.ListarProveedoresAsync()).Select(p => p.Nombre));
-    }
-
-    private async Task BuscarSiYaCargoAsync(bool soloRango = false)
-    {
-        if (_cargado && (!soloRango || EligeFechas))
-        {
-            await BuscarAsync();
-        }
     }
 
     private async Task BuscarAsync()
     {
         int turno = _turnos.Pedir();
-        var resultado = await servicio.BuscarAsync(FiltroActual());
+        var (periodo, hoy) = (Fechas.Periodo, Hoy);
+        var (desde, hasta) = Fechas.Rango;
+        var filtro = new FiltroGastos(Texto, desde, hasta);
+        bool buscando = !string.IsNullOrWhiteSpace(Texto);
+
+        var encontrados = await _servicio.BuscarAsync(filtro);
+        string comparacion = await CompararAsync(periodo, filtro, hoy);
+        var faltan = periodo == Periodo.EsteMes && !buscando ? await _servicio.ListarFijosQueFaltanAsync() : [];
         if (!_turnos.EsVigente(turno))
         {
             return;
         }
 
-        MostrarGastos(resultado.Gastos);
-        Total = FormatoMoneda.Formatear(resultado.Total);
-        TotalFijos = FormatoMoneda.Formatear(resultado.TotalFijos);
-        TotalVariables = FormatoMoneda.Formatear(resultado.TotalVariables);
-        SinResultados = Gastos.Count == 0;
         _cargado = true;
+        PorQueNoHay = buscando ? "con esa búsqueda" : "en estas fechas";
+        Titulo = Titular(periodo, hoy) + (buscando ? " con esa búsqueda" : string.Empty);
+        Comparacion = comparacion;
+        Total = FormatoMoneda.Formatear(encontrados.Total);
+        TotalFijos = encontrados.TotalFijos;
+        TotalVariables = encontrados.TotalVariables;
+        var filas = encontrados.Gastos.ToLookup(g => g.Tipo, g => new FilaDeGasto(g, hoy));
+        Fijos = [.. filas[TipoGasto.Fijo], .. faltan.Select(f => new FilaQueFalta(f, hoy.AddMonths(-1)))];
+        CuantosFaltan = faltan.Count switch { 0 => string.Empty, 1 => "Falta 1", _ => $"Faltan {faltan.Count}" };
+        Variables = [.. filas[TipoGasto.Variable]];
+        Formulario.Refrescar(encontrados.Gastos);
     }
 
-    private FiltroGastos FiltroActual()
+    // Con la misma búsqueda, para comparar lo mismo.
+    private async Task<string> CompararAsync(Periodo periodo, FiltroGastos filtro, DateOnly hoy)
     {
-        var hoy = DateOnly.FromDateTime(reloj.GetLocalNow().Date);
-        var (desde, hasta) = Periodos.Resolver(
-            PeriodoSeleccionado?.Periodo ?? Periodo.EsteMes,
-            hoy,
-            Desde is DateTime d ? DateOnly.FromDateTime(d) : null,
-            Hasta is DateTime h ? DateOnly.FromDateTime(h) : null);
-        return new FiltroGastos(Texto, TipoSeleccionado?.Tipo, desde, hasta);
-    }
-
-    private void MostrarGastos(IReadOnlyList<GastoResumen> gastos)
-    {
-        Guid? elegido = GastoSeleccionado?.Id;
-        _recarga.Hacer(() =>
+        if (periodo is not (Periodo.EsteMes or Periodo.MesAnterior))
         {
-            Gastos.Reemplazar(gastos);
-            GastoSeleccionado = Gastos.FirstOrDefault(g => g.Id == elegido);
-        });
-
-        // El gasto que se corregía ya no entra en los filtros: sin esto, "Guardar" lo registraría como uno nuevo.
-        if (elegido is not null && GastoSeleccionado is null)
-        {
-            LimpiarFormulario();
+            return string.Empty;
         }
+
+        var mesQueSeVe = periodo == Periodo.EsteMes ? hoy : hoy.AddMonths(-1);
+        var (desde, hasta) = Periodos.Resolver(Periodo.MesAnterior, mesQueSeVe, null, null);
+        decimal total = (await _servicio.BuscarAsync(filtro with { Desde = desde, Hasta = hasta })).Total;
+        string mes = FechasEnTexto.Mes(mesQueSeVe.AddMonths(-1), hoy);
+        return $"{mes}{(periodo == Periodo.EsteMes ? " completo" : null)}: {FormatoMoneda.Formatear(total)}";
     }
+
+    private static string Titular(Periodo periodo, DateOnly hoy) => periodo switch
+    {
+        Periodo.Hoy => "Gastos de hoy",
+        Periodo.UltimosSieteDias => "Gastos de los últimos 7 días",
+        Periodo.EsteMes => $"Gastos de {FechasEnTexto.NombreDelMes(hoy)}",
+        Periodo.MesAnterior => $"Gastos de {FechasEnTexto.NombreDelMes(hoy.AddMonths(-1))}",
+        Periodo.UltimosTresMeses => "Gastos de los últimos 3 meses",
+        Periodo.EsteAnio => $"Gastos de {hoy.Year}",
+        Periodo.Rango => "Gastos de las fechas elegidas",
+        _ => "Gastos de todas las fechas",
+    };
 }

@@ -1,6 +1,8 @@
 using Ledger.Application.Gastos;
+using Ledger.Domain.Compras;
 using Ledger.Domain.Gastos;
 using Ledger.Infrastructure.Persistencia.Repositorios;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
 
@@ -20,8 +22,8 @@ public sealed class GastosTests : IAsyncLifetime
     public ValueTask DisposeAsync() => _baseDeDatos.DisposeAsync();
 
     private static GastoEditado Gasto(
-        string concepto, decimal valor, DateOnly fecha, TipoGasto tipo = TipoGasto.Fijo, string? proveedor = null, string? contacto = null) =>
-        new(tipo, concepto, fecha, valor, proveedor, contacto, null);
+        string concepto, decimal valor, DateOnly fecha, TipoGasto tipo = TipoGasto.Fijo, string? proveedor = null) =>
+        new(tipo, concepto, fecha, valor, proveedor, null);
 
     [Fact]
     public async Task Buscar_FiltraYSumaFijosYVariablesDelPeriodo()
@@ -39,25 +41,38 @@ public sealed class GastosTests : IAsyncLifetime
         diciembre.TotalVariables.ShouldBe(25_000m);
         diciembre.Gastos[0].Proveedor.ShouldBe("Bolsas El Puerto");
 
-        var soloVariables = await _gastos.BuscarAsync(
-            new FiltroGastos(Tipo: TipoGasto.Variable, Desde: new DateOnly(2026, 12, 1)), Cancelacion);
-        soloVariables.Gastos.Single().Concepto.ShouldBe("Bolsas");
-        soloVariables.Total.ShouldBe(920_000m);
+        diciembre.Total.ShouldBe(920_000m);
+
         (await _gastos.BuscarAsync(new FiltroGastos("puerto"), Cancelacion)).Gastos.Single().Concepto.ShouldBe("Bolsas");
         (await _gastos.ListarConceptosAsync(Cancelacion)).ShouldBe(["Arriendo", "Bolsas", "Luz"]);
     }
 
     [Fact]
-    public async Task Proveedor_SeCompartePorNombreYActualizaElContacto()
+    public async Task Proveedor_SeCompartePorNombre()
     {
         await _gastos.CrearAsync(Gasto("Bolsas", 25_000m, new DateOnly(2026, 12, 1), TipoGasto.Variable, "Bolsas El Puerto"), Cancelacion);
 
-        await _gastos.CrearAsync(Gasto("Stickers", 12_000m, new DateOnly(2026, 12, 2), TipoGasto.Variable, " bolsas el puerto ", "3001234567"), Cancelacion);
+        await _gastos.CrearAsync(Gasto("Stickers", 12_000m, new DateOnly(2026, 12, 2), TipoGasto.Variable, " bolsas el puerto "), Cancelacion);
 
-        var proveedores = await _gastos.ListarProveedoresAsync(Cancelacion);
-        proveedores.Single().Nombre.ShouldBe("Bolsas El Puerto");
-        var resultado = await _gastos.BuscarAsync(new FiltroGastos(), Cancelacion);
-        resultado.Gastos.ShouldAllBe(g => g.Contacto == "3001234567");
+        (await _gastos.ListarProveedoresAsync(Cancelacion)).Single().Nombre.ShouldBe("Bolsas El Puerto");
+    }
+
+    // El contacto ya no se escribe en Gastos, pero lo pudo dejar una compra.
+    [Fact]
+    public async Task RegistrarYCorregir_NoBorranElContactoDelProveedor()
+    {
+        await using (var contexto = _baseDeDatos.NuevoContexto())
+        {
+            contexto.Proveedores.Add(Proveedor.Crear("Empaques Rueda", "300 555 0142").Valor);
+            await contexto.SaveChangesAsync(Cancelacion);
+        }
+
+        var bolsas = Gasto("Bolsas", 25_000m, new DateOnly(2026, 12, 1), TipoGasto.Variable, "empaques rueda");
+        Guid id = (await _gastos.CrearAsync(bolsas, Cancelacion)).Valor;
+        (await ContactoAsync()).ShouldBe("300 555 0142");
+
+        (await _gastos.EditarAsync(id, bolsas with { Valor = 27_000m }, Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await ContactoAsync()).ShouldBe("300 555 0142");
     }
 
     [Fact]
@@ -79,28 +94,22 @@ public sealed class GastosTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task CopiarFijos_TraeLosDelMesAnteriorSinDuplicar()
+    public async Task FijosQueFaltan_LlevanSuProveedorYSuNota()
     {
-        await _gastos.CrearAsync(Gasto("Arriendo", 800_000m, new DateOnly(2026, 11, 30), proveedor: "Inmobiliaria"), Cancelacion);
+        await _gastos.CrearAsync(
+            Gasto("Arriendo", 800_000m, new DateOnly(2026, 11, 30), proveedor: "Inmobiliaria") with { Nota = "Local 12" }, Cancelacion);
         await _gastos.CrearAsync(Gasto("Luz", 95_000m, new DateOnly(2026, 11, 10)), Cancelacion);
-        await _gastos.CrearAsync(Gasto("Bolsas", 25_000m, new DateOnly(2026, 11, 12), TipoGasto.Variable), Cancelacion);
         await _gastos.CrearAsync(Gasto("luz", 99_000m, new DateOnly(2026, 12, 9)), Cancelacion);
 
-        var copia = await _gastos.CopiarFijosDelMesAnteriorAsync(Cancelacion);
-
-        copia.Valor.ShouldBe(1);
-        var diciembre = await _gastos.BuscarAsync(
-            new FiltroGastos(Desde: new DateOnly(2026, 12, 1), Hasta: new DateOnly(2026, 12, 31)), Cancelacion);
-        var arriendo = diciembre.Gastos.Single(g => g.Concepto == "Arriendo");
-        arriendo.Fecha.ShouldBe(new DateOnly(2026, 12, 30));
-        arriendo.Proveedor.ShouldBe("Inmobiliaria");
-        (await _gastos.CopiarFijosDelMesAnteriorAsync(Cancelacion)).Error
-            .ShouldBe("Los gastos fijos de noviembre ya están copiados en este mes.");
+        (await _gastos.ListarFijosQueFaltanAsync(Cancelacion)).ShouldBe(
+            [new FijoQueFalta("Arriendo", new DateOnly(2026, 12, 30), 800_000m, "Inmobiliaria", "Local 12")]);
     }
 
-    [Fact]
-    public async Task CopiarFijos_SinFijosEnElMesAnterior_Avisa() =>
-        (await _gastos.CopiarFijosDelMesAnteriorAsync(Cancelacion)).Error.ShouldBe("No hay gastos fijos en noviembre para copiar.");
+    private async Task<string?> ContactoAsync()
+    {
+        await using var contexto = _baseDeDatos.NuevoContexto();
+        return (await contexto.Proveedores.SingleAsync(Cancelacion)).Contacto;
+    }
 
     private sealed class RelojFijo(DateTime ahora) : TimeProvider
     {

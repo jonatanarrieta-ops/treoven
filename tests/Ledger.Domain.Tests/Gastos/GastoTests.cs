@@ -35,17 +35,23 @@ public sealed class GastoTests
     public void Crear_TipoInexistente_Falla() =>
         Gasto.Crear(Datos() with { Tipo = (TipoGasto)9 }).Error.ShouldBe("Elija si el gasto es fijo o variable.");
 
+    // Uno más grande no cabría en la base o desbordaría los totales.
     [Fact]
-    public void CopiarAlMes_ConservaElDiaOUsaElUltimoDelMes()
+    public void Crear_ValorQueNoSePuedeRegistrar_Falla()
     {
-        var arriendo = Gasto.Crear(Datos()).Valor;
+        Gasto.Crear(Datos(valor: Money.MaximoRegistrable.Valor)).EsExitoso.ShouldBeTrue();
+        Gasto.Crear(Datos(valor: Money.MaximoRegistrable.Valor + 1m)).Error.ShouldBe("El valor del gasto es demasiado grande. Revíselo.");
+    }
 
-        var enDiciembre = arriendo.CopiarAlMes(2026, 12);
-        var enFebrero = arriendo.CopiarAlMes(2027, 2);
+    [Theory]
+    [InlineData(2027, 2, 28)]
+    [InlineData(2028, 2, 29)]
+    [InlineData(2026, 4, 30)]
+    [InlineData(2026, 12, 31)]
+    public void FechaEnMes_ConservaElDiaOUsaElUltimoDelMes(int anio, int mes, int dia)
+    {
+        var arriendo = Gasto.Crear(Datos() with { Fecha = new DateOnly(2026, 1, 31) }).Valor;
 
-        enDiciembre.Fecha.ShouldBe(new DateOnly(2026, 12, 30));
-        enDiciembre.Concepto.ShouldBe("Arriendo");
-        enDiciembre.Valor.ShouldBe(Money.De(800_000m));
-        enFebrero.Fecha.ShouldBe(new DateOnly(2027, 2, 28));
+        arriendo.FechaEnMes(anio, mes).ShouldBe(new DateOnly(anio, mes, dia));
     }
 }

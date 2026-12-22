@@ -6,7 +6,6 @@ namespace Ledger.Desktop.Common;
 public sealed partial class PeriodoElegido : ObservableObject
 {
     private readonly TimeProvider _reloj;
-    private Periodo _periodo;
     private (DateOnly? Desde, DateOnly? Hasta) _rangoAnterior;
     private bool _sinAvisar;
 
@@ -36,14 +35,17 @@ public sealed partial class PeriodoElegido : ObservableObject
     [ObservableProperty]
     public partial DateTime? Hasta { get; set; }
 
-    public bool EligeFechas => _periodo == Periodo.Rango;
+    // Aparte de Seleccionado, que la lista desplegable deja nulo al soltarse de la pantalla.
+    public Periodo Periodo { get; private set; }
+
+    public bool EligeFechas => Periodo == Periodo.Rango;
 
     // Siempre en orden, aunque las dos fechas se hayan escrito al revés.
     public (DateOnly? Desde, DateOnly? Hasta) Rango
     {
         get
         {
-            var (desde, hasta) = Periodos.Resolver(_periodo, Hoy, Dia(Desde), Dia(Hasta));
+            var (desde, hasta) = Periodos.Resolver(Periodo, Hoy, Dia(Desde), Dia(Hasta));
             return desde > hasta ? (hasta, desde) : (desde, hasta);
         }
     }
@@ -65,7 +67,7 @@ public sealed partial class PeriodoElegido : ObservableObject
     // Nulo solo lo escribe la lista desplegable al soltarse de la pantalla: el periodo sigue siendo el que era.
     partial void OnSeleccionadoChanged(OpcionDePeriodo? value)
     {
-        _periodo = value?.Periodo ?? _periodo;
+        Periodo = value?.Periodo ?? Periodo;
         AvisarSiCambio();
     }
 

@@ -7,245 +7,315 @@
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:gastos="clr-namespace:Ledger.Desktop.Gastos"
-  xmlns:aplicacion="clr-namespace:Ledger.Application.Gastos;assembly=Ledger.Application"
-  xmlns:dominio="clr-namespace:Ledger.Domain.Gastos;assembly=Ledger.Domain"
+  x:Name="Raiz"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=gastos:GastosViewModel}"
   Title="Gastos"
   FontFamily="{StaticResource FuenteInterfaz}">
 
-  <Grid Margin="32,24,32,16">
-    <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="*" />
-      <ColumnDefinition Width="20" />
-      <ColumnDefinition Width="330" />
-    </Grid.ColumnDefinitions>
+  <Page.Resources>
+    <comun:SonIgualesConverter x:Key="SonIguales" />
+    <gastos:PartesDeLaBarra x:Key="PartesDeLaBarra" />
 
-    <!-- Resumen, filtros y lista -->
-    <Grid>
-      <Grid.RowDefinitions>
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="Auto" />
-        <RowDefinition Height="*" />
-      </Grid.RowDefinitions>
+    <Style x:Key="Renglon" BasedOn="{StaticResource FichaDeLista}" TargetType="Button">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="8,7" />
+      <Style.Triggers>
+        <DataTrigger Value="True">
+          <DataTrigger.Binding>
+            <MultiBinding Converter="{StaticResource SonIguales}">
+              <Binding Path="Gasto" />
+              <Binding Path="DataContext.Formulario.Gasto" RelativeSource="{RelativeSource AncestorType=Page}" />
+            </MultiBinding>
+          </DataTrigger.Binding>
+          <Setter Property="AutomationProperties.ItemStatus" Value="Elegido" />
+          <Setter Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
+          <!-- La misma franja de TarjetaDeLista. El borde crece hacia adentro: el contenido no se mueve. -->
+          <Setter Property="BorderThickness" Value="6,2,2,2" />
+          <Setter Property="Padding" Value="3,6,7,6" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
 
-      <comun:EncabezadoDePagina Titulo="Gastos" Subtitulo="Fijos y variables del negocio">
-        <comun:EncabezadoDePagina.Acciones>
+    <DataTemplate DataType="{x:Type gastos:FilaDeGasto}">
+      <Border Margin="0,0,10,1" BorderBrush="{StaticResource BrochaBordeSuave}" BorderThickness="0,0,0,1">
+        <Button
+          Command="{Binding DataContext.CorregirCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+          CommandParameter="{Binding}"
+          Style="{StaticResource Renglon}">
+          <DockPanel>
+            <TextBlock
+              Margin="10,0,0,0"
+              VerticalAlignment="Center"
+              DockPanel.Dock="Right"
+              FontWeight="SemiBold"
+              Style="{StaticResource TextoDelDetalle}"
+              Text="{Binding Gasto.Valor, Converter={StaticResource Moneda}}" />
+            <StackPanel>
+              <TextBlock
+                comun:AyudaDeTexto.SoloSiSeCorta="True"
+                FontWeight="SemiBold"
+                Style="{StaticResource TextoDelDetalle}"
+                Text="{Binding Gasto.Concepto}"
+                ToolTip="{Binding Gasto.Concepto}" />
+              <TextBlock
+                Margin="0,1,0,0"
+                comun:AyudaDeTexto.SoloSiSeCorta="True"
+                Style="{StaticResource NotaDelDetalle}"
+                Text="{Binding Detalle, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="NoWrap"
+                ToolTip="{Binding Detalle, Mode=OneWay}" />
+            </StackPanel>
+          </DockPanel>
+        </Button>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type gastos:FilaQueFalta}">
+      <Grid Margin="0,8,10,0">
+        <Rectangle
+          Fill="{StaticResource TonoAdvertenciaFondo}"
+          RadiusX="8"
+          RadiusY="8"
+          Stroke="{StaticResource BrochaPorReponer}"
+          StrokeDashArray="4 3" />
+        <DockPanel Margin="9,9,8,9">
           <ui:Button
-            Command="{Binding CopiarFijosCommand}"
-            Content="{Binding TextoCopiar}"
-            Icon="{ui:SymbolIcon CopyArrowRight24}"
-            ToolTip="Copia al mes actual los gastos fijos del mes pasado (arriendo, luz...) que todavía no estén" />
-        </comun:EncabezadoDePagina.Acciones>
-      </comun:EncabezadoDePagina>
+            Margin="8,0,0,0"
+            Padding="10,4"
+            VerticalAlignment="Center"
+            AutomationProperties.Name="{Binding Lectura, Mode=OneWay}"
+            Command="{Binding DataContext.RegistrarCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+            CommandParameter="{Binding}"
+            Content="Registrar"
+            DockPanel.Dock="Right"
+            FontSize="12" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock
+              comun:AyudaDeTexto.SoloSiSeCorta="True"
+              FontWeight="SemiBold"
+              Style="{StaticResource TextoDelDetalle}"
+              Text="{Binding Fijo.Concepto}"
+              ToolTip="{Binding Fijo.Concepto}" />
+            <TextBlock
+              Margin="0,1,0,0"
+              Foreground="{StaticResource TonoAdvertenciaTexto}"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding Detalle, Mode=OneWay}" />
+          </StackPanel>
+        </DockPanel>
+      </Grid>
+    </DataTemplate>
 
-      <UniformGrid Grid.Row="1" Margin="-6,10,-6,0" Columns="3">
-        <comun:TarjetaIndicador
-          Margin="6"
-          Etiqueta="Gastos del periodo"
-          Icono="Wallet24"
-          Tono="Peligro"
-          Valor="{Binding Total}" />
-        <comun:TarjetaIndicador
-          Margin="6"
-          Detalle="Arriendo, servicios..."
-          Etiqueta="Fijos"
-          Icono="CalendarLtr24"
-          Tono="Informacion"
-          Valor="{Binding TotalFijos}" />
-        <comun:TarjetaIndicador
-          Margin="6"
-          Detalle="Bolsas, empaques..."
-          Etiqueta="Variables"
-          Icono="Receipt24"
-          Tono="Marca"
-          Valor="{Binding TotalVariables}" />
-      </UniformGrid>
+    <!--
+      Tab entra una vez y las flechas recorren. Dentro de un ScrollViewer dejaría de dibujar solo los que se ven. La barra de
+      desplazamiento va en el espacio que cada renglón deja a su derecha. Los renglones no se reciclan: uno de un gasto que
+      pasara a ser de uno que falta recibiría, por un momento, la orden del otro.
+    -->
+    <Style x:Key="ListaDeGastos" BasedOn="{StaticResource {x:Type ui:VirtualizingItemsControl}}" TargetType="comun:ListaDeFichas">
+      <Setter Property="Margin" Value="0,0,-7,0" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained" />
+      <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+      <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+      <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Standard" />
+      <Setter Property="ItemsPanel">
+        <Setter.Value>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel />
+          </ItemsPanelTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
 
-      <StackPanel Grid.Row="2" Margin="0,16,0,10">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="10" />
-            <ColumnDefinition Width="120" />
-            <ColumnDefinition Width="10" />
-            <ColumnDefinition Width="170" />
-          </Grid.ColumnDefinitions>
-          <ui:TextBox
-            Icon="{ui:SymbolIcon Search24}"
-            PlaceholderText="Concepto o proveedor"
-            Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" />
-          <ComboBox
-            Grid.Column="2"
-            HorizontalAlignment="Stretch"
-            DisplayMemberPath="Nombre"
-            ItemsSource="{Binding Tipos}"
-            SelectedItem="{Binding TipoSeleccionado}" />
-          <ComboBox
-            Grid.Column="4"
-            HorizontalAlignment="Stretch"
-            DisplayMemberPath="Nombre"
-            ItemsSource="{Binding OpcionesDePeriodo}"
-            SelectedItem="{Binding PeriodoSeleccionado}" />
-        </Grid>
-        <StackPanel
-          Margin="0,10,0,0"
-          HorizontalAlignment="Right"
-          Orientation="Horizontal"
-          Visibility="{Binding EligeFechas, Converter={StaticResource BoolAVisibilidad}}">
-          <Label VerticalAlignment="Center" Content="Desde" />
-          <DatePicker Width="150" Margin="8,0,16,0" SelectedDate="{Binding Desde}" SelectedDateFormat="Short" />
-          <Label VerticalAlignment="Center" Content="Hasta" />
-          <DatePicker Width="150" Margin="8,0,0,0" SelectedDate="{Binding Hasta}" SelectedDateFormat="Short" />
-        </StackPanel>
-      </StackPanel>
+    <Style x:Key="Leyenda" BasedOn="{StaticResource NotaDelDetalle}" TargetType="TextBlock">
+      <Setter Property="Margin" Value="6,0,16,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Page.Resources>
 
-      <Grid Grid.Row="3">
-        <Border Style="{StaticResource MarcoDeTabla}">
-          <DataGrid
-            AutoGenerateColumns="False"
-            CanUserAddRows="False"
-            CanUserDeleteRows="False"
-            CanUserReorderColumns="False"
-            CanUserResizeRows="False"
-            HeadersVisibility="Column"
-            IsReadOnly="True"
-            ItemsSource="{Binding Gastos}"
-            RowHeight="44"
-            SelectedItem="{Binding GastoSeleccionado}"
-            SelectionMode="Single">
-            <DataGrid.Columns>
-              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="100" MinWidth="100" Binding="{Binding Fecha, StringFormat={}{0:d}}" Header="Fecha" SortMemberPath="Fecha" />
-              <DataGridTemplateColumn Width="95" MinWidth="90" Header="Tipo" SortMemberPath="Tipo">
-                <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate DataType="{x:Type aplicacion:GastoResumen}">
-                    <Border
-                      x:Name="Fondo"
-                      Padding="10,3"
-                      HorizontalAlignment="Left"
-                      VerticalAlignment="Center"
-                      Background="{DynamicResource SystemFillColorAttentionBackgroundBrush}"
-                      CornerRadius="10">
-                      <TextBlock
-                        x:Name="Texto"
-                        FontSize="12"
-                        FontWeight="SemiBold"
-                        Foreground="{DynamicResource BrochaMarcaOscuro}"
-                        Text="Fijo" />
-                    </Border>
-                    <DataTemplate.Triggers>
-                      <DataTrigger Binding="{Binding Tipo}" Value="{x:Static dominio:TipoGasto.Variable}">
-                        <Setter TargetName="Fondo" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
-                        <Setter TargetName="Texto" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                        <Setter TargetName="Texto" Property="Text" Value="Variable" />
-                      </DataTrigger>
-                    </DataTemplate.Triggers>
-                  </DataTemplate>
-                </DataGridTemplateColumn.CellTemplate>
-              </DataGridTemplateColumn>
-              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="*" MinWidth="150" Binding="{Binding Concepto}" Header="Concepto" />
-              <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="150" MinWidth="100" Binding="{Binding Proveedor, TargetNullValue=—}" Header="Proveedor" />
-              <DataGridTextColumn
-                ElementStyle="{StaticResource TextoDeCelda}"
-                Width="115"
-                MinWidth="105"
-                Binding="{Binding Valor, Converter={StaticResource Moneda}}"
-                Header="Valor"
-                SortMemberPath="Valor" />
-            </DataGrid.Columns>
-          </DataGrid>
-        </Border>
-        <comun:EstadoVacio
-          Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}"
-          Mensaje="No hay gastos con estos filtros." />
+  <Grid Margin="20,16,20,16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!--
+      El título y los filtros comparten la fila. Las dos fechas no caben en ella: pasan debajo del título, y ni el periodo
+      ni el buscador se mueven de su sitio.
+    -->
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="165" />
+        <ColumnDefinition Width="228" />
+      </Grid.ColumnDefinitions>
+      <comun:EncabezadoDePagina
+        x:Name="Encabezado"
+        Margin="0,0,12,0"
+        VerticalAlignment="Top"
+        Subtitulo="Lo que cuesta tener la tienda abierta"
+        Titulo="Gastos" />
+      <comun:SelectorDePeriodo Grid.ColumnSpan="2" DataContext="{Binding Fechas}">
+        <comun:SelectorDePeriodo.Antes>
+          <Border
+            Width="{Binding ActualWidth, Source={x:Reference Encabezado}}"
+            Height="{Binding ActualHeight, Source={x:Reference Encabezado}}"
+            Margin="0,0,12,8" />
+        </comun:SelectorDePeriodo.Antes>
+      </comun:SelectorDePeriodo>
+      <Grid Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Top">
+        <ui:TextBox
+          x:Name="Buscador"
+          AutomationProperties.Name="Buscar por concepto o proveedor"
+          FontSize="13"
+          Icon="{ui:SymbolIcon Search24}"
+          PlaceholderText="Concepto o proveedor"
+          Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
+          ToolTip="Buscar (F2)" />
+        <ContentControl Style="{StaticResource PistaDeBusqueda}" />
       </Grid>
     </Grid>
 
-    <!-- Formulario -->
-    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-      <StackPanel Margin="0,0,8,12">
-        <Grid>
-          <ui:TextBlock FontTypography="Subtitle" Text="{Binding TituloFormulario}" />
-          <ui:Button
-            HorizontalAlignment="Right"
-            Command="{Binding NuevoCommand}"
-            Content="Nuevo"
-            Icon="{ui:SymbolIcon Add24}"
-            Visibility="{Binding Editando, Converter={StaticResource BoolAVisibilidad}}" />
-        </Grid>
-
-        <ui:InfoBar
-          Margin="0,12,0,0"
-          IsClosable="True"
-          IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
-          Message="{Binding Aviso.Mensaje}"
-          Severity="{Binding Aviso.Severidad}" />
-
-        <ui:Card Margin="0,12,0,0" Padding="16">
+    <!-- El total del periodo y cuánto es fijo -->
+    <Border x:Name="Reparto" Grid.Row="1" Margin="0,12,0,12" Padding="16,11,16,12" Style="{StaticResource Panel}">
+      <StackPanel>
+        <DockPanel>
+          <TextBlock
+            Margin="12,0,0,3"
+            VerticalAlignment="Bottom"
+            DockPanel.Dock="Right"
+            Style="{StaticResource NotaDelDetalle}"
+            Text="{Binding Comparacion}" />
           <StackPanel>
-            <StackPanel Orientation="Horizontal">
-              <RadioButton Content="Fijo" GroupName="TipoGasto" IsChecked="{Binding EsFijo}" />
-              <RadioButton
-                Margin="16,0,0,0"
-                Content="Variable"
-                GroupName="TipoGasto"
-                IsChecked="{Binding EsFijo, Converter={StaticResource Negacion}}" />
-            </StackPanel>
-            <ui:TextBlock
-              Margin="0,4,0,0"
-              Appearance="Tertiary"
-              FontTypography="Caption"
-              Text="Fijo: se repite cada mes (arriendo, luz, internet). Variable: bolsas, empaques, publicidad..."
-              TextWrapping="Wrap" />
-
-            <Label Margin="0,10,0,0" Content="Concepto" />
-            <ComboBox
-              IsEditable="True"
-              IsTextSearchEnabled="True"
-              ItemsSource="{Binding Conceptos}"
-              Text="{Binding Concepto, UpdateSourceTrigger=PropertyChanged}" />
-
-            <Grid Margin="0,8,0,0">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="10" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
-              <StackPanel>
-                <Label Content="Valor" />
-                <ui:TextBox Text="{Binding Valor, UpdateSourceTrigger=PropertyChanged}" />
-              </StackPanel>
-              <StackPanel Grid.Column="2">
-                <Label Content="Fecha" />
-                <DatePicker SelectedDate="{Binding Fecha}" SelectedDateFormat="Short" />
-              </StackPanel>
-            </Grid>
-
-            <Label Margin="0,8,0,0" Content="Proveedor (opcional)" />
-            <ComboBox
-              IsEditable="True"
-              IsTextSearchEnabled="True"
-              ItemsSource="{Binding Proveedores}"
-              Text="{Binding Proveedor, UpdateSourceTrigger=PropertyChanged}" />
-
-            <Label Margin="0,8,0,0" Content="Contacto del proveedor (opcional)" />
-            <ui:TextBox Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" />
-
-            <Label Margin="0,8,0,0" Content="Nota (opcional)" />
-            <ui:TextBox Text="{Binding Nota, UpdateSourceTrigger=PropertyChanged}" />
-
-            <StackPanel Margin="0,14,0,0" Orientation="Horizontal">
-              <ui:Button Appearance="Primary" Command="{Binding GuardarCommand}" Content="Guardar" />
-              <ui:Button
-                Margin="8,0,0,0"
-                Command="{Binding EliminarCommand}"
-                Content="Eliminar"
-                Visibility="{Binding Editando, Converter={StaticResource BoolAVisibilidad}}" />
-            </StackPanel>
+            <TextBlock
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding Titulo}"
+              TextTrimming="CharacterEllipsis"
+              TextWrapping="NoWrap" />
+            <TextBlock
+              x:Name="Total"
+              FontFamily="{StaticResource FuenteCifras}"
+              FontSize="23"
+              FontWeight="SemiBold"
+              Foreground="{StaticResource BrochaTextoTitulo}"
+              Text="{Binding Total}"
+              TextTrimming="CharacterEllipsis" />
           </StackPanel>
-        </ui:Card>
+        </DockPanel>
+        <Border
+          Height="12"
+          Margin="0,7,0,8"
+          Background="{StaticResource BrochaPistaDeAvance}"
+          CornerRadius="3">
+          <Grid
+            x:Name="Barra"
+            Background="{StaticResource BrochaSuperficie}"
+            Visibility="{Binding HayGastos, Converter={StaticResource BoolAVisibilidad}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="{Binding TotalFijos, Converter={StaticResource PartesDeLaBarra}}" />
+              <ColumnDefinition Width="2" />
+              <ColumnDefinition Width="{Binding TotalVariables, Converter={StaticResource PartesDeLaBarra}}" />
+            </Grid.ColumnDefinitions>
+            <Border Background="{DynamicResource BrochaMarca}" CornerRadius="3" />
+            <Border Grid.Column="2" Background="{DynamicResource BrochaGraficaTenue}" CornerRadius="3" />
+          </Grid>
+        </Border>
+        <WrapPanel>
+          <Border Width="9" Height="9" Background="{DynamicResource BrochaMarca}" CornerRadius="2" />
+          <TextBlock
+            x:Name="TotalFijos"
+            Style="{StaticResource Leyenda}"
+            Text="{Binding TotalFijos, Converter={StaticResource Moneda}, StringFormat='Fijos {0}'}" />
+          <Border Width="9" Height="9" Background="{DynamicResource BrochaGraficaTenue}" CornerRadius="2" />
+          <TextBlock
+            x:Name="TotalVariables"
+            Style="{StaticResource Leyenda}"
+            Text="{Binding TotalVariables, Converter={StaticResource Moneda}, StringFormat='Variables {0}'}" />
+        </WrapPanel>
       </StackPanel>
-    </ScrollViewer>
+    </Border>
+
+    <Grid Grid.Row="2">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="282" />
+      </Grid.ColumnDefinitions>
+
+      <UniformGrid Margin="0,0,-12,-12">
+        <UniformGrid.Style>
+          <Style TargetType="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Apilados, ElementName=Raiz}" Value="True">
+                <Setter Property="Columns" Value="1" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding SinResultados}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </UniformGrid.Style>
+        <Border Margin="0,0,12,12" Padding="8,12,8,4" Style="{StaticResource Panel}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="8,0,8,6">
+              <!-- Con las listas apiladas, los que faltan quedan más abajo de lo que se ve. -->
+              <TextBlock
+                x:Name="CuantosFaltan"
+                DockPanel.Dock="Right"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource TonoAdvertenciaTexto}"
+                Style="{StaticResource NotaDelDetalle}"
+                Text="{Binding CuantosFaltan}"
+                Visibility="{Binding Apilados, ElementName=Raiz, Converter={StaticResource BoolAVisibilidad}}" />
+              <TextBlock Style="{StaticResource NotaDelDetalle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                <Run FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrochaTextoTitulo}" Text="Fijos" />
+                <Run Text="se repiten cada mes" />
+              </TextBlock>
+            </DockPanel>
+            <comun:ListaDeFichas x:Name="Fijos" Grid.Row="1" ItemsSource="{Binding Fijos}" Style="{StaticResource ListaDeGastos}" />
+            <TextBlock
+              Grid.Row="1"
+              Margin="8,2"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding PorQueNoHay, StringFormat='No hay gastos fijos {0}.'}"
+              Visibility="{Binding SinFijos, Converter={StaticResource BoolAVisibilidad}}" />
+          </Grid>
+        </Border>
+        <Border Margin="0,0,12,12" Padding="8,12,8,4" Style="{StaticResource Panel}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Margin="8,0,8,6" Style="{StaticResource NotaDelDetalle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+              <Run FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrochaTextoTitulo}" Text="Variables" />
+              <Run Text="cambian según el mes" />
+            </TextBlock>
+            <comun:ListaDeFichas x:Name="Variables" Grid.Row="1" ItemsSource="{Binding Variables}" Style="{StaticResource ListaDeGastos}" />
+            <TextBlock
+              Grid.Row="1"
+              Margin="8,2"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding PorQueNoHay, StringFormat='No hay gastos variables {0}.'}"
+              Visibility="{Binding SinVariables, Converter={StaticResource BoolAVisibilidad}}" />
+          </Grid>
+        </Border>
+      </UniformGrid>
+      <comun:EstadoVacio
+        Icono="Wallet24"
+        Mensaje="{Binding PorQueNoHay, StringFormat='No hay gastos {0}.'}"
+        Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
+
+      <gastos:FormularioDeGasto x:Name="Formulario" Grid.Column="2" DataContext="{Binding Formulario}" />
+    </Grid>
   </Grid>
 </Page>

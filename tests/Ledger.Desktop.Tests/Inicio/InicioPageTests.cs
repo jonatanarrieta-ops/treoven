@@ -241,7 +241,7 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         var configuracion = new ConfiguracionFalsa();
         configuracion.Identidad = configuracion.Identidad with { NombreNegocio = "Variedades y Confecciones La Esquina del Centro" };
         var vm = new InicioViewModel(
-            _inicio, configuracion, new ImagenesFalsas(), _navegador,
+            _inicio, configuracion, new ImagenesFalsas(), _navegador, new GastoPorRegistrar(),
             new RelojFijo(new DateTimeOffset(Hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.FromHours(-5))));
         var marco = new Frame
         {

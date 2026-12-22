@@ -1,4 +1,3 @@
-using System.Globalization;
 using Ledger.Application.Compras;
 using Ledger.Application.Productos;
 using Ledger.Domain.Common;
@@ -21,20 +20,16 @@ public interface IServicioDeGastos
 
     Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default);
 
-    // RF-GAS-04: devuelve cuántos se copiaron.
-    Task<Resultado<int>> CopiarFijosDelMesAnteriorAsync(CancellationToken cancellationToken = default);
+    // RF-GAS-04: los fijos del mes pasado cuyo concepto no está en este, uno por concepto. No guarda nada.
+    Task<IReadOnlyList<FijoQueFalta>> ListarFijosQueFaltanAsync(CancellationToken cancellationToken = default);
 }
 
 public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider reloj) : IServicioDeGastos
 {
-    private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
-
     public Task<ResultadoDeGastos> BuscarAsync(FiltroGastos filtro, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(filtro);
-        return repositorio.BuscarAsync(
-            filtro.Desde > filtro.Hasta ? filtro with { Desde = filtro.Hasta, Hasta = filtro.Desde } : filtro,
-            cancellationToken);
+        return repositorio.BuscarAsync(filtro, cancellationToken);
     }
 
     public Task<IReadOnlyList<string>> ListarConceptosAsync(CancellationToken cancellationToken = default) =>
@@ -57,7 +52,7 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
             return Resultado.Fallo<Guid>(creado.Error!);
         }
 
-        await repositorio.AgregarAsync([creado.Valor], cancellationToken);
+        await repositorio.AgregarAsync(creado.Valor, cancellationToken);
         return Resultado.Exito(creado.Valor.Id);
     }
 
@@ -97,33 +92,25 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
         return Resultado.Exito();
     }
 
-    // Copia al mes actual los fijos del mes anterior que todavía no estén (mismo concepto), así que repetirlo no duplica.
-    public async Task<Resultado<int>> CopiarFijosDelMesAnteriorAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<FijoQueFalta>> ListarFijosQueFaltanAsync(CancellationToken cancellationToken = default)
     {
         var hoy = DateOnly.FromDateTime(reloj.GetLocalNow().Date);
         var inicioDeMes = new DateOnly(hoy.Year, hoy.Month, 1);
-        var inicioAnterior = inicioDeMes.AddMonths(-1);
-        string mesAnterior = inicioAnterior.ToString("MMMM", Colombia);
 
-        var anteriores = await repositorio.ListarFijosAsync(inicioAnterior, inicioDeMes.AddDays(-1), cancellationToken);
-        if (anteriores.Count == 0)
-        {
-            return Resultado.Fallo<int>($"No hay gastos fijos en {mesAnterior} para copiar.");
-        }
-
-        var actuales = await repositorio.ListarFijosAsync(inicioDeMes, inicioDeMes.AddMonths(1).AddDays(-1), cancellationToken);
-        var yaEstan = actuales.Select(g => TextoDeBusqueda.Normalizar(g.Concepto)).ToHashSet();
-        var copias = anteriores
-            .Where(g => !yaEstan.Contains(TextoDeBusqueda.Normalizar(g.Concepto)))
-            .Select(g => g.CopiarAlMes(hoy.Year, hoy.Month))
-            .ToList();
-        if (copias.Count == 0)
-        {
-            return Resultado.Fallo<int>($"Los gastos fijos de {mesAnterior} ya están copiados en este mes.");
-        }
-
-        await repositorio.AgregarAsync(copias, cancellationToken);
-        return Resultado.Exito(copias.Count);
+        // De los dos meses y de los dos tipos: uno que este mes se anotó como variable también está.
+        var gastos = await repositorio.ListarAsync(
+            inicioDeMes.AddMonths(-1), inicioDeMes.AddMonths(1).AddDays(-1), cancellationToken);
+        return
+        [
+            .. gastos
+                .GroupBy(g => TextoDeBusqueda.Normalizar(g.Concepto))
+                .Where(mismoConcepto => mismoConcepto.All(g => g.Fecha < inicioDeMes))
+                .Select(mismoConcepto => mismoConcepto.FirstOrDefault(g => g.Tipo == TipoGasto.Fijo))
+                .OfType<Gasto>()
+                .Select(g => new FijoQueFalta(
+                    g.Concepto, g.FechaEnMes(hoy.Year, hoy.Month), g.Valor.Valor, g.Proveedor?.Nombre, g.Nota))
+                .OrderBy(f => f.Fecha),
+        ];
     }
 
     private async Task<Resultado<DatosDeGasto>> ArmarAsync(GastoEditado datos, CancellationToken cancellationToken)
@@ -134,7 +121,7 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
         if (!string.IsNullOrWhiteSpace(datos.Proveedor))
         {
             var existente = await repositorio.BuscarProveedorAsync(TextoDeBusqueda.Normalizar(datos.Proveedor), cancellationToken);
-            var obtenido = RegistroDeProveedores.ObtenerOCrear(existente, datos.Proveedor, datos.Contacto);
+            var obtenido = RegistroDeProveedores.ObtenerOCrear(existente, datos.Proveedor, contacto: null);
             if (!obtenido.EsExitoso)
             {
                 return Resultado.Fallo<DatosDeGasto>(obtenido.Error!);

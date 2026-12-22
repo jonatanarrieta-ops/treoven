@@ -4,6 +4,9 @@ namespace Ledger.Desktop.Common;
 
 public static class FechasEnTexto
 {
+    // Lo que se dice cuando en el campo de una fecha se escribe algo que no lo es.
+    public const string NoEntendida = "La fecha no se entendió. Escríbala como 15/01/2027 o elíjala en el calendario.";
+
     private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
 
     public static string Dia(DateOnly dia, DateOnly hoy)
@@ -23,6 +26,9 @@ public static class FechasEnTexto
     // "Diciembre" o "Diciembre de 2025".
     public static string Mes(DateOnly dia, DateOnly hoy) =>
         ConMayuscula(dia.ToString(dia.Year == hoy.Year ? "MMMM" : "MMMM 'de' yyyy", Colombia));
+
+    // "diciembre", para ponerlo en medio de una frase.
+    public static string NombreDelMes(DateOnly dia) => dia.ToString("MMMM", Colombia);
 
     // "lun", para poner bajo el número del día.
     public static string DiaDeLaSemana(DateOnly dia) => Colombia.DateTimeFormat.GetAbbreviatedDayName(dia.DayOfWeek).TrimEnd('.');

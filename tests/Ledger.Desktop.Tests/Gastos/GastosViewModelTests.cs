@@ -1,214 +1,213 @@
 using System.Globalization;
 using Ledger.Application.Gastos;
-using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Gastos;
-using Ledger.Desktop.Tests.Dobles;
-using Ledger.Domain.Common;
-using Ledger.Domain.Gastos;
+using static Ledger.Desktop.Tests.Gastos.GastosFalsos;
 
 namespace Ledger.Desktop.Tests.Gastos;
 
 public sealed class GastosViewModelTests
 {
-    private static readonly Guid Bolsas = Guid.CreateVersion7();
-    private static readonly Guid Arriendo = Guid.CreateVersion7();
-
-    private readonly GastosFalsos _servicio = new();
-    private readonly DialogosFalsos _dialogos = new();
+    private readonly GastosDePrueba _gastos = new();
+    private readonly GastosFalsos _servicio;
     private readonly GastosViewModel _vm;
 
     public GastosViewModelTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        _vm = new GastosViewModel(_servicio, _dialogos, new RelojFijo(new DateTime(2026, 12, 15)));
+        (_servicio, _vm) = (_gastos.Servicio, _gastos.ViewModel);
     }
 
     [Fact]
-    public async Task Cargar_BuscaEsteMesYMuestraTotales()
+    public async Task Cargar_MuestraEsteMesEnDosListasConSusTotales()
     {
         await _vm.CargarAsync();
 
-        _servicio.UltimoFiltro.ShouldBe(new FiltroGastos(string.Empty, null, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)));
-        _vm.Total.ShouldBe("$ 920.000");
-        _vm.TotalFijos.ShouldBe("$ 895.000");
-        _vm.TotalVariables.ShouldBe("$ 25.000");
-        _vm.Conceptos.ShouldBe(["Arriendo", "Bolsas"]);
-        _vm.TextoCopiar.ShouldBe("Copiar fijos de noviembre");
-        _vm.Fecha.ShouldBe(new DateTime(2026, 12, 15));
-        _vm.EsFijo.ShouldBeTrue();
+        _servicio.Filtros[0].ShouldBe(new FiltroGastos(string.Empty, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)));
+        _vm.Titulo.ShouldBe("Gastos de diciembre");
+        _vm.Total.ShouldBe("$ 1.065.000");
+        (_vm.TotalFijos, _vm.TotalVariables).ShouldBe((980_000m, 85_000m));
+        _vm.Fijos.OfType<FilaDeGasto>().Select(f => f.Gasto).ShouldBe([Internet, Arriendo]);
+        _vm.Variables.Select(f => f.Gasto).ShouldBe([Publicidad, Bolsas]);
+        _vm.Variables[1].Detalle.ShouldBe("7 dic., Empaques Rueda");
+        _vm.Variables[0].Detalle.ShouldBe("12 dic.");
+        _vm.Variables[1].Lectura.ShouldBe("Bolsas, lunes 7 de diciembre, Empaques Rueda, $ 25.000");
+        _gastos.Formulario.Conceptos.ShouldContain("Internet");
+    }
+
+    [Theory]
+    [InlineData(Periodo.EsteMes, "Gastos de diciembre", "Noviembre completo: $ 915.000")]
+    [InlineData(Periodo.MesAnterior, "Gastos de noviembre", "Octubre: $ 880.000")]
+    [InlineData(Periodo.Hoy, "Gastos de hoy", "")]
+    [InlineData(Periodo.UltimosSieteDias, "Gastos de los últimos 7 días", "")]
+    [InlineData(Periodo.UltimosTresMeses, "Gastos de los últimos 3 meses", "")]
+    [InlineData(Periodo.EsteAnio, "Gastos de 2026", "")]
+    [InlineData(Periodo.Todo, "Gastos de todas las fechas", "")]
+    [InlineData(Periodo.Rango, "Gastos de las fechas elegidas", "")]
+    public async Task Resumen_ComparaSoloLosMeses(Periodo periodo, string titulo, string comparacion)
+    {
+        await _vm.CargarAsync();
+
+        Elegir(periodo);
+
+        _vm.Titulo.ShouldBe(titulo);
+        _vm.Comparacion.ShouldBe(comparacion);
     }
 
     [Fact]
-    public async Task Guardar_Nuevo_EnviaLosDatosYLimpia()
+    public async Task LosQueFaltan_VanAlFinalDeLosFijosYNoSuman()
     {
         await _vm.CargarAsync();
-        _vm.EsFijo = false;
-        _vm.Concepto = "Stickers";
-        _vm.Valor = "12.500";
-        _vm.Proveedor = "Imprenta";
 
-        await _vm.GuardarCommand.ExecuteAsync(null);
+        var falta = _vm.Fijos[^1].ShouldBeOfType<FilaQueFalta>();
+        falta.Fijo.ShouldBe(Agua);
+        falta.Detalle.ShouldBe("Falta este mes. En noviembre: $\u00A062.000");
+        falta.Lectura.ShouldBe("Registrar Agua. Falta este mes. En noviembre: $\u00A062.000");
+        _vm.TotalFijos.ShouldBe(980_000m);
+        _vm.CuantosFaltan.ShouldBe("Falta 1");
 
-        _servicio.Creado.ShouldBe(new GastoEditado(
-            TipoGasto.Variable, "Stickers", new DateOnly(2026, 12, 15), 12_500m, "Imprenta", string.Empty, string.Empty));
-        _vm.Aviso.Mensaje.ShouldBe("Gasto registrado: Stickers por $ 12.500.");
-        _vm.Concepto.ShouldBeEmpty();
-        _vm.EsFijo.ShouldBeTrue();
+        Elegir(Periodo.MesAnterior);
+        _vm.CuantosFaltan.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(Periodo.MesAnterior, "")]
+    [InlineData(Periodo.EsteAnio, "")]
+    [InlineData(Periodo.EsteMes, "arr")]
+    public async Task LosQueFaltan_SoloSalenEnEsteMesYSinBuscar(Periodo periodo, string texto)
+    {
+        await _vm.CargarAsync();
+
+        Elegir(periodo);
+        _vm.Texto = texto;
+
+        _vm.Fijos.ShouldNotBeEmpty();
+        _vm.Fijos.OfType<FilaQueFalta>().ShouldBeEmpty();
     }
 
     [Fact]
-    public async Task Guardar_ValorInvalido_Avisa()
+    public async Task Buscar_FiltraLasDosListasYComparaLoMismo()
     {
         await _vm.CargarAsync();
-        _vm.Concepto = "Luz";
-        _vm.Valor = "abc";
 
-        await _vm.GuardarCommand.ExecuteAsync(null);
+        _vm.Texto = "bolsas";
 
-        _vm.Aviso.Mensaje.ShouldBe("Escriba el valor del gasto, por ejemplo 95.000.");
-        _servicio.Creado.ShouldBeNull();
+        _vm.Titulo.ShouldBe("Gastos de diciembre con esa búsqueda");
+        _vm.Total.ShouldBe("$ 25.000");
+        _vm.Comparacion.ShouldBe("Noviembre completo: $ 20.000");
+        _vm.SinFijos.ShouldBeTrue();
+        _vm.SinResultados.ShouldBeFalse();
+        _vm.PorQueNoHay.ShouldBe("con esa búsqueda");
     }
 
     [Fact]
-    public async Task ElegirGasto_LoCargaEnElFormularioYGuardarLoCorrige()
+    public async Task SinGastos_LoDiceSoloDespuesDeLeer()
     {
+        _servicio.Gastos.Clear();
+        _servicio.Faltan.Clear();
+        _vm.SinResultados.ShouldBeFalse();
+
         await _vm.CargarAsync();
 
-        _vm.GastoSeleccionado = _vm.Gastos[0];
+        _vm.SinResultados.ShouldBeTrue();
+        _vm.HayGastos.ShouldBeFalse();
+        _vm.Total.ShouldBe("$ 0");
+        _vm.PorQueNoHay.ShouldBe("en estas fechas");
+    }
 
-        _vm.TituloFormulario.ShouldBe("Corregir gasto");
-        _vm.EsFijo.ShouldBeFalse();
-        _vm.Concepto.ShouldBe("Bolsas");
-        _vm.Valor.ShouldBe("25.000");
-        _vm.Proveedor.ShouldBe("Bolsas El Puerto");
+    // La consulta de antes puede responder después que la nueva.
+    [Fact]
+    public async Task BusquedasCruzadas_QuedaLaUltima()
+    {
+        await _vm.CargarAsync();
+        _servicio.Retener = true;
+        Elegir(Periodo.EsteAnio);
+        Elegir(Periodo.Hoy);
 
-        _vm.Valor = "27.000";
-        await _vm.GuardarCommand.ExecuteAsync(null);
+        _servicio.Responder(1);
+        _servicio.Responder(0);
 
-        _servicio.Editado!.Value.Id.ShouldBe(Bolsas);
-        _servicio.Editado!.Value.Datos.Valor.ShouldBe(27_000m);
-        _vm.Aviso.Mensaje.ShouldBe("Gasto corregido.");
+        _vm.Titulo.ShouldBe("Gastos de hoy");
+        _vm.SinResultados.ShouldBeTrue();
     }
 
     [Fact]
-    public async Task Eliminar_ConfirmaYElimina()
+    public async Task Registrar_UnoQueFalta_LoProponeYAlGuardarDejaDeFaltar()
     {
         await _vm.CargarAsync();
-        _vm.GastoSeleccionado = _vm.Gastos[0];
 
-        await _vm.EliminarCommand.ExecuteAsync(null);
+        await _vm.RegistrarCommand.ExecuteAsync(_vm.Fijos[^1]);
+        _gastos.Formulario.Concepto.ShouldBe("Agua");
+        _servicio.Creados.ShouldBeEmpty();
+        await _gastos.Formulario.GuardarCommand.ExecuteAsync(null);
 
-        _dialogos.UltimoMensaje!.ShouldContain("Bolsas");
-        _servicio.Eliminado.ShouldBe(Bolsas);
+        _vm.Fijos.OfType<FilaQueFalta>().ShouldBeEmpty();
+        _vm.Total.ShouldBe("$ 1.127.000");
+        _gastos.Formulario.Aviso.Mensaje.ShouldBe("Gasto registrado: Agua por $ 62.000.");
     }
 
     [Fact]
-    public async Task CopiarFijos_InformaCuantosOElMotivo()
+    public async Task Corregir_AbreEseGasto()
     {
         await _vm.CargarAsync();
-        _vm.PeriodoSeleccionado = _vm.OpcionesDePeriodo.Single(p => p.Periodo == Periodo.MesAnterior);
 
-        await _vm.CopiarFijosCommand.ExecuteAsync(null);
+        await _vm.CorregirCommand.ExecuteAsync(_vm.Variables[1]);
 
-        _vm.Aviso.Mensaje.ShouldBe("Se copiaron 2 gastos fijos. Revise los valores por si cambiaron este mes.");
-        _vm.PeriodoSeleccionado!.Periodo.ShouldBe(Periodo.EsteMes);
-
-        _servicio.ErrorAlCopiar = "Los gastos fijos de noviembre ya están copiados en este mes.";
-        await _vm.CopiarFijosCommand.ExecuteAsync(null);
-
-        _vm.Aviso.Mensaje.ShouldBe(_servicio.ErrorAlCopiar);
+        _gastos.Formulario.Gasto.ShouldBe(Bolsas);
     }
 
     [Fact]
-    public async Task RecargarLaLista_MientrasSeCorrige_NoBorraLoEscrito()
+    public async Task CambiarElPeriodo_MientrasSeCorrige_NoBorraLoEscrito()
     {
-        TablaSimulada.Conectar(_vm.Gastos, () => _vm.GastoSeleccionado = null);
         await _vm.CargarAsync();
-        _vm.GastoSeleccionado = _vm.Gastos[0];
-        _vm.Valor = "27.000";
+        await _vm.CorregirCommand.ExecuteAsync(_vm.Variables[1]);
+        _gastos.Formulario.Valor = "27.000";
 
-        _vm.TipoSeleccionado = _vm.Tipos[1];
+        Elegir(Periodo.MesAnterior);
 
-        _vm.GastoSeleccionado!.Id.ShouldBe(Bolsas);
-        _vm.Valor.ShouldBe("27.000");
+        _gastos.Formulario.Gasto!.Id.ShouldBe(Bolsas.Id);
+        _gastos.Formulario.Valor.ShouldBe("27.000");
     }
 
     [Fact]
     public async Task GastoQueSaleDelFiltro_LimpiaElFormulario()
     {
         await _vm.CargarAsync();
-        _vm.GastoSeleccionado = _vm.Gastos[0];
-        _servicio.SinResultados = true;
+        await _vm.CorregirCommand.ExecuteAsync(_vm.Variables[1]);
 
-        _vm.TipoSeleccionado = _vm.Tipos[1];
+        Elegir(Periodo.MesAnterior);
 
-        _vm.GastoSeleccionado.ShouldBeNull();
-        _vm.Concepto.ShouldBeEmpty();
-        _vm.TituloFormulario.ShouldNotBe("Corregir gasto");
+        _gastos.Formulario.Gasto.ShouldBeNull();
+        _gastos.Formulario.Concepto.ShouldBeEmpty();
     }
 
-    private sealed class GastosFalsos : IServicioDeGastos
+    [Fact]
+    public async Task CambiarElFiltro_QuitaElAvisoDeLoAnterior()
     {
-        public FiltroGastos? UltimoFiltro { get; private set; }
+        await _vm.CargarAsync();
+        _gastos.Formulario.Aviso.MostrarExito("Gasto eliminado.");
 
-        public GastoEditado? Creado { get; private set; }
+        Elegir(Periodo.MesAnterior);
 
-        public (Guid Id, GastoEditado Datos)? Editado { get; private set; }
-
-        public Guid? Eliminado { get; private set; }
-
-        public string? ErrorAlCopiar { get; set; }
-
-        public bool SinResultados { get; set; }
-
-        public Task<ResultadoDeGastos> BuscarAsync(FiltroGastos filtro, CancellationToken cancellationToken = default)
-        {
-            UltimoFiltro = filtro;
-            if (SinResultados)
-            {
-                return Task.FromResult(new ResultadoDeGastos([], 0m, 0m));
-            }
-
-            return Task.FromResult(new ResultadoDeGastos(
-            [
-                new GastoResumen(Bolsas, TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 7), 25_000m, "Bolsas El Puerto", null, null),
-                new GastoResumen(Arriendo, TipoGasto.Fijo, "Arriendo", new DateOnly(2026, 12, 1), 895_000m, null, null, null),
-            ], 895_000m, 25_000m));
-        }
-
-        public Task<IReadOnlyList<string>> ListarConceptosAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<string>>(["Arriendo", "Bolsas"]);
-
-        public Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(Guid.CreateVersion7(), "Bolsas El Puerto")]);
-
-        public Task<Resultado<Guid>> CrearAsync(GastoEditado datos, CancellationToken cancellationToken = default)
-        {
-            Creado = datos;
-            return Task.FromResult(Resultado.Exito(Guid.CreateVersion7()));
-        }
-
-        public Task<Resultado> EditarAsync(Guid id, GastoEditado datos, CancellationToken cancellationToken = default)
-        {
-            Editado = (id, datos);
-            return Task.FromResult(Resultado.Exito());
-        }
-
-        public Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
-        {
-            Eliminado = id;
-            return Task.FromResult(Resultado.Exito());
-        }
-
-        public Task<Resultado<int>> CopiarFijosDelMesAnteriorAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(ErrorAlCopiar is null ? Resultado.Exito(2) : Resultado.Fallo<int>(ErrorAlCopiar));
+        _gastos.Formulario.Aviso.EstaVisible.ShouldBeFalse();
     }
 
-    private sealed class RelojFijo(DateTime ahora) : TimeProvider
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task VieneARegistrar_SoloSiLoPidioInicio(bool pedido)
     {
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+        if (pedido)
+        {
+            _gastos.PorRegistrar.Pedir();
+        }
 
-        public override DateTimeOffset GetUtcNow() => new(ahora, TimeSpan.Zero);
+        await _vm.CargarAsync();
+        _vm.VieneARegistrar.ShouldBe(pedido);
+
+        await _vm.CargarAsync();
+        _vm.VieneARegistrar.ShouldBeFalse();
     }
+
+    private void Elegir(Periodo periodo) => _vm.Fechas.Seleccionado = _vm.Fechas.Opciones.Single(o => o.Periodo == periodo);
 }

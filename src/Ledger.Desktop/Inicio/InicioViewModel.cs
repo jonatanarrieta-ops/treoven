@@ -19,6 +19,7 @@ public sealed partial class InicioViewModel(
     IServicioDeConfiguracion configuracion,
     IAlmacenDeImagenes imagenes,
     INavegador navegador,
+    GastoPorRegistrar gastoPorRegistrar,
     TimeProvider reloj) : ObservableObject
 {
     // Un día con pocas ventas se distingue de uno sin ninguna, aunque otro sea enorme.
@@ -116,7 +117,11 @@ public sealed partial class InicioViewModel(
     private void NuevaVenta() => navegador.IrA(typeof(VenderPage));
 
     [RelayCommand]
-    private void RegistrarGasto() => navegador.IrA(typeof(GastosPage));
+    private void RegistrarGasto()
+    {
+        gastoPorRegistrar.Pedir();
+        navegador.IrA(typeof(GastosPage));
+    }
 
     [RelayCommand]
     private void VerProductos() => navegador.IrA(typeof(ProductosPage));
@@ -128,7 +133,7 @@ public sealed partial class InicioViewModel(
 
         GananciaDelMes = FormatoMoneda.Formatear(resumen.GananciaDelMes);
         MesConPerdida = resumen.GananciaDelMes < 0;
-        string anterior = NombreDelMes(resumen.Hoy.AddMonths(-1));
+        string anterior = FechasEnTexto.NombreDelMes(resumen.Hoy.AddMonths(-1));
         MesAnterior = resumen.GananciaDelMesAnterior is decimal ganancia
             ? $"{char.ToUpper(anterior[0], CultureInfo.CurrentCulture)}{anterior[1..]} completo: {FormatoMoneda.Formatear(ganancia)}"
             : $"Sin datos de {anterior}";
@@ -141,7 +146,7 @@ public sealed partial class InicioViewModel(
             : Contar(resumen.ClientesQueDeben, "cliente debe", "clientes deben");
 
         VendidoDelMes = FormatoMoneda.Formatear(resumen.VendidoDelMes);
-        MesEnCurso = $"En lo que va de {NombreDelMes(resumen.Hoy)}";
+        MesEnCurso = $"En lo que va de {FechasEnTexto.NombreDelMes(resumen.Hoy)}";
     }
 
     private void MostrarVentasPorDia(ResumenDeInicio resumen)
@@ -171,6 +176,4 @@ public sealed partial class InicioViewModel(
     }
 
     private static string Contar(int cuantos, string uno, string varios) => $"{cuantos} {(cuantos == 1 ? uno : varios)}";
-
-    private static string NombreDelMes(DateOnly dia) => dia.ToString("MMMM", CultureInfo.CurrentCulture);
 }

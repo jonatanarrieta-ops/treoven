@@ -7,7 +7,7 @@ using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Common;
 
-// Fichas en varias columnas, cada una un botón: la vitrina de Vender y las tarjetas de Clientes.
+// Fichas, cada una con su botón: la vitrina de Vender, las tarjetas de Clientes y los renglones de Gastos.
 public sealed class ListaDeFichas : VirtualizingItemsControl
 {
     // Las flechas pasan de una ficha a otra; si no, el ScrollViewer de la plantilla las usaría para deslizar.

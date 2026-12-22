@@ -1,11 +1,53 @@
+using System.Windows;
+using Ledger.Desktop.Common;
+
 namespace Ledger.Desktop.Gastos;
 
 public partial class GastosPage
 {
+    // Por debajo de este ancho, a cada lista no le queda sitio al lado de la otra.
+    private const double AnchoParaDosColumnas = 940;
+
+    public static readonly DependencyProperty ApiladosProperty = DependencyProperty.Register(
+        nameof(Apilados), typeof(bool), typeof(GastosPage), new PropertyMetadata(false));
+
+    private readonly GastosViewModel _viewModel;
+
     public GastosPage(GastosViewModel viewModel)
     {
+        _viewModel = viewModel;
         DataContext = viewModel;
         InitializeComponent();
-        Loaded += async (_, _) => await viewModel.CargarAsync();
+        TeclaDeBusqueda.Conectar(this, Buscador);
+        SizeChanged += (_, e) => Apilados = e.NewSize.Width < AnchoParaDosColumnas;
+        viewModel.Filtrados += (_, _) => VolverArriba();
+        Loaded += async (_, _) =>
+        {
+            await viewModel.CargarAsync();
+            if (viewModel.VieneARegistrar)
+            {
+                Formulario.Enfocar(CampoDeGasto.Concepto);
+            }
+        };
+    }
+
+    // Los fijos encima de los variables, en vez de al lado.
+    public bool Apilados
+    {
+        get => (bool)GetValue(ApiladosProperty);
+        set => SetValue(ApiladosProperty, value);
+    }
+
+    private void VolverArriba()
+    {
+        if (_viewModel.Fijos.Count > 0)
+        {
+            Fijos.TraerALaVista(0);
+        }
+
+        if (_viewModel.Variables.Count > 0)
+        {
+            Variables.TraerALaVista(0);
+        }
     }
 }

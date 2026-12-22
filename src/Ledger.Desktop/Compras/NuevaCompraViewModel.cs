@@ -108,7 +108,7 @@ public sealed partial class NuevaCompraViewModel(
     public void AvisarFechaNoEntendida()
     {
         Fecha = null;
-        Aviso.MostrarError("La fecha no se entendió. Escríbala como 15/01/2027 o elíjala en el calendario.");
+        Aviso.MostrarError(FechasEnTexto.NoEntendida);
     }
 
     // Están todos en memoria: Enter puede llegar pegado a la última letra, como lo manda un lector de barras.

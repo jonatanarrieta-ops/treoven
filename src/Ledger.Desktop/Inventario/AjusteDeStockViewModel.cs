@@ -8,10 +8,7 @@ namespace Ledger.Desktop.Inventario;
 // Corregir el stock de un producto: un conteo que no cuadra, algo dañado o perdido.
 public sealed partial class AjusteDeStockViewModel(IServicioDeInventario servicio, TimeProvider reloj) : ObservableObject
 {
-    // Más largo que el doble clic más lento que deja poner Windows.
-    private static readonly TimeSpan DobleClic = TimeSpan.FromSeconds(1);
-
-    private long? _registradoEn;
+    private readonly SegundoToque _segundoToque = new(reloj);
 
     public static IReadOnlyList<string> MotivosSugeridos { get; } =
         ["Conteo físico", "Producto dañado", "Pérdida o robo", "Devolución de cliente", "Regalo o muestra"];
@@ -31,14 +28,10 @@ public sealed partial class AjusteDeStockViewModel(IServicioDeInventario servici
     [ObservableProperty]
     public partial string Motivo { get; set; } = string.Empty;
 
-    // El segundo toque de un doble clic llega con el ajuste ya guardado y el formulario vacío.
-    private bool EsElSegundoToque =>
-        _registradoEn is long momento && reloj.GetElapsedTime(momento) < DobleClic && Cantidad.Length == 0 && Motivo.Length == 0;
-
     [RelayCommand]
     private async Task RegistrarAsync()
     {
-        if (EsElSegundoToque)
+        if (_segundoToque.PuedeSer && Cantidad.Length == 0 && Motivo.Length == 0)
         {
             return;
         }
@@ -58,7 +51,7 @@ public sealed partial class AjusteDeStockViewModel(IServicioDeInventario servici
 
         Cantidad = string.Empty;
         Motivo = string.Empty;
-        _registradoEn = reloj.GetTimestamp();
+        _segundoToque.AnotarGuardado();
         Aviso.MostrarExito("Ajuste registrado.");
         Registrado?.Invoke(this, EventArgs.Empty);
     }

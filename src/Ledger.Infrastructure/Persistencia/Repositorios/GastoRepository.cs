@@ -37,7 +37,6 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
                 g.Valor,
                 g.Nota,
                 Proveedor = g.Proveedor == null ? null : g.Proveedor.Nombre,
-                Contacto = g.Proveedor == null ? null : g.Proveedor.Contacto,
             })
             .ToListAsync(cancellationToken);
 
@@ -47,13 +46,11 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
             .Where(f => texto.Length == 0
                 || TextoDeBusqueda.Normalizar(f.Concepto).Contains(texto, StringComparison.Ordinal)
                 || TextoDeBusqueda.Normalizar(f.Proveedor).Contains(texto, StringComparison.Ordinal))
-            .Select(f => new GastoResumen(f.Id, f.Tipo, f.Concepto, f.Fecha, f.Valor.Valor, f.Proveedor, f.Contacto, f.Nota))
+            .Select(f => new GastoResumen(f.Id, f.Tipo, f.Concepto, f.Fecha, f.Valor.Valor, f.Proveedor, f.Nota))
             .ToList();
 
-        // Los totales son del periodo y el texto; el tipo solo filtra la lista.
-        var mostrados = filtro.Tipo is TipoGasto tipo ? [.. lista.Where(g => g.Tipo == tipo)] : lista;
         return new ResultadoDeGastos(
-            mostrados,
+            lista,
             lista.Where(g => g.Tipo == TipoGasto.Fijo).Sum(g => g.Valor),
             lista.Where(g => g.Tipo == TipoGasto.Variable).Sum(g => g.Valor));
     }
@@ -89,25 +86,22 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
             .SingleOrDefaultAsync(g => g.Id == id, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Gasto>> ListarFijosAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Gasto>> ListarAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.Gastos.AsNoTracking()
-            .Where(g => g.Tipo == TipoGasto.Fijo && g.Fecha >= desde && g.Fecha <= hasta)
-            .OrderBy(g => g.Fecha)
+            .Include(g => g.Proveedor)
+            .Where(g => g.Fecha >= desde && g.Fecha <= hasta)
+            .OrderByDescending(g => g.Fecha)
+            .ThenByDescending(g => g.Id)
             .ToListAsync(cancellationToken);
     }
 
-    public async Task AgregarAsync(IReadOnlyCollection<Gasto> gastos, CancellationToken cancellationToken)
+    public async Task AgregarAsync(Gasto gasto, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(gastos);
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-        foreach (var gasto in gastos)
-        {
-            await MarcarProveedorAsync(contexto, gasto, cancellationToken);
-            contexto.Gastos.Add(gasto);
-        }
-
+        await MarcarProveedorAsync(contexto, gasto, cancellationToken);
+        contexto.Gastos.Add(gasto);
         await contexto.SaveChangesAsync(cancellationToken);
     }
 
@@ -126,7 +120,7 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
         await contexto.SaveChangesAsync(cancellationToken);
     }
 
-    // El proveedor nuevo se inserta; uno existente solo se actualiza (por ejemplo, si cambió su contacto).
+    // El proveedor nuevo se inserta; uno existente conserva sus datos.
     private static async Task MarcarProveedorAsync(
         LedgerDbContext contexto, Gasto gasto, CancellationToken cancellationToken)
     {

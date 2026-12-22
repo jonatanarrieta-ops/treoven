@@ -15,6 +15,7 @@ public sealed class InicioViewModelTests
     private readonly InicioFalso _inicio = new();
     private readonly NavegadorFalso _navegador = new();
     private readonly ConfiguracionFalsa _configuracion = new();
+    private readonly GastoPorRegistrar _gastoPorRegistrar = new();
     private readonly InicioViewModel _vm;
 
     public InicioViewModelTests()
@@ -236,11 +237,13 @@ public sealed class InicioViewModelTests
 
         _vm.RegistrarGastoCommand.Execute(null);
         _navegador.Pagina.ShouldBe(typeof(GastosPage));
+        _gastoPorRegistrar.Tomar().ShouldBeTrue();
 
         _vm.VerProductosCommand.Execute(null);
         _navegador.Pagina.ShouldBe(typeof(ProductosPage));
     }
 
     private InicioViewModel ConLaHora(DateTime ahora) => new(
-        _inicio, _configuracion, new ImagenesFalsas(), _navegador, new RelojFijo(new DateTimeOffset(ahora, TimeSpan.FromHours(-5))));
+        _inicio, _configuracion, new ImagenesFalsas(), _navegador, _gastoPorRegistrar,
+        new RelojFijo(new DateTimeOffset(ahora, TimeSpan.FromHours(-5))));
 }
