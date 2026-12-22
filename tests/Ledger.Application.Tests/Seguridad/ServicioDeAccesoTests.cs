@@ -25,12 +25,6 @@ public sealed class ServicioDeAccesoTests
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task ObtenerEstado_SinConfigurar_PidePrimerUso()
-    {
-        (await _servicio.ObtenerEstadoAsync(Cancelacion)).ShouldBe(EstadoDeAcceso.RequierePrimerUso);
-    }
-
-    [Fact]
     public async Task PrimerUso_Valido_GuardaNegocioYAccesoYDevuelveElCodigoFormateado()
     {
         var resultado = await _servicio.ConfigurarPrimerUsoAsync("Mi Negocio", Contrasena, Contrasena, Cancelacion);
@@ -38,7 +32,6 @@ public sealed class ServicioDeAccesoTests
         resultado.Valor.ShouldBe("ABCDE-FGHJK-MNPQR-STUVW");
         _repositorio.Configuracion!.NombreNegocio.ShouldBe("Mi Negocio");
         _repositorio.Acceso!.FechaCreacion.ShouldBe(Inicio.DateTime);
-        (await _servicio.ObtenerEstadoAsync(Cancelacion)).ShouldBe(EstadoDeAcceso.RequiereContrasena);
     }
 
     [Fact]

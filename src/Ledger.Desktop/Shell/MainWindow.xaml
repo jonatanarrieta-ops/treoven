@@ -5,6 +5,7 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:shell="clr-namespace:Ledger.Desktop.Shell"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=shell:MainWindowViewModel}"
@@ -24,24 +25,9 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <!-- El nombre va en CenterContent, la única zona de ancho limitado: en Header empujaría los botones. -->
-    <ui:TitleBar
-      Grid.Row="0"
-      Height="32"
-      HorizontalContentAlignment="Left"
-      Background="{StaticResource BrochaBarraDeTitulo}"
-      ButtonsBackground="{StaticResource BrochaRielResaltado}"
-      ButtonsForeground="White">
+    <ui:TitleBar Grid.Row="0" Style="{StaticResource BarraDeTituloOscura}">
       <ui:TitleBar.CenterContent>
-        <TextBlock
-          Margin="12,0"
-          VerticalAlignment="Center"
-          FontSize="12"
-          FontWeight="SemiBold"
-          Foreground="White"
-          IsHitTestVisible="False"
-          Text="{Binding Marca.Nombre}"
-          TextTrimming="CharacterEllipsis" />
+        <comun:NombreEnLaBarra FontWeight="SemiBold" Foreground="White" />
       </ui:TitleBar.CenterContent>
     </ui:TitleBar>
 

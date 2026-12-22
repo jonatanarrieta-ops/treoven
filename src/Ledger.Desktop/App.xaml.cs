@@ -3,8 +3,10 @@ using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Threading;
 using Ledger.Application;
+using Ledger.Application.Configuracion;
 using Ledger.Application.Respaldos;
 using Ledger.Desktop.Ajustes;
+using Ledger.Desktop.Asistente;
 using Ledger.Desktop.Balance;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Compras;
@@ -103,15 +105,20 @@ public partial class App : System.Windows.Application
             await marca.CargarAsync();
             Resources["MarcaDelNegocio"] = marca;
 
-            if (!await _host.Services.GetRequiredService<VentanaAcceso>().SolicitarAccesoAsync())
+            // Las ventanas se piden al contenedor solo cuando hacen falta: usan la marca que se acaba de publicar.
+            var estado = await _host.Services.GetRequiredService<IServicioDeAsistente>().ObtenerEstadoAsync();
+            bool entro = estado == EstadoDelAsistente.SinEmpezar
+                || await _host.Services.GetRequiredService<VentanaAcceso>().SolicitarAccesoAsync();
+            bool listo = entro
+                && (estado == EstadoDelAsistente.Completado
+                    || await _host.Services.GetRequiredService<VentanaAsistente>().CompletarAsync(estado));
+            if (!listo)
             {
-                // Se cerró la ventana de acceso sin entrar.
+                // Se cerró la ventana de acceso sin entrar, o el asistente sin terminar.
                 Shutdown();
                 return;
             }
 
-            // En el primer uso el nombre del negocio se guarda desde la ventana de acceso.
-            await marca.CargarAsync();
             AbrirVentanaPrincipal();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -154,6 +161,8 @@ public partial class App : System.Windows.Application
 
         builder.Services.AddTransient<VentanaAccesoViewModel>();
         builder.Services.AddTransient<VentanaAcceso>();
+        builder.Services.AddTransient<AsistenteViewModel>();
+        builder.Services.AddTransient<VentanaAsistente>();
         builder.Services.AddSingleton<MainWindowViewModel>();
         builder.Services.AddSingleton<MainWindow>();
         builder.Services.AddTransient<InicioViewModel>();

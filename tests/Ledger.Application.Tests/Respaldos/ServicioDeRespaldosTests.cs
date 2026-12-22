@@ -194,9 +194,6 @@ public sealed class ServicioDeRespaldosTests : IDisposable
         public Task<Resultado> IniciarSesionAsync(string? contrasena, CancellationToken cancellationToken = default) =>
             Task.FromResult(contrasena == Correcta ? Resultado.Exito() : Resultado.Fallo("La contraseña no es correcta."));
 
-        public Task<EstadoDeAcceso> ObtenerEstadoAsync(CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
         public Task<Resultado<string>> ConfigurarPrimerUsoAsync(
             string? nombreNegocio, string? contrasena, string? confirmacion, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();

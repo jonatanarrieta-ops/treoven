@@ -92,4 +92,65 @@
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
   </Style>
+
+  <Style x:Key="BarraDeTituloOscura" BasedOn="{StaticResource {x:Type ui:TitleBar}}" TargetType="ui:TitleBar">
+    <Setter Property="Height" Value="32" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Background" Value="{StaticResource BrochaBarraDeTitulo}" />
+    <Setter Property="ButtonsBackground" Value="{StaticResource BrochaRielResaltado}" />
+    <Setter Property="ButtonsForeground" Value="White" />
+  </Style>
+
+  <!-- Opción del menú lateral. -->
+  <Style x:Key="FocoDeOpcion">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Rectangle RadiusX="12" RadiusY="12" Stroke="White" StrokeThickness="2" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="OpcionDelRiel" TargetType="RadioButton">
+    <Setter Property="Width" Value="66" />
+    <Setter Property="Height" Value="46" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{StaticResource BrochaTextoRiel}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeOpcion}" />
+    <Setter Property="KeyboardNavigation.AcceptsReturn" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border Background="{TemplateBinding Background}" CornerRadius="12">
+            <Grid>
+              <!-- En Carbón y Vino el fondo casi no se distingue del riel: la barra marca la opción activa. -->
+              <Border
+                x:Name="Barra"
+                Width="3"
+                Height="22"
+                HorizontalAlignment="Left"
+                Background="White"
+                CornerRadius="0,1.5,1.5,0"
+                Visibility="Collapsed" />
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter Property="Background" Value="{StaticResource BrochaRielResaltado}" />
+              <Setter Property="Foreground" Value="White" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter Property="Background" Value="{DynamicResource BrochaMarca}" />
+              <Setter Property="Foreground" Value="White" />
+              <Setter Property="FontWeight" Value="SemiBold" />
+              <Setter TargetName="Barra" Property="Visibility" Value="Visible" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
 </ResourceDictionary>

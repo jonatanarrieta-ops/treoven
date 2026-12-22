@@ -7,7 +7,6 @@
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:seguridad="clr-namespace:Ledger.Desktop.Seguridad"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
-  xmlns:dominio="clr-namespace:Ledger.Domain.Configuracion;assembly=Ledger.Domain"
   xmlns:politica="clr-namespace:Ledger.Domain.Seguridad;assembly=Ledger.Domain"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=seguridad:VentanaAccesoViewModel}"
@@ -21,16 +20,9 @@
   WindowBackdropType="None">
 
   <StackPanel>
-    <!-- El nombre va en CenterContent, la única zona de ancho limitado: en Header empujaría el botón de cerrar. -->
     <ui:TitleBar HorizontalContentAlignment="Left" ShowMaximize="False" ShowMinimize="False">
       <ui:TitleBar.CenterContent>
-        <TextBlock
-          Margin="16,0"
-          VerticalAlignment="Center"
-          FontSize="12"
-          IsHitTestVisible="False"
-          Text="{Binding Nombre, Source={StaticResource MarcaDelNegocio}}"
-          TextTrimming="CharacterEllipsis" />
+        <comun:NombreEnLaBarra />
       </ui:TitleBar.CenterContent>
     </ui:TitleBar>
     <Border Height="4" Background="{DynamicResource DegradadoMarca}" />
@@ -59,78 +51,9 @@
         Message="{Binding Aviso.Mensaje}"
         Severity="{Binding Aviso.Severidad}" />
 
-      <!-- Primer uso, paso 1: nombre del negocio -->
-      <StackPanel Visibility="{Binding EsNombreNegocio, Converter={StaticResource BoolAVisibilidad}}">
-        <Label Content="Nombre del negocio" Target="{Binding ElementName=CampoNombreNegocio}" />
-        <ui:TextBox
-          x:Name="CampoNombreNegocio"
-          MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaNombre}"
-          PlaceholderText="Por ejemplo: Miscelánea La Esquina"
-          Text="{Binding NombreNegocio, UpdateSourceTrigger=PropertyChanged}" />
-        <ui:TextBlock
-          Margin="0,6,0,0"
-          Appearance="Secondary"
-          FontTypography="Caption"
-          Text="Podrá cambiarlo y completar los demás datos después, en Ajustes."
-          TextWrapping="Wrap" />
-        <ui:Button
-          Margin="0,24,0,0"
-          HorizontalAlignment="Stretch"
-          Appearance="Primary"
-          Command="{Binding ContinuarCommand}"
-          Content="Continuar"
-          IsDefault="{Binding EsNombreNegocio}" />
-      </StackPanel>
-
-      <!-- Primer uso, paso 2: crear contraseña -->
-      <StackPanel Visibility="{Binding EsCrearContrasena, Converter={StaticResource BoolAVisibilidad}}">
-        <Label Content="Contraseña" />
-        <ui:PasswordBox
-          MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
-          Password="{Binding Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-        <Label Margin="0,12,0,0" Content="Repita la contraseña" />
-        <ui:PasswordBox
-          MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
-          Password="{Binding Confirmacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-        <ui:TextBlock
-          Margin="0,6,0,0"
-          Appearance="Secondary"
-          FontTypography="Caption"
-          Text="Mínimo 8 caracteres. Una frase fácil de recordar es más segura que una palabra corta con símbolos."
-          TextWrapping="Wrap" />
-        <Grid Margin="0,24,0,0">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="12" />
-            <ColumnDefinition Width="2*" />
-          </Grid.ColumnDefinitions>
-          <ui:Button HorizontalAlignment="Stretch" Command="{Binding VolverCommand}" Content="Atrás" />
-          <ui:Button
-            Grid.Column="2"
-            HorizontalAlignment="Stretch"
-            Appearance="Primary"
-            Command="{Binding CrearAccesoCommand}"
-            Content="Crear contraseña"
-            IsDefault="{Binding EsCrearContrasena}" />
-        </Grid>
-      </StackPanel>
-
       <!-- Código de recuperación -->
       <StackPanel Visibility="{Binding EsMostrarCodigo, Converter={StaticResource BoolAVisibilidad}}">
-        <ui:TextBlock
-          Text="Si algún día olvida la contraseña, con este código podrá crear una nueva sin perder sus datos. Anótelo en papel y guárdelo en un lugar seguro: no se volverá a mostrar."
-          TextWrapping="Wrap" />
-        <ui:TextBox
-          Margin="0,16,0,0"
-          HorizontalContentAlignment="Center"
-          FontFamily="Consolas"
-          FontSize="22"
-          IsReadOnly="True"
-          Text="{Binding CodigoMostrado, Mode=OneWay}" />
-        <CheckBox
-          Margin="0,16,0,0"
-          Content="Ya anoté el código en un lugar seguro"
-          IsChecked="{Binding CodigoAnotado}" />
+        <seguridad:CodigoDeRecuperacion Anotado="{Binding CodigoAnotado}" Codigo="{Binding CodigoMostrado}" />
         <ui:Button
           Margin="0,24,0,0"
           HorizontalAlignment="Stretch"

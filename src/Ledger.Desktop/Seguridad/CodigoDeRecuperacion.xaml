@@ -1,0 +1,25 @@
+<UserControl
+  x:Class="Ledger.Desktop.Seguridad.CodigoDeRecuperacion"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  x:Name="Raiz">
+
+  <StackPanel>
+    <ui:TextBlock
+      Text="Si algún día olvida la contraseña, con este código podrá crear una nueva sin perder sus datos. Anótelo en papel y guárdelo en un lugar seguro: no se volverá a mostrar."
+      TextWrapping="Wrap" />
+    <ui:TextBox
+      Margin="0,16,0,0"
+      HorizontalContentAlignment="Center"
+      AutomationProperties.Name="Código de recuperación"
+      FontFamily="Consolas"
+      FontSize="22"
+      IsReadOnly="True"
+      Text="{Binding Codigo, ElementName=Raiz, Mode=OneWay}" />
+    <CheckBox
+      Margin="0,16,0,0"
+      Content="Ya anoté el código en un lugar seguro"
+      IsChecked="{Binding Anotado, ElementName=Raiz}" />
+  </StackPanel>
+</UserControl>

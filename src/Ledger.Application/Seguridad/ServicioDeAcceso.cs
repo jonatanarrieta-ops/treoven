@@ -14,11 +14,6 @@ public sealed class ServicioDeAcceso(
     private const string CodigoIncorrecto = "El código de recuperación no es correcto.";
     private const string YaConfigurado = "El acceso ya está configurado.";
 
-    public async Task<EstadoDeAcceso> ObtenerEstadoAsync(CancellationToken cancellationToken = default) =>
-        await repositorio.ExisteAsync(cancellationToken)
-            ? EstadoDeAcceso.RequiereContrasena
-            : EstadoDeAcceso.RequierePrimerUso;
-
     public async Task<Resultado<string>> ConfigurarPrimerUsoAsync(
         string? nombreNegocio, string? contrasena, string? confirmacion, CancellationToken cancellationToken = default)
     {

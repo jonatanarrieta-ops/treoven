@@ -11,12 +11,12 @@ internal sealed class AccesoFalso : IServicioDeAcceso
 
     private const string Error = "La contraseña no es correcta.";
 
-    public Task<EstadoDeAcceso> ObtenerEstadoAsync(CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException();
+    // Lo que responde el primer uso: nombre, contraseña y confirmación.
+    public Func<string?, string?, string?, Task<Resultado<string>>>? AlConfigurar { get; set; }
 
     public Task<Resultado<string>> ConfigurarPrimerUsoAsync(
         string? nombreNegocio, string? contrasena, string? confirmacion, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException();
+        AlConfigurar?.Invoke(nombreNegocio, contrasena, confirmacion) ?? throw new NotSupportedException();
 
     public Task<Resultado> IniciarSesionAsync(string? contrasena, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
