@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
+using Ledger.Domain.Ventas;
 
 namespace Ledger.Desktop.Ventas.Clientes;
 
@@ -55,6 +56,8 @@ public sealed partial class ClientesViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string MensajeVacio { get; private set; } = string.Empty;
+
+    public string NombreDeVencidos { get; } = $"Más de {Cartera.DiasDeVencimiento} días";
 
     public bool HayVencidos => ClientesVencidos > 0;
 

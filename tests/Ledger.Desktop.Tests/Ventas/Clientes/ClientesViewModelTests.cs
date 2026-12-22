@@ -5,6 +5,7 @@ using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Clientes;
 using Ledger.Desktop.Ventas.Lista;
+using Ledger.Domain.Ventas;
 using static Ledger.Desktop.Tests.Ventas.Clientes.DatosDeClientes;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
@@ -49,6 +50,7 @@ public sealed class ClientesViewModelTests
         _vm.ClientesQueDeben.ShouldBe(1);
         _vm.ClientesVencidos.ShouldBe(vencidos);
         _vm.HayVencidos.ShouldBe(hay);
+        _vm.NombreDeVencidos.ShouldBe($"Más de {Cartera.DiasDeVencimiento} días");
     }
 
     [Fact]

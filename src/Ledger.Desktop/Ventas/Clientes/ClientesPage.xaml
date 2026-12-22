@@ -111,7 +111,7 @@
         <TextBlock Style="{StaticResource Cifra}" Text="{Binding ClientesQueDeben}" />
       </StackPanel>
       <StackPanel Grid.Column="2">
-        <TextBlock Style="{StaticResource NombreDeLaCifra}" Text="Más de 30 días" />
+        <TextBlock Style="{StaticResource NombreDeLaCifra}" Text="{Binding NombreDeVencidos}" />
         <TextBlock x:Name="CifraDeVencidos" Text="{Binding ClientesVencidos}">
           <TextBlock.Style>
             <Style BasedOn="{StaticResource Cifra}" TargetType="TextBlock">
