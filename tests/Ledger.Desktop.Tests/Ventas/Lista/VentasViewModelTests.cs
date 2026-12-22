@@ -167,7 +167,7 @@ public sealed class VentasViewModelTests
     {
         await _vm.CargarAsync();
 
-        _vm.EstadoSeleccionado = _vm.Estados.Single(e => e.Estado == EstadoVenta.ConSaldo);
+        _vm.EstadoSeleccionado = _vm.Estados.Single(e => e.Valor == EstadoVenta.ConSaldo);
         _vm.PeriodoSeleccionado = _vm.OpcionesDePeriodo.Single(p => p.Periodo == Periodo.Todo);
 
         _consulta.UltimoFiltro.ShouldBe(new FiltroVentas(string.Empty, EstadoVenta.ConSaldo, null, null));

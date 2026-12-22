@@ -175,7 +175,7 @@
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
-            <DataTemplate DataType="{x:Type lista:OpcionDeEstado}">
+            <DataTemplate>
               <RadioButton
                 Content="{Binding Nombre}"
                 IsChecked="{Binding EsElegida}"

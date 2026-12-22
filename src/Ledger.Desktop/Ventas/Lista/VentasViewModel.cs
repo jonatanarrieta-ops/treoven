@@ -45,7 +45,7 @@ public sealed partial class VentasViewModel : ObservableObject
 
     public ObservableCollection<FilaDeVenta> Ventas { get; } = [];
 
-    public IReadOnlyList<OpcionDeEstado> Estados { get; }
+    public IReadOnlyList<OpcionDeFiltro<EstadoVenta?>> Estados { get; }
 
     public IReadOnlyList<OpcionDePeriodo> OpcionesDePeriodo { get; } = Periodos.Opciones;
 
@@ -53,7 +53,7 @@ public sealed partial class VentasViewModel : ObservableObject
     public partial string Texto { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial OpcionDeEstado? EstadoSeleccionado { get; set; }
+    public partial OpcionDeFiltro<EstadoVenta?>? EstadoSeleccionado { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(EligeFechas))]
@@ -118,7 +118,7 @@ public sealed partial class VentasViewModel : ObservableObject
         }
     }
 
-    async partial void OnEstadoSeleccionadoChanged(OpcionDeEstado? value)
+    async partial void OnEstadoSeleccionadoChanged(OpcionDeFiltro<EstadoVenta?>? value)
     {
         foreach (var opcion in Estados)
         {
@@ -150,7 +150,7 @@ public sealed partial class VentasViewModel : ObservableObject
         }
     }
 
-    private void ElegirEstado(OpcionDeEstado opcion) => EstadoSeleccionado = opcion;
+    private void ElegirEstado(OpcionDeFiltro<EstadoVenta?> opcion) => EstadoSeleccionado = opcion;
 
     private async Task BuscarSiYaCargoAsync(bool soloRango = false)
     {
@@ -188,7 +188,7 @@ public sealed partial class VentasViewModel : ObservableObject
             Hoy,
             Desde is DateTime d ? DateOnly.FromDateTime(d) : null,
             Hasta is DateTime h ? DateOnly.FromDateTime(h) : null);
-        return new FiltroVentas(Texto, EstadoSeleccionado?.Estado, desde, hasta);
+        return new FiltroVentas(Texto, EstadoSeleccionado?.Valor, desde, hasta);
     }
 
     private void MostrarVentas(IReadOnlyList<VentaResumen> ventas)

@@ -18,7 +18,7 @@ public sealed partial class VenderViewModel : ObservableObject
     private readonly IAlmacenDeImagenes _imagenes;
     private readonly TurnoDeConsulta _turno = new();
     private IReadOnlyList<ProductoEnVitrina> _todos = [];
-    private CategoriaDeVitrina? _categoria;
+    private OpcionDeFiltro<Guid?>? _categoria;
     private bool _leidos;
 
     public VenderViewModel(IServicioDeVentas ventas, IServicioDeProductos productos, IAlmacenDeImagenes imagenes)
@@ -37,7 +37,7 @@ public sealed partial class VenderViewModel : ObservableObject
 
     public CobroViewModel Cobro { get; } = new();
 
-    public ObservableCollection<CategoriaDeVitrina> Categorias { get; } = [];
+    public ObservableCollection<OpcionDeFiltro<Guid?>> Categorias { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SinProductos), nameof(MensajeSinProductos))]
@@ -168,17 +168,17 @@ public sealed partial class VenderViewModel : ObservableObject
 
     private void MostrarCategorias(IReadOnlyList<OpcionDeLista> categorias)
     {
-        var elegida = _categoria?.Id;
-        CategoriaDeVitrina[] nuevas =
+        var elegida = _categoria?.Valor;
+        OpcionDeFiltro<Guid?>[] nuevas =
         [
             new(null, "Todo", AlElegirCategoria),
-            .. categorias.Select(c => new CategoriaDeVitrina(c.Id, c.Nombre, AlElegirCategoria)),
+            .. categorias.Select(c => new OpcionDeFiltro<Guid?>(c.Id, c.Nombre, AlElegirCategoria)),
         ];
         Categorias.Reemplazar(nuevas);
-        (nuevas.FirstOrDefault(c => c.Id == elegida) ?? nuevas[0]).EsElegida = true;
+        (nuevas.FirstOrDefault(c => c.Valor == elegida) ?? nuevas[0]).EsElegida = true;
     }
 
-    private void AlElegirCategoria(CategoriaDeVitrina elegida)
+    private void AlElegirCategoria(OpcionDeFiltro<Guid?> elegida)
     {
         _categoria = elegida;
         foreach (var otra in Categorias.Where(c => c != elegida))
@@ -193,7 +193,7 @@ public sealed partial class VenderViewModel : ObservableObject
     {
         string texto = TextoDeBusqueda.Normalizar(Texto);
         string codigo = Texto.Trim();
-        string? categoria = _categoria?.Id is null ? null : _categoria.Nombre;
+        string? categoria = _categoria?.Valor is null ? null : _categoria.Nombre;
         Productos =
         [
             .. _todos.Where(p =>

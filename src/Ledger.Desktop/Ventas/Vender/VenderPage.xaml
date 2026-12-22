@@ -196,7 +196,7 @@
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
-            <DataTemplate DataType="{x:Type vender:CategoriaDeVitrina}">
+            <DataTemplate>
               <RadioButton
                 Content="{Binding Nombre}"
                 IsChecked="{Binding EsElegida}"

@@ -1,11 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace Ledger.Desktop.Ventas.Vender;
+namespace Ledger.Desktop.Common;
 
-// Un filtro de la vitrina; Id nulo es "Todo".
-public sealed partial class CategoriaDeVitrina(Guid? id, string nombre, Action<CategoriaDeVitrina> alElegir) : ObservableObject
+// Un filtro de una lista; el de valor nulo es el que lo muestra todo.
+public sealed partial class OpcionDeFiltro<T>(T valor, string nombre, Action<OpcionDeFiltro<T>> alElegir) : ObservableObject
 {
-    public Guid? Id => id;
+    public T Valor => valor;
 
     public string Nombre => nombre;
 
