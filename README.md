@@ -21,7 +21,9 @@ detalle, con lo que ya hace y lo planeado para la 1.0, está en [docs/requisitos
 | Instalador | Inno Setup 6 |
 
 El programa lleva embebidas las tipografías [IBM Plex](https://github.com/IBM/plex) Sans y Mono, bajo la licencia
-[SIL Open Font License 1.1](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-IBM-Plex.txt).
+[SIL Open Font License 1.1](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-IBM-Plex.txt), y
+[Bricolage Grotesque](https://github.com/ateliertriay/bricolage), bajo la
+[misma licencia](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-Bricolage-Grotesque.txt).
 
 ## Compilar y probar
 

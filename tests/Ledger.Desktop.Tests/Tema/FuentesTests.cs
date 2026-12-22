@@ -24,6 +24,15 @@ public class FuentesTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void Cifras_TieneSemiBold() => aplicacion.Ejecutar(() => Glifos("FuenteCifras", FontWeights.SemiBold));
 
+    // El título de Vender y los montos del total, con su signo.
+    [Fact]
+    public void Vitrina_TieneExtraBoldYLosCaracteresQueUsa() => aplicacion.Ejecutar(() =>
+    {
+        var mapa = Glifos("FuenteVitrina", FontWeights.ExtraBold, "Bricolage Grotesque").CharacterToGlyphMap;
+
+        (Espanol + "0123456789.,").Where(c => !mapa.ContainsKey(c)).ShouldBeEmpty();
+    });
+
     [Fact]
     public void Interfaz_TieneLosCaracteresDelEspanol() => aplicacion.Ejecutar(() =>
     {
@@ -81,14 +90,14 @@ public class FuentesTests(AplicacionDePrueba aplicacion)
         }
     });
 
-    private static GlyphTypeface Glifos(string recurso, FontWeight peso)
+    private static GlyphTypeface Glifos(string recurso, FontWeight peso, string familiaEsperada = "IBM Plex")
     {
         var familia = System.Windows.Application.Current.FindResource(recurso).ShouldBeOfType<FontFamily>();
         var tipo = new Typeface(familia, FontStyles.Normal, peso, FontStretches.Normal);
 
         tipo.TryGetGlyphTypeface(out var glifos).ShouldBeTrue(recurso);
         // Si la fuente no cargara, WPF usaría otra sin avisar; si faltara el peso, lo imitaría.
-        glifos.Win32FamilyNames.Values.ShouldAllBe(n => n.StartsWith("IBM Plex", StringComparison.Ordinal));
+        glifos.Win32FamilyNames.Values.ShouldAllBe(n => n.StartsWith(familiaEsperada, StringComparison.Ordinal));
         glifos.StyleSimulations.ShouldBe(StyleSimulations.None, $"{recurso} {peso}");
         glifos.Weight.ShouldBe(peso, recurso);
         return glifos;

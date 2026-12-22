@@ -23,7 +23,7 @@
     <Resource Include="Tema\Ledger.ico" />
     <Resource Include="Tema\Fuentes\*.ttf" />
     <!-- La licencia OFL exige que acompañe a las fuentes. -->
-    <Content Include="Tema\Fuentes\LICENCIA-IBM-Plex.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Tema\Fuentes\LICENCIA-*.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
