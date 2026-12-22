@@ -66,6 +66,23 @@ public sealed class VentaTests
         Venta.Registrar(datos, Ahora).Valor.Venta.FechaAcordada.ShouldBeNull();
     }
 
+    // El mismo tope de una compra: 999.999.999.999 pesos para cada línea y para el total.
+    [Theory]
+    [InlineData(999_999, 999_999_999_999, 0, "El valor de \"Producto 1\" es demasiado grande. Revise la cantidad y el precio de venta.")]
+    [InlineData(2, 500_000_000_000, 0, "El valor de \"Producto 1\" es demasiado grande. Revise la cantidad y el precio de venta.")]
+    [InlineData(1, 600_000_000_000, 400_000_000_000, "El total de la venta es demasiado grande. Revise las cantidades y los precios.")]
+    [InlineData(1, 600_000_000_000, 399_999_999_999, null)]
+    public void Registrar_ConValoresEnormes_SoloHastaElTope(int cantidad, decimal precio, decimal precioDelOtro, string? error)
+    {
+        var producto = Producto(1, 0m, 0m, stock: 999_999);
+
+        var resultado = Venta.Registrar(
+            Contado(Linea(producto, cantidad, precio), Linea(Producto(2, 0m, 0m, stock: 1), 1, precioDelOtro)), Ahora);
+
+        resultado.Error.ShouldBe(error);
+        producto.StockActual.ShouldBe(error is null ? 999_999 - cantidad : 999_999);
+    }
+
     [Fact]
     public void Numero_SeAsignaUnaSolaVezYDebeSerPositivo()
     {

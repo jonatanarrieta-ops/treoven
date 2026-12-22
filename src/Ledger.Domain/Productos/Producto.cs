@@ -230,6 +230,16 @@ public sealed class Producto : Entidad
             return Resultado.Fallo("El precio real y el precio de venta no pueden ser negativos.");
         }
 
+        if (datos.Costo > Money.MaximoRegistrable)
+        {
+            return Resultado.Fallo("El precio real es demasiado grande. Revíselo.");
+        }
+
+        if (datos.PrecioVenta > Money.MaximoRegistrable)
+        {
+            return Resultado.Fallo("El precio de venta es demasiado grande. Revíselo.");
+        }
+
         return datos.StockMinimo < 0
             ? Resultado.Fallo("El stock mínimo no puede ser negativo.")
             : Resultado.Exito();

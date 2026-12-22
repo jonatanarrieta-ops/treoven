@@ -150,6 +150,16 @@ public sealed partial class Venta : Entidad
             }
         }
 
+        var tope = TopeDeRegistro.Validar(
+            "venta",
+            [.. lineas.Select(l => (l.Producto.Nombre, l.PrecioUnitario * l.Cantidad))],
+            Money.Cero,
+            "las cantidades y los precios");
+        if (!tope.EsExitoso)
+        {
+            return tope;
+        }
+
         var bruto = lineas.Aggregate(Money.Cero, (total, l) => total + (l.PrecioUnitario * l.Cantidad));
         if (datos.Condicion == CondicionDePago.Credito)
         {

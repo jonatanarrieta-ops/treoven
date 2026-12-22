@@ -87,6 +87,13 @@ public sealed class ProductoTests
         Producto.Crear(Datos(costo: costo, precio: precio), Fecha).Error!.ShouldContain("negativos");
     }
 
+    [Theory]
+    [InlineData(1_000_000_000_000, 35_000, "El precio real es demasiado grande. Revíselo.")]
+    [InlineData(14_900, 1_000_000_000_000, "El precio de venta es demasiado grande. Revíselo.")]
+    [InlineData(999_999_999_999, 999_999_999_999, null)]
+    public void Crear_ConPreciosEnormes_SoloHastaElTope(decimal costo, decimal precio, string? error) =>
+        Producto.Crear(Datos(costo: costo, precio: precio), Fecha).Error.ShouldBe(error);
+
     [Fact]
     public void Crear_TextosDemasiadoLargos_Falla()
     {
