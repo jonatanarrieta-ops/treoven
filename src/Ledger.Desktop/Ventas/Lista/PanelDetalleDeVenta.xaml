@@ -332,7 +332,7 @@
             </Border>
 
             <Border Padding="0,4,0,0" Style="{StaticResource Separado}">
-              <ItemsControl
+              <comun:ListaSinEnvoltorio
                 Focusable="False"
                 ItemTemplate="{StaticResource PlantillaDeLinea}"
                 ItemsSource="{Binding Lineas}" />
@@ -357,7 +357,7 @@
                     <TextBlock Margin="0,0,8,0" FontSize="12" Style="{StaticResource NotaDelDetalle}" Text="{Binding Textos.Pagado}" />
                   </DockPanel>
                 </StackPanel>
-                <ItemsControl
+                <comun:ListaSinEnvoltorio
                   Margin="0,0,0,-10"
                   Focusable="False"
                   Grid.IsSharedSizeScope="True"

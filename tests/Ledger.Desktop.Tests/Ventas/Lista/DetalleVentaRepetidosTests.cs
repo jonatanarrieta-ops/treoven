@@ -2,6 +2,7 @@ using System.Globalization;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Lista;
+using Ledger.Domain.Common;
 using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
@@ -75,6 +76,24 @@ public sealed class DetalleVentaRepetidosTests
         QuedoCerradoYSinAcciones();
         await HacerAsync(cual);
         Guardados.ShouldBe(1);
+        _detalle.Aviso.EstaVisible.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task GuardarOtroAbonoYFallar_NoDejaElAvisoDelAnterior()
+    {
+        await _detalle.CargarAsync(VentaDos);
+        _detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
+        await HacerAsync("abono");
+        _detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
+        _detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
+        _detalle.Aviso.EstaVisible.ShouldBeTrue();
+        _cobros.Pendiente = new TaskCompletionSource<Resultado>();
+        _cobros.Pendiente.SetException(new InvalidOperationException("No se pudo guardar."));
+
+        await Should.ThrowAsync<InvalidOperationException>(() => HacerAsync("abono"));
+
+        _detalle.Aviso.EstaVisible.ShouldBeFalse();
     }
 
     [Fact]

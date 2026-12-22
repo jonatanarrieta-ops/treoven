@@ -95,6 +95,32 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
         detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
     });
 
+    // Al volver a leer la venta, sus líneas y pagos son iguales a los de antes, pero los controles son otros.
+    [Fact]
+    public void DespuesDeGuardar_LosLectoresDePantallaVenLasLineasYLosPagos()
+    {
+        LineaVendida[] lineas = [new(Guid.CreateVersion7(), "Libreta larga", 2, 48_000m, "abc")];
+        _consulta.AlLeer = v => v with { Lineas = lineas };
+
+        ConElPanel((panel, detalle) =>
+        {
+            var ventana = Window.GetWindow(panel);
+            var antes = LectorDePantalla.Leer(ventana, "Desplazamiento");
+
+            detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
+            detalle.Abono.Monto = "20.000";
+            detalle.RegistrarAbonoCommand.Execute(null);
+            AplicacionDePrueba.Esperar();
+
+            _cobros.Llamadas.ShouldBe(1);
+            var despues = LectorDePantalla.Leer(ventana, "Desplazamiento");
+            despues.Where(e => e.EsBoton && e.SeVe).Select(e => e.Nombre)
+                .ShouldBe(["Ver la foto de Libreta larga", "Anular este abono"]);
+            despues.ShouldBe(antes);
+            despues.ShouldAllBe(e => !e.Nombre.Contains('{'));
+        });
+    }
+
     [Fact]
     public void ElegirOtraVenta_LaMuestraDesdeArriba() => ConElPanel((panel, detalle) =>
     {

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
@@ -192,19 +193,19 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void Vitrina_DespuesDeBuscar_LosLectoresDePantallaVenLasFichas() => ConLaPagina((marco, vm) =>
     {
-        var lista = UIElementAutomationPeer.CreatePeerForElement(Descendientes<ListaDeFichas>(marco).Single());
-        Elementos(lista).ShouldNotBeEmpty();
+        var ventana = Window.GetWindow(marco);
+        AutomationProperties.SetAutomationId(Descendientes<ListaDeFichas>(marco).Single(), "Fichas");
+        LectorDePantalla.Leer(ventana, "Fichas").ShouldNotBeEmpty();
 
         vm.Texto = "termo";
         AplicacionDePrueba.Esperar();
         vm.Texto = "";
         AplicacionDePrueba.Esperar();
 
-        lista.ResetChildrenCache();
-        Elementos(lista).Where(e => e.GetAutomationControlType() == AutomationControlType.Button && !e.IsOffscreen())
-            .Select(e => e.GetName())
+        var leido = LectorDePantalla.Leer(ventana, "Fichas");
+        leido.Where(e => e.EsBoton && e.SeVe).Select(e => e.Nombre)
             .ShouldBe(["Libreta larga, $ 48.000, 3 disponibles", "Termo nylon, $ 18.000, 5 disponibles"]);
-        Elementos(lista).ShouldAllBe(e => !e.GetName().Contains("ProductoResumen"));
+        leido.ShouldAllBe(e => !e.Nombre.Contains("ProductoResumen"));
     });
 
     [Fact]
@@ -294,9 +295,6 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
 
     private static List<Button> Fichas(Frame marco) =>
         [.. Descendientes<Button>(marco).Where(b => b.DataContext is ProductoEnVitrina)];
-
-    private static IEnumerable<AutomationPeer> Elementos(AutomationPeer raiz) =>
-        (raiz.GetChildren() ?? []).SelectMany(e => Elementos(e).Prepend(e));
 
     private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
         Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))

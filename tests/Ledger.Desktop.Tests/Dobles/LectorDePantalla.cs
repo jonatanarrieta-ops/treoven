@@ -1,0 +1,45 @@
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Interop;
+using System.Windows.Threading;
+
+namespace Ledger.Desktop.Tests.Dobles;
+
+internal sealed record ElementoLeido(string Nombre, bool EsBoton, bool SeVe);
+
+// Lee la ventana como un lector de pantalla: por la automatización de Windows y desde otro hilo. Recorrer los
+// AutomationPeer dentro de la prueba no sirve: sin un lector conectado, WPF no actualiza los que ya entregó.
+internal static class LectorDePantalla
+{
+    private static readonly TimeSpan Limite = TimeSpan.FromSeconds(30);
+
+    // Lo que hay dentro del elemento con ese x:Name.
+    public static IReadOnlyList<ElementoLeido> Leer(Window ventana, string nombre)
+    {
+        var identificador = new WindowInteropHelper(ventana).Handle;
+        var lectura = Task.Run(() => Recorrer(AutomationElement.FromHandle(identificador)
+            .FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, nombre))
+            .ShouldNotBeNull($"El lector no encuentra {nombre}.")).ToList());
+
+        // Quien responde al lector es este mismo hilo: tiene que seguir atendiendo mientras espera.
+        var espera = new DispatcherFrame();
+        lectura.WaitAsync(Limite).ContinueWith(_ => espera.Continue = false, TaskScheduler.Default);
+        Dispatcher.PushFrame(espera);
+        lectura.IsCompleted.ShouldBeTrue("El lector no terminó.");
+        return lectura.GetAwaiter().GetResult();
+    }
+
+    private static IEnumerable<ElementoLeido> Recorrer(AutomationElement raiz)
+    {
+        var caminante = TreeWalker.RawViewWalker;
+        for (var hijo = caminante.GetFirstChild(raiz); hijo is not null; hijo = caminante.GetNextSibling(hijo))
+        {
+            var datos = hijo.Current;
+            yield return new ElementoLeido(datos.Name, datos.ControlType == ControlType.Button, !datos.IsOffscreen);
+            foreach (var elemento in Recorrer(hijo))
+            {
+                yield return elemento;
+            }
+        }
+    }
+}

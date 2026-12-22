@@ -245,6 +245,7 @@ public sealed partial class DetalleVentaViewModel(
         }
 
         bool guardado = false;
+        Aviso.Ocultar();
         Ocupado = true;
         try
         {
