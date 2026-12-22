@@ -32,7 +32,7 @@ public sealed class BalancesGuardadosViewModelTests
         (_vm.Titulo, _vm.SinGuardados).ShouldBe(("Guardados (3)", false));
         var fila = _vm.Filas[1];
         (fila.Periodo, fila.Cuando, fila.Monto).ShouldBe(("1 al 31 de octubre de 2026", "Guardado el 14/12/2026", "−$ 120.000"));
-        fila.LecturaDeVer.ShouldBe("Ver el balance del 1 al 31 de octubre de 2026, −$ 120.000");
+        fila.LecturaDeVer.ShouldBe("Ver el balance del 1 al 31 de octubre de 2026, ganancia cuando lo guardó: −$ 120.000");
         fila.LecturaDeEliminar.ShouldBe("Eliminar el balance guardado del 1 al 31 de octubre de 2026");
     }
 

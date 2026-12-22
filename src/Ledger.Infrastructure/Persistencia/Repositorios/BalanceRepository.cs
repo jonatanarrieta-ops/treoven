@@ -35,10 +35,6 @@ public sealed class BalanceRepository(IDbContextFactory<LedgerDbContext> fabrica
         return await contexto.BalancesGuardados.Where(b => b.Id == id).ExecuteDeleteAsync(cancellationToken) > 0;
     }
 
-    private static BalanceResumen Resumir(BalanceGuardado balance)
-    {
-        var enPesos = balance.Indicadores.EnPesos();
-        return new BalanceResumen(
-            balance.Id, balance.Desde, balance.Hasta, balance.FechaGuardado, enPesos.VentasBrutas.Valor, enPesos.UtilidadNeta.Valor);
-    }
+    private static BalanceResumen Resumir(BalanceGuardado balance) => new(
+        balance.Id, balance.Desde, balance.Hasta, balance.FechaGuardado, balance.Indicadores.EnPesos().UtilidadNeta.Valor);
 }

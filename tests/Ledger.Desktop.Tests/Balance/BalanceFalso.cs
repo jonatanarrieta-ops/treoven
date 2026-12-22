@@ -42,7 +42,7 @@ internal sealed class BalanceFalso : IServicioDeBalance
     public Guid? Eliminado { get; private set; }
 
     public static BalanceResumen Resumen(DateOnly desde, DateOnly hasta, decimal utilidad = 220_000m) =>
-        new(Guid.CreateVersion7(), desde, hasta, new DateTime(2026, 12, 14, 9, 0, 0), 1_000_000m, utilidad);
+        new(Guid.CreateVersion7(), desde, hasta, new DateTime(2026, 12, 14, 9, 0, 0), utilidad);
 
     // Sin movimientos de ninguna clase.
     public void Vaciar()

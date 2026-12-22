@@ -16,12 +16,23 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
     public void Abrir_LlevaElFocoALaLista_YEscLaCierraYLoDevuelve() => ConDosGuardados(balance =>
     {
         var boton = AbrirLista(balance);
-        ElDelFoco().ShouldBe("Ver el balance del 1 al 30 de noviembre de 2026, $ 220.000");
+        ElDelFoco().ShouldBe("Ver el balance del 1 al 30 de noviembre de 2026, ganancia cuando lo guardó: $ 220.000");
 
         Presionar(Key.Escape);
 
         Lista(balance).IsOpen.ShouldBeFalse();
         Keyboard.FocusedElement.ShouldBeSameAs(boton);
+    });
+
+    // "Ver" calcula otra vez el periodo: si algo se corrigió después de guardar, su ganancia es otra.
+    [Fact]
+    public void LaLista_DiceQueLaGananciaEsLaDeCuandoSeGuardo() => ConDosGuardados(balance =>
+    {
+        AbrirLista(balance);
+
+        var nota = Descendientes<TextBlock>(Lista(balance).Child).Where(t => t.IsVisible && t.Text.StartsWith("Ganancia cuando", StringComparison.Ordinal))
+            .ShouldHaveSingleItem();
+        nota.Text.ShouldBe("Ganancia cuando lo guardó. «Ver» la calcula otra vez.");
     });
 
     // Tab no se sale de la lista mientras está abierta: detrás no se ve a dónde fue.
@@ -75,6 +86,7 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
     {
         var boton = AbrirLista(balance);
         Descendientes<TextBlock>(Lista(balance).Child).ShouldContain(t => t.IsVisible && t.Text.StartsWith("Todavía no", StringComparison.Ordinal));
+        Descendientes<TextBlock>(Lista(balance).Child).ShouldNotContain(t => t.IsVisible && t.Text.StartsWith("Ganancia", StringComparison.Ordinal));
 
         Presionar(Key.Escape);
 

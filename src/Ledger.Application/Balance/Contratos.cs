@@ -26,7 +26,7 @@ public sealed record BalanceDelPeriodo(
 
 // La copia guardada es exacta; aquí, en la lista, va en pesos enteros como el balance que se ve.
 public sealed record BalanceResumen(
-    Guid Id, DateOnly Desde, DateOnly Hasta, DateTime FechaGuardado, decimal VentasBrutas, decimal UtilidadNeta);
+    Guid Id, DateOnly Desde, DateOnly Hasta, DateTime FechaGuardado, decimal UtilidadNeta);
 
 public interface IConsultaDeBalance
 {

@@ -15,7 +15,7 @@ public sealed record FilaDeGuardado(BalanceResumen Balance)
 
     public string Monto => FormatoMoneda.Formatear(Balance.UtilidadNeta);
 
-    public string LecturaDeVer => $"Ver el balance del {Periodo}, {Monto}";
+    public string LecturaDeVer => $"Ver el balance del {Periodo}, ganancia cuando lo guardó: {Monto}";
 
     public string LecturaDeEliminar => $"Eliminar el balance guardado del {Periodo}";
 }

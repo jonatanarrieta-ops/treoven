@@ -44,64 +44,71 @@
             Style="{StaticResource NotaDelDetalle}"
             Text="Todavía no ha guardado ningún balance. Con «Guardar balance» queda una copia del que está viendo."
             Visibility="{Binding SinGuardados, Converter={StaticResource BoolAVisibilidad}}" />
-          <ScrollViewer MaxHeight="320" Focusable="False" VerticalScrollBarVisibility="Auto">
-            <comun:ListaSinEnvoltorio
-              x:Name="Renglones"
-              Margin="16,4,14,4"
-              Focusable="False"
-              ItemsSource="{Binding Filas}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type balance:FilaDeGuardado}">
-                  <Border
-                    x:Name="Fila"
-                    Padding="0,9"
-                    BorderBrush="{StaticResource BrochaPistaDeAvance}"
-                    BorderThickness="0,1,0,0">
-                    <DockPanel>
-                      <StackPanel VerticalAlignment="Center" DockPanel.Dock="Right" Orientation="Horizontal">
-                        <ui:Button
-                          Margin="10,0,0,0"
-                          Padding="10,4"
-                          VerticalAlignment="Center"
-                          AutomationProperties.Name="{Binding LecturaDeVer, Mode=OneWay}"
-                          Click="AlElegir"
-                          Command="{Binding DataContext.VerCommand, ElementName=Raiz}"
-                          CommandParameter="{Binding}"
-                          Content="Ver"
-                          FontSize="12" />
-                        <Button
-                          Margin="4,0,0,0"
-                          VerticalAlignment="Center"
-                          AutomationProperties.Name="{Binding LecturaDeEliminar, Mode=OneWay}"
-                          Click="AlElegir"
-                          Command="{Binding DataContext.EliminarCommand, ElementName=Raiz}"
-                          CommandParameter="{Binding}"
-                          Content="Eliminar"
-                          Style="{StaticResource BotonDiscreto}" />
-                      </StackPanel>
-                      <StackPanel VerticalAlignment="Center">
-                        <TextBlock
-                          FontWeight="SemiBold"
-                          Style="{StaticResource TextoDelDetalle}"
-                          Text="{Binding Periodo, Mode=OneWay}"
-                          TextWrapping="Wrap" />
-                        <TextBlock Margin="0,1,0,0" Style="{StaticResource NotaDelDetalle}">
-                          <Run Text="{Binding Monto, Mode=OneWay}" />
-                          <Run Text="·" />
-                          <Run Text="{Binding Cuando, Mode=OneWay}" />
-                        </TextBlock>
-                      </StackPanel>
-                    </DockPanel>
-                  </Border>
-                  <DataTemplate.Triggers>
-                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
-                      <Setter TargetName="Fila" Property="BorderThickness" Value="0" />
-                    </DataTrigger>
-                  </DataTemplate.Triggers>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </comun:ListaSinEnvoltorio>
-          </ScrollViewer>
+          <DockPanel Visibility="{Binding SinGuardados, Converter={StaticResource BoolAVisibilidadInverso}}">
+            <TextBlock
+              Margin="16,12,16,2"
+              DockPanel.Dock="Top"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="Ganancia cuando lo guardó. «Ver» la calcula otra vez." />
+            <ScrollViewer MaxHeight="320" Focusable="False" VerticalScrollBarVisibility="Auto">
+              <comun:ListaSinEnvoltorio
+                x:Name="Renglones"
+                Margin="16,4,14,4"
+                Focusable="False"
+                ItemsSource="{Binding Filas}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="{x:Type balance:FilaDeGuardado}">
+                    <Border
+                      x:Name="Fila"
+                      Padding="0,9"
+                      BorderBrush="{StaticResource BrochaPistaDeAvance}"
+                      BorderThickness="0,1,0,0">
+                      <DockPanel>
+                        <StackPanel VerticalAlignment="Center" DockPanel.Dock="Right" Orientation="Horizontal">
+                          <ui:Button
+                            Margin="10,0,0,0"
+                            Padding="10,4"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="{Binding LecturaDeVer, Mode=OneWay}"
+                            Click="AlElegir"
+                            Command="{Binding DataContext.VerCommand, ElementName=Raiz}"
+                            CommandParameter="{Binding}"
+                            Content="Ver"
+                            FontSize="12" />
+                          <Button
+                            Margin="4,0,0,0"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="{Binding LecturaDeEliminar, Mode=OneWay}"
+                            Click="AlElegir"
+                            Command="{Binding DataContext.EliminarCommand, ElementName=Raiz}"
+                            CommandParameter="{Binding}"
+                            Content="Eliminar"
+                            Style="{StaticResource BotonDiscreto}" />
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                          <TextBlock
+                            FontWeight="SemiBold"
+                            Style="{StaticResource TextoDelDetalle}"
+                            Text="{Binding Periodo, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                          <TextBlock Margin="0,1,0,0" Style="{StaticResource NotaDelDetalle}">
+                            <Run Text="{Binding Monto, Mode=OneWay}" />
+                            <Run Text="·" />
+                            <Run Text="{Binding Cuando, Mode=OneWay}" />
+                          </TextBlock>
+                        </StackPanel>
+                      </DockPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                      <DataTrigger Binding="{Binding RelativeSource={RelativeSource PreviousData}}" Value="{x:Null}">
+                        <Setter TargetName="Fila" Property="BorderThickness" Value="0" />
+                      </DataTrigger>
+                    </DataTemplate.Triggers>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </comun:ListaSinEnvoltorio>
+            </ScrollViewer>
+          </DockPanel>
         </Grid>
       </Border>
     </Popup>
