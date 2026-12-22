@@ -82,6 +82,65 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBeSameAs(boton);
     });
 
+    // Las flechas y el riel de la barra también son botones, pero no eligen nada.
+    [Fact]
+    public void DeslizarConLaBarra_DejaElFocoEnLaLista_YEscLaCierra() => ConOnceGuardados(balance =>
+    {
+        var boton = AbrirLista(balance);
+        var contenido = Lista(balance).Child;
+        var barra = Descendientes<ScrollBar>(contenido).Single(b => b.IsVisible && b.Orientation == Orientation.Vertical);
+
+        Raton.Clic(Descendientes<RepeatButton>(barra).Last(b => b.IsVisible && b.ActualHeight > 0));
+
+        barra.Value.ShouldBeGreaterThan(0);
+        Lista(balance).IsOpen.ShouldBeTrue();
+        contenido.IsKeyboardFocusWithin.ShouldBeTrue();
+
+        Presionar(Key.Escape);
+
+        Lista(balance).IsOpen.ShouldBeFalse();
+        Keyboard.FocusedElement.ShouldBeSameAs(boton);
+    });
+
+    [Fact]
+    public void Esc_ConElFocoFueraDeLaLista_TambienLaCierra() => ConDosGuardados(balance =>
+    {
+        var boton = AbrirLista(balance);
+        balance.Con<ScrollViewer>("Contenido").Focus().ShouldBeTrue();
+
+        Presionar(Key.Escape);
+
+        Lista(balance).IsOpen.ShouldBeFalse();
+        Keyboard.FocusedElement.ShouldBeSameAs(boton);
+    });
+
+    [Fact]
+    public void UnSegundoClicEnElBoton_LaCierraSinVolverlaAAbrir() => ConDosGuardados(balance =>
+    {
+        var boton = balance.Con<Button>("Boton");
+        int veces = 0;
+        Lista(balance).Opened += (_, _) => veces++;
+        Raton.Clic(boton);
+        Lista(balance).IsOpen.ShouldBeTrue();
+
+        Raton.Clic(boton);
+
+        Lista(balance).IsOpen.ShouldBeFalse();
+        veces.ShouldBe(1);
+
+        Raton.Clic(boton);
+
+        Lista(balance).IsOpen.ShouldBeTrue();
+    });
+
+    private void ConOnceGuardados(Action<PantallaDeBalance> prueba) => PantallaDeBalance.Abrir(
+        aplicacion,
+        Pequena,
+        s => s.Guardados.AddRange(Enumerable.Range(1, 11)
+            .Select(mes => new DateOnly(2026, mes, 1))
+            .Select(inicio => BalanceFalso.Resumen(inicio, inicio.AddMonths(1).AddDays(-1)))),
+        prueba);
+
     private void ConDosGuardados(Action<PantallaDeBalance> prueba) => PantallaDeBalance.Abrir(
         aplicacion,
         Pequena,

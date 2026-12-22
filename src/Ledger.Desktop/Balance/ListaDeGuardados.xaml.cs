@@ -11,6 +11,8 @@ public partial class ListaDeGuardados
 {
     private const double Separacion = 4;
 
+    private Window? _ventana;
+
     public ListaDeGuardados()
     {
         InitializeComponent();
@@ -31,6 +33,10 @@ public partial class ListaDeGuardados
     private void AlAbrir(object? sender, EventArgs e)
     {
         Boton.IsHitTestVisible = false;
+
+        // Desde la ventana: Esc cierra la lista aunque el foco no esté en ella. Lo de la lista también pasa por ahí.
+        _ventana = Window.GetWindow(this);
+        _ventana?.PreviewKeyDown += AlPresionar;
         Dispatcher.InvokeAsync(EntrarALaLista, DispatcherPriority.Loaded);
     }
 
@@ -50,6 +56,7 @@ public partial class ListaDeGuardados
     {
         if (e.Key == Key.Escape)
         {
+            Enfocar();
             Lista.IsOpen = false;
             e.Handled = true;
         }
@@ -57,6 +64,9 @@ public partial class ListaDeGuardados
 
     private void AlCerrar(object? sender, EventArgs e)
     {
+        _ventana?.PreviewKeyDown -= AlPresionar;
+        _ventana = null;
+
         // Un clic en el botón cierra la lista y después le llega a él: si lo recibiera, la volvería a abrir.
         Dispatcher.InvokeAsync(() => Boton.IsHitTestVisible = true, DispatcherPriority.Background);
 

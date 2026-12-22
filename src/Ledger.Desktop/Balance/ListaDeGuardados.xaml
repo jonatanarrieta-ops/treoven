@@ -33,12 +33,10 @@
         Width="420"
         Margin="12,0,12,14"
         AutomationProperties.Name="Balances guardados"
-        ButtonBase.Click="AlElegir"
         Effect="{StaticResource SombraSuave}"
         Focusable="True"
         FocusVisualStyle="{x:Null}"
         KeyboardNavigation.TabNavigation="Cycle"
-        KeyDown="AlPresionar"
         Style="{StaticResource Panel}">
         <Grid>
           <TextBlock
@@ -66,6 +64,7 @@
                           Padding="10,4"
                           VerticalAlignment="Center"
                           AutomationProperties.Name="{Binding LecturaDeVer, Mode=OneWay}"
+                          Click="AlElegir"
                           Command="{Binding DataContext.VerCommand, ElementName=Raiz}"
                           CommandParameter="{Binding}"
                           Content="Ver"
@@ -74,6 +73,7 @@
                           Margin="4,0,0,0"
                           VerticalAlignment="Center"
                           AutomationProperties.Name="{Binding LecturaDeEliminar, Mode=OneWay}"
+                          Click="AlElegir"
                           Command="{Binding DataContext.EliminarCommand, ElementName=Raiz}"
                           CommandParameter="{Binding}"
                           Content="Eliminar"
