@@ -156,6 +156,31 @@ public sealed class GastosViewModelTests
         _gastos.Formulario.Gasto.ShouldBe(Bolsas);
     }
 
+    // Se eliminó por otro lado mientras seguía en la lista: insistir daría siempre el mismo error.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GastoQueYaNoExiste_SaleDeLaListaYDelFormulario_YElErrorSigueALaVista(bool eliminar)
+    {
+        await _vm.CargarAsync();
+        await _vm.CorregirCommand.ExecuteAsync(_vm.Variables[1]);
+        _gastos.Formulario.Valor = "27.000";
+        _servicio.Gastos.Remove(Bolsas);
+        _servicio.Error = ServicioDeGastos.GastoNoExiste;
+
+        await (eliminar ? _gastos.Formulario.EliminarCommand : _gastos.Formulario.GuardarCommand).ExecuteAsync(null);
+
+        _vm.Variables.Select(f => f.Gasto).ShouldBe([Publicidad]);
+        _gastos.Formulario.Titulo.ShouldBe("Nuevo gasto");
+        _gastos.Formulario.HayCambios.ShouldBeFalse();
+        _gastos.Formulario.Aviso.Mensaje.ShouldBe("El gasto no existe.");
+
+        // El segundo toque de un doble clic no lo tapa.
+        await _gastos.Formulario.GuardarCommand.ExecuteAsync(null);
+        _gastos.Formulario.Aviso.EstaVisible.ShouldBeTrue();
+        _gastos.Formulario.Aviso.Mensaje.ShouldBe("El gasto no existe.");
+    }
+
     [Fact]
     public async Task CambiarElPeriodo_MientrasSeCorrige_NoBorraLoEscrito()
     {

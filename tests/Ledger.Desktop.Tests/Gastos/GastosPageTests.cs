@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Ledger.Application.Gastos;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Tests.Dobles;
@@ -56,7 +57,7 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
             var (fijos, variables) = (Lugar(marco, "Fijos"), Lugar(marco, "Variables"));
             (variables.Y > fijos.Y).ShouldBe(apilados);
             (variables.X > fijos.X).ShouldBe(!apilados);
-            Con<TextBlock>(marco, "CuantosFaltan").IsVisible.ShouldBe(apilados);
+            EstanCompletos(marco, "Falta 1");
 
             // La barra de desplazamiento no tapa los valores.
             var lista = Con<ListaDeFichas>(marco, "Fijos");
@@ -239,6 +240,7 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
         {
             var lista = Con<ListaDeFichas>(marco, "Variables");
             Descendientes<Button>(lista).Count().ShouldBeInRange(1, 40);
+            VirtualizingPanel.GetVirtualizationMode(lista).ShouldBe(VirtualizationMode.Recycling);
             var barra = Descendientes<ScrollViewer>(lista).First();
             barra.ScrollToBottom();
             AplicacionDePrueba.Esperar();
@@ -274,6 +276,23 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
             gastos.Servicio.Gastos.AddRange(Enumerable.Range(0, 30).Select(i => Fijo($"Fijo {i}", 3, 1_000m)));
             gastos.Servicio.Faltan.AddRange(Enumerable.Range(0, 30).Select(i => Agua with { Concepto = $"Falta {i}" }));
         });
+
+    // Volver a leer las sugerencias no puede llevarse el aviso.
+    [Fact]
+    public void CorregirUnoQueYaNoExiste_DejaElErrorALaVistaYElCursorEnElConcepto() => ConLaPagina((marco, gastos) =>
+    {
+        Renglon(marco, Bolsas.Id).Focus();
+        Presionar(Key.Enter);
+        gastos.Servicio.Gastos.Remove(Bolsas);
+        gastos.Servicio.Error = ServicioDeGastos.GastoNoExiste;
+        Con<Button>(marco, "Guardar").Focus();
+        Presionar(Key.Enter);
+
+        var aviso = Descendientes<Wpf.Ui.Controls.InfoBar>(marco).Single();
+        (aviso.IsOpen, aviso.Message).ShouldBe((true, "El gasto no existe."));
+        Con<ComboBox>(marco, "Concepto").IsKeyboardFocusWithin.ShouldBeTrue();
+        Con<ComboBox>(marco, "Concepto").Text.ShouldBeEmpty();
+    });
 
     [Fact]
     public void SinNada_LoDiceUnaSolaVez() => ConLaPagina(

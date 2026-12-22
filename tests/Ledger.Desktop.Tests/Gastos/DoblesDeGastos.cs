@@ -109,6 +109,11 @@ internal sealed class GastosFalsos : IServicioDeGastos
 
     public Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
     {
+        if (Error is not null)
+        {
+            return Task.FromResult(Resultado.Fallo(Error));
+        }
+
         Eliminados.Add(id);
         Gastos.RemoveAll(g => g.Id == id);
         return Task.FromResult(Resultado.Exito());

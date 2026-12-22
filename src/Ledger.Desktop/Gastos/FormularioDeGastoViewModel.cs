@@ -213,31 +213,40 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
     // Lo guardado se da por hecho antes de refrescar las listas: si esa lectura falla, no se puede repetir.
     private async Task AplicarAsync(Func<Task<Resultado>> accion, string exito)
     {
-        bool hecho = false;
+        Resultado? resultado = null;
         Ocupado = true;
         try
         {
-            var resultado = await accion();
-            if (!resultado.EsExitoso)
-            {
-                Aviso.MostrarError(resultado.Error!);
-                return;
-            }
-
-            hecho = true;
+            resultado = await accion();
         }
         finally
         {
             Ocupado = false;
-            if (!hecho)
+            if (resultado is null)
             {
                 CampoPorEnfocar?.Invoke(this, CampoDeGasto.Guardar);
             }
         }
 
+        // Si el gasto ya no existe, insistir daría siempre el mismo error: también se suelta y se refrescan las listas.
+        if (!resultado.EsExitoso && resultado.Error != ServicioDeGastos.GastoNoExiste)
+        {
+            Aviso.MostrarError(resultado.Error!);
+            CampoPorEnfocar?.Invoke(this, CampoDeGasto.Guardar);
+            return;
+        }
+
         _segundoToque.AnotarGuardado();
         Vaciar();
-        Aviso.MostrarExito(exito);
+        if (resultado.EsExitoso)
+        {
+            Aviso.MostrarExito(exito);
+        }
+        else
+        {
+            Aviso.MostrarError(resultado.Error!);
+        }
+
         CampoPorEnfocar?.Invoke(this, CampoDeGasto.Concepto);
         Cambio?.Invoke(this, EventArgs.Empty);
     }

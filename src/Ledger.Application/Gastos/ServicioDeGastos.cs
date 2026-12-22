@@ -26,6 +26,9 @@ public interface IServicioDeGastos
 
 public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider reloj) : IServicioDeGastos
 {
+    // La pantalla lo distingue de los demás errores: ya no hay qué corregir.
+    public const string GastoNoExiste = "El gasto no existe.";
+
     public Task<ResultadoDeGastos> BuscarAsync(FiltroGastos filtro, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(filtro);
@@ -61,7 +64,7 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
         var gasto = await repositorio.ObtenerAsync(id, cancellationToken);
         if (gasto is null)
         {
-            return Resultado.Fallo("El gasto no existe.");
+            return Resultado.Fallo(GastoNoExiste);
         }
 
         var armado = await ArmarAsync(datos, cancellationToken);
@@ -85,7 +88,7 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
         var gasto = await repositorio.ObtenerAsync(id, cancellationToken);
         if (gasto is null)
         {
-            return Resultado.Fallo("El gasto no existe.");
+            return Resultado.Fallo(GastoNoExiste);
         }
 
         await repositorio.EliminarAsync(gasto, cancellationToken);

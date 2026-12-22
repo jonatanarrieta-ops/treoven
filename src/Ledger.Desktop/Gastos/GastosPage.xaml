@@ -111,8 +111,7 @@
 
     <!--
       Tab entra una vez y las flechas recorren. Dentro de un ScrollViewer dejaría de dibujar solo los que se ven. La barra de
-      desplazamiento va en el espacio que cada renglón deja a su derecha. Los renglones no se reciclan: uno de un gasto que
-      pasara a ser de uno que falta recibiría, por un momento, la orden del otro.
+      desplazamiento va en el espacio que cada renglón deja a su derecha.
     -->
     <Style x:Key="ListaDeGastos" BasedOn="{StaticResource {x:Type ui:VirtualizingItemsControl}}" TargetType="comun:ListaDeFichas">
       <Setter Property="Margin" Value="0,0,-7,0" />
@@ -120,7 +119,7 @@
       <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained" />
       <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
       <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
-      <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Standard" />
+      <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
       <Setter Property="ItemsPanel">
         <Setter.Value>
           <ItemsPanelTemplate>
@@ -267,21 +266,29 @@
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <DockPanel Margin="8,0,8,6">
-              <!-- Con las listas apiladas, los que faltan quedan más abajo de lo que se ve. -->
+              <!-- Los que faltan van al final: con muchos fijos quedan más abajo de lo que se ve. -->
               <TextBlock
                 x:Name="CuantosFaltan"
                 DockPanel.Dock="Right"
                 FontWeight="SemiBold"
                 Foreground="{StaticResource TonoAdvertenciaTexto}"
                 Style="{StaticResource NotaDelDetalle}"
-                Text="{Binding CuantosFaltan}"
-                Visibility="{Binding Apilados, ElementName=Raiz, Converter={StaticResource BoolAVisibilidad}}" />
+                Text="{Binding CuantosFaltan}" />
               <TextBlock Style="{StaticResource NotaDelDetalle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
                 <Run FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrochaTextoTitulo}" Text="Fijos" />
                 <Run Text="se repiten cada mes" />
               </TextBlock>
             </DockPanel>
-            <comun:ListaDeFichas x:Name="Fijos" Grid.Row="1" ItemsSource="{Binding Fijos}" Style="{StaticResource ListaDeGastos}" />
+            <!--
+              Estos renglones no se reciclan: uno de un gasto que pasara a ser de uno que falta recibiría, por un momento, la
+              orden del otro.
+            -->
+            <comun:ListaDeFichas
+              x:Name="Fijos"
+              Grid.Row="1"
+              ItemsSource="{Binding Fijos}"
+              Style="{StaticResource ListaDeGastos}"
+              VirtualizingPanel.VirtualizationMode="Standard" />
             <TextBlock
               Grid.Row="1"
               Margin="8,2"
