@@ -111,10 +111,15 @@ public partial class VenderPage
         }
     }
 
-    private void AlRodarSobreLasCategorias(object sender, MouseWheelEventArgs e)
+    private void AlElegirCategoria(object sender, RoutedEventArgs e) => MostrarLaCategoriaElegida();
+
+    // Al volver a la página, y con otro ancho: la elegida puede cambiar de línea.
+    private void AlCambiarElAnchoDeLasCategorias(object sender, SizeChangedEventArgs e) => MostrarLaCategoriaElegida();
+
+    private void MostrarLaCategoriaElegida()
     {
-        ZonaDeCategorias.ScrollToHorizontalOffset(ZonaDeCategorias.HorizontalOffset - e.Delta);
-        e.Handled = true;
+        var elegida = _viewModel.Categorias.FirstOrDefault(c => c.EsElegida);
+        (Filtros.ItemContainerGenerator.ContainerFromItem(elegida) as FrameworkElement)?.BringIntoView();
     }
 
     private void AlMostrarLinea(object sender, RoutedEventArgs e) => ((FrameworkElement)sender).BringIntoView();

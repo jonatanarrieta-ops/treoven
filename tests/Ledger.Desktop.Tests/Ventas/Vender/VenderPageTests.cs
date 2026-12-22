@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Automation;
@@ -7,11 +6,11 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
+using static Ledger.Desktop.Tests.Ventas.Vender.PantallaDeVender;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
@@ -273,37 +272,6 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
         });
     }
 
-    private void ConLaPagina(Action<Frame, VenderViewModel> prueba) => aplicacion.Ejecutar(() =>
-    {
-        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        var vm = new VenderViewModel(_ventas, _productos, new ImagenesFalsas());
-        var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden };
-        var ventana = new Window { Content = marco, Width = 1016, Height = 660 };
-        marco.Navigated += (_, _) =>
-        {
-            while (marco.CanGoBack)
-            {
-                marco.RemoveBackEntry();
-            }
-        };
-        AplicacionDePrueba.Mostrar(ventana);
-        try
-        {
-            Ir(marco, new VenderPage(vm));
-            prueba(marco, vm);
-        }
-        finally
-        {
-            ventana.Close();
-        }
-    });
-
-    private static void Ir(Frame marco, Page pagina)
-    {
-        marco.Navigate(pagina);
-        AplicacionDePrueba.Esperar();
-    }
-
     // Aparte, para que ninguna variable de la prueba mantenga viva la página.
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static WeakReference Visitar(Frame marco, VenderViewModel vm)
@@ -343,8 +311,5 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
     private static List<Button> Fichas(Frame marco) =>
         [.. Descendientes<Button>(marco).Where(b => b.DataContext is ProductoEnVitrina)];
 
-    private static IEnumerable<T> Descendientes<T>(DependencyObject raiz) =>
-        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
-            .Select(i => VisualTreeHelper.GetChild(raiz, i))
-            .SelectMany(h => h is T encontrado ? [encontrado] : Descendientes<T>(h));
+    private void ConLaPagina(Action<Frame, VenderViewModel> prueba) => Abrir(aplicacion, _ventas, _productos, prueba);
 }

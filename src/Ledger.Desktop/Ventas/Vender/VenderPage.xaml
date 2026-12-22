@@ -170,29 +170,33 @@
         </Border>
       </Grid>
 
+      <!--
+        Las categorías que no caben pasan a otra línea. Con más de dos, la tercera asoma a medias y aparece la barra de
+        desplazamiento: así se ve que hay más sin dejar sin sitio a los productos.
+      -->
       <ScrollViewer
         x:Name="ZonaDeCategorias"
         Grid.Row="2"
-        Margin="-4,8,14,8"
+        MaxHeight="84"
+        Margin="-4,8,0,2"
         Focusable="False"
-        HorizontalScrollBarVisibility="Hidden"
-        PanningMode="HorizontalOnly"
-        PreviewMouseWheel="AlRodarSobreLasCategorias"
-        VerticalScrollBarVisibility="Disabled">
+        VerticalScrollBarVisibility="Auto">
         <!--
-          El margen deja sitio al anillo de foco. Tab entra una vez y las flechas recorren las categorías. Sin GroupName:
+          El margen deja sitio al anillo de foco y a la barra. Tab entra una vez y las flechas recorren las categorías. Sin GroupName:
           quién queda elegida lo decide el ViewModel, que también tiene la página anterior mientras se cambia.
         -->
         <comun:ListaSinEnvoltorio
           x:Name="Filtros"
-          Margin="4"
+          Margin="4,4,14,0"
           Focusable="False"
           ItemsSource="{Binding Categorias}"
           KeyboardNavigation.DirectionalNavigation="Contained"
-          KeyboardNavigation.TabNavigation="Once">
+          KeyboardNavigation.TabNavigation="Once"
+          SizeChanged="AlCambiarElAnchoDeLasCategorias"
+          ToggleButton.Checked="AlElegirCategoria">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-              <StackPanel Orientation="Horizontal" />
+              <WrapPanel />
             </ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>

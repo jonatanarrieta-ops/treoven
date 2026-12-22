@@ -22,6 +22,7 @@
 
   <!-- Las categorías de la vitrina se marcan en oscuro, no con el color del negocio como los demás filtros. -->
   <Style x:Key="CategoriaDeVitrina" BasedOn="{StaticResource FiltroDeLista}" TargetType="RadioButton">
+    <Setter Property="Margin" Value="0,0,6,6" />
     <Style.Triggers>
       <Trigger Property="IsChecked" Value="True">
         <Setter Property="Background" Value="{StaticResource BrochaRiel}" />
