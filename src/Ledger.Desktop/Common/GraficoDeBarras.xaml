@@ -7,8 +7,6 @@
 
   <UserControl.Resources>
     <Style x:Key="Barra" TargetType="Border">
-      <Setter Property="Height" Value="{Binding Alto}" />
-      <Setter Property="VerticalAlignment" Value="Bottom" />
       <Setter Property="Background" Value="{DynamicResource BrochaGraficaPrincipal}" />
       <Style.Triggers>
         <DataTrigger Binding="{Binding Tenue}" Value="True">
@@ -20,37 +18,65 @@
       </Style.Triggers>
     </Style>
 
+    <Style x:Key="FocoDeBarra">
+      <Setter Property="Control.Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Rectangle
+              Margin="0,-3"
+              RadiusX="4"
+              RadiusY="4"
+              Stroke="{DynamicResource BrochaMarcaOscuro}"
+              StrokeThickness="2" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <ControlTemplate x:Key="ConGlobo" TargetType="UserControl">
       <!-- El fondo hace que el globo salga en toda la columna: una barra de 2 de alto no se alcanza con el ratón. -->
-      <StackPanel
-        Margin="{Binding Separacion, ElementName=Raiz}"
-        Background="Transparent"
-        ToolTip="{Binding Lectura}"
-        ToolTipService.InitialShowDelay="200">
-        <Grid Height="{Binding AltoDeBarras, ElementName=Raiz}">
+      <Grid Margin="{Binding Separacion, ElementName=Raiz}" Background="Transparent">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <comun:AreaDeBarra
+          MinHeight="{Binding AltoDeBarras, ElementName=Raiz}"
+          AltoMinimo="{Binding AltoMinimo}"
+          Parte="{Binding Parte}">
           <Border CornerRadius="3,3,0,0" Style="{StaticResource Barra}" />
-        </Grid>
+        </comun:AreaDeBarra>
         <TextBlock
+          Grid.Row="1"
           Margin="0,4,0,0"
           HorizontalAlignment="Center"
           FontSize="11"
           Foreground="{DynamicResource TextFillColorSecondaryBrush}"
           Text="{Binding Etiqueta}" />
-      </StackPanel>
+      </Grid>
     </ControlTemplate>
 
     <ControlTemplate x:Key="ConSuValor" TargetType="UserControl">
       <StackPanel Width="110" Margin="6,0">
         <TextBlock HorizontalAlignment="Center" FontSize="12" Text="{Binding Valor}" />
-        <Grid Height="{Binding AltoDeBarras, ElementName=Raiz}" Margin="0,4">
+        <comun:AreaDeBarra
+          MinHeight="{Binding AltoDeBarras, ElementName=Raiz}"
+          Margin="0,4"
+          AltoMinimo="{Binding AltoMinimo}"
+          Parte="{Binding Parte}">
           <Border Width="46" CornerRadius="4,4,0,0" Style="{StaticResource Barra}" />
-        </Grid>
+        </comun:AreaDeBarra>
         <TextBlock HorizontalAlignment="Center" Style="{StaticResource Etiqueta}" Text="{Binding Etiqueta}" />
       </StackPanel>
     </ControlTemplate>
   </UserControl.Resources>
 
-  <comun:ListaSinEnvoltorio Focusable="False" ItemsSource="{Binding Barras, ElementName=Raiz}">
+  <!-- Una sola parada del tabulador; entre las barras, con las flechas. El globo sale también con el teclado. -->
+  <comun:ListaSinEnvoltorio
+    Focusable="False"
+    ItemsSource="{Binding Barras, ElementName=Raiz}"
+    KeyboardNavigation.DirectionalNavigation="Contained"
+    KeyboardNavigation.TabNavigation="Once">
     <ItemsControl.ItemsPanel>
       <ItemsPanelTemplate>
         <UniformGrid Rows="1" />
@@ -63,9 +89,18 @@
           <UserControl.Style>
             <Style TargetType="UserControl">
               <Setter Property="Template" Value="{StaticResource ConGlobo}" />
+              <Setter Property="Focusable" Value="True" />
+              <Setter Property="IsTabStop" Value="True" />
+              <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeBarra}" />
+              <Setter Property="ToolTip" Value="{Binding Lectura}" />
+              <Setter Property="ToolTipService.InitialShowDelay" Value="200" />
+              <Setter Property="ToolTipService.Placement" Value="Top" />
+              <Setter Property="ToolTipService.ShowsToolTipOnKeyboardFocus" Value="True" />
               <Style.Triggers>
                 <DataTrigger Binding="{Binding ConValores, ElementName=Raiz}" Value="True">
                   <Setter Property="Template" Value="{StaticResource ConSuValor}" />
+                  <Setter Property="Focusable" Value="False" />
+                  <Setter Property="ToolTip" Value="{x:Null}" />
                 </DataTrigger>
               </Style.Triggers>
             </Style>

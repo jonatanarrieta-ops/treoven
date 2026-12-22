@@ -6,8 +6,9 @@ namespace Ledger.Application.Inicio;
 
 public sealed record ProductoPorReponer(Guid Id, string Nombre, string? ImagenId, int Stock, int? Minimo);
 
-// El mes va completo, como en Balance. Ganancia anterior nula = el mes pasado no tuvo ventas ni gastos.
+// Hoy: el día con el que se calculó todo lo demás. El mes va completo, como en Balance. Ganancia anterior nula = el mes pasado no tuvo ventas ni gastos.
 public sealed record ResumenDeInicio(
+    DateOnly Hoy,
     decimal VendidoHoy,
     int VentasDeHoy,
     decimal VendidoDelMes,
@@ -48,6 +49,7 @@ public sealed class ServicioDeInicio(
         var cartera = await clientes.BuscarAsync(new FiltroClientes(SoloQueDeben: true), hoy, cancellationToken);
 
         return new ResumenDeInicio(
+            hoy,
             deHoy.TotalVendido,
             deHoy.Ventas.Count(v => !v.Anulada),
             delMes.Indicadores.VentasBrutas.Valor,

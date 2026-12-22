@@ -93,6 +93,7 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
 
         var resumen = await InicioEn(new DateTime(2027, 1, 5)).ObtenerAsync(Cancelacion);
 
+        resumen.Hoy.ShouldBe(new DateOnly(2027, 1, 5));
         (resumen.VendidoHoy, resumen.VentasDeHoy).ShouldBe((60_000m, 1));
         (resumen.VendidoDelMes, resumen.GananciaDelMes).ShouldBe((150_000m, 120_000m));
         resumen.GananciaDelMesAnterior.ShouldBe(30_000m);

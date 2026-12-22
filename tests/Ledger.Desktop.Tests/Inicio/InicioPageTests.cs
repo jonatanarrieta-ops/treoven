@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Inicio;
@@ -11,6 +12,7 @@ using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Clientes;
 using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;
+using Wpf.Ui.Controls;
 using static Ledger.Desktop.Tests.Inicio.InicioFalso;
 using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 
@@ -22,6 +24,9 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
     // Lo que le queda a la página en ventanas de 1100 x 700 y 900 x 600, que son las que se prometen.
     private static readonly Size Grande = new(1018, 662);
     private static readonly Size Chica = new(818, 562);
+
+    private static readonly double[] AltosDeLaPagina = [662, 900, 662];
+    private static readonly string[] Paneles = ["PanelDeVentas", "PanelPorReponer"];
 
     private readonly InicioFalso _inicio = new();
     private readonly NavegadorFalso _navegador = new();
@@ -61,6 +66,63 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         NadaSeSale(marco);
     });
 
+    // Crecen con la ventana y vuelven a encogerse con ella; el gráfico, nunca por debajo de lo que se lee bien.
+    [Fact]
+    public void LosDosPaneles_LleganHastaAbajo() => ConLaPagina(Grande, (marco, _) =>
+    {
+        foreach (double alto in AltosDeLaPagina)
+        {
+            marco.Height = alto;
+            AplicacionDePrueba.Esperar();
+
+            Descendientes<ScrollViewer>(marco).First().ScrollableHeight.ShouldBe(0);
+            foreach (string panel in Paneles)
+            {
+                var borde = Descendientes<Border>(marco).Single(b => b.Name == panel);
+                borde.TranslatePoint(new Point(0, borde.ActualHeight), marco).Y.ShouldBe(alto - 12, 1);
+            }
+
+            var barras = Descendientes<AreaDeBarra>(marco).ToList();
+            barras.Max(b => ((Border)b.Child).ActualHeight).ShouldBe(barras[0].ActualHeight);
+            barras[0].ActualHeight.ShouldBeGreaterThan(alto - 420);
+        }
+
+        marco.Height = 300;
+        AplicacionDePrueba.Esperar();
+        Descendientes<ScrollViewer>(marco).First().ScrollableHeight.ShouldBeGreaterThan(0);
+        Descendientes<AreaDeBarra>(marco).First().ActualHeight.ShouldBeGreaterThanOrEqualTo(176);
+    });
+
+    // Con el color de los enlaces parecía uno.
+    [Fact]
+    public void ElPeriodoDelGrafico_NoPareceUnEnlace() => ConLaPagina(Grande, (marco, _) =>
+        ColorDe(marco, "Periodo").ShouldBe(ColorDelTema("TextFillColorSecondaryBrush")));
+
+    [Fact]
+    public void ConElTeclado_SeRecorreElGraficoYSeVeCadaMonto() => ConLaPagina(Grande, (marco, vm) =>
+    {
+        Botones(marco).Single(b => Equals(b.Content, "Nueva venta")).Focus().ShouldBeTrue();
+
+        PasarAlSiguiente();
+        BarraEnfocada().ShouldBe(vm.Barras[0]);
+        Oprimir(Key.Left);
+        BarraEnfocada().ShouldBe(vm.Barras[0]);
+        Oprimir(Key.Right);
+        Oprimir(Key.Right);
+        BarraEnfocada().ShouldBe(vm.Barras[2]);
+        Oprimir(Key.Left);
+        BarraEnfocada().ShouldBe(vm.Barras[1]);
+
+        var barra = (FrameworkElement)Keyboard.FocusedElement;
+        barra.FocusVisualStyle.ShouldNotBeNull();
+        barra.ToolTip.ShouldBe(vm.Barras[1].Lectura);
+        ToolTipService.GetShowsToolTipOnKeyboardFocus(barra).ShouldBe(true);
+
+        // Una sola parada: el siguiente Tab ya sale del gráfico.
+        PasarAlSiguiente();
+        ((ContentControl)Keyboard.FocusedElement).Content.ShouldBe("6 productos");
+    });
+
     [Fact]
     public void LaPerdidaYLosVencidos_VanEnRojo()
     {
@@ -88,7 +150,7 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void HoyVaResaltado_YCadaBarraTieneSuGlobo() => ConLaPagina(Grande, (marco, vm) =>
     {
-        var columnas = Descendientes<StackPanel>(Grafico(marco)).ToList();
+        var columnas = Descendientes<UserControl>(Grafico(marco)).ToList();
 
         columnas.Select(c => c.ToolTip).ShouldBe(vm.Barras.Select(b => b.Lectura));
         var colores = columnas.Select(c => ((SolidColorBrush)Descendientes<Border>(c).Single().Background).Color).ToList();
@@ -99,12 +161,13 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void UnNegocioSinVentas_VeQueHacer()
     {
-        _inicio.Resumen = new(0, 0, 0, 0, null, 0, 0, 0, Dias(new int[14]), [], HayVentas: false);
+        _inicio.Resumen = new(Hoy, 0, 0, 0, 0, null, 0, 0, 0, Dias(new int[14]), [], HayVentas: false);
 
         ConLaPagina(Chica, (marco, _) =>
         {
             Grafico(marco).IsVisible.ShouldBeFalse();
             Textos(marco).Where(t => t.IsVisible).Select(t => t.Text).ShouldContain("Registre su primera venta");
+            Descendientes<EstadoVacio>(marco).Single().Icono.ShouldBe(SymbolRegular.Cart24);
             NadaSeSale(marco);
         });
     }
@@ -141,6 +204,23 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         porReponer.Count(e => e.SeVe && e.Nombre == "Agotado").ShouldBe(1);
         dias.Concat(porReponer).ShouldAllBe(e => !e.Nombre.Contains('{'));
     });
+
+    private static void PasarAlSiguiente()
+    {
+        ((UIElement)Keyboard.FocusedElement).MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+        AplicacionDePrueba.Esperar();
+    }
+
+    // La tecla de verdad: por el camino, la barra de desplazamiento de la página también atiende las flechas.
+    private static void Oprimir(Key tecla)
+    {
+        var enfocado = (UIElement)Keyboard.FocusedElement;
+        InputManager.Current.ProcessInput(new KeyEventArgs(
+            Keyboard.PrimaryDevice, PresentationSource.FromVisual(enfocado), 0, tecla) { RoutedEvent = Keyboard.KeyDownEvent });
+        AplicacionDePrueba.Esperar();
+    }
+
+    private static object? BarraEnfocada() => (Keyboard.FocusedElement as FrameworkElement)?.DataContext;
 
     private static GraficoDeBarras Grafico(Frame marco) => Descendientes<GraficoDeBarras>(marco).Single();
 

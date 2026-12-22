@@ -13,7 +13,6 @@ public sealed record LineaDeDinero(string Metodo, string Monto);
 // Convierte los montos del balance en barras ya medidas, para que la vista solo las dibuje.
 public static class Graficas
 {
-    public const double AltoMaximo = 140;
     public const double AnchoMaximo = 190;
     private const double AltoMinimo = 2;
     private const int DiasMaximosPorDia = 62;
@@ -45,7 +44,7 @@ public static class Graficas
         }
 
         decimal maximo = puntos.Count == 0 ? 0 : puntos.Max(p => p.Monto);
-        return [.. puntos.Select(p => new BarraVertical(p.Etiqueta, p.Nombre, FormatoMoneda.Formatear(p.Monto), Alto(p.Monto, maximo)))];
+        return [.. puntos.Select(p => new BarraVertical(p.Etiqueta, p.Nombre, FormatoMoneda.Formatear(p.Monto), Parte(p.Monto, maximo), AltoMinimo))];
     }
 
     // Todos los meses del rango, con cero los que no tuvieron ventas: si no, un mes vacío desaparece del eje.
@@ -88,8 +87,7 @@ public static class Graficas
     }
 
     private static BarraVertical Comparada(string nombre, decimal monto, decimal maximo) =>
-        new(nombre, nombre, FormatoMoneda.Formatear(monto), Alto(Math.Abs(monto), maximo), Negativa: monto < 0);
+        new(nombre, nombre, FormatoMoneda.Formatear(monto), Parte(Math.Abs(monto), maximo), AltoMinimo, Negativa: monto < 0);
 
-    private static double Alto(decimal valor, decimal maximo) =>
-        valor <= 0 ? AltoMinimo : BarraVertical.Medir(valor, maximo, AltoMaximo, AltoMinimo);
+    private static double Parte(decimal valor, decimal maximo) => valor <= 0 ? 0 : (double)(valor / maximo);
 }

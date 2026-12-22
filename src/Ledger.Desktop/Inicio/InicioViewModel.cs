@@ -20,8 +20,6 @@ public sealed partial class InicioViewModel(
     INavegador navegador,
     TimeProvider reloj) : ObservableObject
 {
-    public const double AltoDelGrafico = 176;
-
     // Un día con pocas ventas se distingue de uno sin ninguna, aunque otro sea enorme.
     private const double AltoSinVentas = 2;
     private const double AltoMinimoConVentas = 7;
@@ -98,12 +96,10 @@ public sealed partial class InicioViewModel(
             return;
         }
 
-        var ahora = reloj.GetLocalNow().DateTime;
-        var hoy = DateOnly.FromDateTime(ahora);
-        Saludo = $"{SaludoSegunLaHora(ahora.Hour)}, {negocio.NombreNegocio}";
-        Fecha = FechasEnTexto.DiaCompleto(hoy, hoy);
-        MostrarCifras(resumen, hoy);
-        MostrarVentasPorDia(resumen, hoy);
+        Saludo = $"{SaludoSegunLaHora(reloj.GetLocalNow().Hour)}, {negocio.NombreNegocio}";
+        Fecha = FechasEnTexto.DiaCompleto(resumen.Hoy, resumen.Hoy);
+        MostrarCifras(resumen);
+        MostrarVentasPorDia(resumen);
         MostrarPorReponer(resumen.PorReponer);
     }
 
@@ -121,14 +117,14 @@ public sealed partial class InicioViewModel(
     [RelayCommand]
     private void VerProductos() => navegador.IrA(typeof(ProductosPage));
 
-    private void MostrarCifras(ResumenDeInicio resumen, DateOnly hoy)
+    private void MostrarCifras(ResumenDeInicio resumen)
     {
         VendidoHoy = FormatoMoneda.Formatear(resumen.VendidoHoy);
         VentasDeHoy = resumen.VentasDeHoy == 0 ? "Aún no hay ventas hoy" : Contar(resumen.VentasDeHoy, "venta", "ventas");
 
         GananciaDelMes = FormatoMoneda.Formatear(resumen.GananciaDelMes);
         MesConPerdida = resumen.GananciaDelMes < 0;
-        string anterior = NombreDelMes(hoy.AddMonths(-1));
+        string anterior = NombreDelMes(resumen.Hoy.AddMonths(-1));
         MesAnterior = resumen.GananciaDelMesAnterior is decimal ganancia
             ? $"{char.ToUpper(anterior[0], CultureInfo.CurrentCulture)}{anterior[1..]} completo: {FormatoMoneda.Formatear(ganancia)}"
             : $"Sin datos de {anterior}";
@@ -141,13 +137,13 @@ public sealed partial class InicioViewModel(
             : Contar(resumen.ClientesQueDeben, "cliente debe", "clientes deben");
 
         VendidoDelMes = FormatoMoneda.Formatear(resumen.VendidoDelMes);
-        MesEnCurso = $"En lo que va de {NombreDelMes(hoy)}";
+        MesEnCurso = $"En lo que va de {NombreDelMes(resumen.Hoy)}";
     }
 
-    private void MostrarVentasPorDia(ResumenDeInicio resumen, DateOnly hoy)
+    private void MostrarVentasPorDia(ResumenDeInicio resumen)
     {
         decimal maximo = resumen.UltimosDias.Max(d => d.Monto);
-        Barras = [.. resumen.UltimosDias.Select(d => Barra(d, maximo, hoy))];
+        Barras = [.. resumen.UltimosDias.Select(d => Barra(d, maximo, resumen.Hoy))];
         SinVentas = !resumen.HayVentas;
         HayGrafico = resumen.HayVentas;
         SinVentasRecientes = resumen.HayVentas && maximo == 0;
@@ -157,7 +153,8 @@ public sealed partial class InicioViewModel(
         ventas.Dia.Day.ToString(CultureInfo.CurrentCulture),
         FechasEnTexto.DiaCompleto(ventas.Dia, hoy),
         FormatoMoneda.Formatear(ventas.Monto),
-        ventas.Monto <= 0 ? AltoSinVentas : BarraVertical.Medir(ventas.Monto, maximo, AltoDelGrafico, AltoMinimoConVentas),
+        ventas.Monto <= 0 ? 0 : (double)(ventas.Monto / maximo),
+        ventas.Monto <= 0 ? AltoSinVentas : AltoMinimoConVentas,
         Tenue: ventas.Dia != hoy);
 
     private void MostrarPorReponer(IReadOnlyList<ProductoPorReponer> productos)

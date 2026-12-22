@@ -19,7 +19,7 @@
       <ui:SymbolIcon
         FontSize="40"
         Foreground="{DynamicResource TonoMarcaIcono}"
-        Symbol="Box24" />
+        Symbol="{Binding Icono, ElementName=Raiz}" />
     </Border>
     <TextBlock
       Margin="0,14,0,0"

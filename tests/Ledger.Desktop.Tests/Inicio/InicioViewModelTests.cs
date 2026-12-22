@@ -13,16 +13,14 @@ public sealed class InicioViewModelTests
 {
     private readonly InicioFalso _inicio = new();
     private readonly NavegadorFalso _navegador = new();
+    private readonly ConfiguracionFalsa _configuracion = new();
     private readonly InicioViewModel _vm;
 
     public InicioViewModelTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        var configuracion = new ConfiguracionFalsa();
-        configuracion.Identidad = configuracion.Identidad with { NombreNegocio = "Moda Urbana" };
-        _vm = new InicioViewModel(
-            _inicio, configuracion, new ImagenesFalsas(), _navegador,
-            new RelojFijo(new DateTimeOffset(Hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.FromHours(-5))));
+        _configuracion.Identidad = _configuracion.Identidad with { NombreNegocio = "Moda Urbana" };
+        _vm = ConLaHora(Hoy.ToDateTime(new TimeOnly(15, 0)));
     }
 
     [Theory]
@@ -162,8 +160,8 @@ public sealed class InicioViewModelTests
 
         _vm.Barras.Select(b => b.Etiqueta).ShouldBe(["6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"]);
         _vm.Barras.Where(b => !b.Tenue).ShouldHaveSingleItem().Lectura.ShouldBe("Sábado 19 de diciembre: $ 580.000");
-        _vm.Barras[12].Alto.ShouldBe(InicioViewModel.AltoDelGrafico);
-        _vm.Barras[0].Alto.ShouldBe(InicioViewModel.AltoDelGrafico * 400 / 950, 0.01);
+        _vm.Barras[12].Parte.ShouldBe(1);
+        _vm.Barras[0].Parte.ShouldBe(400d / 950, 0.001);
         (_vm.HayGrafico, _vm.SinVentas, _vm.SinVentasRecientes).ShouldBe((true, false, false));
     }
 
@@ -175,9 +173,8 @@ public sealed class InicioViewModelTests
 
         await _vm.CargarAsync();
 
-        _vm.Barras[3].Alto.ShouldBe(InicioViewModel.AltoDelGrafico);
-        _vm.Barras[1].Alto.ShouldBe(_vm.Barras[4].Alto);
-        _vm.Barras[1].Alto.ShouldBeGreaterThan(_vm.Barras[0].Alto + 3);
+        _vm.Barras[3].Parte.ShouldBe(1);
+        _vm.Barras[1].AltoMinimo.ShouldBeGreaterThan(_vm.Barras[0].AltoMinimo + 3);
     }
 
     [Fact]
@@ -187,8 +184,22 @@ public sealed class InicioViewModelTests
 
         await _vm.CargarAsync();
 
-        _vm.Barras.Select(b => b.Alto).Distinct().ShouldHaveSingleItem().ShouldBeLessThan(5);
+        _vm.Barras.ShouldAllBe(b => b.Parte == 0 && b.AltoMinimo < 5);
         (_vm.HayGrafico, _vm.SinVentas, _vm.SinVentasRecientes).ShouldBe((true, false, true));
+    }
+
+    // Las cifras se leyeron antes de la medianoche y se muestran después: todo sigue hablando del mismo día.
+    [Fact]
+    public async Task SiCambiaElDiaMientrasSeLee_TodoEsDelDiaDeLasCifras()
+    {
+        var vm = ConLaHora(Hoy.AddDays(13).ToDateTime(default));
+
+        await vm.CargarAsync();
+
+        vm.Fecha.ShouldBe("Sábado 19 de diciembre");
+        vm.MesEnCurso.ShouldBe("En lo que va de diciembre");
+        vm.MesAnterior.ShouldStartWith("Noviembre");
+        vm.Barras.Where(b => !b.Tenue).ShouldHaveSingleItem().Etiqueta.ShouldBe("19");
     }
 
     [Fact]
@@ -225,4 +236,7 @@ public sealed class InicioViewModelTests
         _vm.VerProductosCommand.Execute(null);
         _navegador.Pagina.ShouldBe(typeof(ProductosPage));
     }
+
+    private InicioViewModel ConLaHora(DateTime ahora) => new(
+        _inicio, _configuracion, new ImagenesFalsas(), _navegador, new RelojFijo(new DateTimeOffset(ahora, TimeSpan.FromHours(-5))));
 }

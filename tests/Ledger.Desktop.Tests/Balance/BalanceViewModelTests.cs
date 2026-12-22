@@ -36,8 +36,8 @@ public sealed class BalanceViewModelTests
             new DateOnly(2026, 12, 31));
 
         barras.Count.ShouldBe(31);
-        barras[2].Alto.ShouldBe(Graficas.AltoMaximo);
-        barras[3].Alto.ShouldBe(Graficas.AltoMaximo / 2);
+        barras[2].Parte.ShouldBe(1);
+        barras[3].Parte.ShouldBe(0.5);
         barras[0].Etiqueta.ShouldBe("1");
         barras[1].Etiqueta.ShouldBeEmpty();
         barras[4].Etiqueta.ShouldBe("5");
@@ -75,8 +75,8 @@ public sealed class BalanceViewModelTests
     {
         var barras = Graficas.Comparacion(actual: -50m, anterior: 100m);
 
-        barras[0].ShouldSatisfyAllConditions(b => b.Alto.ShouldBe(Graficas.AltoMaximo), b => b.Negativa.ShouldBeFalse());
-        barras[1].ShouldSatisfyAllConditions(b => b.Alto.ShouldBe(Graficas.AltoMaximo / 2), b => b.Negativa.ShouldBeTrue());
+        barras[0].ShouldSatisfyAllConditions(b => b.Parte.ShouldBe(1), b => b.Negativa.ShouldBeFalse());
+        barras[1].ShouldSatisfyAllConditions(b => b.Parte.ShouldBe(0.5), b => b.Negativa.ShouldBeTrue());
     }
 
     [Fact]

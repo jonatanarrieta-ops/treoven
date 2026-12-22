@@ -1,8 +1,9 @@
 using System.Windows;
+using System.Windows.Input;
 
 namespace Ledger.Desktop.Common;
 
-// Barras verticales ya medidas, repartidas en todo el ancho. Con valores, cada barra lleva escrito el suyo encima; si no,
+// Barras verticales repartidas en todo el ancho. Con valores, cada barra lleva escrito el suyo encima; si no,
 // sale en un globo con el nombre completo.
 public partial class GraficoDeBarras
 {
@@ -32,7 +33,7 @@ public partial class GraficoDeBarras
         set => SetValue(ConValoresProperty, value);
     }
 
-    // El alto reservado: el de la barra más alta que se vaya a entregar.
+    // Lo mínimo que mide la barra más alta. Si el gráfico recibe más alto, las barras crecen con él.
     public double AltoDeBarras
     {
         get => (double)GetValue(AltoDeBarrasProperty);
@@ -43,5 +44,22 @@ public partial class GraficoDeBarras
     {
         get => (Thickness)GetValue(SeparacionProperty);
         set => SetValue(SeparacionProperty, value);
+    }
+
+    // Aquí y no en la navegación de WPF: la barra de desplazamiento de la página se queda antes con las flechas.
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        FocusNavigationDirection? hacia = e.Key switch
+        {
+            Key.Left => FocusNavigationDirection.Left,
+            Key.Right => FocusNavigationDirection.Right,
+            _ => null,
+        };
+        if (!e.Handled && hacia is { } direccion && e.OriginalSource is UIElement barra)
+        {
+            barra.MoveFocus(new TraversalRequest(direccion));
+            e.Handled = true;
+        }
     }
 }

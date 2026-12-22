@@ -10,7 +10,7 @@ internal sealed class InicioFalso : IServicioDeInicio
     private readonly List<(TaskCompletionSource<ResumenDeInicio> Tarea, ResumenDeInicio Resumen)> _pendientes = [];
 
     public ResumenDeInicio Resumen { get; set; } = new(
-        1_284_000m, 14, 9_870_000m, 6_950_000m, 6_435_000m, 940_000m, 6, 2,
+        Hoy, 1_284_000m, 14, 9_870_000m, 6_950_000m, 6_435_000m, 940_000m, 6, 2,
         Dias(400, 550, 350, 620, 700, 900, 300, 480, 520, 440, 660, 740, 950, 580),
         [
             Producto("Pantalón cargo", 0, 3), Producto("Gorra plana", 1, 4), Producto("Sandalia cuero", 2, 5),

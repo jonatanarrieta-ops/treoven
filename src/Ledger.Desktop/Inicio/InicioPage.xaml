@@ -99,8 +99,15 @@
   </Page.Resources>
 
   <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="20,16,20,12">
-      <comun:EncabezadoDePagina Subtitulo="{Binding Fecha}" Titulo="{Binding Saludo}">
+    <!-- Como mínimo, todo el alto a la vista: los dos paneles de abajo se quedan con lo que sobre. -->
+    <Grid MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <comun:EncabezadoDePagina Margin="20,16,20,0" Subtitulo="{Binding Fecha}" Titulo="{Binding Saludo}">
         <comun:EncabezadoDePagina.Acciones>
           <ui:Button
             Appearance="Primary"
@@ -112,7 +119,7 @@
       </comun:EncabezadoDePagina>
 
       <!-- Las cifras: cuatro en fila o, en una ventana angosta, dos y dos. -->
-      <Border Margin="0,14,0,0" Style="{StaticResource Panel}">
+      <Border Grid.Row="1" Margin="20,14,20,0" Style="{StaticResource Panel}">
         <Border ClipToBounds="True">
           <UniformGrid x:Name="Cifras" Margin="-1,-1,0,0" Columns="4">
             <Border Style="{StaticResource Celda}">
@@ -167,24 +174,25 @@
         </Border>
       </Border>
 
-      <Grid Margin="0,14,0,0">
+      <Grid Grid.Row="2" Margin="20,14,20,12">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="1.25*" />
           <ColumnDefinition Width="14" />
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <Border Style="{StaticResource Panel}">
+        <Border x:Name="PanelDeVentas" Style="{StaticResource Panel}">
           <DockPanel>
             <Border Style="{StaticResource CabeceraDePanel}">
               <Grid>
                 <TextBlock Style="{StaticResource TituloDePanel}" Text="Ventas por día" />
                 <TextBlock
+                  x:Name="Periodo"
                   HorizontalAlignment="Right"
                   VerticalAlignment="Center"
                   FontSize="13"
                   FontWeight="Medium"
-                  Foreground="{DynamicResource BrochaMarcaOscuro}"
+                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                   Text="últimos 14 días" />
               </Grid>
             </Border>
@@ -192,8 +200,7 @@
               <comun:GraficoDeBarras
                 x:Name="VentasPorDia"
                 Margin="10,14,10,12"
-                VerticalAlignment="Bottom"
-                AltoDeBarras="{x:Static inicio:InicioViewModel.AltoDelGrafico}"
+                AltoDeBarras="176"
                 AutomationProperties.Name="Ventas por día"
                 Barras="{Binding Barras}"
                 Separacion="3.5,0"
@@ -206,13 +213,14 @@
                 Text="No hubo ventas en estos 14 días."
                 Visibility="{Binding SinVentasRecientes, Converter={StaticResource BoolAVisibilidad}}" />
               <comun:EstadoVacio
+                Icono="Cart24"
                 Mensaje="Registre su primera venta"
                 Visibility="{Binding SinVentas, Converter={StaticResource BoolAVisibilidad}}" />
             </Grid>
           </DockPanel>
         </Border>
 
-        <Border Grid.Column="2" Style="{StaticResource Panel}">
+        <Border x:Name="PanelPorReponer" Grid.Column="2" Style="{StaticResource Panel}">
           <DockPanel>
             <Border Style="{StaticResource CabeceraDePanel}">
               <Grid>
@@ -251,6 +259,6 @@
           </DockPanel>
         </Border>
       </Grid>
-    </StackPanel>
+    </Grid>
   </ScrollViewer>
 </Page>
