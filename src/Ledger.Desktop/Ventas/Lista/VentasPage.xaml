@@ -19,24 +19,6 @@
       </CollectionViewSource.GroupDescriptions>
     </CollectionViewSource>
 
-    <DataTemplate x:Key="CabeceraDelDia">
-      <DockPanel Margin="2,0,2,6">
-        <TextBlock
-          DockPanel.Dock="Right"
-          FontFamily="{StaticResource FuenteCifras}"
-          FontSize="12"
-          FontWeight="Medium"
-          Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-          Text="{Binding Name.Total}" />
-        <TextBlock
-          Margin="0,0,10,0"
-          FontSize="12"
-          Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-          Text="{Binding Name.Titulo}"
-          TextTrimming="CharacterEllipsis" />
-      </DockPanel>
-    </DataTemplate>
-
     <Style x:Key="TarjetaDeVenta" BasedOn="{StaticResource TarjetaDeLista}" TargetType="ListBoxItem">
       <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
     </Style>
@@ -176,7 +158,7 @@
       Style="{StaticResource ListaDeTarjetas}"
       TextSearch.TextPath="Cliente">
       <ListBox.GroupStyle>
-        <GroupStyle ContainerStyle="{StaticResource GrupoDeLista}" HeaderTemplate="{StaticResource CabeceraDelDia}" />
+        <GroupStyle ContainerStyle="{StaticResource GrupoDeLista}" HeaderTemplate="{StaticResource CabeceraDeGrupo}" />
       </ListBox.GroupStyle>
     </ListBox>
 

@@ -27,7 +27,7 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             .ToListAsync(cancellationToken);
 
         var canales = await contexto.CanalesVenta.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Nombre, cancellationToken);
-        var fotos = await contexto.LeerFotosAsync(
+        var productos = await contexto.LeerProductosAsync(
             [.. filas.SelectMany(f => f.Lineas.Take(MuestraDeProductos.Maximo)).Select(l => l.PresentacionId).Distinct()],
             cancellationToken);
         var ventas = filas.Select(f => new VentaResumen(
@@ -43,7 +43,7 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             f.Saldo.Valor,
             f.Anulada,
             [.. f.Lineas.Take(MuestraDeProductos.Maximo).Select(l => new ProductoDeMuestra(
-                l.NombreProducto, fotos.GetValueOrDefault(l.PresentacionId)))])).ToList();
+                l.NombreProducto, productos.GetValueOrDefault(l.PresentacionId)?.ImagenId))])).ToList();
 
         var cartera = await contexto.Ventas.AsNoTracking()
             .Where(v => !v.Anulada && v.Saldo != Money.Cero)

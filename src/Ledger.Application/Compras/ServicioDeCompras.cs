@@ -10,6 +10,8 @@ public interface IServicioDeCompras
 
     Task<IReadOnlyList<CompraResumen>> BuscarAsync(FiltroCompras filtro, CancellationToken cancellationToken = default);
 
+    Task<bool> HayComprasAsync(CancellationToken cancellationToken = default);
+
     Task<CompraDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<Resultado<Guid>> RegistrarAsync(NuevaCompra datos, CancellationToken cancellationToken = default);
@@ -26,10 +28,11 @@ public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvide
         FiltroCompras filtro, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(filtro);
-        return filtro.Desde > filtro.Hasta
-            ? repositorio.BuscarAsync(filtro with { Desde = filtro.Hasta, Hasta = filtro.Desde }, cancellationToken)
-            : repositorio.BuscarAsync(filtro, cancellationToken);
+        return repositorio.BuscarAsync(filtro, cancellationToken);
     }
+
+    public Task<bool> HayComprasAsync(CancellationToken cancellationToken = default) =>
+        repositorio.HayComprasAsync(cancellationToken);
 
     public Task<CompraDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
         repositorio.ObtenerDetalleAsync(id, cancellationToken);

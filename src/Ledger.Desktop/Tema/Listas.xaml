@@ -184,6 +184,38 @@
     </Setter>
   </Style>
 
+  <!-- El título del grupo y, a la derecha, su total. -->
+  <DataTemplate x:Key="CabeceraDeGrupo">
+    <DockPanel Margin="2,0,2,6">
+      <TextBlock
+        DockPanel.Dock="Right"
+        FontFamily="{StaticResource FuenteCifras}"
+        FontSize="12"
+        FontWeight="Medium"
+        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+        Text="{Binding Name.Total}" />
+      <TextBlock
+        Margin="0,0,10,0"
+        FontSize="12"
+        Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+        Text="{Binding Name.Titulo}"
+        TextTrimming="CharacterEllipsis" />
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- Los textos del panel que va al lado de una lista. -->
+  <Style x:Key="TextoDelDetalle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <Style x:Key="NotaDelDetalle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
   <!-- La foto es un botón para que también se amplíe con el teclado. Sin RutaImagen no hay nada que ampliar. -->
   <Style x:Key="BotonDeFoto" TargetType="Button">
     <Setter Property="Cursor" Value="Hand" />

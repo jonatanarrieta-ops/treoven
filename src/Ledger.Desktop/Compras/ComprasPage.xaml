@@ -5,263 +5,248 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:compras="clr-namespace:Ledger.Desktop.Compras"
-  xmlns:app="clr-namespace:Ledger.Application.Compras;assembly=Ledger.Application"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=compras:ComprasViewModel}"
   Title="Compras"
   FontFamily="{StaticResource FuenteInterfaz}">
 
-  <Grid Margin="32,24,32,16">
+  <Page.Resources>
+    <CollectionViewSource x:Key="ComprasPorMes" Source="{Binding Compras}">
+      <CollectionViewSource.GroupDescriptions>
+        <PropertyGroupDescription PropertyName="Mes" />
+      </CollectionViewSource.GroupDescriptions>
+    </CollectionViewSource>
+
+    <Style x:Key="TarjetaDeCompra" BasedOn="{StaticResource TarjetaDeLista}" TargetType="ListBoxItem">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
+    </Style>
+
+    <Style x:Key="NombreDeCifra" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    </Style>
+
+    <Style x:Key="Cifra" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource FuenteCifras}" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+    </Style>
+
+    <DataTemplate x:Key="PlantillaDeCompra" DataType="{x:Type compras:FilaDeCompra}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <StackPanel Width="34" Margin="0,0,12,0" VerticalAlignment="Center">
+          <TextBlock
+            x:Name="Dia"
+            HorizontalAlignment="Center"
+            FontSize="18"
+            FontWeight="SemiBold"
+            Foreground="{StaticResource BrochaTextoTitulo}"
+            Text="{Binding Compra.Fecha.Day, Mode=OneWay}" />
+          <TextBlock
+            HorizontalAlignment="Center"
+            FontSize="11"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Text="{Binding DiaDeLaSemana, Mode=OneWay}" />
+        </StackPanel>
+        <comun:FotosSuperpuestas
+          x:Name="Fotos"
+          Grid.Column="1"
+          Margin="0,0,12,0"
+          VerticalAlignment="Center"
+          Fotos="{Binding Fotos}" />
+        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+          <TextBlock
+            x:Name="Proveedor"
+            comun:AyudaDeTexto.SoloSiSeCorta="True"
+            FontSize="12.5"
+            FontWeight="SemiBold"
+            Foreground="{StaticResource BrochaTextoTitulo}"
+            Text="{Binding Compra.Proveedor}"
+            TextTrimming="CharacterEllipsis"
+            ToolTip="{Binding Compra.Proveedor}" />
+          <TextBlock
+            Margin="0,1,0,0"
+            comun:AyudaDeTexto.SoloSiSeCorta="True"
+            FontSize="11.5"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Text="{Binding Compra.Productos}"
+            TextTrimming="CharacterEllipsis"
+            ToolTip="{Binding Compra.Productos}" />
+        </StackPanel>
+        <StackPanel Grid.Column="3" Margin="12,0,0,0" VerticalAlignment="Center">
+          <TextBlock
+            x:Name="Monto"
+            HorizontalAlignment="Right"
+            FontSize="14"
+            FontWeight="SemiBold"
+            Foreground="{StaticResource BrochaTextoTitulo}"
+            Text="{Binding Compra.Total, Converter={StaticResource Moneda}}" />
+          <TextBlock
+            HorizontalAlignment="Right"
+            FontSize="11.5"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Text="{Binding Estado, Mode=OneWay}" />
+        </StackPanel>
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Compra.Anulada}" Value="True">
+          <Setter TargetName="Dia" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+          <Setter TargetName="Fotos" Property="Opacity" Value="0.45" />
+          <Setter TargetName="Proveedor" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+          <Setter TargetName="Monto" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+          <Setter TargetName="Monto" Property="TextDecorations" Value="Strikethrough" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </Page.Resources>
+
+  <Grid Margin="20,16,20,0">
     <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <comun:EncabezadoDePagina Titulo="Compras" Subtitulo="Mercancía que entra al inventario">
+    <!-- Sin compras, el botón va junto al mensaje. -->
+    <comun:EncabezadoDePagina Subtitulo="Mercancía que entra al inventario" Titulo="Compras">
       <comun:EncabezadoDePagina.Acciones>
         <ui:Button
           Appearance="Primary"
           Command="{Binding NuevaCommand}"
           Content="Nueva compra"
-          Icon="{ui:SymbolIcon Add24}" />
+          Icon="{ui:SymbolIcon Add24}"
+          Visibility="{Binding SinCompras, Converter={StaticResource BoolAVisibilidadInverso}}" />
       </comun:EncabezadoDePagina.Acciones>
     </comun:EncabezadoDePagina>
 
-    <!-- Resumen de lo filtrado: las anuladas no suman -->
-    <UniformGrid Grid.Row="1" Margin="-6,10,-6,0" Columns="3">
-      <comun:TarjetaIndicador
-        Margin="6"
-        Detalle="{Binding CantidadDeCompras}"
-        Etiqueta="Total comprado"
-        Icono="Cart24"
-        Tono="Marca"
-        Valor="{Binding TotalComprado}" />
-      <comun:TarjetaIndicador
-        Margin="6"
-        Detalle="Entraron al inventario"
-        Etiqueta="Unidades compradas"
-        Icono="BoxMultiple24"
-        Tono="Informacion"
-        Valor="{Binding UnidadesCompradas}" />
-      <comun:TarjetaIndicador
-        Margin="6"
-        Detalle="En las fechas elegidas"
-        Etiqueta="Proveedores"
-        Icono="BuildingShop24"
-        Tono="Exito"
-        Valor="{Binding ProveedoresDistintos}" />
-    </UniformGrid>
+    <Grid
+      Grid.Row="1"
+      Margin="0,12,0,0"
+      Visibility="{Binding SinCompras, Converter={StaticResource BoolAVisibilidadInverso}}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="14" />
+        <ColumnDefinition Width="*" MaxWidth="560" />
+      </Grid.ColumnDefinitions>
 
-    <!-- Filtros -->
-    <WrapPanel Grid.Row="2" Margin="0,10,0,10">
-      <DatePicker
-        Width="150"
-        Margin="0,6,0,0"
-        AutomationProperties.Name="Desde"
-        SelectedDate="{Binding Desde}"
-        SelectedDateFormat="Short"
-        ToolTip="Desde" />
-      <ui:SymbolIcon
-        Margin="8,6,8,0"
-        VerticalAlignment="Center"
-        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-        Symbol="ArrowRight24" />
-      <DatePicker
-        Width="150"
-        Margin="0,6,0,0"
-        AutomationProperties.Name="Hasta"
-        SelectedDate="{Binding Hasta}"
-        SelectedDateFormat="Short"
-        ToolTip="Hasta" />
+      <StackPanel
+        x:Name="Cifras"
+        Grid.ColumnSpan="3"
+        Margin="0,0,0,12"
+        Orientation="Horizontal">
+        <StackPanel Margin="0,0,26,0">
+          <TextBlock Style="{StaticResource NombreDeCifra}" Text="Comprado" />
+          <TextBlock Style="{StaticResource Cifra}" Text="{Binding Comprado}" />
+        </StackPanel>
+        <StackPanel Margin="0,0,26,0">
+          <TextBlock Style="{StaticResource NombreDeCifra}" Text="Unidades" />
+          <TextBlock Style="{StaticResource Cifra}" Text="{Binding Unidades}" />
+        </StackPanel>
+        <StackPanel>
+          <TextBlock Style="{StaticResource NombreDeCifra}" Text="Proveedores" />
+          <TextBlock Style="{StaticResource Cifra}" Text="{Binding Proveedores}" />
+        </StackPanel>
+      </StackPanel>
+
+      <!-- Si las dos fechas y el buscador no caben en la línea, baja el buscador. -->
+      <Grid Grid.Row="1" Grid.ColumnSpan="3" Margin="0,0,0,2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <WrapPanel>
+          <comun:SelectorDePeriodo Margin="0,0,8,8" DataContext="{Binding Fechas}" />
+          <Grid Width="220" Margin="0,0,0,8">
+            <ui:TextBox
+              x:Name="Buscador"
+              AutomationProperties.Name="Buscar por proveedor o producto"
+              FontSize="13"
+              Icon="{ui:SymbolIcon Search24}"
+              PlaceholderText="Proveedor o producto"
+              Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" />
+            <ContentControl Style="{StaticResource PistaDeBusqueda}" />
+          </Grid>
+        </WrapPanel>
+        <CheckBox
+          x:Name="Anuladas"
+          Grid.Column="1"
+          Margin="12,4,0,0"
+          VerticalAlignment="Top"
+          Content="Mostrar anuladas"
+          IsChecked="{Binding MostrarAnuladas}"
+          Style="{StaticResource PildoraDeLista}" />
+      </Grid>
+
+      <!--
+        Sobre una vista agrupada, la lista elegiría sola la primera compra si siguiera al elemento actual de la vista. La
+        barra de desplazamiento va en el espacio entre las dos columnas: encima taparía los totales.
+      -->
+      <ListBox
+        x:Name="Lista"
+        Grid.Row="2"
+        Margin="0,0,-14,0"
+        AutomationProperties.Name="Compras"
+        IsSynchronizedWithCurrentItem="False"
+        ItemContainerStyle="{StaticResource TarjetaDeCompra}"
+        ItemTemplate="{StaticResource PlantillaDeCompra}"
+        ItemsSource="{Binding Source={StaticResource ComprasPorMes}}"
+        ScrollViewer.CanContentScroll="True"
+        SelectedItem="{Binding CompraSeleccionada}"
+        SelectionChanged="AlCambiarLaEleccion"
+        Style="{StaticResource ListaDeTarjetas}"
+        TextSearch.TextPath="Compra.Proveedor">
+        <ListBox.GroupStyle>
+          <GroupStyle ContainerStyle="{StaticResource GrupoDeLista}" HeaderTemplate="{StaticResource CabeceraDeGrupo}" />
+        </ListBox.GroupStyle>
+      </ListBox>
+
+      <!-- El aviso va fuera del panel: se ve aunque la compra ya no entre en los filtros. -->
+      <DockPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,16">
+        <ui:InfoBar
+          Margin="0,0,0,8"
+          DataContext="{Binding Detalle}"
+          DockPanel.Dock="Top"
+          IsClosable="True"
+          IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+          Message="{Binding Aviso.Mensaje}"
+          Severity="{Binding Aviso.Severidad}" />
+        <compras:PanelDeCompra
+          DataContext="{Binding Detalle}"
+          Visibility="{Binding DataContext.SinResultados, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource BoolAVisibilidadInverso}}" />
+      </DockPanel>
+
+      <comun:EstadoVacio
+        Grid.Row="2"
+        Grid.ColumnSpan="3"
+        Mensaje="No hay compras con estos filtros."
+        Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
+    </Grid>
+
+    <StackPanel
+      Grid.Row="1"
+      VerticalAlignment="Center"
+      Visibility="{Binding SinCompras, Converter={StaticResource BoolAVisibilidad}}">
+      <comun:EstadoVacio Mensaje="Todavía no hay compras." />
       <ui:Button
-        Margin="8,6,0,0"
-        Command="{Binding VerTodoCommand}"
-        Content="Ver todo"
-        Icon="{ui:SymbolIcon CalendarLtr24}" />
-      <ComboBox
-        Width="200"
-        Margin="16,6,0,0"
-        DisplayMemberPath="Nombre"
-        ItemsSource="{Binding Proveedores}"
-        SelectedItem="{Binding ProveedorSeleccionado}" />
-      <CheckBox
-        Margin="16,6,0,0"
-        Content="Mostrar anuladas"
-        IsChecked="{Binding MostrarAnuladas}" />
-    </WrapPanel>
-
-    <Border Grid.Row="3" Style="{StaticResource MarcoDeTabla}">
-      <DataGrid
-        x:Name="Tabla"
-        AutoGenerateColumns="False"
-        CanUserAddRows="False"
-        CanUserDeleteRows="False"
-        HeadersVisibility="Column"
-        IsReadOnly="True"
-        ItemsSource="{Binding Compras}"
-        RowHeight="58"
-        SelectionMode="Single"
-        VirtualizingPanel.IsVirtualizing="True"
-        VirtualizingPanel.VirtualizationMode="Recycling">
-        <DataGrid.RowStyle>
-          <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
-            <Style.Triggers>
-              <DataTrigger Binding="{Binding Anulada}" Value="True">
-                <Setter Property="Opacity" Value="0.55" />
-              </DataTrigger>
-            </Style.Triggers>
-          </Style>
-        </DataGrid.RowStyle>
-        <DataGrid.InputBindings>
-          <MouseBinding
-            Command="{Binding VerCommand}"
-            CommandParameter="{Binding SelectedItem, ElementName=Tabla}"
-            Gesture="LeftDoubleClick" />
-        </DataGrid.InputBindings>
-        <DataGrid.Columns>
-          <DataGridTemplateColumn Width="70" Header="N°" SortMemberPath="Numero">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type app:CompraResumen}">
-                <TextBlock
-                  VerticalAlignment="Center"
-                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                  Text="{Binding Numero, StringFormat=#{0}}" />
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Width="140" Header="Fecha" SortMemberPath="Fecha">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type app:CompraResumen}">
-                <StackPanel VerticalAlignment="Center" Orientation="Horizontal">
-                  <ui:SymbolIcon
-                    FontSize="16"
-                    Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                    Symbol="CalendarLtr24" />
-                  <TextBlock Margin="8,0,0,0" Text="{Binding Fecha, StringFormat=dd/MM/yyyy}" />
-                </StackPanel>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn
-            Width="*"
-            MinWidth="200"
-            Header="Proveedor"
-            SortMemberPath="Proveedor">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type app:CompraResumen}">
-                <Grid VerticalAlignment="Center">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                  </Grid.ColumnDefinitions>
-                  <Border
-                    Width="34"
-                    Height="34"
-                    Background="{DynamicResource TonoMarcaFondo}"
-                    CornerRadius="17">
-                    <ui:SymbolIcon FontSize="17" Foreground="{DynamicResource TonoMarcaIcono}" Symbol="BuildingShop24" />
-                  </Border>
-                  <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
-                    <TextBlock FontWeight="SemiBold" Text="{Binding Proveedor}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                      FontSize="12"
-                      Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                      Text="{Binding Nota}"
-                      TextTrimming="CharacterEllipsis">
-                      <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                          <Style.Triggers>
-                            <DataTrigger Binding="{Binding Nota}" Value="{x:Null}">
-                              <Setter Property="Visibility" Value="Collapsed" />
-                            </DataTrigger>
-                          </Style.Triggers>
-                        </Style>
-                      </TextBlock.Style>
-                    </TextBlock>
-                  </StackPanel>
-                </Grid>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Width="120" Header="Unidades" SortMemberPath="Unidades">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type app:CompraResumen}">
-                <Border
-                  Padding="10,3"
-                  HorizontalAlignment="Left"
-                  VerticalAlignment="Center"
-                  Background="{StaticResource TonoInformacionFondo}"
-                  CornerRadius="10">
-                  <TextBlock
-                    FontSize="12"
-                    FontWeight="SemiBold"
-                    Foreground="{StaticResource TonoInformacionIcono}"
-                    Text="{Binding Unidades, StringFormat={}{0} uds.}" />
-                </Border>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Width="140" Header="Total" SortMemberPath="Total">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type app:CompraResumen}">
-                <TextBlock
-                  VerticalAlignment="Center"
-                  FontWeight="SemiBold"
-                  Text="{Binding Total, Converter={StaticResource Moneda}}" />
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Width="120" Header="Estado">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type app:CompraResumen}">
-                <Border
-                  x:Name="Fondo"
-                  Padding="10,3"
-                  HorizontalAlignment="Left"
-                  VerticalAlignment="Center"
-                  Background="{DynamicResource SystemFillColorSuccessBackgroundBrush}"
-                  CornerRadius="10">
-                  <TextBlock
-                    x:Name="Texto"
-                    FontSize="12"
-                    FontWeight="SemiBold"
-                    Foreground="{DynamicResource SystemFillColorSuccessBrush}"
-                    Text="Registrada" />
-                </Border>
-                <DataTemplate.Triggers>
-                  <DataTrigger Binding="{Binding Anulada}" Value="True">
-                    <Setter TargetName="Fondo" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}" />
-                    <Setter TargetName="Texto" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                    <Setter TargetName="Texto" Property="Text" Value="Anulada" />
-                  </DataTrigger>
-                </DataTemplate.Triggers>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Width="64">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type app:CompraResumen}">
-                <ui:Button
-                  VerticalAlignment="Center"
-                  AutomationProperties.Name="Ver compra"
-                  Command="{Binding DataContext.VerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                  CommandParameter="{Binding}"
-                  Icon="{ui:SymbolIcon Open24}"
-                  ToolTip="Ver detalle" />
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-        </DataGrid.Columns>
-      </DataGrid>
-    </Border>
-
-    <comun:EstadoVacio
-      Grid.Row="3"
-      Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}"
-      Mensaje="No hay compras en estas fechas." />
+        Margin="0,14,0,0"
+        HorizontalAlignment="Center"
+        Appearance="Primary"
+        Command="{Binding NuevaCommand}"
+        Content="Nueva compra"
+        Icon="{ui:SymbolIcon Add24}" />
+    </StackPanel>
   </Grid>
 </Page>

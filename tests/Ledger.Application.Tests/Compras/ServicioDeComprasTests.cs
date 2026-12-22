@@ -107,15 +107,6 @@ public sealed class ServicioDeComprasTests
         (await _servicio.AnularAsync(Guid.CreateVersion7(), "x", Cancelacion)).Error.ShouldBe("La compra no existe.");
     }
 
-    [Fact]
-    public async Task Buscar_FechasAlReves_LasOrdena()
-    {
-        await _servicio.BuscarAsync(new FiltroCompras(new DateOnly(2026, 12, 31), new DateOnly(2026, 12, 1)), Cancelacion);
-
-        _repositorio.UltimoFiltro!.Desde.ShouldBe(new DateOnly(2026, 12, 1));
-        _repositorio.UltimoFiltro.Hasta.ShouldBe(new DateOnly(2026, 12, 31));
-    }
-
     private sealed class ComprasEnMemoria : ICompraRepository
     {
         private readonly List<Proveedor> _proveedores = [];
@@ -125,8 +116,6 @@ public sealed class ServicioDeComprasTests
         public List<Compra> Compras { get; } = [];
 
         public List<MovimientoInventario> Movimientos { get; } = [];
-
-        public FiltroCompras? UltimoFiltro { get; private set; }
 
         public Guid AgregarProducto(decimal costo)
         {
@@ -168,11 +157,10 @@ public sealed class ServicioDeComprasTests
             return Task.CompletedTask;
         }
 
-        public Task<IReadOnlyList<CompraResumen>> BuscarAsync(FiltroCompras filtro, CancellationToken cancellationToken)
-        {
-            UltimoFiltro = filtro;
-            return Task.FromResult<IReadOnlyList<CompraResumen>>([]);
-        }
+        public Task<IReadOnlyList<CompraResumen>> BuscarAsync(FiltroCompras filtro, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public Task<bool> HayComprasAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<CompraDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

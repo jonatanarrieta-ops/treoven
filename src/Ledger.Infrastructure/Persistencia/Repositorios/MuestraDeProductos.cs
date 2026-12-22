@@ -1,3 +1,4 @@
+using Ledger.Application.Productos;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Persistencia.Repositorios;
@@ -11,13 +12,13 @@ internal static class MuestraDeProductos
     private const int MaximoEnResumen = 2;
 
     // Una sola lectura para todas las filas de la lista.
-    public static Task<Dictionary<Guid, string?>> LeerFotosAsync(
+    public static Task<Dictionary<Guid, ProductoDeMuestra>> LeerProductosAsync(
         this LedgerDbContext contexto, IReadOnlyCollection<Guid> presentaciones, CancellationToken cancellationToken) => (
             from presentacion in contexto.Presentaciones.AsNoTracking()
             join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
             where presentaciones.Contains(presentacion.Id)
-            select new { presentacion.Id, producto.ImagenId })
-        .ToDictionaryAsync(p => p.Id, p => (string?)p.ImagenId, cancellationToken);
+            select new { presentacion.Id, producto.Nombre, producto.ImagenId })
+        .ToDictionaryAsync(p => p.Id, p => new ProductoDeMuestra(p.Nombre, p.ImagenId), cancellationToken);
 
     // "Libreta larga × 2, Termo acero y 2 más".
     public static string Resumir(IReadOnlyList<(string Nombre, int Cantidad)> lineas)

@@ -61,8 +61,9 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Detalle_TraeLineasConNombresYTotales()
+    public async Task Detalle_TraeLineasConNombresFotosYTotales()
     {
+        await PonerFotoAsync(_libreta, "foto-libreta");
         Guid id = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 10_000m, (_libreta, 4, 15_000m), (_termo, 5, 8_000m));
 
         var detalle = (await _compras.ObtenerDetalleAsync(id, Cancelacion))!;
@@ -73,20 +74,21 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
             ("Libreta larga", "LIB-01", 4, 16_500m),
             ("Termo nylon", null, 5, 8_800m),
         ]);
+        detalle.Lineas.Select(l => l.ImagenId).ShouldBe(["foto-libreta", null]);
+        detalle.Unidades.ShouldBe(9);
         detalle.Subtotal.ShouldBe(100_000m);
         detalle.Total.ShouldBe(110_000m);
     }
 
     [Fact]
-    public async Task Buscar_FiltraPorFechasYProveedorYCalculaTotales()
+    public async Task Buscar_FiltraPorFechasYTextoYCalculaTotales()
     {
         await RegistrarAsync("Temu", new DateOnly(2026, 11, 28), 0m, (_libreta, 2, 15_000m));
         await RegistrarAsync("Temu", new DateOnly(2026, 12, 2), 5_000m, (_termo, 3, 8_000m));
         await RegistrarAsync("Shein", new DateOnly(2026, 12, 3), 0m, (_libreta, 1, 16_000m));
-        Guid temu = (await _compras.ListarProveedoresAsync(Cancelacion)).Single(p => p.Nombre == "Temu").Id;
 
         var diciembreTemu = await _compras.BuscarAsync(
-            new FiltroCompras(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), temu), Cancelacion);
+            new FiltroCompras(new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31), "temu"), Cancelacion);
 
         var compra = diciembreTemu.Single();
         compra.Fecha.ShouldBe(new DateOnly(2026, 12, 2));
@@ -94,16 +96,54 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
         compra.Total.ShouldBe(29_000m);
     }
 
+    [Theory]
+    [InlineData("MEDELLIN", new[] { 2 })]
+    [InlineData(" acéro ", new[] { 3, 1 })]
+    [InlineData("libreta", new[] { 2, 1 })]
+    [InlineData("te", new[] { 3, 2, 1 })]
+    [InlineData("  ", new[] { 3, 2, 1 })]
+    [InlineData("zapato", new int[0])]
+    public async Task Buscar_PorParteDelProveedorODeUnProducto_SinTildesNiMayusculas(string texto, int[] numeros)
+    {
+        Guid acero = await CrearProductoAsync("Termo de acero", null);
+        await RegistrarAsync("Temu Colombia", new DateOnly(2026, 12, 1), 0m, (_libreta, 1, 15_000m), (acero, 1, 8_000m));
+        await RegistrarAsync("Textiles de Medellín", new DateOnly(2026, 12, 2), 0m, (_libreta, 1, 15_000m));
+        await RegistrarAsync("Shein Colombia", new DateOnly(2026, 12, 3), 0m, (acero, 1, 8_000m));
+
+        (await _compras.BuscarAsync(new FiltroCompras(Texto: texto), Cancelacion)).Select(c => c.Numero).ShouldBe(numeros);
+    }
+
+    [Fact]
+    public async Task Buscar_TraeElResumenYTresFotosComoMaximo()
+    {
+        Guid gorra = await CrearProductoAsync("Gorra plana", null);
+        Guid bolso = await CrearProductoAsync("Bolso", null);
+        await PonerFotoAsync(_libreta, "foto-libreta");
+        await RegistrarAsync(
+            "Temu", new DateOnly(2026, 12, 3), 0m, (_libreta, 4, 1m), (_termo, 1, 1m), (gorra, 2, 1m), (bolso, 1, 1m));
+
+        var compra = (await _compras.BuscarAsync(new FiltroCompras(), Cancelacion)).Single();
+
+        compra.Productos.ShouldBe("Libreta larga × 4, Termo nylon y 2 más");
+        compra.Muestra.ShouldBe([new("Libreta larga", "foto-libreta"), new("Termo nylon", null), new("Gorra plana", null)]);
+    }
+
+    [Fact]
+    public async Task HayCompras_CuentaTambienLasAnuladas()
+    {
+        (await _compras.HayComprasAsync(Cancelacion)).ShouldBeFalse();
+
+        await AnularAsync(await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 0m, (_libreta, 4, 15_000m)));
+
+        (await _compras.HayComprasAsync(Cancelacion)).ShouldBeTrue();
+    }
+
     [Fact]
     public async Task Anular_GuardaElEstadoDevuelveElStockYOcultaLaCompra()
     {
         Guid id = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 0m, (_libreta, 4, 15_000m));
-        var compra = (await _compras.ObtenerAsync(id, Cancelacion))!;
-        var productos = await _compras.ObtenerProductosPorPresentacionAsync(
-            compra.Lineas.Select(l => l.PresentacionId), Cancelacion);
-        var movimientos = compra.Anular("Pedido cancelado", productos, Ahora).Valor;
 
-        await _compras.AnularAsync(compra, [.. productos.Values], movimientos, Cancelacion);
+        await AnularAsync(id, "Pedido cancelado");
 
         (await _productos.ObtenerAsync(_libreta, Cancelacion))!.StockActual.ShouldBe(0);
         (await _compras.BuscarAsync(new FiltroCompras(), Cancelacion)).ShouldBeEmpty();
@@ -118,12 +158,8 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
     public async Task Numero_EsConsecutivoSeVeEnLaConsultaYNoCambiaAlAnular()
     {
         Guid primera = await RegistrarAsync("Temu", new DateOnly(2026, 12, 1), 0m, (_libreta, 4, 15_000m));
-        var compra = (await _compras.ObtenerAsync(primera, Cancelacion))!;
-        compra.Numero.ShouldBe(1);
-        var productos = await _compras.ObtenerProductosPorPresentacionAsync(
-            compra.Lineas.Select(l => l.PresentacionId), Cancelacion);
-        await _compras.AnularAsync(
-            compra, [.. productos.Values], compra.Anular("Error", productos, Ahora).Valor, Cancelacion);
+        (await _compras.ObtenerAsync(primera, Cancelacion))!.Numero.ShouldBe(1);
+        await AnularAsync(primera);
 
         Guid segunda = await RegistrarAsync("Temu", new DateOnly(2026, 12, 2), 0m, (_termo, 1, 7_000m));
 
@@ -160,6 +196,22 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
 
         await _compras.RegistrarAsync(compra, [.. productos.Values], movimientos, Cancelacion);
         return compra.Id;
+    }
+
+    private async Task AnularAsync(Guid id, string motivo = "Error")
+    {
+        var compra = (await _compras.ObtenerAsync(id, Cancelacion))!;
+        var productos = await _compras.ObtenerProductosPorPresentacionAsync(
+            compra.Lineas.Select(l => l.PresentacionId), Cancelacion);
+        await _compras.AnularAsync(
+            compra, [.. productos.Values], compra.Anular(motivo, productos, Ahora).Valor, Cancelacion);
+    }
+
+    private async Task PonerFotoAsync(Guid producto, string imagen)
+    {
+        await using var contexto = _baseDeDatos.NuevoContexto();
+        (await contexto.Productos.SingleAsync(p => p.Id == producto, Cancelacion)).CambiarImagen(imagen, Ahora);
+        await contexto.SaveChangesAsync(Cancelacion);
     }
 
     private async Task<Guid> CrearProductoAsync(string nombre, string? codigo)

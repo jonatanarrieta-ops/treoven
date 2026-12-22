@@ -154,7 +154,9 @@ public sealed class Producto : Entidad
         return Mover(presentacion, TipoMovimiento.EntradaCompra, cantidad, costoUnitario, fecha, null, compra);
     }
 
-    internal bool PuedeRevertirCompra(CompraLinea linea) => PresentacionDe(linea.PresentacionId).StockActual >= linea.Cantidad;
+    internal int UnidadesDe(Guid presentacionId) => PresentacionDe(presentacionId).StockActual;
+
+    internal bool PuedeRevertirCompra(CompraLinea linea) => UnidadesDe(linea.PresentacionId) >= linea.Cantidad;
 
     internal MovimientoInventario RevertirEntradaDeCompra(CompraLinea linea, Compra compra, DateTime fecha, string motivo)
     {

@@ -167,7 +167,7 @@ public sealed class Compra : Entidad
             {
                 return Resultado.Fallo<IReadOnlyList<MovimientoInventario>>(
                     $"No se puede anular: de \"{producto.Nombre}\" entraron {linea.Cantidad} y solo quedan " +
-                    $"{producto.StockActual} (el resto ya se vendió o se ajustó).");
+                    $"{producto.UnidadesDe(linea.PresentacionId)} (el resto ya se vendió o se ajustó).");
             }
         }
 

@@ -28,4 +28,10 @@ public class FechasEnTextoTests
     [InlineData(2027, 1, 2, "2 ene. 2027")]
     public void DiaCorto_PoneElAnioSoloSiEsOtro(int anio, int mes, int dia, string esperado) =>
         FechasEnTexto.DiaCorto(new DateOnly(anio, mes, dia), Hoy).ShouldBe(esperado);
+
+    [Theory]
+    [InlineData(2026, 11, "Noviembre")]
+    [InlineData(2025, 11, "Noviembre de 2025")]
+    public void Mes_PoneElAnioSoloSiEsOtro(int anio, int mes, string esperado) =>
+        FechasEnTexto.Mes(new DateOnly(anio, mes, 5), Hoy).ShouldBe(esperado);
 }

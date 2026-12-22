@@ -17,11 +17,15 @@ public static class FechasEnTexto
     }
 
     // "Sábado 19 de diciembre", también si es hoy.
-    public static string DiaCompleto(DateOnly dia, DateOnly hoy)
-    {
-        string texto = dia.ToString(dia.Year == hoy.Year ? "dddd d 'de' MMMM" : "dddd d 'de' MMMM 'de' yyyy", Colombia);
-        return char.ToUpper(texto[0], Colombia) + texto[1..];
-    }
+    public static string DiaCompleto(DateOnly dia, DateOnly hoy) =>
+        ConMayuscula(dia.ToString(dia.Year == hoy.Year ? "dddd d 'de' MMMM" : "dddd d 'de' MMMM 'de' yyyy", Colombia));
+
+    // "Diciembre" o "Diciembre de 2025".
+    public static string Mes(DateOnly dia, DateOnly hoy) =>
+        ConMayuscula(dia.ToString(dia.Year == hoy.Year ? "MMMM" : "MMMM 'de' yyyy", Colombia));
+
+    // "lun", para poner bajo el número del día.
+    public static string DiaDeLaSemana(DateOnly dia) => Colombia.DateTimeFormat.GetAbbreviatedDayName(dia.DayOfWeek).TrimEnd('.');
 
     public static string Momento(DateTime fecha, DateOnly hoy)
     {
@@ -39,6 +43,8 @@ public static class FechasEnTexto
         string corto = $"{dia.Day} {Colombia.DateTimeFormat.GetAbbreviatedMonthName(dia.Month)}";
         return dia.Year == hoy.Year ? corto : $"{corto} {dia.Year}";
     }
+
+    private static string ConMayuscula(string texto) => char.ToUpper(texto[0], Colombia) + texto[1..];
 
     private static string? Cercano(DateOnly dia, DateOnly hoy) =>
         dia == hoy ? "Hoy" : dia == hoy.AddDays(-1) ? "Ayer" : null;

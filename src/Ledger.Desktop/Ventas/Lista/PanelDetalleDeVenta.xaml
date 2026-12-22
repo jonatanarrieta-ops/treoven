@@ -11,18 +11,6 @@
   d:DataContext="{d:DesignInstance Type=lista:DetalleVentaViewModel}">
 
   <UserControl.Resources>
-    <Style x:Key="TextoDelDetalle" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="12.5" />
-      <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
-      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-    </Style>
-
-    <Style x:Key="NotaDelDetalle" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="11.5" />
-      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-      <Setter Property="TextWrapping" Value="Wrap" />
-    </Style>
-
     <Style x:Key="Separado" TargetType="Border">
       <Setter Property="Margin" Value="0,10,0,0" />
       <Setter Property="Padding" Value="0,12,0,0" />

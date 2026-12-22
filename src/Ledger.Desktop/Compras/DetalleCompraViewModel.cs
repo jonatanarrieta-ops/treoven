@@ -2,112 +2,144 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Compras;
+using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Productos;
 
 namespace Ledger.Desktop.Compras;
 
-public sealed partial class DetalleCompraViewModel(IServicioDeCompras compras, IDialogos dialogos) : ObservableObject
+// ConCargos: lo que cuesta cada una con su parte del envío. Nulo si la compra no tuvo cargos.
+public sealed record LineaComprada(LineaDetalle Linea, string? ConCargos, string? RutaMiniatura, string? RutaImagen)
 {
-    private Guid _id;
+    // "20 × $ 52.000".
+    public string Cuenta => $"{Linea.Cantidad:N0} × {FormatoMoneda.Formatear(Linea.CostoUnitario)}";
+}
 
-    public bool HuboCambios { get; private set; }
+// Panel derecho de "Compras": la compra elegida.
+public sealed partial class DetalleCompraViewModel(
+    IServicioDeCompras compras, IAlmacenDeImagenes imagenes, IDialogos dialogos, TimeProvider reloj) : ObservableObject
+{
+    private readonly TurnoDeConsulta _turnos = new();
+
+    // Se anuló: la lista y los totales deben refrescarse.
+    public event EventHandler? Cambio;
+
+    // La última que se pidió ver. La que se ve es Compra: mientras se lee la pedida, son distintas.
+    public Guid? CompraPedida { get; private set; }
 
     public Aviso Aviso { get; } = new();
 
-    public ObservableCollection<LineaDetalle> Lineas { get; } = [];
+    public ObservableCollection<LineaComprada> Lineas { get; } = [];
 
     [ObservableProperty]
-    public partial string Titulo { get; set; } = string.Empty;
+    [NotifyPropertyChangedFor(
+        nameof(HayCompra), nameof(PuedeAnularse), nameof(HayCargos), nameof(Momento), nameof(Unidades), nameof(Anulacion),
+        nameof(MotivoDeAnulacion))]
+    public partial CompraDetalle? Compra { get; private set; }
 
-    [ObservableProperty]
-    public partial string Proveedor { get; set; } = string.Empty;
+    public bool HayCompra => Compra is not null;
 
-    [ObservableProperty]
-    public partial string Fecha { get; set; } = string.Empty;
+    public bool PuedeAnularse => Compra is { Anulada: false };
 
-    [ObservableProperty]
-    public partial string? Nota { get; set; }
+    public bool HayCargos => Compra is { CargosAdicionales: > 0 };
 
-    [ObservableProperty]
-    public partial decimal Subtotal { get; set; }
+    public string Momento =>
+        Compra is null ? string.Empty : $"{FechasEnTexto.DiaCompleto(Compra.Fecha, Hoy)}, compra N° {Compra.Numero}";
 
-    [ObservableProperty]
-    public partial decimal CargosAdicionales { get; set; }
+    public string Unidades => Compra is null ? string.Empty : GrupoDeBodega.EnUnidades(Compra.Unidades);
 
-    [ObservableProperty]
-    public partial decimal Total { get; set; }
+    public string Anulacion =>
+        Compra?.FechaAnulacion is { } fecha ? $"Anulada · {FechasEnTexto.Momento(fecha, Hoy)}" : string.Empty;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PuedeAnularse))]
-    public partial bool Anulada { get; set; }
-
-    [ObservableProperty]
-    public partial string EstadoAnulacion { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string MotivoAnulacion { get; set; } = string.Empty;
-
-    public bool PuedeAnularse => !Anulada;
-
-    // Devuelve false si la compra ya no existe.
-    public async Task<bool> CargarAsync(Guid id)
-    {
-        _id = id;
-        var compra = await compras.ObtenerAsync(id);
-        if (compra is null)
-        {
-            await dialogos.AvisarAsync("Compra", "Esa compra ya no existe. La lista se va a actualizar.");
-            return false;
-        }
-
-        Titulo = $"Compra N° {compra.Numero}";
-        Proveedor = compra.Contacto is null ? compra.Proveedor : $"{compra.Proveedor} · {compra.Contacto}";
-        Fecha = compra.Fecha.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.CurrentCulture);
-        Nota = compra.Nota;
-        Subtotal = compra.Subtotal;
-        CargosAdicionales = compra.CargosAdicionales;
-        Total = compra.Total;
-        Anulada = compra.Anulada;
-        EstadoAnulacion = compra.Anulada
-            ? $"Anulada el {compra.FechaAnulacion:dd/MM/yyyy}. Motivo: {compra.MotivoAnulacion}"
+    public string MotivoDeAnulacion =>
+        Compra?.MotivoAnulacion is { } motivo
+            ? $"{motivo}{(".?!…".Contains(motivo[^1]) ? null : ".")} Las unidades salieron del inventario."
             : string.Empty;
 
-        Lineas.Clear();
-        foreach (var linea in compra.Lineas)
+    private DateOnly Hoy => DateOnly.FromDateTime(reloj.GetLocalNow().Date);
+
+    public async Task CargarAsync(Guid? compraId)
+    {
+        int turno = _turnos.Pedir();
+        CompraPedida = compraId;
+        if (compraId is not Guid id)
         {
-            Lineas.Add(linea);
+            // El aviso se queda: al anular, la compra puede salir de la lista y es lo único que lo confirma.
+            Mostrar(null);
+            return;
         }
 
-        return true;
+        // Volver a leer la misma no borra el aviso de lo que se acaba de hacer con ella.
+        if (id != Compra?.Id)
+        {
+            Aviso.Ocultar();
+        }
+
+        try
+        {
+            var compra = await compras.ObtenerAsync(id);
+            if (_turnos.EsVigente(turno))
+            {
+                Mostrar(compra);
+            }
+        }
+        catch when (_turnos.EsVigente(turno))
+        {
+            // Sin esto, al refrescar la lista parecería que ya se pidió y no se volvería a intentar.
+            CompraPedida = null;
+            throw;
+        }
     }
 
+    // Un solo cuadro pide el motivo y confirma. Que no esté en blanco lo revisa el dominio.
     [RelayCommand]
     private async Task AnularAsync()
     {
-        if (string.IsNullOrWhiteSpace(MotivoAnulacion))
-        {
-            Aviso.MostrarError("Escriba el motivo de la anulación.");
-            return;
-        }
-
-        if (!await dialogos.ConfirmarAsync(
-                "Anular compra",
-                $"¿Anular la {Titulo}? Las unidades que entraron saldrán del stock. No se puede deshacer.",
-                "Anular"))
+        if (Compra is not { Anulada: false } compra)
         {
             return;
         }
 
-        var resultado = await compras.AnularAsync(_id, MotivoAnulacion);
+        string? motivo = await dialogos.PedirTextoAsync(
+            "Anular compra",
+            $"Las unidades de la compra N° {compra.Numero} saldrán del inventario y la compra dejará de contar en los totales. "
+                + "No se puede deshacer. ¿Por qué se anula?",
+            "Anular compra");
+        if (motivo is null)
+        {
+            return;
+        }
+
+        var resultado = await compras.AnularAsync(compra.Id, motivo);
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarError(resultado.Error!);
             return;
         }
 
-        HuboCambios = true;
-        MotivoAnulacion = string.Empty;
-        await CargarAsync(_id);
-        Aviso.MostrarExito("Compra anulada. El stock se actualizó.");
+        Aviso.MostrarExito($"Compra N° {compra.Numero} anulada. Las unidades salieron del inventario.");
+        try
+        {
+            if (CompraPedida == compra.Id)
+            {
+                await CargarAsync(compra.Id);
+            }
+        }
+        finally
+        {
+            Cambio?.Invoke(this, EventArgs.Empty);
+        }
     }
+
+    private void Mostrar(CompraDetalle? compra)
+    {
+        Compra = compra;
+        Lineas.Reemplazar(compra?.Lineas.Select(CrearLinea) ?? []);
+    }
+
+    private LineaComprada CrearLinea(LineaDetalle linea) => new(
+        linea,
+        HayCargos ? $"Con los cargos, cada una sale en {FormatoMoneda.FormatearPromedio(linea.CostoUnitarioFinal)}" : null,
+        linea.ImagenId is { } miniatura ? imagenes.RutaMiniatura(miniatura) : null,
+        linea.ImagenId is { } imagen ? imagenes.RutaDetalle(imagen) : null);
 }

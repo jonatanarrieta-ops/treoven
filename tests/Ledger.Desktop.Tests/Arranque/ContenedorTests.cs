@@ -30,7 +30,6 @@ public sealed class ContenedorTests(AplicacionDePrueba aplicacion)
     [Theory]
     [InlineData(typeof(VentanaProducto))]
     [InlineData(typeof(VentanaNuevaCompra))]
-    [InlineData(typeof(VentanaDetalleCompra))]
     public void LasVentanasQueAbrenEsasPantallas_TambienEstan(Type tipo) => ConElContenedor(servicios =>
     {
         var ventana = servicios.GetRequiredService(tipo).ShouldBeAssignableTo<Window>()!;

@@ -1,3 +1,4 @@
+using System.Reflection;
 using Ledger.Domain.Common;
 using Ledger.Domain.Compras;
 using Ledger.Domain.Inventario;
@@ -213,6 +214,20 @@ public sealed class CompraTests
         compra.Anulada.ShouldBeFalse();
     }
 
+    // La primera versión nunca da dos presentaciones a un producto, pero el mensaje tiene que ser de la que se compró.
+    [Fact]
+    public void Anular_ConOtraPresentacion_DiceLasUnidadesDeLaQueSeCompro()
+    {
+        var camiseta = Producto(1, 2_000m);
+        var compra = Registrar(0, new LineaDeCompra(camiseta, 5, Money.De(2_000m)));
+        camiseta.Ajustar(-3, "Conteo", Ahora);
+        AgregarPresentacion(camiseta);
+
+        var resultado = compra.Anular("Error", new Dictionary<Guid, Producto> { [compra.Lineas[0].PresentacionId] = camiseta }, Ahora);
+
+        resultado.Error!.ShouldContain("entraron 5 y solo quedan 2");
+    }
+
     [Fact]
     public void Anular_SinMotivo_Falla()
     {
@@ -239,6 +254,15 @@ public sealed class CompraTests
             p => p.Nombre.ShouldBe("Temu"),
             p => p.Contacto.ShouldBeNull());
         Proveedor.Crear(" ", null).Error.ShouldBe("Escriba el nombre del proveedor.");
+    }
+
+    // El dominio todavía no tiene cómo agregarla.
+    private static void AgregarPresentacion(Producto producto)
+    {
+        var otra = (Presentacion)Activator.CreateInstance(
+            typeof(Presentacion), BindingFlags.Instance | BindingFlags.NonPublic, null, [producto.Id], null)!;
+        var presentaciones = typeof(Producto).GetField("_presentaciones", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        ((List<Presentacion>)presentaciones.GetValue(producto)!).Add(otra);
     }
 
     private static Dictionary<Guid, Producto> Diccionario(params Producto[] productos) =>

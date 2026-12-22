@@ -15,13 +15,24 @@ public sealed record NuevaCompra(
     decimal CargosAdicionales,
     IReadOnlyList<LineaNueva> Lineas);
 
+// Texto: parte del proveedor o de un producto, sin tildes ni mayúsculas.
 public sealed record FiltroCompras(
-    DateOnly? Desde = null, DateOnly? Hasta = null, Guid? ProveedorId = null, bool IncluirAnuladas = false);
+    DateOnly? Desde = null, DateOnly? Hasta = null, string? Texto = null, bool IncluirAnuladas = false);
 
+// Productos: el resumen en una línea. Muestra: los primeros, con su foto.
 public sealed record CompraResumen(
-    Guid Id, int Numero, DateOnly Fecha, string Proveedor, int Unidades, decimal Total, bool Anulada, string? Nota);
+    Guid Id,
+    int Numero,
+    DateOnly Fecha,
+    string Proveedor,
+    string Productos,
+    int Unidades,
+    decimal Total,
+    bool Anulada,
+    IReadOnlyList<ProductoDeMuestra> Muestra);
 
-public sealed record LineaDetalle(string Producto, string? Codigo, int Cantidad, decimal CostoUnitario, decimal CostoUnitarioFinal)
+public sealed record LineaDetalle(
+    string Producto, string? Codigo, int Cantidad, decimal CostoUnitario, decimal CostoUnitarioFinal, string? ImagenId)
 {
     public decimal Subtotal => CostoUnitario * Cantidad;
 }
@@ -39,6 +50,8 @@ public sealed record CompraDetalle(
     string? MotivoAnulacion,
     IReadOnlyList<LineaDetalle> Lineas)
 {
+    public int Unidades => Lineas.Sum(l => l.Cantidad);
+
     public decimal Subtotal => Lineas.Sum(l => l.Subtotal);
 
     public decimal Total => Subtotal + CargosAdicionales;
@@ -65,6 +78,9 @@ public interface ICompraRepository
         CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CompraResumen>> BuscarAsync(FiltroCompras filtro, CancellationToken cancellationToken);
+
+    // También cuentan las anuladas.
+    Task<bool> HayComprasAsync(CancellationToken cancellationToken);
 
     Task<CompraDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken);
 

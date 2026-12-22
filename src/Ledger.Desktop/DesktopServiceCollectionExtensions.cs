@@ -91,7 +91,6 @@ public static class DesktopServiceCollectionExtensions
         services.AddTransient<NuevaCompraViewModel>();
         services.AddTransient<VentanaNuevaCompra>();
         services.AddTransient<DetalleCompraViewModel>();
-        services.AddTransient<VentanaDetalleCompra>();
         services.AddSingleton<IVentanasDeCompras, VentanasDeCompras>();
         return services;
     }

@@ -1,5 +1,6 @@
 using Ledger.Application.Compras;
 using Ledger.Application.Productos;
+using Ledger.Domain.Common;
 using Ledger.Domain.Compras;
 using Ledger.Domain.Inventario;
 using Ledger.Domain.Productos;
@@ -70,46 +71,34 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
         ArgumentNullException.ThrowIfNull(filtro);
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
 
-        var compras = contexto.Compras.AsNoTracking();
-        if (!filtro.IncluirAnuladas)
-        {
-            compras = compras.Where(c => !c.Anulada);
-        }
-
-        if (filtro.ProveedorId is Guid proveedorId)
-        {
-            compras = compras.Where(c => c.ProveedorId == proveedorId);
-        }
-
-        if (filtro.Desde is DateOnly desde)
-        {
-            compras = compras.Where(c => c.Fecha >= desde);
-        }
-
-        if (filtro.Hasta is DateOnly hasta)
-        {
-            compras = compras.Where(c => c.Fecha <= hasta);
-        }
-
-        var filas = await compras
+        var filas = await Filtrar(contexto, filtro)
             .OrderByDescending(c => c.Fecha)
             .ThenByDescending(c => c.Id)
             .Select(c => new
             {
-                c.Id, c.Numero, c.Fecha, Proveedor = c.Proveedor.Nombre, c.CargosAdicionales, c.Anulada, c.Nota,
-                Lineas = c.Lineas.Select(l => new { l.Cantidad, l.CostoUnitario }).ToList(),
+                c.Id, c.Numero, c.Fecha, Proveedor = c.Proveedor.Nombre, c.CargosAdicionales, c.Anulada,
+                Lineas = c.Lineas.OrderBy(l => l.Id).Select(l => new { l.PresentacionId, l.Cantidad, l.CostoUnitario }).ToList(),
             })
             .ToListAsync(cancellationToken);
 
+        var productos = await contexto.LeerProductosAsync(
+            [.. filas.SelectMany(f => f.Lineas).Select(l => l.PresentacionId).Distinct()], cancellationToken);
         return [.. filas.Select(f => new CompraResumen(
             f.Id,
             f.Numero,
             f.Fecha,
             f.Proveedor,
+            MuestraDeProductos.Resumir([.. f.Lineas.Select(l => (productos[l.PresentacionId].Nombre, l.Cantidad))]),
             f.Lineas.Sum(l => l.Cantidad),
             f.Lineas.Sum(l => l.CostoUnitario.Valor * l.Cantidad) + f.CargosAdicionales.Valor,
             f.Anulada,
-            f.Nota))];
+            [.. f.Lineas.Take(MuestraDeProductos.Maximo).Select(l => productos[l.PresentacionId])]))];
+    }
+
+    public async Task<bool> HayComprasAsync(CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Compras.AsNoTracking().AnyAsync(cancellationToken);
     }
 
     public async Task<CompraDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken)
@@ -129,7 +118,7 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             from presentacion in contexto.Presentaciones.AsNoTracking()
             join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
             where ids.Contains(presentacion.Id)
-            select new { presentacion.Id, producto.Nombre, presentacion.Codigo })
+            select new { presentacion.Id, producto.Nombre, presentacion.Codigo, producto.ImagenId })
             .ToDictionaryAsync(p => p.Id, cancellationToken);
 
         return new CompraDetalle(
@@ -148,7 +137,8 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
                 productos[l.PresentacionId].Codigo,
                 l.Cantidad,
                 l.CostoUnitario.Valor,
-                l.CostoUnitarioFinal.Valor))]);
+                l.CostoUnitarioFinal.Valor,
+                productos[l.PresentacionId].ImagenId))]);
     }
 
     public async Task<Compra?> ObtenerAsync(Guid id, CancellationToken cancellationToken)
@@ -170,5 +160,38 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
         contexto.Productos.UpdateRange(productos);
         contexto.MovimientosInventario.AddRange(movimientos);
         await contexto.SaveChangesAsync(cancellationToken);
+    }
+
+    private static IQueryable<Compra> Filtrar(LedgerDbContext contexto, FiltroCompras filtro)
+    {
+        var compras = contexto.Compras.AsNoTracking();
+        if (!filtro.IncluirAnuladas)
+        {
+            compras = compras.Where(c => !c.Anulada);
+        }
+
+        if (filtro.Desde is DateOnly desde)
+        {
+            compras = compras.Where(c => c.Fecha >= desde);
+        }
+
+        if (filtro.Hasta is DateOnly hasta)
+        {
+            compras = compras.Where(c => c.Fecha <= hasta);
+        }
+
+        string texto = TextoDeBusqueda.Normalizar(filtro.Texto);
+        if (texto.Length > 0)
+        {
+            var presentaciones =
+                from presentacion in contexto.Presentaciones
+                join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
+                where producto.NombreBusqueda.Contains(texto)
+                select presentacion.Id;
+            compras = compras.Where(c =>
+                c.Proveedor.NombreBusqueda.Contains(texto) || c.Lineas.Any(l => presentaciones.Contains(l.PresentacionId)));
+        }
+
+        return compras;
     }
 }
