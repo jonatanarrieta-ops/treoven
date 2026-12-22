@@ -48,6 +48,17 @@ public sealed class InicioViewModelTests
         (_vm.VendidoDelMes, _vm.MesEnCurso).ShouldBe(("$ 9.870.000", "En lo que va de diciembre"));
     }
 
+    // En pesos enteros, como en Balance: las dos pantallas muestran la misma cifra de ventas.
+    [Fact]
+    public async Task VendidoDelMesYLasBarras_ConCentavos_VanEnPesosEnteros()
+    {
+        _inicio.Resumen = _inicio.Resumen with { VendidoDelMes = 9_870_000.50m, UltimosDias = [new(Hoy, 580_000.49m)] };
+
+        await _vm.CargarAsync();
+
+        (_vm.VendidoDelMes, _vm.Barras.Single().Valor).ShouldBe(("$ 9.870.001", "$ 580.000"));
+    }
+
     [Theory]
     [InlineData(0, "Aún no hay ventas hoy")]
     [InlineData(1, "1 venta")]

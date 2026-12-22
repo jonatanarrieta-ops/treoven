@@ -145,7 +145,7 @@ public sealed partial class InicioViewModel(
             : resumen.ClientesQueDeben == 0 ? "Nadie le debe"
             : Contar(resumen.ClientesQueDeben, "cliente debe", "clientes deben");
 
-        VendidoDelMes = FormatoMoneda.Formatear(resumen.VendidoDelMes);
+        VendidoDelMes = FormatoMoneda.FormatearPromedio(resumen.VendidoDelMes);
         MesEnCurso = $"En lo que va de {FechasEnTexto.NombreDelMes(resumen.Hoy)}";
     }
 
@@ -161,7 +161,7 @@ public sealed partial class InicioViewModel(
     private static BarraVertical Barra(VentasDelDia ventas, decimal maximo, DateOnly hoy) => new(
         ventas.Dia.Day.ToString(CultureInfo.CurrentCulture),
         FechasEnTexto.DiaCompleto(ventas.Dia, hoy),
-        FormatoMoneda.Formatear(ventas.Monto),
+        FormatoMoneda.FormatearPromedio(ventas.Monto),
         ventas.Monto <= 0 ? 0 : (double)(ventas.Monto / maximo),
         ventas.Monto <= 0 ? AltoSinVentas : AltoMinimoConVentas,
         Tenue: ventas.Dia != hoy);
