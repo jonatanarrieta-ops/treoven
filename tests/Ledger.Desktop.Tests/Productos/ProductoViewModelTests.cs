@@ -115,7 +115,7 @@ public sealed class ProductoViewModelTests
 
         Llenar(costo: "20.000", precio: "35.000");
         _viewModel.PrecioPorDebajoDelCosto.ShouldBeFalse();
-        _viewModel.Margen.ShouldBe("Ganancia por unidad: $ 15.000 (75 %)");
+        _viewModel.Margen.ShouldBe("Ganancia por unidad: $ 15.000 (42 %)");
 
         _viewModel.PrecioVenta = "15.000";
         _viewModel.PrecioPorDebajoDelCosto.ShouldBeTrue();
@@ -261,7 +261,10 @@ public sealed class ProductoViewModelTests
 
         public List<string> Descartadas { get; } = [];
 
-        public Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<ProductoEnBodega>> ListarBodegaAsync(CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
 
         public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>

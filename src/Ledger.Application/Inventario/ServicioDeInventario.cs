@@ -5,6 +5,8 @@ using Ledger.Domain.Productos;
 
 namespace Ledger.Application.Inventario;
 
+// CostoAnterior: el precio real antes de este movimiento; nulo en el primero del producto. Contraparte: el cliente de la
+// venta o el proveedor de la compra.
 public sealed record MovimientoDeKardex(
     DateTime Fecha,
     TipoMovimiento Tipo,
@@ -12,8 +14,11 @@ public sealed record MovimientoDeKardex(
     decimal CostoUnitario,
     int StockResultante,
     string? Motivo,
-    int? NumeroCompra = null,
-    int? NumeroVenta = null);
+    int? NumeroCompra,
+    int? NumeroVenta,
+    decimal CostoResultante,
+    decimal? CostoAnterior,
+    string? Contraparte);
 
 public sealed record KardexDeProducto(
     Guid ProductoId, string? Codigo, string Nombre, int StockActual, IReadOnlyList<MovimientoDeKardex> Movimientos);
@@ -27,12 +32,19 @@ public interface IInventarioRepository
     // Del más reciente al más antiguo. Las fechas incluyen el día completo.
     Task<IReadOnlyList<MovimientoDeKardex>> ListarMovimientosAsync(
         Guid productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
+        Guid productoId, int cantidad, CancellationToken cancellationToken);
 }
 
 public interface IServicioDeInventario
 {
     Task<KardexDeProducto?> ConsultarKardexAsync(
         Guid productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default);
+
+    // Del más reciente al más antiguo.
+    Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
+        Guid productoId, int cantidad, CancellationToken cancellationToken = default);
 
     Task<Resultado> AjustarAsync(
         Guid productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default);
@@ -58,6 +70,10 @@ public sealed class ServicioDeInventario(
         var movimientos = await inventario.ListarMovimientosAsync(productoId, desde, hasta, cancellationToken);
         return new KardexDeProducto(producto.Id, producto.Codigo, producto.Nombre, producto.StockActual, movimientos);
     }
+
+    public Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
+        Guid productoId, int cantidad, CancellationToken cancellationToken = default) =>
+        inventario.UltimosMovimientosAsync(productoId, cantidad, cancellationToken);
 
     public async Task<Resultado> AjustarAsync(
         Guid productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default)

@@ -24,7 +24,7 @@ public sealed class KardexViewModelTests
     public void Fila_NombraLaCompraOLaVentaPorSuNumero(TipoMovimiento tipo, int? compra, int? venta, string esperado)
     {
         var fila = new FilaKardex(new MovimientoDeKardex(
-            new DateTime(2026, 12, 1, 9, 0, 0), tipo, 1, 15_600m, 5, null, compra, venta));
+            new DateTime(2026, 12, 1, 9, 0, 0), tipo, 1, 15_600m, 5, null, compra, venta, 15_600m, null, null));
 
         fila.Tipo.ShouldBe(esperado);
     }
@@ -149,9 +149,12 @@ public sealed class KardexViewModelTests
             }
 
             MovimientoDeKardex inicial = new(
-                new DateTime(2026, 12, 1, 9, 0, 0), TipoMovimiento.StockInicial, 5, 15_600m, 5, null);
+                new DateTime(2026, 12, 1, 9, 0, 0), TipoMovimiento.StockInicial, 5, 15_600m, 5, null, null, null, 15_600m, null, null);
             return Task.FromResult<KardexDeProducto?>(new KardexDeProducto(productoId, "LIB-01", "Libreta larga", 5, [inicial]));
         }
+
+        public Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
+            Guid productoId, int cantidad, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
         public Task<Resultado> AjustarAsync(
             Guid productoId, int cantidad, string? motivo, CancellationToken cancellationToken = default)

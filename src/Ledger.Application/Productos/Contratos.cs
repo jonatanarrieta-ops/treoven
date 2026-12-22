@@ -5,8 +5,6 @@ using Ledger.Domain.Productos;
 
 namespace Ledger.Application.Productos;
 
-public sealed record FiltroProductos(string? Texto = null, Guid? CategoriaId = null, bool IncluirInactivos = false);
-
 public sealed record ProductoResumen(
     Guid Id,
     string? Codigo,
@@ -22,6 +20,9 @@ public sealed record ProductoResumen(
     public bool PrecioMenorQueCosto => Producto.EsPrecioMenorQueCosto(Money.De(Costo), Money.De(PrecioVenta));
 
     public bool StockBajo => Producto.EsStockBajo(StockActual, StockMinimo);
+
+    // Lo agotado hay que reponerlo aunque no tenga mínimo.
+    public bool PorReponer => StockBajo || StockActual <= 0;
 }
 
 // Lo que se ve de un producto en una fila de Ventas o de Compras.
@@ -55,7 +56,8 @@ public sealed record OpcionDeLista(Guid Id, string Nombre);
 
 public interface IProductoRepository
 {
-    Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken);
+    // Por nombre.
+    Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken);
 
     Task<ProductoDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken);
 

@@ -159,6 +159,74 @@
     </Style.Triggers>
   </Style>
 
+  <!--
+    Un grupo de una lista de tarjetas, con el encabezado que ponga el HeaderTemplate de la página. Sin el margen que la
+    plantilla de WPF les pone a las filas, y con el ancho de la lista puesto a mano: al achicar la ventana, un grupo que
+    no se ve conserva el suyo y ensancharía a los demás.
+  -->
+  <Style x:Key="GrupoDeLista" TargetType="GroupItem">
+    <Setter Property="AutomationProperties.Name" Value="{Binding Name.Titulo}" />
+    <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="GroupItem">
+          <StackPanel Margin="0,0,14,6">
+            <ContentPresenter x:Name="PART_Header" />
+            <ItemsPresenter />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- La foto es un botón para que también se amplíe con el teclado. Sin RutaImagen no hay nada que ampliar. -->
+  <Style x:Key="BotonDeFoto" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
+    <Setter Property="ToolTip" Value="Ver imagen en grande" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <ContentPresenter />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding RutaImagen}" Value="{x:Null}">
+        <Setter Property="IsEnabled" Value="False" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- "F2" dentro del buscador mientras está vacío. Va encima del campo, en la misma celda. -->
+  <Style x:Key="PistaDeBusqueda" TargetType="ContentControl">
+    <Setter Property="Margin" Value="0,0,10,0" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Visibility" Value="Collapsed" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContentControl">
+          <Border Padding="6,1" Background="{DynamicResource ControlFillColorTertiaryBrush}" CornerRadius="4">
+            <TextBlock
+              FontFamily="{StaticResource FuenteCifras}"
+              FontSize="11"
+              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+              Text="F2" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <DataTrigger Binding="{Binding Texto}" Value="">
+        <Setter Property="Visibility" Value="Visible" />
+      </DataTrigger>
+    </Style.Triggers>
+  </Style>
+
   <!-- La ficha es un botón: clic, Enter, Espacio y los lectores de pantalla hacen lo mismo, tantas veces como se repita. -->
   <Style x:Key="FichaDeLista" TargetType="Button">
     <Setter Property="Cursor" Value="Hand" />

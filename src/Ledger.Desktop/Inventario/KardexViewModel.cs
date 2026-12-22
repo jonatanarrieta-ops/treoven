@@ -3,24 +3,12 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Inventario;
 using Ledger.Desktop.Common;
-using Ledger.Domain.Inventario;
 
 namespace Ledger.Desktop.Inventario;
 
 public sealed record FilaKardex(MovimientoDeKardex Movimiento)
 {
-    public string Tipo => Movimiento.Tipo switch
-    {
-        TipoMovimiento.StockInicial => "Stock inicial",
-        TipoMovimiento.EntradaCompra => $"Compra N° {Movimiento.NumeroCompra}",
-        TipoMovimiento.SalidaVenta => $"Venta N° {Movimiento.NumeroVenta}",
-        TipoMovimiento.DevolucionAnulacionVenta => $"Venta N° {Movimiento.NumeroVenta} anulada",
-        TipoMovimiento.ReversionAnulacionCompra => $"Compra N° {Movimiento.NumeroCompra} anulada",
-        TipoMovimiento.AjustePositivo => "Ajuste (entra)",
-        TipoMovimiento.AjusteNegativo => "Ajuste (sale)",
-        TipoMovimiento.AjusteDeCosto => "Cambio de precio real",
-        _ => Movimiento.Tipo.ToString(),
-    };
+    public string Tipo => TextoDeMovimiento.TituloConNumero(Movimiento);
 
     public int? Entrada => Movimiento.Cantidad > 0 ? Movimiento.Cantidad : null;
 

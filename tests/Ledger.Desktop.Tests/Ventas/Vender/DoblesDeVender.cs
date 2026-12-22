@@ -91,7 +91,23 @@ internal sealed class ProductosFalsos : IServicioDeProductos
         Todos[indice] = Todos[indice] with { StockActual = stock };
     }
 
-    public Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken = default) =>
+    public List<ProductoEnBodega> Bodega { get; } = [];
+
+    // Cuando no es nulo, la bodega se queda esperando a que la prueba la suelte.
+    public TaskCompletionSource? Espera { get; set; }
+
+    public async Task<IReadOnlyList<ProductoEnBodega>> ListarBodegaAsync(CancellationToken cancellationToken = default)
+    {
+        List<ProductoEnBodega> leidos = [.. Bodega];
+        if (Espera is { } espera)
+        {
+            await espera.Task;
+        }
+
+        return leidos;
+    }
+
+    public Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult<IReadOnlyList<ProductoResumen>>([.. Todos]);
 
     public Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default) =>

@@ -155,7 +155,7 @@ public sealed partial class VenderViewModel : ObservableObject
         int turno = _turno.Pedir();
         var opciones = await _ventas.ObtenerOpcionesAsync();
         var categorias = await _productos.ListarCategoriasAsync();
-        var vigentes = await _productos.BuscarAsync(new FiltroProductos());
+        var vigentes = await _productos.ListarActivosAsync();
         if (!_turno.EsVigente(turno))
         {
             return;

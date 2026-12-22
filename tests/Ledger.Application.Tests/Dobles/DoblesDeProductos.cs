@@ -18,9 +18,9 @@ internal sealed class ProductosEnMemoria : IProductoRepository
 
     public Producto Unico => _productos.Values.Single();
 
-    public Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken) =>
+    public Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ProductoResumen>>(
-            [.. _productos.Values.Select(p => new ProductoResumen(
+            [.. _productos.Values.Where(p => p.Activo).Select(p => new ProductoResumen(
                 p.Id, p.Codigo, p.Nombre, null, p.Costo.Valor, p.PrecioVenta.Valor, p.StockActual, p.StockMinimo,
                 p.ImagenId, p.Activo))]);
 
@@ -136,4 +136,17 @@ internal sealed class AlmacenDeImagenesFalso : IAlmacenDeImagenes
     public string RutaDetalle(string imagenId) => imagenId;
 
     public string RutaMiniatura(string imagenId) => imagenId;
+}
+
+internal sealed class BodegaFalsa : IConsultaDeBodega
+{
+    public DateOnly? Hoy { get; private set; }
+
+    public IReadOnlyList<ProductoEnBodega> Productos { get; set; } = [];
+
+    public Task<IReadOnlyList<ProductoEnBodega>> ListarAsync(DateOnly hoy, CancellationToken cancellationToken)
+    {
+        Hoy = hoy;
+        return Task.FromResult(Productos);
+    }
 }

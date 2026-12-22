@@ -12,212 +12,157 @@
   Title="Productos"
   FontFamily="{StaticResource FuenteInterfaz}">
 
-  <Grid Margin="32,24,32,16">
+  <Page.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="EstilosDeProductos.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <CollectionViewSource x:Key="ProductosPorGrupo" Source="{Binding Filas}">
+        <CollectionViewSource.GroupDescriptions>
+          <PropertyGroupDescription PropertyName="Grupo" />
+        </CollectionViewSource.GroupDescriptions>
+      </CollectionViewSource>
+    </ResourceDictionary>
+  </Page.Resources>
+
+  <Grid Margin="20,16,20,0">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
-      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
-      <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
-    <comun:EncabezadoDePagina Titulo="Productos" Subtitulo="Catálogo, precios y existencias">
+    <!-- Sin productos, el botón va junto al mensaje. -->
+    <comun:EncabezadoDePagina Subtitulo="{Binding Resumen}" Titulo="Productos">
       <comun:EncabezadoDePagina.Acciones>
-        <ui:Button
-          Appearance="Primary"
-          Command="{Binding NuevoCommand}"
-          Content="Nuevo producto"
-          Icon="{ui:SymbolIcon Add24}" />
+        <StackPanel
+          Orientation="Horizontal"
+          Visibility="{Binding DataContext.SinProductos, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource BoolAVisibilidadInverso}}">
+          <CheckBox
+            Margin="0,0,10,0"
+            VerticalAlignment="Center"
+            Content="Mostrar inactivos"
+            IsChecked="{Binding MostrarInactivos}"
+            Style="{StaticResource PildoraDeInactivos}" />
+          <ui:Button
+            Appearance="Primary"
+            Command="{Binding NuevoCommand}"
+            Content="Nuevo producto"
+            Icon="{ui:SymbolIcon Add24}" />
+        </StackPanel>
       </comun:EncabezadoDePagina.Acciones>
     </comun:EncabezadoDePagina>
 
-    <Grid Grid.Row="1" Margin="0,20,0,12">
+    <Grid
+      Grid.Row="1"
+      Margin="0,14,0,0"
+      Visibility="{Binding SinProductos, Converter={StaticResource BoolAVisibilidadInverso}}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="12" />
-        <ColumnDefinition Width="220" />
-        <ColumnDefinition Width="16" />
-        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="14" />
+        <ColumnDefinition Width="0.52*" MinWidth="296" MaxWidth="330" />
       </Grid.ColumnDefinitions>
-      <ui:TextBox
-        Icon="{ui:SymbolIcon Search24}"
-        PlaceholderText="Buscar por nombre o código"
-        Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" />
-      <ComboBox
+
+      <!-- Tab entra una vez y las flechas recorren los avisos. -->
+      <comun:ListaSinEnvoltorio
+        x:Name="Avisos"
+        Margin="0,0,-8,10"
+        Focusable="False"
+        ItemTemplate="{StaticResource PlantillaDeAviso}"
+        ItemsSource="{Binding Avisos}"
+        KeyboardNavigation.DirectionalNavigation="Contained"
+        KeyboardNavigation.TabNavigation="Once">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Rows="1" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </comun:ListaSinEnvoltorio>
+
+      <Grid Grid.Row="1" Margin="0,0,0,10">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <ui:TextBox
+          x:Name="Buscador"
+          AutomationProperties.Name="Buscar por nombre, código o categoría"
+          FontSize="13"
+          Icon="{ui:SymbolIcon Search24}"
+          PlaceholderText="Nombre, código o categoría"
+          Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" />
+        <ContentControl Style="{StaticResource PistaDeBusqueda}" />
+        <Border
+          Grid.Column="1"
+          Margin="8,0,0,0"
+          Padding="2"
+          VerticalAlignment="Center"
+          Style="{StaticResource Panel}">
+          <comun:ListaSinEnvoltorio
+            x:Name="Ordenes"
+            Focusable="False"
+            ItemTemplate="{StaticResource PlantillaDeOrden}"
+            ItemsSource="{Binding Ordenes}"
+            KeyboardNavigation.DirectionalNavigation="Contained"
+            KeyboardNavigation.TabNavigation="Once">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </comun:ListaSinEnvoltorio>
+        </Border>
+      </Grid>
+
+      <!-- La barra de desplazamiento va en el espacio entre las dos columnas: encima taparía la última venta. -->
+      <ListBox
+        x:Name="Lista"
+        Grid.Row="2"
+        Margin="0,0,-14,0"
+        AutomationProperties.Name="Productos"
+        IsSynchronizedWithCurrentItem="False"
+        ItemContainerStyle="{StaticResource FilaDeProducto}"
+        ItemTemplate="{StaticResource PlantillaDeFila}"
+        ItemsSource="{Binding Source={StaticResource ProductosPorGrupo}}"
+        SelectedItem="{Binding FilaSeleccionada}"
+        SelectionChanged="AlCambiarLaEleccion"
+        SizeChanged="AlCambiarElAncho"
+        Style="{StaticResource ListaDeTarjetas}"
+        TextSearch.TextPath="Producto.Nombre">
+        <ListBox.GroupStyle>
+          <GroupStyle ContainerStyle="{StaticResource GrupoDeLista}" HeaderTemplate="{StaticResource CabeceraDeCategoria}" />
+        </ListBox.GroupStyle>
+      </ListBox>
+
+      <comun:EstadoVacio
+        Grid.Row="2"
+        Mensaje="No hay productos con estos filtros."
+        Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
+
+      <productos:PanelDeProducto
+        Grid.RowSpan="3"
         Grid.Column="2"
-        HorizontalAlignment="Stretch"
-        DisplayMemberPath="Nombre"
-        ItemsSource="{Binding Categorias}"
-        SelectedItem="{Binding CategoriaSeleccionada}" />
-      <CheckBox
-        Grid.Column="4"
-        Content="Mostrar inactivos"
-        IsChecked="{Binding MostrarInactivos}" />
+        Margin="0,0,0,16"
+        DataContext="{Binding Ficha}" />
     </Grid>
 
-    <Border Grid.Row="2" Style="{StaticResource MarcoDeTabla}">
-      <DataGrid
-        x:Name="Tabla"
-        AutoGenerateColumns="False"
-        CanUserAddRows="False"
-        CanUserDeleteRows="False"
-        CanUserReorderColumns="False"
-        CanUserResizeRows="False"
-        EnableRowVirtualization="True"
-        HeadersVisibility="Column"
-        IsReadOnly="True"
-        ItemsSource="{Binding Productos}"
-        RowHeight="68"
-        SelectionMode="Single"
-        VirtualizingPanel.IsVirtualizing="True"
-        VirtualizingPanel.VirtualizationMode="Recycling">
-        <DataGrid.RowStyle>
-          <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
-            <Style.Triggers>
-              <DataTrigger Binding="{Binding Producto.Activo}" Value="False">
-                <Setter Property="Opacity" Value="0.55" />
-              </DataTrigger>
-            </Style.Triggers>
-          </Style>
-        </DataGrid.RowStyle>
-        <DataGrid.InputBindings>
-          <MouseBinding
-            Command="{Binding EditarCommand}"
-            CommandParameter="{Binding SelectedItem, ElementName=Tabla}"
-            Gesture="LeftDoubleClick" />
-          <KeyBinding
-            Key="Enter"
-            Command="{Binding EditarCommand}"
-            CommandParameter="{Binding SelectedItem, ElementName=Tabla}" />
-        </DataGrid.InputBindings>
-        <DataGrid.Columns>
-          <DataGridTemplateColumn Width="86" Header="Imagen">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type productos:ProductoFila}">
-                <Border
-                  Width="56"
-                  Height="56"
-                  comun:AmpliarImagen.Ruta="{Binding RutaImagen}"
-                  comun:AmpliarImagen.Titulo="{Binding Producto.Nombre}"
-                  Background="{DynamicResource ControlFillColorSecondaryBrush}"
-                  CornerRadius="4">
-                  <Grid>
-                    <Image
-                      RenderOptions.BitmapScalingMode="HighQuality"
-                      Source="{Binding RutaMiniatura, Converter={StaticResource ImagenDesdeArchivo}}"
-                      Stretch="Uniform" />
-                    <ui:SymbolIcon
-                      HorizontalAlignment="Center"
-                      VerticalAlignment="Center"
-                      Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                      Symbol="Image24">
-                      <ui:SymbolIcon.Style>
-                        <Style TargetType="ui:SymbolIcon">
-                          <Setter Property="Visibility" Value="Collapsed" />
-                          <Style.Triggers>
-                            <DataTrigger Binding="{Binding RutaMiniatura}" Value="{x:Null}">
-                              <Setter Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                          </Style.Triggers>
-                        </Style>
-                      </ui:SymbolIcon.Style>
-                    </ui:SymbolIcon>
-                  </Grid>
-                </Border>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="90" Binding="{Binding Producto.Codigo}" Header="Código" />
-          <DataGridTextColumn
-            ElementStyle="{StaticResource TextoDeCelda}"
-            Width="*"
-            MinWidth="200"
-            Binding="{Binding NombreVisible}"
-            Header="Nombre"
-            SortMemberPath="Producto.Nombre" />
-          <DataGridTextColumn ElementStyle="{StaticResource TextoDeCelda}" Width="100" Binding="{Binding Producto.Categoria}" Header="Categoría" />
-          <DataGridTextColumn
-            ElementStyle="{StaticResource TextoDeCelda}"
-            Width="110"
-            Binding="{Binding Producto.Costo, Converter={StaticResource Moneda}}"
-            Header="Precio real"
-            SortMemberPath="Producto.Costo" />
-          <DataGridTemplateColumn Width="140" Header="Precio de venta" SortMemberPath="Producto.PrecioVenta">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type productos:ProductoFila}">
-                <!-- A la izquierda, la primera columna mide lo que el texto, y aun así puede recortarlo. -->
-                <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding Producto.PrecioVenta, Converter={StaticResource Moneda}}" TextTrimming="CharacterEllipsis" />
-                  <ui:SymbolIcon
-                    Grid.Column="1"
-                    Margin="6,0,0,0"
-                    Foreground="{DynamicResource SystemFillColorCautionBrush}"
-                    Symbol="Warning24"
-                    ToolTip="El precio de venta es menor que el precio real"
-                    Visibility="{Binding Producto.PrecioMenorQueCosto, Converter={StaticResource BoolAVisibilidad}}" />
-                </Grid>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Width="80" Header="Stock" SortMemberPath="Producto.StockActual">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type productos:ProductoFila}">
-                <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding Producto.StockActual}" TextTrimming="CharacterEllipsis" />
-                  <ui:SymbolIcon
-                    Grid.Column="1"
-                    Margin="6,0,0,0"
-                    Foreground="{DynamicResource SystemFillColorCautionBrush}"
-                    Symbol="Warning24"
-                    ToolTip="Stock bajo: llegó al mínimo"
-                    Visibility="{Binding Producto.StockBajo, Converter={StaticResource BoolAVisibilidad}}" />
-                </Grid>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-          <DataGridTemplateColumn Width="118">
-            <DataGridTemplateColumn.CellTemplate>
-              <DataTemplate DataType="{x:Type productos:ProductoFila}">
-                <StackPanel Orientation="Horizontal">
-                  <ui:Button
-                    Margin="0,0,4,0"
-                    Appearance="Transparent"
-                    AutomationProperties.Name="Movimientos"
-                    Command="{Binding DataContext.VerInventarioCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                    CommandParameter="{Binding}"
-                    Icon="{ui:SymbolIcon History24}"
-                    ToolTip="Movimientos y ajustes de stock" />
-                  <ui:Button
-                    Appearance="Transparent"
-                    Command="{Binding DataContext.EditarCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                    CommandParameter="{Binding}"
-                    AutomationProperties.Name="Editar"
-                    Icon="{ui:SymbolIcon Edit24}"
-                    ToolTip="Editar" />
-                </StackPanel>
-              </DataTemplate>
-            </DataGridTemplateColumn.CellTemplate>
-          </DataGridTemplateColumn>
-        </DataGrid.Columns>
-      </DataGrid>
-    </Border>
-
-    <comun:EstadoVacio
-      Grid.Row="2"
-      Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}"
-      Mensaje="No hay productos para mostrar." />
-
-    <ui:TextBlock
-      Grid.Row="3"
-      Margin="0,8,0,0"
-      Appearance="Secondary"
-      Text="{Binding Resumen}" />
+    <StackPanel
+      Grid.Row="1"
+      VerticalAlignment="Center"
+      Visibility="{Binding SinProductos, Converter={StaticResource BoolAVisibilidad}}">
+      <comun:EstadoVacio Mensaje="Todavía no hay productos." />
+      <ui:Button
+        Margin="0,14,0,0"
+        HorizontalAlignment="Center"
+        Appearance="Primary"
+        Command="{Binding NuevoCommand}"
+        Content="Nuevo producto"
+        Icon="{ui:SymbolIcon Add24}" />
+    </StackPanel>
   </Grid>
 </Page>

@@ -1,4 +1,3 @@
-using Ledger.Application.Productos;
 using Ledger.Domain.Common;
 using Ledger.Domain.Configuracion;
 using Ledger.Domain.Productos;
@@ -32,78 +31,35 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
 
     public ValueTask DisposeAsync() => _baseDeDatos.DisposeAsync();
 
-    [Theory]
-    [InlineData("libreta")]
-    [InlineData("LIBRETA")]
-    [InlineData("líbreta")]
-    [InlineData("pasta")]
-    public async Task Buscar_PorNombre_IgnoraMayusculasYTildes(string texto)
-    {
-        await AgregarAsync("Libreta larga con pasta", "LIB-01", _libretas);
-        await AgregarAsync("Termo acero", "TER-01", _termos);
-
-        var encontrados = await _repositorio.BuscarAsync(new FiltroProductos(texto), Cancelacion);
-
-        encontrados.Select(p => p.Nombre).ShouldBe(["Libreta larga con pasta"]);
-    }
-
     [Fact]
-    public async Task Buscar_PorCodigo_ParcialYSinMayusculas()
-    {
-        await AgregarAsync("Libreta larga con pasta", "LIB-01", _libretas);
-        await AgregarAsync("Termo acero", "TER-01", _termos);
-
-        var encontrados = await _repositorio.BuscarAsync(new FiltroProductos("ter-0"), Cancelacion);
-
-        encontrados.Single().Codigo.ShouldBe("TER-01");
-    }
-
-    [Fact]
-    public async Task Buscar_TextoConComodinesDeLike_SeBuscaLiteral()
-    {
-        await AgregarAsync("Libreta larga con pasta", "LIB-01", _libretas);
-
-        (await _repositorio.BuscarAsync(new FiltroProductos("%"), Cancelacion)).ShouldBeEmpty();
-        (await _repositorio.BuscarAsync(new FiltroProductos("_"), Cancelacion)).ShouldBeEmpty();
-    }
-
-    [Fact]
-    public async Task Buscar_TraeNombreDeCategoriaYValoresEnPesos()
+    public async Task ListarActivos_TraeNombreDeCategoriaYValoresEnPesos()
     {
         await AgregarAsync("Libreta larga con pasta", "LIB-01", _libretas, stockInicial: 9);
         await AgregarAsync("Vaso de vidrio", null, null);
 
-        var encontrados = await _repositorio.BuscarAsync(new FiltroProductos(), Cancelacion);
+        var activos = await _repositorio.ListarActivosAsync(Cancelacion);
 
-        var libreta = encontrados.Single(p => p.Codigo == "LIB-01");
+        var libreta = activos.Single(p => p.Codigo == "LIB-01");
         libreta.Categoria.ShouldBe("Libretas");
         libreta.Costo.ShouldBe(14_900m);
         libreta.PrecioVenta.ShouldBe(35_000m);
         libreta.StockActual.ShouldBe(9);
-        encontrados.Single(p => p.Codigo is null).Categoria.ShouldBeNull();
+        activos.Single(p => p.Codigo is null).Categoria.ShouldBeNull();
     }
 
     [Fact]
-    public async Task Buscar_FiltraPorCategoriaYOrdenaPorNombre()
+    public async Task ListarActivos_OmiteLosInactivosYOrdenaPorNombre()
     {
         await AgregarAsync("Termo sin tapa", null, _termos);
         await AgregarAsync("Libreta larga", null, _libretas);
-        await AgregarAsync("Termo metálico rosa", null, _termos);
+        await AgregarAsync("Álbum de fotos", null, null);
+        var inactivo = await AgregarAsync("Sobre de manila", null, null);
+        inactivo.Desactivar();
+        await _repositorio.ActualizarAsync(inactivo, null, Cancelacion);
 
-        var termos = await _repositorio.BuscarAsync(new FiltroProductos(CategoriaId: _termos), Cancelacion);
+        var activos = await _repositorio.ListarActivosAsync(Cancelacion);
 
-        termos.Select(p => p.Nombre).ShouldBe(["Termo metálico rosa", "Termo sin tapa"]);
-    }
-
-    [Fact]
-    public async Task Buscar_OcultaInactivosSalvoQueSePidan()
-    {
-        var producto = await AgregarAsync("Sobre de manila", null, null);
-        producto.Desactivar();
-        await _repositorio.ActualizarAsync(producto, null, Cancelacion);
-
-        (await _repositorio.BuscarAsync(new FiltroProductos(), Cancelacion)).ShouldBeEmpty();
-        (await _repositorio.BuscarAsync(new FiltroProductos(IncluirInactivos: true), Cancelacion)).Count.ShouldBe(1);
+        activos.Select(p => p.Nombre).ShouldBe(["Álbum de fotos", "Libreta larga", "Termo sin tapa"]);
     }
 
     [Fact]
@@ -159,7 +115,7 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
         await AgregarAsync("Vaso corto", null, null);
         await AgregarAsync("Vaso largo", null, null);
 
-        (await _repositorio.BuscarAsync(new FiltroProductos(), Cancelacion)).Count.ShouldBe(2);
+        (await _repositorio.ListarActivosAsync(Cancelacion)).Count.ShouldBe(2);
     }
 
     [Fact]

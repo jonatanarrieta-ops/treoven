@@ -5,6 +5,9 @@ namespace Ledger.Desktop.Common;
 
 public static partial class FormatoPorcentaje
 {
+    // Con el signo menos, como las cifras de dinero.
+    public static string Formatear(int valor) => $"{valor.ToString("0;−0", CultureInfo.InvariantCulture)} %";
+
     // Un porcentaje no lleva miles: la coma y el punto son ambos el separador decimal. Con más de dos decimales no se
     // acepta, porque se guarda con dos.
     public static bool TryInterpretar(string? texto, out decimal valor)

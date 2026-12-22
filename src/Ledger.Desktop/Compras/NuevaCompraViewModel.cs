@@ -69,7 +69,7 @@ public sealed partial class NuevaCompraViewModel(
             Proveedores.Add(proveedor.Nombre);
         }
 
-        foreach (var producto in await productos.BuscarAsync(new FiltroProductos()))
+        foreach (var producto in await productos.ListarActivosAsync())
         {
             string texto = producto.Codigo is null ? producto.Nombre : $"{producto.Nombre} ({producto.Codigo})";
             Productos.Add(new OpcionProducto(producto.Id, texto, producto.Costo));

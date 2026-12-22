@@ -88,9 +88,10 @@ public sealed partial class ProductoViewModel(
                 return string.Empty;
             }
 
-            decimal ganancia = precio - costo;
-            string porcentaje = costo > 0 ? $" ({ganancia / costo:P0})" : string.Empty;
-            return $"Ganancia por unidad: {FormatoMoneda.Formatear(ganancia)}{porcentaje}";
+            string porcentaje = Rentabilidad.Porcentaje(Money.De(costo), Money.De(precio)) is int valor
+                ? $" ({FormatoPorcentaje.Formatear(valor)})"
+                : string.Empty;
+            return $"Ganancia por unidad: {FormatoMoneda.Formatear(precio - costo)}{porcentaje}";
         }
     }
 

@@ -78,9 +78,19 @@ public sealed class ServicioDeInventarioTests
         (await _servicio.ConsultarKardexAsync(Guid.CreateVersion7(), cancellationToken: Cancelacion)).ShouldBeNull();
     }
 
+    [Fact]
+    public async Task UltimosMovimientos_PideSoloLosQueCaben()
+    {
+        var id = Guid.CreateVersion7();
+
+        await _servicio.UltimosMovimientosAsync(id, 3, Cancelacion);
+
+        _inventario.UltimosPedidos.ShouldBe((id, 3));
+    }
+
     private async Task<Guid> CrearProductoAsync(int stock)
     {
-        var servicio = new ServicioDeProductos(_productos, new AlmacenDeImagenesFalso(), TimeProvider.System);
+        var servicio = new ServicioDeProductos(_productos, new BodegaFalsa(), new AlmacenDeImagenesFalso(), TimeProvider.System);
         var datos = new ProductoEditado(null, "Libreta larga", null, 15_600m, 48_000m, null);
         return (await servicio.CrearAsync(datos, stock, Cancelacion)).Valor;
     }
@@ -90,6 +100,15 @@ public sealed class ServicioDeInventarioTests
         public List<MovimientoInventario> Registrados { get; } = [];
 
         public (Guid, DateOnly?, DateOnly?)? UltimaConsulta { get; private set; }
+
+        public (Guid, int)? UltimosPedidos { get; private set; }
+
+        public Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
+            Guid productoId, int cantidad, CancellationToken cancellationToken)
+        {
+            UltimosPedidos = (productoId, cantidad);
+            return Task.FromResult<IReadOnlyList<MovimientoDeKardex>>([]);
+        }
 
         public Task RegistrarMovimientoAsync(
             Producto producto, MovimientoInventario movimiento, CancellationToken cancellationToken)

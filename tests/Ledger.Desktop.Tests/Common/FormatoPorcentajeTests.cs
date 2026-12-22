@@ -20,6 +20,13 @@ public sealed class FormatoPorcentajeTests
     }
 
     [Theory]
+    [InlineData(45, "45 %")]
+    [InlineData(0, "0 %")]
+    [InlineData(-12, "−12 %")]
+    public void Formatear_ConEspacioYSignoMenos(int valor, string esperado) =>
+        FormatoPorcentaje.Formatear(valor).ShouldBe(esperado);
+
+    [Theory]
     [InlineData("1.000")]
     [InlineData("7.5.1")]
     [InlineData("7,5.1")]

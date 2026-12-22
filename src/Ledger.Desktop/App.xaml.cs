@@ -164,7 +164,8 @@ public partial class App : System.Windows.Application
         builder.Services.AddTransient<ListasViewModel>();
         builder.Services.AddTransient<SeguridadViewModel>();
         builder.Services.AddTransient<RespaldosViewModel>();
-        builder.Services.AddTransient<ProductosViewModel>();
+        builder.Services.AddTransient<FichaDeProductoViewModel>();
+        builder.Services.AddSingleton<ProductosViewModel>();
         builder.Services.AddTransient<ProductosPage>();
         builder.Services.AddTransient<ProductoViewModel>();
         builder.Services.AddTransient<VentanaProducto>();

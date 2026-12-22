@@ -1,5 +1,4 @@
 using Ledger.Application.Productos;
-using Ledger.Domain.Common;
 using Ledger.Domain.Configuracion;
 using Ledger.Domain.Inventario;
 using Ledger.Domain.Productos;
@@ -9,47 +8,11 @@ namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
 public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabrica) : IProductoRepository
 {
-    public async Task<IReadOnlyList<ProductoResumen>> BuscarAsync(
-        FiltroProductos filtro, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(filtro);
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-
-        var productos = contexto.Productos.AsNoTracking();
-        if (!filtro.IncluirInactivos)
-        {
-            productos = productos.Where(p => p.Activo);
-        }
-
-        if (filtro.CategoriaId is Guid categoriaId)
-        {
-            productos = productos.Where(p => p.CategoriaId == categoriaId);
-        }
-
-        string texto = TextoDeBusqueda.Normalizar(filtro.Texto);
-        if (texto.Length > 0)
-        {
-            string patron = $"%{EscaparLike(texto)}%";
-            productos = productos.Where(p =>
-                p.NombreBusqueda.Contains(texto)
-                || p.Presentaciones.Any(x => x.Codigo != null && EF.Functions.Like(x.Codigo, patron, "\\")));
-        }
-
-        var filas = await (
-            from p in productos
-            join presentacion in contexto.Presentaciones on p.Id equals presentacion.ProductoId
-            join c in contexto.Categorias on p.CategoriaId equals c.Id into categorias
-            from c in categorias.DefaultIfEmpty()
-            orderby p.NombreBusqueda
-            select new
-            {
-                p.Id, presentacion.Codigo, p.Nombre, Categoria = c != null ? c.Nombre : null, presentacion.Costo,
-                p.PrecioVenta, presentacion.StockActual, p.StockMinimo, p.ImagenId, p.Activo,
-            }).ToListAsync(cancellationToken);
-
-        return [.. filas.Select(f => new ProductoResumen(
-            f.Id, f.Codigo, f.Nombre, f.Categoria, f.Costo.Valor, f.PrecioVenta.Valor, f.StockActual, f.StockMinimo,
-            f.ImagenId, f.Activo))];
+        var activos = await LeerAsync(contexto, contexto.Productos.Where(p => p.Activo), cancellationToken);
+        return [.. activos.Select(p => p.Resumen)];
     }
 
     public async Task<ProductoDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken)
@@ -163,8 +126,24 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
             m => m.Presentacion.ProductoId == id && m.Tipo != TipoMovimiento.StockInicial && m.Tipo != TipoMovimiento.AjusteDeCosto,
             cancellationToken);
 
-    private static string EscaparLike(string texto) =>
-        texto.Replace("\\", "\\\\", StringComparison.Ordinal)
-            .Replace("%", "\\%", StringComparison.Ordinal)
-            .Replace("_", "\\_", StringComparison.Ordinal);
+    // Por nombre. La presentación y la fecha las necesita la bodega, para cruzarlos con sus ventas.
+    internal static async Task<List<(Guid PresentacionId, DateTime Creado, ProductoResumen Resumen)>> LeerAsync(
+        LedgerDbContext contexto, IQueryable<Producto> productos, CancellationToken cancellationToken)
+    {
+        var filas = await (
+            from p in productos.AsNoTracking()
+            join presentacion in contexto.Presentaciones on p.Id equals presentacion.ProductoId
+            join c in contexto.Categorias on p.CategoriaId equals c.Id into categorias
+            from c in categorias.DefaultIfEmpty()
+            orderby p.NombreBusqueda
+            select new
+            {
+                p.Id, PresentacionId = presentacion.Id, presentacion.Codigo, p.Nombre, Categoria = c != null ? c.Nombre : null,
+                presentacion.Costo, p.PrecioVenta, presentacion.StockActual, p.StockMinimo, p.ImagenId, p.Activo, p.FechaCreacion,
+            }).ToListAsync(cancellationToken);
+
+        return [.. filas.Select(f => (f.PresentacionId, f.FechaCreacion, new ProductoResumen(
+            f.Id, f.Codigo, f.Nombre, f.Categoria, f.Costo.Valor, f.PrecioVenta.Valor, f.StockActual, f.StockMinimo,
+            f.ImagenId, f.Activo)))];
+    }
 }

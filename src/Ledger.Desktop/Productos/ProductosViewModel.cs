@@ -3,15 +3,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Inventario;
+using Ledger.Domain.Common;
+using Ledger.Domain.Productos;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Ledger.Desktop.Productos;
-
-public sealed record ProductoFila(ProductoResumen Producto, string? RutaMiniatura, string? RutaImagen)
-{
-    public string NombreVisible => Producto.Activo ? Producto.Nombre : $"{Producto.Nombre} (inactivo)";
-}
 
 public interface IEditorDeProductos
 {
@@ -25,119 +21,194 @@ public sealed class EditorDeProductos(IServiceProvider servicios) : IEditorDePro
         servicios.GetRequiredService<VentanaProducto>().EditarAsync(productoId);
 }
 
-public sealed partial class ProductosViewModel(
-    IServicioDeProductos servicio,
-    IAlmacenDeImagenes imagenes,
-    IEditorDeProductos editor,
-    IVisorDeInventario inventario) : ObservableObject
+public enum OrdenDeBodega
 {
-    private readonly EsperaAlEscribir _espera = new();
+    PorCategoria,
+    MasVendidos,
+}
+
+// La bodega: todos los productos en grupos, con los avisos que los filtran. Vive mientras el programa esté abierto, así
+// que al volver de otra pantalla siguen los filtros y el producto elegido; los productos se vuelven a leer.
+public sealed partial class ProductosViewModel : ObservableObject
+{
+    public const string SinCategoria = "Sin categoría";
+
+    private static readonly string TituloDeMasVendidos = $"Más vendidos en {Rotacion.DiasQuieto} días";
+
+    private readonly IServicioDeProductos _servicio;
+    private readonly IAlmacenDeImagenes _imagenes;
+    private readonly IEditorDeProductos _editor;
+    private readonly TimeProvider _reloj;
     private readonly TurnoDeConsulta _turnos = new();
-    private bool _cargado;
+    private readonly RecargaDeLista _recarga = new();
+    private IReadOnlyList<ProductoEnBodega> _todos = [];
+    private bool _leidos;
 
-    public ObservableCollection<ProductoFila> Productos { get; } = [];
+    public ProductosViewModel(
+        IServicioDeProductos servicio,
+        IAlmacenDeImagenes imagenes,
+        IEditorDeProductos editor,
+        FichaDeProductoViewModel ficha,
+        TimeProvider reloj)
+    {
+        _servicio = servicio;
+        _imagenes = imagenes;
+        _editor = editor;
+        _reloj = reloj;
+        Ficha = ficha;
+        Ficha.Cambio += async (_, _) => await CargarAsync();
+        Avisos =
+        [
+            new(new(TipoDeAviso.Todos), "Todos", o => Elegir(Avisos!, o)),
+            new(new(TipoDeAviso.PorReponer), "Por reponer", o => Elegir(Avisos!, o)),
+            new(new(TipoDeAviso.SinVender), $"Sin vender en {Rotacion.DiasQuieto} días", o => Elegir(Avisos!, o)),
+            new(new(TipoDeAviso.GananciaBaja), $"Ganan menos del {Rentabilidad.MinimoAceptable} %", o => Elegir(Avisos!, o)),
+        ];
+        Ordenes =
+        [
+            new(OrdenDeBodega.PorCategoria, "Por categoría", o => Elegir(Ordenes!, o)),
+            new(OrdenDeBodega.MasVendidos, "Más vendidos", o => Elegir(Ordenes!, o)),
+        ];
+        Avisos[0].EsElegida = true;
+        Ordenes[0].EsElegida = true;
+    }
 
-    public ObservableCollection<Opcion> Categorias { get; } = [];
+    public FichaDeProductoViewModel Ficha { get; }
+
+    public ObservableCollection<FilaDeBodega> Filas { get; } = [];
+
+    // Uno a la vez, junto con el texto. Sus cantidades son de toda la bodega y no cambian al buscar.
+    public IReadOnlyList<OpcionDeFiltro<AvisoDeBodega>> Avisos { get; }
+
+    public IReadOnlyList<OpcionDeFiltro<OrdenDeBodega>> Ordenes { get; }
 
     [ObservableProperty]
     public partial string Texto { get; set; } = string.Empty;
 
     [ObservableProperty]
-    public partial Opcion? CategoriaSeleccionada { get; set; }
-
-    [ObservableProperty]
     public partial bool MostrarInactivos { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SinResultados), nameof(Resumen))]
-    public partial int Cantidad { get; set; }
+    public partial FilaDeBodega? FilaSeleccionada { get; set; }
 
-    public bool SinResultados => _cargado && Cantidad == 0;
+    [ObservableProperty]
+    public partial string Resumen { get; private set; } = string.Empty;
 
-    public string Resumen => Cantidad == 1 ? "1 producto" : $"{Cantidad} productos";
+    public bool SinProductos => _leidos && _todos.Count == 0;
+
+    public bool SinResultados => _todos.Count > 0 && Filas.Count == 0;
 
     public async Task CargarAsync()
     {
-        if (Categorias.Count == 0)
-        {
-            Categorias.Add(new Opcion(null, "Todas las categorías"));
-            foreach (var categoria in await servicio.ListarCategoriasAsync())
-            {
-                Categorias.Add(new Opcion(categoria.Id, categoria.Nombre));
-            }
-
-            CategoriaSeleccionada = Categorias[0];
-        }
-
-        await BuscarAsync();
-    }
-
-    async partial void OnTextoChanged(string value)
-    {
-        if (await _espera.EsperarAsync())
-        {
-            await BuscarAsync();
-        }
-    }
-
-    async partial void OnCategoriaSeleccionadaChanged(Opcion? value)
-    {
-        if (_cargado)
-        {
-            await BuscarAsync();
-        }
-    }
-
-    async partial void OnMostrarInactivosChanged(bool value) => await BuscarAsync();
-
-    [RelayCommand]
-    private async Task NuevoAsync()
-    {
-        if (await editor.EditarAsync(null))
-        {
-            await BuscarAsync();
-        }
-    }
-
-    [RelayCommand]
-    private async Task EditarAsync(ProductoFila? fila)
-    {
-        if (fila is not null && await editor.EditarAsync(fila.Producto.Id))
-        {
-            await BuscarAsync();
-        }
-    }
-
-    [RelayCommand]
-    private async Task VerInventarioAsync(ProductoFila? fila)
-    {
-        if (fila is not null && await inventario.AbrirAsync(fila.Producto.Id))
-        {
-            await BuscarAsync();
-        }
-    }
-
-    private async Task BuscarAsync()
-    {
-        var filtro = new FiltroProductos(Texto, CategoriaSeleccionada?.Id, MostrarInactivos);
         int turno = _turnos.Pedir();
-        var productos = await servicio.BuscarAsync(filtro);
+        var productos = await _servicio.ListarBodegaAsync();
         if (!_turnos.EsVigente(turno))
         {
             return;
         }
 
-        Productos.Clear();
-        foreach (var producto in productos)
+        _todos = productos;
+        _leidos = true;
+        foreach (var aviso in Avisos)
         {
-            Productos.Add(new ProductoFila(
-                producto,
-                producto.ImagenId is null ? null : imagenes.RutaMiniatura(producto.ImagenId),
-                producto.ImagenId is null ? null : imagenes.RutaDetalle(producto.ImagenId)));
+            aviso.Valor.Contar(productos);
         }
 
-        _cargado = true;
-        Cantidad = Productos.Count;
+        Resumen = GrupoDeBodega.Resumir(productos);
+        Mostrar();
+        OnPropertyChanged(nameof(SinProductos));
+
+        // El producto de la ficha puede no estar en la lista: el que se acaba de reponer ya no entra en "Por reponer".
+        await Ficha.MostrarAsync(productos.FirstOrDefault(p => p.Producto.Id == Ficha.Id));
+    }
+
+    partial void OnTextoChanged(string value) => Mostrar();
+
+    partial void OnMostrarInactivosChanged(bool value) => Mostrar();
+
+    async partial void OnFilaSeleccionadaChanged(FilaDeBodega? value)
+    {
+        if (!_recarga.EnCurso)
+        {
+            await Ficha.MostrarAsync(value?.Bodega);
+        }
+    }
+
+    [RelayCommand]
+    private async Task NuevoAsync()
+    {
+        if (await _editor.EditarAsync(null))
+        {
+            await CargarAsync();
+        }
+    }
+
+    private void Elegir<T>(IReadOnlyList<OpcionDeFiltro<T>> opciones, OpcionDeFiltro<T> elegida)
+    {
+        foreach (var otra in opciones.Where(o => o != elegida))
+        {
+            otra.EsElegida = false;
+        }
+
+        Mostrar();
+    }
+
+    private void Mostrar()
+    {
+        if (!_leidos)
+        {
+            return;
+        }
+
+        _recarga.Hacer(() =>
+        {
+            Filas.Reemplazar(CrearFilas());
+
+            // Se suelta primero: si la fila es igual a la de antes, la lista no se enteraría de que hay que elegirla.
+            FilaSeleccionada = null;
+            FilaSeleccionada = Filas.FirstOrDefault(f => f.Producto.Id == Ficha.Id);
+        });
         OnPropertyChanged(nameof(SinResultados));
+    }
+
+    private IEnumerable<FilaDeBodega> CrearFilas()
+    {
+        var visibles = Filtrar();
+        if (Ordenes.First(o => o.EsElegida).Valor == OrdenDeBodega.MasVendidos)
+        {
+            // Los empates quedan por nombre, que es como llegan.
+            return CrearGrupo(TituloDeMasVendidos, [.. visibles.OrderByDescending(p => p.VendidasEnElPeriodo)]);
+        }
+
+        return visibles
+            .GroupBy(p => p.Producto.Categoria)
+            .OrderBy(g => g.Key is null)
+            .ThenBy(g => g.Key, StringComparer.CurrentCulture)
+            .SelectMany(g => CrearGrupo(g.Key ?? SinCategoria, [.. g]));
+    }
+
+    private List<ProductoEnBodega> Filtrar()
+    {
+        var aviso = Avisos.First(a => a.EsElegida).Valor;
+        bool conInactivos = MostrarInactivos && aviso.Tipo == TipoDeAviso.Todos;
+        string texto = TextoDeBusqueda.Normalizar(Texto);
+        return
+        [
+            .. _todos
+                .Where(p => aviso.Incluye(p) || (conInactivos && !p.Producto.Activo))
+                .Where(p => texto.Length == 0 || Contiene(p.Producto, texto)),
+        ];
+    }
+
+    private static bool Contiene(ProductoResumen producto, string texto) =>
+        new[] { producto.Nombre, producto.Codigo, producto.Categoria }
+            .Any(t => TextoDeBusqueda.Normalizar(t).Contains(texto, StringComparison.Ordinal));
+
+    private IEnumerable<FilaDeBodega> CrearGrupo(string titulo, IReadOnlyList<ProductoEnBodega> productos)
+    {
+        var grupo = GrupoDeBodega.De(titulo, productos);
+        var hoy = DateOnly.FromDateTime(_reloj.GetLocalNow().DateTime);
+        return productos.Select(p => new FilaDeBodega(
+            p, grupo, p.Producto.ImagenId is { } imagen ? _imagenes.RutaMiniatura(imagen) : null, hoy));
     }
 }

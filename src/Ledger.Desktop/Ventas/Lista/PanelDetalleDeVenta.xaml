@@ -39,25 +39,6 @@
       <Setter Property="Visibility" Value="Collapsed" />
     </Style>
 
-    <!-- La foto es un botón para que también se amplíe con el teclado. -->
-    <Style x:Key="BotonDeFoto" TargetType="Button">
-      <Setter Property="Cursor" Value="Hand" />
-      <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
-      <Setter Property="ToolTip" Value="Ver imagen en grande" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="Button">
-            <ContentPresenter />
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-      <Style.Triggers>
-        <DataTrigger Binding="{Binding RutaImagen}" Value="{x:Null}">
-          <Setter Property="IsEnabled" Value="False" />
-        </DataTrigger>
-      </Style.Triggers>
-    </Style>
-
     <DataTemplate x:Key="PlantillaDeLinea" DataType="{x:Type lista:LineaConImagen}">
       <Grid Margin="0,8,0,0">
         <Grid.ColumnDefinitions>

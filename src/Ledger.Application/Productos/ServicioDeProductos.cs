@@ -7,7 +7,10 @@ namespace Ledger.Application.Productos;
 
 public interface IServicioDeProductos
 {
-    Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken = default);
+    // La bodega completa, también los inactivos, con lo vendido de cada producto.
+    Task<IReadOnlyList<ProductoEnBodega>> ListarBodegaAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken = default);
 
     Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default);
 
@@ -31,13 +34,15 @@ public interface IServicioDeProductos
 }
 
 public sealed class ServicioDeProductos(
-    IProductoRepository repositorio, IAlmacenDeImagenes imagenes, TimeProvider reloj) : IServicioDeProductos
+    IProductoRepository repositorio, IConsultaDeBodega bodega, IAlmacenDeImagenes imagenes, TimeProvider reloj) : IServicioDeProductos
 {
     private const string NoExiste = "El producto no existe.";
 
-    public Task<IReadOnlyList<ProductoResumen>> BuscarAsync(
-        FiltroProductos filtro, CancellationToken cancellationToken = default) =>
-        repositorio.BuscarAsync(filtro, cancellationToken);
+    public Task<IReadOnlyList<ProductoEnBodega>> ListarBodegaAsync(CancellationToken cancellationToken = default) =>
+        bodega.ListarAsync(DateOnly.FromDateTime(Ahora()), cancellationToken);
+
+    public Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken = default) =>
+        repositorio.ListarActivosAsync(cancellationToken);
 
     public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
         repositorio.ObtenerDetalleAsync(id, cancellationToken);

@@ -60,7 +60,7 @@ public sealed class ServicioDeInicio(
             cartera.ClientesVencidos,
             // Un mes tiene al menos 28 días: entre los dos caben siempre los días recientes.
             UltimosDias([.. delAnterior.PorDia, .. delMes.PorDia], hoy),
-            PorReponer(await productos.BuscarAsync(new FiltroProductos(), cancellationToken)),
+            PorReponer(await productos.ListarActivosAsync(cancellationToken)),
             await ventas.HayVentasAsync(cancellationToken));
     }
 
@@ -75,7 +75,7 @@ public sealed class ServicioDeInicio(
     private static IReadOnlyList<ProductoPorReponer> PorReponer(IEnumerable<ProductoResumen> productos) =>
     [
         .. productos
-            .Where(p => p.StockBajo || p.StockActual <= 0)
+            .Where(p => p.PorReponer)
             .OrderBy(ParteDelMinimo)
             .ThenBy(p => p.Nombre, StringComparer.CurrentCulture)
             .Select(p => new ProductoPorReponer(p.Id, p.Nombre, p.ImagenId, p.StockActual, p.StockMinimo)),

@@ -19,39 +19,23 @@
       </CollectionViewSource.GroupDescriptions>
     </CollectionViewSource>
 
-    <!--
-      El día y su total. Sin el margen que la plantilla de WPF les pone a las filas de un grupo, y con el ancho de la lista
-      puesto a mano: al achicar la ventana, un grupo que no se ve conserva el suyo y ensancharía a los demás.
-    -->
-    <Style x:Key="GrupoDeUnDia" TargetType="GroupItem">
-      <Setter Property="AutomationProperties.Name" Value="{Binding Name.Titulo}" />
-      <Setter Property="Width" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ListBox}}" />
-      <Setter Property="HorizontalAlignment" Value="Left" />
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="GroupItem">
-            <StackPanel Margin="0,0,14,6">
-              <DockPanel x:Name="PART_Header" Margin="2,0,2,6">
-                <TextBlock
-                  DockPanel.Dock="Right"
-                  FontFamily="{StaticResource FuenteCifras}"
-                  FontSize="12"
-                  FontWeight="Medium"
-                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                  Text="{Binding Name.Total}" />
-                <TextBlock
-                  Margin="0,0,10,0"
-                  FontSize="12"
-                  Foreground="{DynamicResource TextFillColorSecondaryBrush}"
-                  Text="{Binding Name.Titulo}"
-                  TextTrimming="CharacterEllipsis" />
-              </DockPanel>
-              <ItemsPresenter />
-            </StackPanel>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
+    <DataTemplate x:Key="CabeceraDelDia">
+      <DockPanel Margin="2,0,2,6">
+        <TextBlock
+          DockPanel.Dock="Right"
+          FontFamily="{StaticResource FuenteCifras}"
+          FontSize="12"
+          FontWeight="Medium"
+          Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+          Text="{Binding Name.Total}" />
+        <TextBlock
+          Margin="0,0,10,0"
+          FontSize="12"
+          Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+          Text="{Binding Name.Titulo}"
+          TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </DataTemplate>
 
     <Style x:Key="TarjetaDeVenta" BasedOn="{StaticResource TarjetaDeLista}" TargetType="ListBoxItem">
       <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
@@ -192,7 +176,7 @@
       Style="{StaticResource ListaDeTarjetas}"
       TextSearch.TextPath="Cliente">
       <ListBox.GroupStyle>
-        <GroupStyle ContainerStyle="{StaticResource GrupoDeUnDia}" />
+        <GroupStyle ContainerStyle="{StaticResource GrupoDeLista}" HeaderTemplate="{StaticResource CabeceraDelDia}" />
       </ListBox.GroupStyle>
     </ListBox>
 

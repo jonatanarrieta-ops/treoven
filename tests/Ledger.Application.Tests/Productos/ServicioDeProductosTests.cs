@@ -11,11 +11,12 @@ public sealed class ServicioDeProductosTests
     private static readonly Guid Libretas = Guid.CreateVersion7();
 
     private readonly ProductosEnMemoria _repositorio = new();
+    private readonly BodegaFalsa _bodega = new();
     private readonly AlmacenDeImagenesFalso _imagenes = new();
     private readonly ServicioDeProductos _servicio;
 
     public ServicioDeProductosTests() =>
-        _servicio = new ServicioDeProductos(_repositorio, _imagenes, TimeProvider.System);
+        _servicio = new ServicioDeProductos(_repositorio, _bodega, _imagenes, TimeProvider.System);
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
@@ -203,13 +204,24 @@ public sealed class ServicioDeProductosTests
     }
 
     [Fact]
+    public async Task ListarBodega_PreguntaConLaFechaDeHoy()
+    {
+        var reloj = new RelojFijo(new DateTimeOffset(2026, 12, 22, 23, 30, 0, TimeSpan.FromHours(-5)));
+        var servicio = new ServicioDeProductos(_repositorio, _bodega, _imagenes, reloj);
+
+        await servicio.ListarBodegaAsync(Cancelacion);
+
+        _bodega.Hoy.ShouldBe(new DateOnly(2026, 12, 22));
+    }
+
+    [Fact]
     public async Task Eliminar_SinHistorial_LoBorraConSuImagen()
     {
         var id = (await _servicio.CrearAsync(Libreta(imagen: "img1"), 5, Cancelacion)).Valor;
 
         (await _servicio.EliminarAsync(id, Cancelacion)).EsExitoso.ShouldBeTrue();
 
-        (await _servicio.BuscarAsync(new FiltroProductos(), Cancelacion)).ShouldBeEmpty();
+        (await _servicio.ListarActivosAsync(Cancelacion)).ShouldBeEmpty();
         _imagenes.Eliminadas.ShouldBe(["img1"]);
     }
 
@@ -222,7 +234,7 @@ public sealed class ServicioDeProductosTests
         var resultado = await _servicio.EliminarAsync(id, Cancelacion);
 
         resultado.Error!.ShouldContain("Puede desactivarlo");
-        (await _servicio.BuscarAsync(new FiltroProductos(), Cancelacion)).Count.ShouldBe(1);
+        (await _servicio.ListarActivosAsync(Cancelacion)).Count.ShouldBe(1);
     }
 
     [Fact]
@@ -255,4 +267,13 @@ public sealed class ServicioDeProductosTests
     [InlineData(null)]
     public async Task CrearCategoria_SinNombre_Falla(string? nombre) =>
         (await _servicio.CrearCategoriaAsync(nombre, Cancelacion)).EsExitoso.ShouldBeFalse();
+
+    // A esta hora en Londres ya es mañana: el día es el de la tienda.
+    private sealed class RelojFijo(DateTimeOffset ahora) : TimeProvider
+    {
+        public override TimeZoneInfo LocalTimeZone { get; } =
+            TimeZoneInfo.CreateCustomTimeZone("Tienda", ahora.Offset, "Tienda", "Tienda");
+
+        public override DateTimeOffset GetUtcNow() => ahora.ToUniversalTime();
+    }
 }

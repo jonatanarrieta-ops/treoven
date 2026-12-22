@@ -245,7 +245,10 @@ public sealed class CompraViewModelsTests
 
     private sealed class ProductosFalsos : IServicioDeProductos
     {
-        public Task<IReadOnlyList<ProductoResumen>> BuscarAsync(FiltroProductos filtro, CancellationToken cancellationToken = default) =>
+        public Task<IReadOnlyList<ProductoEnBodega>> ListarBodegaAsync(CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult<IReadOnlyList<ProductoResumen>>(
             [
                 new(Libreta, "LIB-01", "Libreta larga", "Libretas", 14_900m, 48_000m, 3, null, null, true),
