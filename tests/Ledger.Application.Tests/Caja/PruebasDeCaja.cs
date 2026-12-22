@@ -59,10 +59,14 @@ public abstract class PruebasDeCaja
 
     protected sealed class RelojAjustable : TimeProvider
     {
+        private static readonly TimeZoneInfo Colombia =
+            TimeZoneInfo.CreateCustomTimeZone("Colombia", TimeSpan.FromHours(-5), "Colombia", "Colombia");
+
+        // La hora local: en UTC ya es el día siguiente desde las 7 de la noche.
         public DateTime Ahora { get; set; }
 
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+        public override TimeZoneInfo LocalTimeZone => Colombia;
 
-        public override DateTimeOffset GetUtcNow() => new(Ahora, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => new DateTimeOffset(Ahora, Colombia.BaseUtcOffset).ToUniversalTime();
     }
 }

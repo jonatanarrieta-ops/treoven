@@ -215,6 +215,37 @@ public sealed class ServicioDeCajaTests : PruebasDeCaja
     }
 
     [Fact]
+    public async Task DeNoche_LaCajaSigueSiendoLaDelMismoDia()
+    {
+        await AbrirAsync(100_000m);
+
+        Reloj.Ahora = Hoy.ToDateTime(new TimeOnly(19, 30));
+        await MoverAsync(TipoDeMovimientoDeCaja.Entrada, 30_000m);
+
+        var estado = await EstadoAsync();
+        estado.Hoy.ShouldBe(Hoy);
+        estado.SinCerrar.ShouldBeNull();
+        estado.DeHoy!.Dia.ShouldBe(Hoy);
+        estado.Hechos.ShouldHaveSingleItem().Momento.ShouldBe(Reloj.Ahora);
+
+        await CerrarAsync(130_000m);
+        (await EstadoAsync()).DeHoy!.Cerrada.ShouldBe(Reloj.Ahora);
+        (await Servicio.ReabrirAsync(Cancelacion)).EsExitoso.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Abrir_DeNoche_EsLaCajaDeEseDia()
+    {
+        Reloj.Ahora = Hoy.ToDateTime(new TimeOnly(19, 30));
+
+        await AbrirAsync(100_000m);
+
+        var caja = Cajas.Cajas.ShouldHaveSingleItem();
+        caja.Dia.ShouldBe(Hoy);
+        caja.Abierta.ShouldBe(Reloj.Ahora);
+    }
+
+    [Fact]
     public async Task PasadaLaMedianoche_LaDeAyerQuedaSinCerrar()
     {
         await AbrirAsync(100_000m);
