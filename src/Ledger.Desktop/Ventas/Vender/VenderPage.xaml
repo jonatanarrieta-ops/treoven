@@ -178,7 +178,7 @@
         x:Name="ZonaDeCategorias"
         Grid.Row="2"
         MaxHeight="84"
-        Margin="-4,8,0,2"
+        Margin="-4,8,0,6"
         Focusable="False"
         VerticalScrollBarVisibility="Auto">
         <!--
