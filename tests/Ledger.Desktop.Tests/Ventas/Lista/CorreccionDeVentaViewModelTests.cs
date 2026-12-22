@@ -185,6 +185,44 @@ public sealed class CorreccionDeVentaViewModelTests
         _correccion.TieneCambios.ShouldBeFalse();
     }
 
+    // El cliente se creó al guardar: todavía no estaba en la lista.
+    [Fact]
+    public void BorrarElContactoDeUnClienteNuevoMientrasSeGuarda_QuedaPorGuardar()
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.Cliente = "Pablo";
+        _correccion.Contacto = "311";
+        var datos = _correccion.ArmarDatos().Valor;
+        _correccion.Contacto = string.Empty;
+
+        _correccion.AnotarDatosGuardados(datos);
+        _correccion.TieneCambios.ShouldBeTrue();
+
+        _correccion.MostrarOpciones(new OpcionesDeVenta(
+            [new CanalResumen(Tienda, "Tienda física", false)], [], [new ClienteResumen(Guid.CreateVersion7(), "Pablo", "311")]));
+        _correccion.Cliente.ShouldBe("Pablo");
+        _correccion.Contacto.ShouldBeEmpty();
+        _correccion.TieneCambios.ShouldBeTrue();
+        _correccion.ArmarDatos().Valor.BorrarContacto.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("Pablo", "311")]
+    [InlineData("Pablo", "")]
+    [InlineData("laura", "311")]
+    [InlineData("", "")]
+    public void GuardarConOtroCliente_NoDejaCambiosPendientes(string cliente, string contacto)
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.Cliente = cliente;
+        _correccion.Contacto = contacto;
+
+        _correccion.AnotarDatosGuardados(_correccion.ArmarDatos().Valor);
+
+        _correccion.TieneCambios.ShouldBeFalse();
+        _correccion.Clientes.ShouldAllBe(c => c.Nombre.Length > 0);
+    }
+
     [Fact]
     public void Corregir_VentaDeContado_NoMuestraLaFecha()
     {

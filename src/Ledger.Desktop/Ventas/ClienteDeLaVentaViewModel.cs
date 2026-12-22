@@ -38,13 +38,20 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
         ProponerContacto();
     }
 
-    // Lo que se acaba de guardar es ya el contacto del cliente: volver a escribir el de antes es otro cambio.
+    // Lo que se acaba de guardar es ya el contacto del cliente: volver a escribir el de antes es otro cambio. Uno recién
+    // creado aún no está en la lista: se agrega sin su Id, que llega cuando la lista se vuelve a leer.
     protected void AnotarContactoGuardado(string? cliente, string? contacto)
     {
-        if (Clientes.FirstOrDefault(c => EsElMismo(c.Nombre, cliente)) is { } guardado && guardado.Contacto != contacto)
+        if (string.IsNullOrWhiteSpace(cliente))
+        {
+            return;
+        }
+
+        var guardado = Clientes.FirstOrDefault(c => EsElMismo(c.Nombre, cliente)) ?? new ClienteResumen(Guid.Empty, cliente, null);
+        if (guardado.Contacto != contacto)
         {
             string escrito = Contacto;
-            ReemplazarClientes([.. Clientes.Select(c => c == guardado ? c with { Contacto = contacto } : c)]);
+            ReemplazarClientes([.. Clientes.Where(c => c != guardado), guardado with { Contacto = contacto }]);
             Contacto = escrito;
         }
     }
