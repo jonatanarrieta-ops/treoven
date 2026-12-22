@@ -45,7 +45,7 @@ public sealed class FormularioDeGastoViewModelTests
         await GuardarAsync();
 
         _servicio.Creados.ShouldBe(
-            [new GastoEditado(TipoGasto.Variable, "Stickers", new DateOnly(2026, 12, 15), 12_500m, "Imprenta", "Navidad")]);
+            [new GastoEditado(TipoGasto.Variable, "Stickers", new DateOnly(2026, 12, 15), 12_500m, "Imprenta", "Navidad", DeCaja: false)]);
         _formulario.Aviso.Mensaje.ShouldBe("Gasto registrado: Stickers por $\u00a012.500.");
         _formulario.Concepto.ShouldBeEmpty();
         _formulario.Valor.ShouldBeEmpty();
@@ -153,10 +153,22 @@ public sealed class FormularioDeGastoViewModelTests
 
         var (id, datos) = _servicio.Editados.ShouldHaveSingleItem();
         id.ShouldBe(Bolsas.Id);
-        datos.ShouldBe(new GastoEditado(TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 7), 27_000m, "Empaques Rueda", string.Empty));
+        datos.ShouldBe(new GastoEditado(
+            TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 7), 27_000m, "Empaques Rueda", string.Empty, DeCaja: false));
         _formulario.Aviso.Mensaje.ShouldBe("Gasto corregido.");
         _formulario.Editando.ShouldBeFalse();
         _servicio.Creados.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Corregir_UnoQueSalioDeLaCaja_LoConserva()
+    {
+        await _formulario.CorregirAsync(Bolsas with { DeCaja = true });
+
+        _formulario.Valor = "27.000";
+        await GuardarAsync();
+
+        _servicio.Editados.ShouldHaveSingleItem().Datos.DeCaja.ShouldBeTrue();
     }
 
     [Fact]

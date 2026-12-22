@@ -29,6 +29,8 @@ public sealed record ClienteResumen(Guid Id, string Nombre, string? Contacto);
 
 public sealed record CanalResumen(Guid Id, string Nombre, bool EsVirtual);
 
+public sealed record MetodoPagoResumen(Guid Id, string Nombre, bool EsEfectivo);
+
 public sealed record OpcionesDeVenta(
     IReadOnlyList<CanalResumen> Canales,
     IReadOnlyList<OpcionDeLista> MetodosPago,
@@ -38,7 +40,7 @@ public interface IVentaRepository
 {
     Task<IReadOnlyList<CanalResumen>> ListarCanalesActivosAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<OpcionDeLista>> ListarMetodosPagoActivosAsync(CancellationToken cancellationToken);
+    Task<IReadOnlyList<MetodoPagoResumen>> ListarMetodosPagoActivosAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ClienteResumen>> ListarClientesAsync(CancellationToken cancellationToken);
 

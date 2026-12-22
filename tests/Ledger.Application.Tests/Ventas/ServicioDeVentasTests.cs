@@ -44,6 +44,15 @@ public sealed class ServicioDeVentasTests
     }
 
     [Fact]
+    public async Task Registrar_DeContadoEnEfectivo_ElPagoLoDice()
+    {
+        await _servicio.RegistrarAsync(Venta(), Cancelacion);
+        await _servicio.RegistrarAsync(Venta(metodo: VentasEnMemoria.Transferencia), Cancelacion);
+
+        _repositorio.Ventas.Select(v => v.Pagos.Single().EnEfectivo).ShouldBe([true, false]);
+    }
+
+    [Fact]
     public async Task Registrar_ClienteNuevo_LoCreaYElMismoEscritoDistintoNoSeDuplica()
     {
         await _servicio.RegistrarAsync(Venta("María José"), Cancelacion);

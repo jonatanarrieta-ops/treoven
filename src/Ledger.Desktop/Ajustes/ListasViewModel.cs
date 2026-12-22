@@ -65,7 +65,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
             e.Id,
             e.Nombre,
             e.Activo,
-            e.EsVirtual,
+            Tipo == TipoDeLista.CanalesDeVenta && e.Marcado,
             e.Usos switch
             {
                 0 => "Sin usar todavía",
@@ -86,7 +86,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
     [RelayCommand]
     private async Task AgregarAsync()
     {
-        if (await HacerAsync(() => listas.CrearAsync(Tipo, NombreNuevo, NuevoEsVirtual)))
+        if (await HacerAsync(() => listas.CrearAsync(Tipo, NombreNuevo, EsCanales && NuevoEsVirtual)))
         {
             NombreNuevo = string.Empty;
             NuevoEsVirtual = false;
@@ -114,7 +114,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
 
     [RelayCommand]
     private Task CambiarVirtualAsync(FilaDeLista? fila) =>
-        fila is null ? Task.CompletedTask : HacerAsync(() => listas.CambiarVirtualAsync(fila.Id, !fila.EsVirtual));
+        fila is null ? Task.CompletedTask : HacerAsync(() => listas.CambiarMarcaAsync(TipoDeLista.CanalesDeVenta, fila.Id, !fila.EsVirtual));
 
     [RelayCommand]
     private Task SubirAsync(FilaDeLista? fila) =>

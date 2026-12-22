@@ -1,4 +1,3 @@
-using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Domain.Inventario;
 using Ledger.Domain.Productos;
@@ -19,13 +18,13 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<OpcionDeLista>> ListarMetodosPagoActivosAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<MetodoPagoResumen>> ListarMetodosPagoActivosAsync(CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         return await contexto.MetodosPago.AsNoTracking()
             .Where(m => m.Activo)
             .OrderBy(m => m.Orden)
-            .Select(m => new OpcionDeLista(m.Id, m.Nombre))
+            .Select(m => new MetodoPagoResumen(m.Id, m.Nombre, m.EsEfectivo))
             .ToListAsync(cancellationToken);
     }
 

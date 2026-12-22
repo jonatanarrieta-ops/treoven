@@ -17,11 +17,12 @@ public sealed class ServicioDeCobros(IVentaRepository repositorio, TimeProvider 
 {
     public Task<Resultado> RegistrarAbonoAsync(
         Guid ventaId, decimal monto, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) =>
-        CobrarAsync(ventaId, metodoPagoId, (venta, ahora) => venta.RegistrarAbono(Money.De(monto), metodoPagoId, fecha, ahora), cancellationToken);
+        CobrarAsync(
+            ventaId, metodoPagoId, (venta, forma, ahora) => venta.RegistrarAbono(Money.De(monto), forma, fecha, ahora), cancellationToken);
 
     public Task<Resultado> SaldarAsync(
         Guid ventaId, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) =>
-        CobrarAsync(ventaId, metodoPagoId, (venta, ahora) => venta.Saldar(metodoPagoId, fecha, ahora), cancellationToken);
+        CobrarAsync(ventaId, metodoPagoId, (venta, forma, ahora) => venta.Saldar(forma, fecha, ahora), cancellationToken);
 
     public async Task<Resultado> AnularAbonoAsync(
         Guid ventaId, Guid pagoId, string? motivo, CancellationToken cancellationToken = default)
@@ -42,11 +43,13 @@ public sealed class ServicioDeCobros(IVentaRepository repositorio, TimeProvider 
     }
 
     private async Task<Resultado> CobrarAsync(
-        Guid ventaId, Guid metodoPagoId, Func<Venta, DateTime, Resultado<Pago>> cobrar, CancellationToken cancellationToken)
+        Guid ventaId, Guid metodoPagoId, Func<Venta, FormaDePago, DateTime, Resultado<Pago>> cobrar,
+        CancellationToken cancellationToken)
     {
-        if ((await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).All(m => m.Id != metodoPagoId))
+        var forma = await repositorio.BuscarFormaDePagoAsync(metodoPagoId, cancellationToken);
+        if (!forma.EsExitoso)
         {
-            return Resultado.Fallo("Elija el método de pago.");
+            return Resultado.Fallo(forma.Error!);
         }
 
         var venta = await repositorio.ObtenerAsync(ventaId, cancellationToken);
@@ -55,7 +58,7 @@ public sealed class ServicioDeCobros(IVentaRepository repositorio, TimeProvider 
             return Resultado.Fallo("La venta no existe.");
         }
 
-        var resultado = cobrar(venta, reloj.GetLocalNow().DateTime);
+        var resultado = cobrar(venta, forma.Valor, reloj.GetLocalNow().DateTime);
         if (!resultado.EsExitoso)
         {
             return Resultado.Fallo(resultado.Error!);

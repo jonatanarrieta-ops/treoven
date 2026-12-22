@@ -9,11 +9,13 @@ public sealed class Pago : Entidad
     public const int LongitudMaximaNota = 200;
     public const int LongitudMaximaMotivo = 200;
 
-    internal Pago(Money monto, Guid metodoPagoId, DateTime fecha)
+    internal Pago(Money monto, FormaDePago forma, DateTime fecha, DateTime registrado)
     {
         Monto = monto;
-        MetodoPagoId = metodoPagoId;
+        MetodoPagoId = forma.MetodoPagoId;
+        EnEfectivo = forma.EnEfectivo;
         Fecha = fecha;
+        Registrado = registrado;
     }
 
     private Pago()
@@ -24,9 +26,14 @@ public sealed class Pago : Entidad
 
     public DateTime Fecha { get; private set; }
 
+    // El momento real en que se anotó, aunque Fecha sea de otro día. En el pago hecho al vender es la fecha de la venta.
+    public DateTime Registrado { get; private set; }
+
     public Money Monto { get; private set; }
 
     public Guid MetodoPagoId { get; private set; }
+
+    public bool EnEfectivo { get; private set; }
 
     public string? Nota { get; private set; }
 
@@ -43,5 +50,13 @@ public sealed class Pago : Entidad
         MotivoAnulacion = motivo;
     }
 
-    internal void CambiarMetodo(Guid metodoPagoId) => MetodoPagoId = metodoPagoId;
+    // Con el mismo método no cambia nada: su marca pudo cambiar en Ajustes después de este pago.
+    internal void CambiarForma(FormaDePago forma)
+    {
+        if (forma.MetodoPagoId != MetodoPagoId)
+        {
+            MetodoPagoId = forma.MetodoPagoId;
+            EnEfectivo = forma.EnEfectivo;
+        }
+    }
 }

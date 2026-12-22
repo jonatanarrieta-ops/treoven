@@ -1,4 +1,3 @@
-using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Domain.Common;
 using Ledger.Domain.Inventario;
@@ -21,6 +20,9 @@ internal sealed class VentasEnMemoria : IVentaRepository
 
     public List<MovimientoInventario> Movimientos { get; } = [];
 
+    public List<MetodoPagoResumen> MetodosPago { get; } =
+        [new(Efectivo, "Efectivo", EsEfectivo: true), new(Transferencia, "Transferencia", EsEfectivo: false)];
+
     public int Guardados { get; private set; }
 
     public Guid AgregarProducto(decimal costo, int stock)
@@ -36,8 +38,8 @@ internal sealed class VentasEnMemoria : IVentaRepository
     public Task<IReadOnlyList<CanalResumen>> ListarCanalesActivosAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CanalResumen>>([new CanalResumen(TiendaFisica, "Tienda física", false)]);
 
-    public Task<IReadOnlyList<OpcionDeLista>> ListarMetodosPagoActivosAsync(CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<OpcionDeLista>>([new OpcionDeLista(Efectivo, "Efectivo"), new OpcionDeLista(Transferencia, "Transferencia")]);
+    public Task<IReadOnlyList<MetodoPagoResumen>> ListarMetodosPagoActivosAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<MetodoPagoResumen>>([.. MetodosPago]);
 
     public Task<IReadOnlyList<ClienteResumen>> ListarClientesAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ClienteResumen>>(

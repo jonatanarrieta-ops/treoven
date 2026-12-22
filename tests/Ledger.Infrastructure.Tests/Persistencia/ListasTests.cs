@@ -1,6 +1,8 @@
 using Ledger.Application.Configuracion;
+using Ledger.Application.Ventas;
 using Ledger.Domain.Common;
 using Ledger.Domain.Productos;
+using Ledger.Infrastructure.Persistencia.Configuraciones;
 using Ledger.Infrastructure.Persistencia.Repositorios;
 using Microsoft.EntityFrameworkCore;
 
@@ -58,11 +60,57 @@ public sealed class ListasTests : IAsyncLifetime
     {
         await _listas.CrearAsync(TipoDeLista.CanalesDeVenta, "TikTok", true, Cancelacion);
         var tiktok = await BuscarAsync(TipoDeLista.CanalesDeVenta, "TikTok");
-        tiktok.EsVirtual.ShouldBeTrue();
+        tiktok.Marcado.ShouldBeTrue();
 
-        await _listas.CambiarVirtualAsync(tiktok.Id, false, Cancelacion);
+        (await _listas.CambiarMarcaAsync(TipoDeLista.CanalesDeVenta, tiktok.Id, false, Cancelacion)).EsExitoso.ShouldBeTrue();
 
-        (await BuscarAsync(TipoDeLista.CanalesDeVenta, "TikTok")).EsVirtual.ShouldBeFalse();
+        (await BuscarAsync(TipoDeLista.CanalesDeVenta, "TikTok")).Marcado.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task BaseNueva_SoloEfectivoVaAlCajon()
+    {
+        var metodos = await _listas.ListarAsync(TipoDeLista.MetodosDePago, Cancelacion);
+
+        metodos.Count.ShouldBe(5);
+        metodos.Where(m => m.Marcado).Select(m => m.Nombre).ShouldBe(["Efectivo"]);
+    }
+
+    [Fact]
+    public async Task Metodo_SeCreaMarcadoComoEfectivo()
+    {
+        await _listas.CrearAsync(TipoDeLista.MetodosDePago, "Dólares", true, Cancelacion);
+
+        (await BuscarAsync(TipoDeLista.MetodosDePago, "Dólares")).Marcado.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task CambiarMarca_DeUnMetodo_NoCambiaLosPagosAnteriores()
+    {
+        var repositorio = new VentaRepository(_baseDeDatos.ComoFabrica());
+        var ventas = new ServicioDeVentas(repositorio, TimeProvider.System);
+        Guid libreta = await CrearProductoAsync(categoriaId: null, stock: 5);
+        Guid antes = await VenderConNequiAsync(ventas, libreta);
+
+        (await _listas.CambiarMarcaAsync(TipoDeLista.MetodosDePago, CatalogosIniciales.Nequi, true, Cancelacion))
+            .EsExitoso.ShouldBeTrue();
+
+        (await BuscarAsync(TipoDeLista.MetodosDePago, "Nequi")).Marcado.ShouldBeTrue();
+        Guid despues = await VenderConNequiAsync(ventas, libreta);
+        (await repositorio.ObtenerAsync(antes, Cancelacion))!.Pagos.Single().EnEfectivo.ShouldBeFalse();
+        (await repositorio.ObtenerAsync(despues, Cancelacion))!.Pagos.Single().EnEfectivo.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task CambiarMarca_DeUnaCategoria_Falla()
+    {
+        await CrearCategoriasAsync("Vasos");
+        var vasos = await BuscarAsync(TipoDeLista.Categorias, "Vasos");
+
+        (await _listas.CambiarMarcaAsync(TipoDeLista.Categorias, vasos.Id, true, Cancelacion)).Error
+            .ShouldBe("Las categorías no llevan esa marca.");
+        (await _listas.CambiarMarcaAsync(TipoDeLista.MetodosDePago, vasos.Id, true, Cancelacion)).Error
+            .ShouldBe("Ese elemento ya no existe.");
     }
 
     [Fact]
@@ -107,15 +155,28 @@ public sealed class ListasTests : IAsyncLifetime
         await CrearCategoriasAsync("Libretas", "Vasos");
         var libretas = await BuscarAsync(TipoDeLista.Categorias, "Libretas");
         var vasos = await BuscarAsync(TipoDeLista.Categorias, "Vasos");
-        var producto = Producto.Crear(
-            new DatosDeProducto(null, "Libreta", libretas.Id, Money.De(10_000m), Money.De(30_000m), null), DateTime.Now).Valor;
-        await new ProductoRepository(_baseDeDatos.ComoFabrica()).AgregarAsync(producto, null, Cancelacion);
+        await CrearProductoAsync(libretas.Id, stock: 0);
 
         (await BuscarAsync(TipoDeLista.Categorias, "Libretas")).Usos.ShouldBe(1);
         (await _listas.EliminarAsync(TipoDeLista.Categorias, libretas.Id, Cancelacion)).Error!.ShouldContain("Desactívelo");
         (await _listas.EliminarAsync(TipoDeLista.Categorias, vasos.Id, Cancelacion)).EsExitoso.ShouldBeTrue();
         (await _listas.ListarAsync(TipoDeLista.Categorias, Cancelacion)).ShouldNotContain(c => c.Nombre == "Vasos");
     }
+
+    private async Task<Guid> CrearProductoAsync(Guid? categoriaId, int stock)
+    {
+        var producto = Producto.Crear(
+            new DatosDeProducto(null, "Libreta", categoriaId, Money.De(10_000m), Money.De(30_000m), null), DateTime.Now).Valor;
+        var stockInicial = stock == 0 ? null : producto.RegistrarStockInicial(stock, DateTime.Now).Valor;
+        await new ProductoRepository(_baseDeDatos.ComoFabrica()).AgregarAsync(producto, stockInicial, Cancelacion);
+        return producto.Id;
+    }
+
+    private static async Task<Guid> VenderConNequiAsync(ServicioDeVentas ventas, Guid productoId) =>
+        (await ventas.RegistrarAsync(
+            new NuevaVenta(null, null, CatalogosIniciales.Tienda, false, null, CatalogosIniciales.Nequi, 0m,
+                [new LineaVentaNueva(productoId, 1, 30_000m)], null),
+            Cancelacion)).Valor.Id;
 
     private async Task CrearCategoriasAsync(params string[] nombres)
     {

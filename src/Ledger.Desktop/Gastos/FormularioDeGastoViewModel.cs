@@ -184,7 +184,8 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
 
         FormatoMoneda.TryInterpretar(Valor, out decimal valor);
         var datos = new GastoEditado(
-            EsFijo ? TipoGasto.Fijo : TipoGasto.Variable, Concepto, DateOnly.FromDateTime(Fecha!.Value), valor, Proveedor, Nota);
+            EsFijo ? TipoGasto.Fijo : TipoGasto.Variable, Concepto, DateOnly.FromDateTime(Fecha!.Value), valor, Proveedor, Nota,
+            DeCaja: Gasto?.DeCaja ?? false);
         if (Gasto is { } gasto)
         {
             await AplicarAsync(() => _servicio.EditarAsync(gasto.Id, datos), "Gasto corregido.");

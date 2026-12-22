@@ -10,8 +10,9 @@ public enum TipoDeLista
     Categorias = 3,
 }
 
+// Marcado: "virtual" en un canal y "va al cajón" en un método de pago; las categorías no llevan marca.
 // Usos: en cuántas ventas, pagos o productos aparece. Un elemento usado no se borra, solo se desactiva (RF-CFG-02).
-public sealed record ElementoDeLista(Guid Id, string Nombre, bool Activo, bool EsVirtual, int Orden, int Usos);
+public sealed record ElementoDeLista(Guid Id, string Nombre, bool Activo, bool Marcado, int Orden, int Usos);
 
 public interface IListasRepository
 {
@@ -30,13 +31,13 @@ public interface IServicioDeListas
 {
     Task<IReadOnlyList<ElementoDeLista>> ListarAsync(TipoDeLista tipo, CancellationToken cancellationToken = default);
 
-    Task<Resultado> CrearAsync(TipoDeLista tipo, string? nombre, bool esVirtual, CancellationToken cancellationToken = default);
+    Task<Resultado> CrearAsync(TipoDeLista tipo, string? nombre, bool marcado, CancellationToken cancellationToken = default);
 
     Task<Resultado> RenombrarAsync(TipoDeLista tipo, Guid id, string? nombre, CancellationToken cancellationToken = default);
 
     Task<Resultado> CambiarActivoAsync(TipoDeLista tipo, Guid id, bool activo, CancellationToken cancellationToken = default);
 
-    Task<Resultado> CambiarVirtualAsync(Guid canalId, bool esVirtual, CancellationToken cancellationToken = default);
+    Task<Resultado> CambiarMarcaAsync(TipoDeLista tipo, Guid id, bool marcado, CancellationToken cancellationToken = default);
 
     // Sube (-1) o baja (+1) el elemento en el orden en que aparece al vender.
     Task<Resultado> MoverAsync(TipoDeLista tipo, Guid id, int direccion, CancellationToken cancellationToken = default);
@@ -52,7 +53,7 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
         repositorio.ListarAsync(tipo, cancellationToken);
 
     public async Task<Resultado> CrearAsync(
-        TipoDeLista tipo, string? nombre, bool esVirtual, CancellationToken cancellationToken = default)
+        TipoDeLista tipo, string? nombre, bool marcado, CancellationToken cancellationToken = default)
     {
         var lista = await repositorio.ListarAsync(tipo, cancellationToken);
         var validacion = ValidarNombre(nombre, lista, exceptoId: null);
@@ -64,8 +65,8 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
         int orden = lista.Count == 0 ? 1 : lista.Max(e => e.Orden) + 1;
         ElementoDeCatalogo nuevo = tipo switch
         {
-            TipoDeLista.MetodosDePago => new MetodoPago(nombre!, orden),
-            TipoDeLista.CanalesDeVenta => new CanalVenta(nombre!, orden, esVirtual),
+            TipoDeLista.MetodosDePago => new MetodoPago(nombre!, orden, marcado),
+            TipoDeLista.CanalesDeVenta => new CanalVenta(nombre!, orden, marcado),
             _ => new Categoria(nombre!, orden),
         };
         await repositorio.AgregarAsync(nuevo, cancellationToken);
@@ -125,15 +126,25 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
         return Resultado.Exito();
     }
 
-    public async Task<Resultado> CambiarVirtualAsync(Guid canalId, bool esVirtual, CancellationToken cancellationToken = default)
+    public async Task<Resultado> CambiarMarcaAsync(
+        TipoDeLista tipo, Guid id, bool marcado, CancellationToken cancellationToken = default)
     {
-        if (await repositorio.ObtenerAsync(TipoDeLista.CanalesDeVenta, canalId, cancellationToken) is not CanalVenta canal)
+        var elemento = await repositorio.ObtenerAsync(tipo, id, cancellationToken);
+        switch (elemento)
         {
-            return Resultado.Fallo(NoExiste);
+            case null:
+                return Resultado.Fallo(NoExiste);
+            case CanalVenta canal:
+                canal.MarcarComoVirtual(marcado);
+                break;
+            case MetodoPago metodo:
+                metodo.MarcarComoEfectivo(marcado);
+                break;
+            default:
+                return Resultado.Fallo("Las categorías no llevan esa marca.");
         }
 
-        canal.MarcarComoVirtual(esVirtual);
-        await repositorio.ActualizarAsync([canal], cancellationToken);
+        await repositorio.ActualizarAsync([elemento], cancellationToken);
         return Resultado.Exito();
     }
 

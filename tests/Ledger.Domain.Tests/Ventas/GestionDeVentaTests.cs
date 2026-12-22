@@ -7,8 +7,8 @@ namespace Ledger.Domain.Tests.Ventas;
 
 public sealed class GestionDeVentaTests
 {
-    private static readonly Guid Efectivo = Guid.CreateVersion7();
-    private static readonly Guid Transferencia = Guid.CreateVersion7();
+    private static readonly FormaDePago Efectivo = new(Guid.CreateVersion7(), EnEfectivo: true);
+    private static readonly FormaDePago Transferencia = new(Guid.CreateVersion7(), EnEfectivo: false);
     private static readonly Guid TiendaFisica = Guid.CreateVersion7();
     private static readonly Guid RedesSociales = Guid.CreateVersion7();
     private static readonly DateTime FechaVenta = new(2026, 12, 1, 10, 0, 0);
@@ -57,6 +57,27 @@ public sealed class GestionDeVentaTests
         var pago = venta.RegistrarAbono(Money.De(10_000m), Efectivo, new DateOnly(2026, 12, 2), Ahora).Valor;
 
         pago.Fecha.ShouldBe(new DateTime(2026, 12, 2));
+    }
+
+    [Fact]
+    public void RegistrarAbono_ConFechaDeAyer_QuedaRegistradoHoy()
+    {
+        var ahora = new DateTime(2026, 12, 22, 16, 30, 0);
+        var venta = Vender(CondicionDePago.Credito);
+
+        var pago = venta.RegistrarAbono(Money.De(10_000m), Efectivo, new DateOnly(2026, 12, 21), ahora).Valor;
+
+        pago.Fecha.ShouldBe(new DateTime(2026, 12, 21));
+        pago.Registrado.ShouldBe(ahora);
+    }
+
+    [Fact]
+    public void AbonarYSaldar_GuardanSiFueEnEfectivo()
+    {
+        var venta = Vender(CondicionDePago.Credito);
+
+        venta.RegistrarAbono(Money.De(10_000m), Transferencia, Hoy, Ahora).Valor.EnEfectivo.ShouldBeFalse();
+        venta.Saldar(Efectivo, Hoy, Ahora).Valor.EnEfectivo.ShouldBeTrue();
     }
 
     [Fact]
@@ -154,8 +175,34 @@ public sealed class GestionDeVentaTests
 
         venta.Cliente.ShouldBeNull();
         venta.CanalVentaId.ShouldBe(RedesSociales);
-        venta.Pagos.Single().MetodoPagoId.ShouldBe(Transferencia);
+        venta.Pagos.Single().MetodoPagoId.ShouldBe(Transferencia.MetodoPagoId);
         Vender(CondicionDePago.Credito).CambiarDatos(null, TiendaFisica, null, null, Hoy).Error!.ShouldContain("necesita el cliente");
+    }
+
+    [Fact]
+    public void CambiarDatos_AOtroMetodo_CambiaEnEfectivo()
+    {
+        var venta = Vender(CondicionDePago.Contado);
+
+        venta.CambiarDatos(_laura, TiendaFisica, Transferencia, null, Hoy).EsExitoso.ShouldBeTrue();
+        venta.Pagos.Single().EnEfectivo.ShouldBeFalse();
+
+        venta.CambiarDatos(_laura, TiendaFisica, Efectivo, null, Hoy).EsExitoso.ShouldBeTrue();
+        venta.Pagos.Single().EnEfectivo.ShouldBeTrue();
+        venta.Pagos.Single().Registrado.ShouldBe(FechaVenta);
+    }
+
+    // La marca del método pudo cambiar en Ajustes después de vender: el pago ya hecho no cambia.
+    [Fact]
+    public void CambiarDatos_AlMismoMetodo_ConservaEnEfectivo()
+    {
+        var nequi = Guid.CreateVersion7();
+        var venta = Vender(CondicionDePago.Contado);
+        venta.CambiarDatos(_laura, TiendaFisica, new FormaDePago(nequi, EnEfectivo: false), null, Hoy).EsExitoso.ShouldBeTrue();
+
+        venta.CambiarDatos(_laura, RedesSociales, new FormaDePago(nequi, EnEfectivo: true), null, Hoy).EsExitoso.ShouldBeTrue();
+
+        venta.Pagos.Single().EnEfectivo.ShouldBeFalse();
     }
 
     [Fact]

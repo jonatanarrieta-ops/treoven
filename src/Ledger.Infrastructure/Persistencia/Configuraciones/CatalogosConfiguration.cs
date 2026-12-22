@@ -15,11 +15,11 @@ public sealed class MetodoPagoConfiguration : CatalogoConfiguration<MetodoPago>
     {
         base.Configure(builder);
         builder.HasData(
-            new { Id = CatalogosIniciales.Efectivo, Nombre = "Efectivo", Activo = true, Orden = 1 },
-            new { Id = CatalogosIniciales.Nequi, Nombre = "Nequi", Activo = true, Orden = 2 },
-            new { Id = CatalogosIniciales.Daviplata, Nombre = "Daviplata", Activo = true, Orden = 3 },
-            new { Id = CatalogosIniciales.Transferencia, Nombre = "Transferencia", Activo = true, Orden = 4 },
-            new { Id = CatalogosIniciales.Tarjeta, Nombre = "Tarjeta", Activo = true, Orden = 5 });
+            new { Id = CatalogosIniciales.Efectivo, Nombre = "Efectivo", Activo = true, Orden = 1, EsEfectivo = true },
+            new { Id = CatalogosIniciales.Nequi, Nombre = "Nequi", Activo = true, Orden = 2, EsEfectivo = false },
+            new { Id = CatalogosIniciales.Daviplata, Nombre = "Daviplata", Activo = true, Orden = 3, EsEfectivo = false },
+            new { Id = CatalogosIniciales.Transferencia, Nombre = "Transferencia", Activo = true, Orden = 4, EsEfectivo = false },
+            new { Id = CatalogosIniciales.Tarjeta, Nombre = "Tarjeta", Activo = true, Orden = 5, EsEfectivo = false });
     }
 }
 

@@ -64,4 +64,35 @@ public sealed class ListasViewModelTests
         _vm.Aviso.Mensaje.ShouldBe(_servicio.ErrorAlCambiarActivo);
         _servicio.Lecturas.ShouldBe(lecturas + 1);
     }
+
+    // En un método la marca dice que va al cajón, no que sea virtual.
+    [Fact]
+    public async Task LaMarca_SoloSeMuestraComoVirtualEnLosCanales()
+    {
+        await _vm.CargarAsync();
+        _vm.Elementos.ShouldAllBe(e => !e.EsVirtual);
+
+        _vm.EsCanales = true;
+
+        _vm.Elementos.Select(e => e.EsVirtual).ShouldBe([true, false]);
+        await _vm.CambiarVirtualCommand.ExecuteAsync(_vm.Elementos[0]);
+        _servicio.MarcasCambiadas.ShouldBe([(TipoDeLista.CanalesDeVenta, _vm.Elementos[0].Id, false)]);
+    }
+
+    // La casilla sigue marcada al cambiar de lista, aunque ya no se vea.
+    [Fact]
+    public async Task Agregar_UnMetodoConEsVirtualMarcado_NoLoMarcaComoEfectivo()
+    {
+        _vm.EsCanales = true;
+        _vm.NuevoEsVirtual = true;
+        _vm.NombreNuevo = "TikTok";
+        await _vm.AgregarCommand.ExecuteAsync(null);
+
+        _vm.NuevoEsVirtual = true;
+        _vm.EsMetodos = true;
+        _vm.NombreNuevo = "Bre-B";
+        await _vm.AgregarCommand.ExecuteAsync(null);
+
+        _servicio.MarcasAlCrear.ShouldBe([true, false]);
+    }
 }

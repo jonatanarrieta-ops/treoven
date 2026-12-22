@@ -218,7 +218,7 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
     private async Task AbonarYAnularElAbonoAsync(Guid ventaId, DateTime fecha)
     {
         var venta = (await _ventas.ObtenerAsync(ventaId, Cancelacion))!;
-        var pago = venta.RegistrarAbono(Money.De(1_000m), CatalogosIniciales.Efectivo, DateOnly.FromDateTime(fecha), fecha).Valor;
+        var pago = venta.RegistrarAbono(Money.De(1_000m), FormasDePrueba.Efectivo, DateOnly.FromDateTime(fecha), fecha).Valor;
         venta.AnularAbono(pago.Id, "Error", fecha);
         await _ventas.GuardarCambiosAsync(venta, [], [], Cancelacion);
     }
@@ -231,7 +231,7 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
         var cliente = await contexto.Clientes.FindAsync([clienteId], Cancelacion);
         var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
         var datos = new DatosDeVenta(
-            cliente, CatalogosIniciales.Tienda, condicion, null, CatalogosIniciales.Efectivo, Money.De(abono),
+            cliente, CatalogosIniciales.Tienda, condicion, null, FormasDePrueba.Efectivo, Money.De(abono),
             [new LineaDeVenta(productos[_libreta], 1, Money.De(precio))], fechaAcordada);
         var (venta, movimientos) = Venta.Registrar(datos, fecha ?? Ahora).Valor;
         await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);

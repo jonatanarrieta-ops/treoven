@@ -6,12 +6,29 @@ using Ledger.Domain.Gastos;
 
 namespace Ledger.Application.Tests.Gastos;
 
-// Los fijos que faltan: los del mes pasado cuyo concepto no está en este.
+// Lo que se guarda de un gasto y los fijos que faltan: los del mes pasado cuyo concepto no está en este.
 public sealed class ServicioDeGastosTests
 {
     private readonly GastosEnMemoria _repositorio = new();
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task CrearYEditar_GuardanCuandoSeRegistroYSiSalioDeLaCaja()
+    {
+        var datos = new GastoEditado(TipoGasto.Variable, "Bolsas", new(2026, 12, 10), 25_000m, null, null, DeCaja: true);
+
+        Guid id = (await Servicio(new(2026, 12, 15)).CrearAsync(datos, Cancelacion)).Valor;
+
+        var gasto = _repositorio.Gastos.ShouldHaveSingleItem();
+        gasto.Registrado.ShouldBe(new DateTime(2026, 12, 15, 9, 0, 0));
+        gasto.DeCaja.ShouldBeTrue();
+
+        (await Servicio(new(2026, 12, 16)).EditarAsync(id, datos with { DeCaja = false }, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        gasto.Registrado.ShouldBe(new DateTime(2026, 12, 15, 9, 0, 0));
+        gasto.DeCaja.ShouldBeFalse();
+    }
 
     [Fact]
     public async Task Faltan_LosFijosDelMesPasadoQueNoEstanEnEste()
@@ -84,10 +101,13 @@ public sealed class ServicioDeGastosTests
     private void Guardar(
         string concepto, decimal valor, DateOnly fecha, TipoGasto tipo = TipoGasto.Fijo, string? proveedor = null, string? nota = null) =>
         _repositorio.Gastos.Add(Gasto.Crear(new DatosDeGasto(
-            tipo, concepto, fecha, Money.De(valor), proveedor is null ? null : Proveedor.Crear(proveedor, null).Valor, nota)).Valor);
+            tipo, concepto, fecha, Money.De(valor), proveedor is null ? null : Proveedor.Crear(proveedor, null).Valor, nota, DeCaja: false),
+            fecha.ToDateTime(TimeOnly.MinValue)).Valor);
 
     private Task<IReadOnlyList<FijoQueFalta>> FaltanAsync(DateOnly hoy) =>
-        new ServicioDeGastos(_repositorio, new RelojFijo(hoy)).ListarFijosQueFaltanAsync(Cancelacion);
+        Servicio(hoy).ListarFijosQueFaltanAsync(Cancelacion);
+
+    private ServicioDeGastos Servicio(DateOnly hoy) => new(_repositorio, new RelojFijo(hoy));
 
     private sealed class RelojFijo(DateOnly hoy) : TimeProvider
     {
@@ -112,11 +132,16 @@ public sealed class ServicioDeGastosTests
 
         public Task<Proveedor?> BuscarProveedorAsync(string nombreBusqueda, CancellationToken cancellationToken) => throw new NotSupportedException();
 
-        public Task<Gasto?> ObtenerAsync(Guid id, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Gasto?> ObtenerAsync(Guid id, CancellationToken cancellationToken) =>
+            Task.FromResult(Gastos.FirstOrDefault(g => g.Id == id));
 
-        public Task AgregarAsync(Gasto gasto, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task AgregarAsync(Gasto gasto, CancellationToken cancellationToken)
+        {
+            Gastos.Add(gasto);
+            return Task.CompletedTask;
+        }
 
-        public Task ActualizarAsync(Gasto gasto, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task ActualizarAsync(Gasto gasto, CancellationToken cancellationToken) => Task.CompletedTask;
 
         public Task EliminarAsync(Gasto gasto, CancellationToken cancellationToken) => throw new NotSupportedException();
     }

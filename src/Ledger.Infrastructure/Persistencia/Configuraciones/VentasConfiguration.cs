@@ -66,6 +66,7 @@ public sealed class PagoConfiguration : IEntityTypeConfiguration<Pago>
 
         builder.HasOne<MetodoPago>().WithMany().HasForeignKey(p => p.MetodoPagoId);
         builder.HasIndex(p => p.Fecha);
+        builder.HasIndex(p => p.Registrado);
         builder.Property(p => p.Nota).HasMaxLength(Pago.LongitudMaximaNota);
         builder.Property(p => p.MotivoAnulacion).HasMaxLength(Pago.LongitudMaximaMotivo);
     }

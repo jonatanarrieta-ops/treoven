@@ -36,7 +36,7 @@ public sealed class MigracionesTests
         await using var baseDeDatos = await BaseDeDatosEnMemoria.CrearAsync();
         await using var contexto = baseDeDatos.NuevoContexto();
 
-        contexto.MetodosPago.Add(new MetodoPago("NEQUI", 6));
+        contexto.MetodosPago.Add(new MetodoPago("NEQUI", 6, esEfectivo: false));
 
         await Should.ThrowAsync<DbUpdateException>(() => contexto.SaveChangesAsync(Cancelacion));
     }

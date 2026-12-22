@@ -50,7 +50,7 @@ public sealed partial class Venta
 
     // RF-CON-04: solo datos que no cambian montos ni inventario.
     public Resultado CambiarDatos(
-        Cliente? cliente, Guid canalVentaId, Guid? metodoPagoDeContado, DateOnly? fechaAcordada, DateOnly hoy)
+        Cliente? cliente, Guid canalVentaId, FormaDePago? formaDeContado, DateOnly? fechaAcordada, DateOnly hoy)
     {
         if (Anulada)
         {
@@ -77,11 +77,11 @@ public sealed partial class Venta
         Cliente = cliente;
         ClienteId = cliente?.Id;
         CanalVentaId = canalVentaId;
-        if (Condicion == CondicionDePago.Contado && metodoPagoDeContado is Guid metodo)
+        if (Condicion == CondicionDePago.Contado && formaDeContado is not null)
         {
             foreach (var pago in _pagos)
             {
-                pago.CambiarMetodo(metodo);
+                pago.CambiarForma(formaDeContado);
             }
         }
 

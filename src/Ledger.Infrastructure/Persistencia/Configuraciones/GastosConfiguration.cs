@@ -18,5 +18,6 @@ public sealed class GastoConfiguration : IEntityTypeConfiguration<Gasto>
         builder.Property(g => g.Nota).HasMaxLength(Gasto.LongitudMaximaNota);
         builder.HasOne(g => g.Proveedor).WithMany().HasForeignKey(g => g.ProveedorId);
         builder.HasIndex(g => new { g.Fecha, g.Tipo });
+        builder.HasIndex(g => g.Registrado);
     }
 }

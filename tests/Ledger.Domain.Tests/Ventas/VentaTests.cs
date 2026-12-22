@@ -8,7 +8,7 @@ namespace Ledger.Domain.Tests.Ventas;
 public sealed class VentaTests
 {
     private static readonly Guid TiendaFisica = Guid.CreateVersion7();
-    private static readonly Guid Efectivo = Guid.CreateVersion7();
+    private static readonly FormaDePago Efectivo = new(Guid.CreateVersion7(), EnEfectivo: true);
     private static readonly DateTime Ahora = new(2026, 12, 3, 10, 0, 0);
     private readonly Cliente _laura = Cliente.Crear("Laura", "3001234567", Ahora).Valor;
 
@@ -96,6 +96,19 @@ public sealed class VentaTests
         venta.Numero.ShouldBe(7);
     }
 
+    // Así se distingue el pago hecho al vender de los abonos que llegan después.
+    [Fact]
+    public void Registrar_SuPagoQuedaRegistradoEnElMomentoDeLaVenta()
+    {
+        var libreta = Producto(1, 15_000m, 48_000m, stock: 5);
+
+        var contado = Venta.Registrar(Contado(Linea(libreta, 1, 48_000m)), Ahora).Valor.Venta;
+        var credito = Venta.Registrar(Credito(10_000m, Linea(libreta, 1, 48_000m)), Ahora).Valor.Venta;
+
+        contado.Pagos.Single().Registrado.ShouldBe(contado.Fecha);
+        credito.Pagos.Single().Registrado.ShouldBe(credito.Fecha);
+    }
+
     [Fact]
     public void Contado_DescuentaStockGuardaCostoYQuedaPagada()
     {
@@ -108,7 +121,7 @@ public sealed class VentaTests
         venta.TotalBruto.ShouldBe(Money.De(108_000m));
         venta.Saldo.ShouldBe(Money.Cero);
         venta.Pagos.Single().Monto.ShouldBe(Money.De(108_000m));
-        venta.Pagos.Single().MetodoPagoId.ShouldBe(Efectivo);
+        venta.Pagos.Single().MetodoPagoId.ShouldBe(Efectivo.MetodoPagoId);
         libreta.StockActual.ShouldBe(3);
         termo.StockActual.ShouldBe(2);
         var linea = venta.Lineas[0];
@@ -166,7 +179,7 @@ public sealed class VentaTests
     public void CreditoSinAbono_NoCreaPagosNiPideMetodo()
     {
         var libreta = Producto(1, 15_000m, 28_000m, stock: 5);
-        var datos = Credito(0m, Linea(libreta, 1, 28_000m)) with { MetodoPagoId = null };
+        var datos = Credito(0m, Linea(libreta, 1, 28_000m)) with { FormaDePago = null };
 
         var venta = Venta.Registrar(datos, Ahora).Valor.Venta;
 
@@ -189,7 +202,7 @@ public sealed class VentaTests
     {
         var libreta = Producto(1, 15_000m, 28_000m, stock: 5);
 
-        var venta = Venta.Registrar(Contado(Linea(libreta, 1, 0m)) with { MetodoPagoId = null }, Ahora).Valor.Venta;
+        var venta = Venta.Registrar(Contado(Linea(libreta, 1, 0m)) with { FormaDePago = null }, Ahora).Valor.Venta;
 
         venta.TotalBruto.ShouldBe(Money.Cero);
         venta.Pagos.ShouldBeEmpty();
@@ -228,7 +241,7 @@ public sealed class VentaTests
             .ShouldBe("La cantidad de cada producto debe ser mayor que cero.");
         Venta.Registrar(Contado(Linea(libreta, 1, -1m)), Ahora).Error.ShouldBe("El precio de venta no puede ser negativo.");
         Venta.Registrar(Contado(Linea(libreta, 1, 1m), Linea(libreta, 1, 1m)), Ahora).Error!.ShouldContain("está dos veces");
-        Venta.Registrar(Contado(Linea(libreta, 1, 1m)) with { MetodoPagoId = null }, Ahora).Error
+        Venta.Registrar(Contado(Linea(libreta, 1, 1m)) with { FormaDePago = null }, Ahora).Error
             .ShouldBe("Elija el método de pago.");
         Venta.Registrar(Credito(0m, Linea(libreta, 1, 1m)) with { Cliente = null }, Ahora).Error
             .ShouldBe("Una venta a crédito necesita el cliente: escriba su nombre.");

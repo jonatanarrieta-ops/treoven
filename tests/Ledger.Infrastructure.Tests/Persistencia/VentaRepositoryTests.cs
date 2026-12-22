@@ -11,7 +11,7 @@ namespace Ledger.Infrastructure.Tests.Persistencia;
 public sealed class VentaRepositoryTests : IAsyncLifetime
 {
     private static readonly Guid Tienda = CatalogosIniciales.Tienda;
-    private static readonly Guid Efectivo = CatalogosIniciales.Efectivo;
+    private static readonly FormaDePago Efectivo = FormasDePrueba.Efectivo;
     private static readonly DateTime Ahora = new(2026, 12, 3, 10, 0, 0);
 
     private BaseDeDatosEnMemoria _baseDeDatos = null!;
@@ -94,6 +94,23 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
         (await _ventas.ListarClientesAsync(Cancelacion)).Count.ShouldBe(2);
     }
 
+    // La caja del día separa las ventas de los abonos comparando estos dos momentos ya guardados.
+    [Fact]
+    public async Task Pagos_GuardanCuandoSeRegistraronYSiFueronEnEfectivo()
+    {
+        Guid id = await RegistrarAsync(ClienteNuevo("Laura"), CondicionDePago.Credito, abono: 10_000m);
+        var venta = (await _ventas.ObtenerAsync(id, Cancelacion))!;
+        var despues = Ahora.AddDays(2).AddTicks(1_234_567);
+        venta.RegistrarAbono(Money.De(6_000m), FormasDePrueba.Nequi, DateOnly.FromDateTime(Ahora).AddDays(1), despues)
+            .EsExitoso.ShouldBeTrue();
+
+        await _ventas.GuardarCambiosAsync(venta, [], [], Cancelacion);
+
+        var guardada = (await _ventas.ObtenerAsync(id, Cancelacion))!;
+        guardada.Pagos.OrderBy(p => p.Registrado).Select(p => (p.Registrado, p.EnEfectivo)).ShouldBe(
+            [(guardada.Fecha, true), (despues, false)]);
+    }
+
     [Fact]
     public async Task Numero_EsConsecutivoYNoCambiaAlEditarNiAlAnular()
     {
@@ -157,6 +174,7 @@ public sealed class VentaRepositoryTests : IAsyncLifetime
 
         canales.Select(c => c.Nombre).ShouldBe(["Tienda", "WhatsApp"]);
         metodos.Select(m => m.Nombre).ShouldBe(["Efectivo", "Nequi", "Daviplata", "Transferencia", "Tarjeta"]);
+        metodos.Select(m => m.EsEfectivo).ShouldBe([true, false, false, false, false]);
     }
 
     private static Cliente ClienteNuevo(string nombre) => Cliente.Crear(nombre, null, Ahora).Valor;

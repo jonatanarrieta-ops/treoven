@@ -8,6 +8,8 @@ namespace Ledger.Infrastructure.Tests.Persistencia;
 
 public sealed class GastosTests : IAsyncLifetime
 {
+    private static readonly DateTime Ahora = new(2026, 12, 15, 10, 20, 30);
+
     private BaseDeDatosEnMemoria _baseDeDatos = null!;
     private ServicioDeGastos _gastos = null!;
 
@@ -16,14 +18,14 @@ public sealed class GastosTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _baseDeDatos = await BaseDeDatosEnMemoria.CrearAsync();
-        _gastos = new ServicioDeGastos(new GastoRepository(_baseDeDatos.ComoFabrica()), new RelojFijo(new DateTime(2026, 12, 15)));
+        _gastos = new ServicioDeGastos(new GastoRepository(_baseDeDatos.ComoFabrica()), new RelojFijo(Ahora));
     }
 
     public ValueTask DisposeAsync() => _baseDeDatos.DisposeAsync();
 
     private static GastoEditado Gasto(
         string concepto, decimal valor, DateOnly fecha, TipoGasto tipo = TipoGasto.Fijo, string? proveedor = null) =>
-        new(tipo, concepto, fecha, valor, proveedor, null);
+        new(tipo, concepto, fecha, valor, proveedor, null, DeCaja: false);
 
     [Fact]
     public async Task Buscar_FiltraYSumaFijosYVariablesDelPeriodo()
@@ -91,6 +93,21 @@ public sealed class GastosTests : IAsyncLifetime
 
         (await _gastos.EliminarAsync(id, Cancelacion)).EsExitoso.ShouldBeTrue();
         (await _gastos.BuscarAsync(new FiltroGastos(), Cancelacion)).Gastos.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task DeCajaYElMomentoDeRegistro_SeGuardan()
+    {
+        var bolsas = Gasto("Bolsas", 25_000m, new DateOnly(2026, 12, 10), TipoGasto.Variable);
+        Guid id = (await _gastos.CrearAsync(bolsas with { DeCaja = true }, Cancelacion)).Valor;
+
+        (await _gastos.BuscarAsync(new FiltroGastos(), Cancelacion)).Gastos.Single().DeCaja.ShouldBeTrue();
+
+        (await _gastos.EditarAsync(id, bolsas, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        (await _gastos.BuscarAsync(new FiltroGastos(), Cancelacion)).Gastos.Single().DeCaja.ShouldBeFalse();
+        await using var contexto = _baseDeDatos.NuevoContexto();
+        (await contexto.Gastos.SingleAsync(Cancelacion)).Registrado.ShouldBe(Ahora);
     }
 
     [Fact]

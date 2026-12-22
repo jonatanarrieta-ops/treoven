@@ -16,7 +16,7 @@ public sealed class BalanceTests : IAsyncLifetime
 {
     private static readonly Guid Tienda = CatalogosIniciales.Tienda;
     private static readonly Guid WhatsApp = CatalogosIniciales.WhatsApp;
-    private static readonly Guid Efectivo = CatalogosIniciales.Efectivo;
+    private static readonly FormaDePago Efectivo = FormasDePrueba.Efectivo;
     private static readonly DateOnly Inicio = new(2026, 12, 1);
     private static readonly DateOnly Fin = new(2026, 12, 31);
 
@@ -52,8 +52,8 @@ public sealed class BalanceTests : IAsyncLifetime
         await AnularAsync(anulada);
         await VenderAsync(new DateTime(2026, 11, 20, 9, 0, 0), Tienda, contado: true, comision: null, (_termo, 1));
         var gastos = new ServicioDeGastos(new GastoRepository(_baseDeDatos.ComoFabrica()), TimeProvider.System);
-        await gastos.CrearAsync(new GastoEditado(TipoGasto.Fijo, "Arriendo", new DateOnly(2026, 12, 1), 100_000m, null, null), Cancelacion);
-        await gastos.CrearAsync(new GastoEditado(TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 2), 10_000m, null, null), Cancelacion);
+        await gastos.CrearAsync(new GastoEditado(TipoGasto.Fijo, "Arriendo", new DateOnly(2026, 12, 1), 100_000m, null, null, DeCaja: false), Cancelacion);
+        await gastos.CrearAsync(new GastoEditado(TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 2), 10_000m, null, null, DeCaja: false), Cancelacion);
         await ComprarAsync(new DateOnly(2026, 12, 2), 5, 14_000m);
 
         var balance = await _balance.CalcularAsync(Inicio, Fin, Cancelacion);
@@ -160,7 +160,7 @@ public sealed class BalanceTests : IAsyncLifetime
         await VenderAsync(new DateTime(2026, 11, 3, 10, 0, 0), Tienda, contado: true, comision: null, (_libreta, 1));
         await VenderAsync(new DateTime(2026, 12, 3, 10, 0, 0), Tienda, contado: true, comision: null, (_libreta, 1));
         var gastos = new ServicioDeGastos(new GastoRepository(_baseDeDatos.ComoFabrica()), TimeProvider.System);
-        await gastos.CrearAsync(new GastoEditado(TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 2), 1_000.40m, null, null), Cancelacion);
+        await gastos.CrearAsync(new GastoEditado(TipoGasto.Variable, "Bolsas", new DateOnly(2026, 12, 2), 1_000.40m, null, null, DeCaja: false), Cancelacion);
 
         var balance = await _balance.CalcularAsync(Inicio, Fin, Cancelacion);
         (await _balance.GuardarAsync(Inicio, Fin, Cancelacion)).EsExitoso.ShouldBeTrue();

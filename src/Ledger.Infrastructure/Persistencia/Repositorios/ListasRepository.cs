@@ -15,7 +15,7 @@ public sealed class ListasRepository(IDbContextFactory<LedgerDbContext> fabrica)
         {
             TipoDeLista.MetodosDePago => await contexto.MetodosPago
                 .Select(m => new ElementoDeLista(
-                    m.Id, m.Nombre, m.Activo, false, m.Orden, contexto.Set<Pago>().Count(p => p.MetodoPagoId == m.Id)))
+                    m.Id, m.Nombre, m.Activo, m.EsEfectivo, m.Orden, contexto.Set<Pago>().Count(p => p.MetodoPagoId == m.Id)))
                 .ToListAsync(cancellationToken),
             TipoDeLista.CanalesDeVenta => await contexto.CanalesVenta
                 .Select(c => new ElementoDeLista(

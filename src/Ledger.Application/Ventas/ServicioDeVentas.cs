@@ -1,3 +1,4 @@
+using Ledger.Application.Productos;
 using Ledger.Domain.Common;
 using Ledger.Domain.Productos;
 using Ledger.Domain.Ventas;
@@ -28,7 +29,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
     public async Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
         new(
             await repositorio.ListarCanalesActivosAsync(cancellationToken),
-            await repositorio.ListarMetodosPagoActivosAsync(cancellationToken),
+            [.. (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).Select(m => new OpcionDeLista(m.Id, m.Nombre))],
             await repositorio.ListarClientesAsync(cancellationToken));
 
     public async Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default)
@@ -40,6 +41,12 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         if (!opciones.EsExitoso)
         {
             return Resultado.Fallo<VentaRegistrada>(opciones.Error!);
+        }
+
+        var forma = await ElegirFormaDePagoAsync(datos.MetodoPagoId, cancellationToken);
+        if (!forma.EsExitoso)
+        {
+            return Resultado.Fallo<VentaRegistrada>(forma.Error!);
         }
 
         var cliente = await ElegirClienteAsync(datos.Cliente, datos.Contacto, borrarContacto: false, ahora, cancellationToken);
@@ -55,7 +62,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             return Resultado.Fallo<VentaRegistrada>("Uno de los productos de la venta ya no existe.");
         }
 
-        var registro = Venta.Registrar(ParaElDominio(datos, cliente.Valor, productos), ahora);
+        var registro = Venta.Registrar(ParaElDominio(datos, forma.Valor, cliente.Valor, productos), ahora);
         if (!registro.EsExitoso)
         {
             return Resultado.Fallo<VentaRegistrada>(registro.Error!);
@@ -119,10 +126,10 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             return Resultado.Fallo(FaltaElCanal);
         }
 
-        if (datos.MetodoPagoDeContado is Guid metodo
-            && (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).All(m => m.Id != metodo))
+        var forma = await ElegirFormaDePagoAsync(datos.MetodoPagoDeContado, cancellationToken);
+        if (!forma.EsExitoso)
         {
-            return Resultado.Fallo("Elija el método de pago.");
+            return Resultado.Fallo(forma.Error!);
         }
 
         var venta = await repositorio.ObtenerAsync(id, cancellationToken);
@@ -139,7 +146,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         }
 
         var resultado = venta.CambiarDatos(
-            cliente.Valor, datos.CanalVentaId, datos.MetodoPagoDeContado, datos.FechaAcordada, DateOnly.FromDateTime(ahora));
+            cliente.Valor, datos.CanalVentaId, forma.Valor, datos.FechaAcordada, DateOnly.FromDateTime(ahora));
         if (resultado.EsExitoso)
         {
             await repositorio.GuardarCambiosAsync(venta, [], [], cancellationToken);
@@ -156,23 +163,28 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         }
 
         var canales = await repositorio.ListarCanalesActivosAsync(cancellationToken);
-        if (canales.All(c => c.Id != datos.CanalVentaId))
-        {
-            return Resultado.Fallo(FaltaElCanal);
-        }
-
-        return datos.MetodoPagoId is Guid metodo
-            && (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).All(m => m.Id != metodo)
-                ? Resultado.Fallo("Elija el método de pago.")
-                : Resultado.Exito();
+        return canales.All(c => c.Id != datos.CanalVentaId) ? Resultado.Fallo(FaltaElCanal) : Resultado.Exito();
     }
 
-    private static DatosDeVenta ParaElDominio(NuevaVenta datos, Cliente? cliente, IReadOnlyDictionary<Guid, Producto> productos) => new(
+    // Nula si no se eligió método: el dominio decide si hacía falta.
+    private async Task<Resultado<FormaDePago?>> ElegirFormaDePagoAsync(Guid? metodoPagoId, CancellationToken cancellationToken)
+    {
+        if (metodoPagoId is not Guid id)
+        {
+            return Resultado.Exito<FormaDePago?>(null);
+        }
+
+        var forma = await repositorio.BuscarFormaDePagoAsync(id, cancellationToken);
+        return forma.EsExitoso ? Resultado.Exito<FormaDePago?>(forma.Valor) : Resultado.Fallo<FormaDePago?>(forma.Error!);
+    }
+
+    private static DatosDeVenta ParaElDominio(
+        NuevaVenta datos, FormaDePago? forma, Cliente? cliente, IReadOnlyDictionary<Guid, Producto> productos) => new(
         cliente,
         datos.CanalVentaId,
         datos.EsCredito ? CondicionDePago.Credito : CondicionDePago.Contado,
         datos.PorcentajeComision is decimal p ? Percentage.De(p) : null,
-        datos.MetodoPagoId,
+        forma,
         Money.De(datos.AbonoInicial),
         [.. datos.Lineas.Select(l => new LineaDeVenta(productos[l.ProductoId], l.Cantidad, Money.De(l.PrecioUnitario)))],
         datos.FechaAcordada);

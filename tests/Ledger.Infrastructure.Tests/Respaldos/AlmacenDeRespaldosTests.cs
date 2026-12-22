@@ -145,7 +145,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     private async Task AgregarMetodoAsync(string nombre)
     {
         await using var contexto = _fabrica.CreateDbContext();
-        contexto.MetodosPago.Add(new MetodoPago(nombre, 9));
+        contexto.MetodosPago.Add(new MetodoPago(nombre, 9, esEfectivo: false));
         await contexto.SaveChangesAsync(Cancelacion);
     }
 

@@ -12,8 +12,8 @@ namespace Ledger.Infrastructure.Tests.Persistencia;
 public sealed class ConsultaDeVentasTests : IAsyncLifetime
 {
     private static readonly Guid Tienda = CatalogosIniciales.Tienda;
-    private static readonly Guid Efectivo = CatalogosIniciales.Efectivo;
-    private static readonly Guid Nequi = CatalogosIniciales.Nequi;
+    private static readonly FormaDePago Efectivo = FormasDePrueba.Efectivo;
+    private static readonly FormaDePago Nequi = FormasDePrueba.Nequi;
 
     private BaseDeDatosEnMemoria _baseDeDatos = null!;
     private VentaRepository _ventas = null!;

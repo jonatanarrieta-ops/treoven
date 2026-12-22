@@ -18,7 +18,7 @@ public sealed record DatosDeVenta(
     Guid CanalVentaId,
     CondicionDePago Condicion,
     Percentage? Comision,
-    Guid? MetodoPagoId,
+    FormaDePago? FormaDePago,
     Money AbonoInicial,
     IReadOnlyList<LineaDeVenta> Lineas,
     DateOnly? FechaAcordada = null);
@@ -120,7 +120,7 @@ public sealed partial class Venta : Entidad
         var pagoInicial = datos.Condicion == CondicionDePago.Contado ? bruto : datos.AbonoInicial;
         if (pagoInicial > Money.Cero)
         {
-            venta._pagos.Add(new Pago(pagoInicial, datos.MetodoPagoId!.Value, ahora));
+            venta._pagos.Add(new Pago(pagoInicial, datos.FormaDePago!, ahora, ahora));
         }
 
         venta.Saldo = bruto - pagoInicial;
@@ -171,7 +171,7 @@ public sealed partial class Venta : Entidad
         }
 
         var pagoInicial = datos.Condicion == CondicionDePago.Contado ? bruto : datos.AbonoInicial;
-        return pagoInicial > Money.Cero && datos.MetodoPagoId is null
+        return pagoInicial > Money.Cero && datos.FormaDePago is null
             ? Resultado.Fallo("Elija el método de pago.")
             : Resultado.Exito();
     }

@@ -93,7 +93,11 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
         {
             await VenderEnAsync(dia, 40_000m);
             await gastos.AgregarAsync(
-                Gasto.Crear(new DatosDeGasto(TipoGasto.Variable, "Bolsas", DateOnly.FromDateTime(dia), Money.De(1_000.40m), null, null)).Valor, Cancelacion);
+                Gasto.Crear(
+                    new DatosDeGasto(
+                        TipoGasto.Variable, "Bolsas", DateOnly.FromDateTime(dia), Money.De(1_000.40m), null, null, DeCaja: false),
+                    dia).Valor,
+                Cancelacion);
         }
 
         var resumen = await _inicio.ObtenerAsync(Cancelacion);
@@ -158,7 +162,7 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
         var productos = await _ventas.ObtenerProductosAsync([_libreta], Cancelacion);
         var datos = new DatosDeVenta(
             comprador, CatalogosIniciales.Tienda, credito ? CondicionDePago.Credito : CondicionDePago.Contado, null,
-            CatalogosIniciales.Efectivo, Money.Cero, [new LineaDeVenta(productos[_libreta], 1, Money.De(precio))]);
+            FormasDePrueba.Efectivo, Money.Cero, [new LineaDeVenta(productos[_libreta], 1, Money.De(precio))]);
         var (venta, movimientos) = Venta.Registrar(datos, fecha).Valor;
         await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);
         return venta.Id;

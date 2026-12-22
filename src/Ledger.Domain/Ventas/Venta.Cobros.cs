@@ -5,8 +5,10 @@ namespace Ledger.Domain.Ventas;
 // Abonos de las ventas a crédito (RF-CRE-01 a 03, 07 y 08). El saldo siempre es bruto − pagos vigentes.
 public sealed partial class Venta
 {
-    public Resultado<Pago> RegistrarAbono(Money monto, Guid metodoPagoId, DateOnly fecha, DateTime ahora)
+    public Resultado<Pago> RegistrarAbono(Money monto, FormaDePago forma, DateOnly fecha, DateTime ahora)
     {
+        ArgumentNullException.ThrowIfNull(forma);
+
         if (Anulada)
         {
             return Resultado.Fallo<Pago>("La venta está anulada: no recibe abonos.");
@@ -39,15 +41,15 @@ public sealed partial class Venta
 
         // Un abono de hoy guarda la hora real; uno de otro día, el inicio de ese día.
         var momento = fecha == DateOnly.FromDateTime(ahora) ? ahora : fecha.ToDateTime(TimeOnly.MinValue);
-        var pago = new Pago(monto, metodoPagoId, momento);
+        var pago = new Pago(monto, forma, momento, ahora);
         _pagos.Add(pago);
         Saldo -= monto;
         return Resultado.Exito(pago);
     }
 
     // Registra de una vez lo que falta (la venta queda pagada).
-    public Resultado<Pago> Saldar(Guid metodoPagoId, DateOnly fecha, DateTime ahora) =>
-        RegistrarAbono(Saldo, metodoPagoId, fecha, ahora);
+    public Resultado<Pago> Saldar(FormaDePago forma, DateOnly fecha, DateTime ahora) =>
+        RegistrarAbono(Saldo, forma, fecha, ahora);
 
     public Resultado AnularAbono(Guid pagoId, string? motivo, DateTime ahora)
     {

@@ -10,7 +10,7 @@ public enum TipoGasto
 }
 
 public sealed record DatosDeGasto(
-    TipoGasto Tipo, string? Concepto, DateOnly Fecha, Money Valor, Proveedor? Proveedor, string? Nota);
+    TipoGasto Tipo, string? Concepto, DateOnly Fecha, Money Valor, Proveedor? Proveedor, string? Nota, bool DeCaja);
 
 // Fijos (arriendo, luz...) y otros (bolsas, empaques...) en una sola tabla. Las compras de mercancía no son gastos
 // (RF-GAS-05): van al módulo de Compras porque además suben el stock.
@@ -30,6 +30,9 @@ public sealed class Gasto : Entidad
 
     public DateOnly Fecha { get; private set; }
 
+    // El momento real en que se anotó, aunque Fecha sea de otro día.
+    public DateTime Registrado { get; private set; }
+
     public Money Valor { get; private set; }
 
     public Guid? ProveedorId { get; private set; }
@@ -38,9 +41,12 @@ public sealed class Gasto : Entidad
 
     public string? Nota { get; private set; }
 
-    public static Resultado<Gasto> Crear(DatosDeGasto datos)
+    // Se pagó con la plata del cajón.
+    public bool DeCaja { get; private set; }
+
+    public static Resultado<Gasto> Crear(DatosDeGasto datos, DateTime ahora)
     {
-        var gasto = new Gasto();
+        var gasto = new Gasto { Registrado = ahora };
         var resultado = gasto.Actualizar(datos);
         return resultado.EsExitoso ? Resultado.Exito(gasto) : Resultado.Fallo<Gasto>(resultado.Error!);
     }
@@ -83,6 +89,7 @@ public sealed class Gasto : Entidad
         Proveedor = datos.Proveedor;
         ProveedorId = datos.Proveedor?.Id;
         Nota = string.IsNullOrWhiteSpace(datos.Nota) ? null : datos.Nota.Trim();
+        DeCaja = datos.DeCaja;
         return Resultado.Exito();
     }
 

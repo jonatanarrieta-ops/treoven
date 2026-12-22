@@ -19,7 +19,7 @@ public sealed class ElementoDeCatalogoTests
     [InlineData("   ")]
     public void Crear_ConNombreVacio_Lanza(string nombre)
     {
-        Should.Throw<ArgumentException>(() => new MetodoPago(nombre, 1));
+        Should.Throw<ArgumentException>(() => new MetodoPago(nombre, 1, esEfectivo: false));
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class ElementoDeCatalogoTests
     [Fact]
     public void DesactivarYActivar_CambianElEstado()
     {
-        var metodo = new MetodoPago("Transferencia", 2);
+        var metodo = new MetodoPago("Transferencia", 2, esEfectivo: false);
 
         metodo.Desactivar();
         metodo.Activo.ShouldBeFalse();
@@ -71,5 +71,16 @@ public sealed class ElementoDeCatalogoTests
 
         canal.MarcarComoVirtual(false);
         canal.EsVirtual.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void MetodoPago_GuardaSiEsEfectivo()
+    {
+        var metodo = new MetodoPago("Efectivo", 1, esEfectivo: true);
+
+        metodo.EsEfectivo.ShouldBeTrue();
+
+        metodo.MarcarComoEfectivo(false);
+        metodo.EsEfectivo.ShouldBeFalse();
     }
 }

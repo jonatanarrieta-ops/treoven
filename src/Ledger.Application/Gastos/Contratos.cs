@@ -5,13 +5,14 @@ using Ledger.Domain.Gastos;
 namespace Ledger.Application.Gastos;
 
 public sealed record GastoEditado(
-    TipoGasto Tipo, string? Concepto, DateOnly Fecha, decimal Valor, string? Proveedor, string? Nota);
+    TipoGasto Tipo, string? Concepto, DateOnly Fecha, decimal Valor, string? Proveedor, string? Nota, bool DeCaja);
 
 // Texto = parte del concepto o del proveedor.
 public sealed record FiltroGastos(string? Texto = null, DateOnly? Desde = null, DateOnly? Hasta = null);
 
 public sealed record GastoResumen(
-    Guid Id, TipoGasto Tipo, string Concepto, DateOnly Fecha, decimal Valor, string? Proveedor, string? Nota);
+    Guid Id, TipoGasto Tipo, string Concepto, DateOnly Fecha, decimal Valor, string? Proveedor, string? Nota,
+    bool DeCaja);
 
 public sealed record ResultadoDeGastos(IReadOnlyList<GastoResumen> Gastos, decimal TotalFijos, decimal TotalVariables)
 {

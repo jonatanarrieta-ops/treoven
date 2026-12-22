@@ -129,6 +129,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
+                    EsEfectivo = table.Column<bool>(type: "INTEGER", nullable: false),
                     Nombre = table.Column<string>(type: "TEXT", maxLength: 60, nullable: false, collation: "NOCASE"),
                     Activo = table.Column<bool>(type: "INTEGER", nullable: false),
                     Orden = table.Column<int>(type: "INTEGER", nullable: false)
@@ -255,9 +256,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     Tipo = table.Column<int>(type: "INTEGER", nullable: false),
                     Concepto = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
                     Fecha = table.Column<DateOnly>(type: "TEXT", nullable: false),
+                    Registrado = table.Column<DateTime>(type: "TEXT", nullable: false),
                     ValorCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     ProveedorId = table.Column<Guid>(type: "TEXT", nullable: true),
-                    Nota = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true)
+                    Nota = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                    DeCaja = table.Column<bool>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -304,8 +307,10 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     Id = table.Column<Guid>(type: "TEXT", nullable: false),
                     VentaId = table.Column<Guid>(type: "TEXT", nullable: false),
                     Fecha = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    Registrado = table.Column<DateTime>(type: "TEXT", nullable: false),
                     MontoCentavos = table.Column<long>(type: "INTEGER", nullable: false),
                     MetodoPagoId = table.Column<Guid>(type: "TEXT", nullable: false),
+                    EnEfectivo = table.Column<bool>(type: "INTEGER", nullable: false),
                     Nota = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
                     Anulado = table.Column<bool>(type: "INTEGER", nullable: false),
                     FechaAnulacion = table.Column<DateTime>(type: "TEXT", nullable: true),
@@ -443,14 +448,14 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
 
             migrationBuilder.InsertData(
                 table: "MetodoPago",
-                columns: new[] { "Id", "Activo", "Nombre", "Orden" },
+                columns: new[] { "Id", "Activo", "EsEfectivo", "Nombre", "Orden" },
                 values: new object[,]
                 {
-                    { new Guid("019b4000-0000-7000-8000-000000000001"), true, "Efectivo", 1 },
-                    { new Guid("019b4000-0000-7000-8000-000000000002"), true, "Nequi", 2 },
-                    { new Guid("019b4000-0000-7000-8000-000000000003"), true, "Daviplata", 3 },
-                    { new Guid("019b4000-0000-7000-8000-000000000004"), true, "Transferencia", 4 },
-                    { new Guid("019b4000-0000-7000-8000-000000000005"), true, "Tarjeta", 5 }
+                    { new Guid("019b4000-0000-7000-8000-000000000001"), true, true, "Efectivo", 1 },
+                    { new Guid("019b4000-0000-7000-8000-000000000002"), true, false, "Nequi", 2 },
+                    { new Guid("019b4000-0000-7000-8000-000000000003"), true, false, "Daviplata", 3 },
+                    { new Guid("019b4000-0000-7000-8000-000000000004"), true, false, "Transferencia", 4 },
+                    { new Guid("019b4000-0000-7000-8000-000000000005"), true, false, "Tarjeta", 5 }
                 });
 
             migrationBuilder.CreateIndex(
@@ -514,6 +519,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 column: "ProveedorId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Gasto_Registrado",
+                table: "Gasto",
+                column: "Registrado");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_MetodoPago_Nombre",
                 table: "MetodoPago",
                 column: "Nombre",
@@ -543,6 +553,11 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                 name: "IX_Pago_MetodoPagoId",
                 table: "Pago",
                 column: "MetodoPagoId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Pago_Registrado",
+                table: "Pago",
+                column: "Registrado");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Pago_VentaId",

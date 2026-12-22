@@ -130,7 +130,7 @@ public sealed class ConsultaDeBodegaTests : IAsyncLifetime
     {
         var productos = await _ventas.ObtenerProductosAsync([productoId], Cancelacion);
         var datos = new DatosDeVenta(
-            null, CatalogosIniciales.Tienda, CondicionDePago.Contado, null, CatalogosIniciales.Efectivo, Money.Cero,
+            null, CatalogosIniciales.Tienda, CondicionDePago.Contado, null, FormasDePrueba.Efectivo, Money.Cero,
             [new LineaDeVenta(productos[productoId], cantidad, Money.De(89_000m))]);
         var (venta, movimientos) = Venta.Registrar(datos, Hace(hace)).Valor;
         await _ventas.RegistrarAsync(venta, [.. productos.Values], movimientos, Cancelacion);

@@ -40,7 +40,7 @@ public sealed class GestionDeVentasTests
 
         var venta = _repositorio.Ventas.Single();
         venta.Saldo.ShouldBe(Money.Cero);
-        venta.Pagos.Select(p => p.Monto).ShouldBe([Money.De(20_000m), Money.De(70_000m)]);
+        venta.Pagos.Select(p => (p.Monto, p.EnEfectivo)).ShouldBe([(Money.De(20_000m), false), (Money.De(70_000m), true)]);
         _repositorio.Guardados.ShouldBe(2);
     }
 
@@ -107,6 +107,24 @@ public sealed class GestionDeVentasTests
         venta.Cliente.Contacto.ShouldBe("3001234567");
         (await _ventas.EditarAsync(id, new DatosDeVentaEditados("Marta", null, Guid.CreateVersion7(), null, null), Cancelacion)).Error
             .ShouldBe("Elija el canal de venta.");
+    }
+
+    // La marca sale de la lista de métodos y solo cuenta al pasar a otro método.
+    [Fact]
+    public async Task Editar_ElMetodo_TomaSuMarcaYConElMismoLaConserva()
+    {
+        var datos = new DatosDeVentaEditados(null, null, VentasEnMemoria.TiendaFisica, VentasEnMemoria.Transferencia, null);
+        Guid id = (await _ventas.RegistrarAsync(
+            new NuevaVenta(null, null, VentasEnMemoria.TiendaFisica, false, null, VentasEnMemoria.Efectivo, 0m,
+                [new LineaVentaNueva(_libreta, 1, 45_000m)], null),
+            Cancelacion)).Valor.Id;
+
+        (await _ventas.EditarAsync(id, datos, Cancelacion)).EsExitoso.ShouldBeTrue();
+        _repositorio.Ventas.Single().Pagos.Single().EnEfectivo.ShouldBeFalse();
+
+        _repositorio.MetodosPago[1] = _repositorio.MetodosPago[1] with { EsEfectivo = true };
+        (await _ventas.EditarAsync(id, datos, Cancelacion)).EsExitoso.ShouldBeTrue();
+        _repositorio.Ventas.Single().Pagos.Single().EnEfectivo.ShouldBeFalse();
     }
 
     [Theory]

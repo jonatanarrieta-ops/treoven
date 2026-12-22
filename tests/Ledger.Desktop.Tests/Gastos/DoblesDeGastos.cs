@@ -46,7 +46,7 @@ internal sealed class GastosFalsos : IServicioDeGastos
     public TaskCompletionSource? Guardando { get; set; }
 
     public static GastoResumen Fijo(string concepto, int dia, decimal valor, string? proveedor = null) =>
-        new(Guid.CreateVersion7(), TipoGasto.Fijo, concepto, new DateOnly(2026, 12, dia), valor, proveedor, null);
+        new(Guid.CreateVersion7(), TipoGasto.Fijo, concepto, new DateOnly(2026, 12, dia), valor, proveedor, null, DeCaja: false);
 
     public static GastoResumen Variable(string concepto, int dia, decimal valor, string? proveedor = null) =>
         Fijo(concepto, dia, valor, proveedor) with { Tipo = TipoGasto.Variable };
@@ -120,7 +120,7 @@ internal sealed class GastosFalsos : IServicioDeGastos
     }
 
     private static GastoResumen De(Guid id, GastoEditado datos) =>
-        new(id, datos.Tipo, datos.Concepto!, datos.Fecha, datos.Valor, datos.Proveedor, datos.Nota);
+        new(id, datos.Tipo, datos.Concepto!, datos.Fecha, datos.Valor, datos.Proveedor, datos.Nota, datos.DeCaja);
 
     private static decimal Sumar(List<GastoResumen> gastos, TipoGasto tipo) => gastos.Where(g => g.Tipo == tipo).Sum(g => g.Valor);
 }

@@ -178,7 +178,7 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
         var producto = (await _productos.ObtenerAsync(id, Cancelacion))!;
         var (venta, movimientos) = Venta.Registrar(
             new DatosDeVenta(
-                cliente, CatalogosIniciales.Tienda, CondicionDePago.Contado, null, CatalogosIniciales.Efectivo, Money.Cero,
+                cliente, CatalogosIniciales.Tienda, CondicionDePago.Contado, null, FormasDePrueba.Efectivo, Money.Cero,
                 [new LineaDeVenta(producto, 1, Money.De(48_000m))]),
             fecha).Valor;
         await ventas.RegistrarAsync(venta, [producto], movimientos, Cancelacion);

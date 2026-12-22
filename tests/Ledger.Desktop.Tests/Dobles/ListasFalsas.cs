@@ -12,6 +12,10 @@ internal sealed class ListasFalsas : IServicioDeListas
 
     public List<string> Creados { get; } = [];
 
+    public List<bool> MarcasAlCrear { get; } = [];
+
+    public List<(TipoDeLista Tipo, Guid Id, bool Marcado)> MarcasCambiadas { get; } = [];
+
     public int Lecturas { get; private set; }
 
     public string? ErrorAlCambiarActivo { get; set; }
@@ -24,10 +28,10 @@ internal sealed class ListasFalsas : IServicioDeListas
         UltimoTipo = tipo;
         Lecturas++;
         await Espera;
-        return [new(_efectivo, "Efectivo", true, false, 1, 5), new(_transferencia, "Transferencia", true, false, 2, 0)];
+        return [new(_efectivo, "Efectivo", true, true, 1, 5), new(_transferencia, "Transferencia", true, false, 2, 0)];
     }
 
-    public Task<Resultado> CrearAsync(TipoDeLista tipo, string? nombre, bool esVirtual, CancellationToken cancellationToken = default)
+    public Task<Resultado> CrearAsync(TipoDeLista tipo, string? nombre, bool marcado, CancellationToken cancellationToken = default)
     {
         if (nombre == "Efectivo")
         {
@@ -35,6 +39,7 @@ internal sealed class ListasFalsas : IServicioDeListas
         }
 
         Creados.Add(nombre!);
+        MarcasAlCrear.Add(marcado);
         return Task.FromResult(Resultado.Exito());
     }
 
@@ -44,8 +49,11 @@ internal sealed class ListasFalsas : IServicioDeListas
     public Task<Resultado> CambiarActivoAsync(TipoDeLista tipo, Guid id, bool activo, CancellationToken cancellationToken = default) =>
         Task.FromResult(ErrorAlCambiarActivo is null ? Resultado.Exito() : Resultado.Fallo(ErrorAlCambiarActivo));
 
-    public Task<Resultado> CambiarVirtualAsync(Guid canalId, bool esVirtual, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Resultado.Exito());
+    public Task<Resultado> CambiarMarcaAsync(TipoDeLista tipo, Guid id, bool marcado, CancellationToken cancellationToken = default)
+    {
+        MarcasCambiadas.Add((tipo, id, marcado));
+        return Task.FromResult(Resultado.Exito());
+    }
 
     public Task<Resultado> MoverAsync(TipoDeLista tipo, Guid id, int direccion, CancellationToken cancellationToken = default) =>
         Task.FromResult(Resultado.Exito());

@@ -299,6 +299,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.Property<bool>("Activo")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("EsEfectivo")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -320,6 +323,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         {
                             Id = new Guid("019b4000-0000-7000-8000-000000000001"),
                             Activo = true,
+                            EsEfectivo = true,
                             Nombre = "Efectivo",
                             Orden = 1
                         },
@@ -327,6 +331,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         {
                             Id = new Guid("019b4000-0000-7000-8000-000000000002"),
                             Activo = true,
+                            EsEfectivo = false,
                             Nombre = "Nequi",
                             Orden = 2
                         },
@@ -334,6 +339,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         {
                             Id = new Guid("019b4000-0000-7000-8000-000000000003"),
                             Activo = true,
+                            EsEfectivo = false,
                             Nombre = "Daviplata",
                             Orden = 3
                         },
@@ -341,6 +347,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         {
                             Id = new Guid("019b4000-0000-7000-8000-000000000004"),
                             Activo = true,
+                            EsEfectivo = false,
                             Nombre = "Transferencia",
                             Orden = 4
                         },
@@ -348,6 +355,7 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         {
                             Id = new Guid("019b4000-0000-7000-8000-000000000005"),
                             Activo = true,
+                            EsEfectivo = false,
                             Nombre = "Tarjeta",
                             Orden = 5
                         });
@@ -363,6 +371,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(120)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("DeCaja")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateOnly>("Fecha")
                         .HasColumnType("TEXT");
 
@@ -371,6 +382,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasColumnType("TEXT");
 
                     b.Property<Guid?>("ProveedorId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Registrado")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Tipo")
@@ -383,6 +397,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.HasKey("Id");
 
                     b.HasIndex("ProveedorId");
+
+                    b.HasIndex("Registrado");
 
                     b.HasIndex("Fecha", "Tipo");
 
@@ -631,6 +647,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.Property<bool>("Anulado")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("EnEfectivo")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("Fecha")
                         .HasColumnType("TEXT");
 
@@ -652,6 +671,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime>("Registrado")
+                        .HasColumnType("TEXT");
+
                     b.Property<Guid>("VentaId")
                         .HasColumnType("TEXT");
 
@@ -660,6 +682,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.HasIndex("Fecha");
 
                     b.HasIndex("MetodoPagoId");
+
+                    b.HasIndex("Registrado");
 
                     b.HasIndex("VentaId");
 

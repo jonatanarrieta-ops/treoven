@@ -49,7 +49,7 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
             return Resultado.Fallo<Guid>(armado.Error!);
         }
 
-        var creado = Gasto.Crear(armado.Valor);
+        var creado = Gasto.Crear(armado.Valor, reloj.GetLocalNow().DateTime);
         if (!creado.EsExitoso)
         {
             return Resultado.Fallo<Guid>(creado.Error!);
@@ -134,6 +134,6 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
         }
 
         return Resultado.Exito(new DatosDeGasto(
-            datos.Tipo, datos.Concepto, datos.Fecha, Money.De(datos.Valor), proveedor, datos.Nota));
+            datos.Tipo, datos.Concepto, datos.Fecha, Money.De(datos.Valor), proveedor, datos.Nota, datos.DeCaja));
     }
 }
