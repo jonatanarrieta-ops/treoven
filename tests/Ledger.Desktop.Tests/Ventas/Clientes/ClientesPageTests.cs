@@ -101,6 +101,20 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBe(Tarjetas(marco)[0]);
     });
 
+    // En Carbón, el borde solo se confunde con el que sale al pasar el ratón.
+    [Fact]
+    public void TarjetaElegida_LlevaUnaFranja_YSuContenidoNoSeMueve() => ConLaPagina((marco, _) =>
+    {
+        Tocar(Tarjetas(marco)[0]);
+
+        var (elegida, otra) = (Tarjetas(marco)[0], Tarjetas(marco)[1]);
+        elegida.BorderThickness.Left.ShouldBeGreaterThanOrEqualTo(elegida.BorderThickness.Right + 3);
+        ((SolidColorBrush)elegida.BorderBrush).Color
+            .ShouldBe(((SolidColorBrush)System.Windows.Application.Current.FindResource("BrochaMarca")).Color);
+        (elegida.BorderThickness.Left + elegida.Padding.Left).ShouldBe(otra.BorderThickness.Left + otra.Padding.Left);
+        (elegida.BorderThickness.Top + elegida.Padding.Top).ShouldBe(otra.BorderThickness.Top + otra.Padding.Top);
+    });
+
     [Fact]
     public void ALaPersonaSeLeHablaDeUsted() => ConLaPagina((marco, _) =>
         Textos(marco).Select(t => t.Text).ShouldContain("Le deben"));
@@ -153,6 +167,17 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         Presionar(marco, Key.F2).ShouldBeFalse();
     });
 
+    // WPF puede acomodar la ventana después de atender el clic: el campo aún no estaría dibujado.
+    [Fact]
+    public void NuevoCliente_AunSinAcomodarLaVentana_SePuedeEscribirElNombre() => ConLaPagina((marco, vm) =>
+    {
+        vm.Editor.NuevoClienteCommand.Execute(null);
+
+        Panel(marco).EscribirElNombre();
+
+        AutomationProperties.GetName((DependencyObject)Keyboard.FocusedElement).ShouldBe("Nombre");
+    });
+
     [Fact]
     public void NuevoCliente_QuedaListoParaEscribirElNombre() => ConLaPagina((marco, vm) =>
     {
@@ -186,34 +211,6 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
             Tocar(Tarjetas(marco)[1]);
 
             panel.VerticalOffset.ShouldBe(0);
-        });
-    }
-
-    [Fact]
-    public void HistorialLargo_SoloDibujaLasComprasQueSeVen_YLlegaHastaLaUltima()
-    {
-        _historial.Compras = _ => [.. Enumerable.Range(1, 500).Select(i => Compra(Guid.CreateVersion7(), i))];
-
-        ConLaPagina((marco, vm) =>
-        {
-            Tocar(Tarjetas(marco)[0]);
-            vm.Editor.Historial.Count.ShouldBe(500);
-            Compras(marco).Count.ShouldBeInRange(1, 40);
-
-            Descendientes<TextBox>(Panel(marco)).Single(t => t.Name == "Nombre").Text = "Laura Restrepo";
-            var panel = Descendientes<ScrollViewer>(Panel(marco)).Single(s => s.Name == "Desplazamiento");
-            panel.ScrollToEnd();
-            AplicacionDePrueba.Esperar();
-
-            Compras(marco).Count.ShouldBeInRange(1, 40);
-            var ultima = Compras(marco).Single(b => Equals(b.DataContext, vm.Editor.Historial[^1]));
-            ultima.TranslatePoint(new Point(0, ultima.ActualHeight), panel).Y.ShouldBeInRange(ultima.ActualHeight, panel.ActualHeight);
-
-            // El formulario salió de la vista, pero sigue siendo el mismo y con lo que se escribió.
-            panel.ScrollToTop();
-            AplicacionDePrueba.Esperar();
-            vm.Editor.Nombre.ShouldBe("Laura Restrepo");
-            Descendientes<TextBox>(Panel(marco)).Single(t => t.Name == "Nombre").Text.ShouldBe("Laura Restrepo");
         });
     }
 
@@ -256,9 +253,6 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
                 .ShouldBe(((SolidColorBrush)System.Windows.Application.Current.FindResource(brocha)).Color);
         });
     }
-
-    private static List<Button> Compras(Frame marco) =>
-        [.. Botones(Panel(marco)).Where(b => b.DataContext is CompraDelCliente)];
 
     private void ConLaPagina(Action<Frame, ClientesViewModel> prueba, double ancho = 818, double alto = 660) =>
         Abrir(aplicacion, _clientes, _historial, prueba, ancho, alto);

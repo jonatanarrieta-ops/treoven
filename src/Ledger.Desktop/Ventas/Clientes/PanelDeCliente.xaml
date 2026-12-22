@@ -33,6 +33,8 @@
           AutomationProperties.Name="{Binding Lectura}"
           Command="{Binding DataContext.AbrirVentaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
           CommandParameter="{Binding}"
+          GotKeyboardFocus="AlEnfocarCompra"
+          IsTabStop="False"
           Style="{StaticResource FichaDeLista}"
           ToolTip="Abrir en Ventas">
           <Grid>
@@ -45,7 +47,12 @@
               <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock FontWeight="Normal" Style="{StaticResource Titulo}" Text="{Binding Titulo}" />
-            <TextBlock Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource Titulo}" Text="{Binding Venta.Bruto, Converter={StaticResource Moneda}}" />
+            <TextBlock
+              x:Name="Monto"
+              Grid.Column="1"
+              Margin="8,0,0,0"
+              Style="{StaticResource Titulo}"
+              Text="{Binding Venta.Bruto, Converter={StaticResource Moneda}}" />
             <TextBlock
               Grid.Row="1"
               VerticalAlignment="Center"
@@ -60,11 +67,17 @@
               ContentTemplate="{StaticResource InsigniaEstado}" />
           </Grid>
         </Button>
+        <DataTemplate.Triggers>
+          <DataTrigger Binding="{Binding Venta.Anulada}" Value="True">
+            <Setter TargetName="Monto" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            <Setter TargetName="Monto" Property="TextDecorations" Value="Strikethrough" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
       </DataTemplate>
     </ResourceDictionary>
   </UserControl.Resources>
 
-  <Border Style="{StaticResource Panel}">
+  <Border PreviewKeyDown="AlPresionarTecla" Style="{StaticResource Panel}">
     <DockPanel KeyboardNavigation.TabNavigation="Local">
       <!-- DockPanel reparte el alto en el orden en que está escrito: TabIndex devuelve el tabulador al orden en que se ve. -->
       <DockPanel
@@ -108,7 +121,12 @@
         KeyboardNavigation.TabIndex="3"
         KeyboardNavigation.TabNavigation="Local">
         <StackPanel Orientation="Horizontal">
-          <ui:Button Appearance="Primary" Command="{Binding GuardarCommand}" Content="Guardar" FontSize="13" />
+          <ui:Button
+            x:Name="BotonGuardar"
+            Appearance="Primary"
+            Command="{Binding GuardarCommand}"
+            Content="Guardar"
+            FontSize="13" />
           <ui:Button
             Margin="8,0,0,0"
             Command="{Binding EliminarCommand}"
@@ -132,8 +150,7 @@
         KeyboardNavigation.TabNavigation="Local"
         VirtualizingPanel.IsVirtualizing="True"
         VirtualizingPanel.ScrollUnit="Pixel"
-        VirtualizingPanel.VirtualizationMode="Recycling"
-        VirtualizingStackPanel.CleanUpVirtualizedItem="AlSoltarUnElemento">
+        VirtualizingPanel.VirtualizationMode="Recycling">
         <ItemsControl.Template>
           <ControlTemplate TargetType="ItemsControl">
             <ScrollViewer
@@ -169,6 +186,7 @@
                 Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" />
               <TextBlock Margin="0,8,0,3" Style="{StaticResource Etiqueta}" Text="Contacto (opcional)" />
               <ui:TextBox
+                x:Name="Contacto"
                 AutomationProperties.Name="Contacto"
                 ClearButtonEnabled="False"
                 FontSize="12.5"

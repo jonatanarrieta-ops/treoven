@@ -46,9 +46,9 @@
             </DataTrigger.Binding>
             <Setter Property="AutomationProperties.ItemStatus" Value="Elegido" />
             <Setter Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
-            <!-- El borde crece hacia adentro: el contenido no se mueve. -->
-            <Setter Property="BorderThickness" Value="2" />
-            <Setter Property="Padding" Value="13" />
+            <!-- La misma franja de TarjetaDeLista. El borde crece hacia adentro: el contenido no se mueve. -->
+            <Setter Property="BorderThickness" Value="6,2,2,2" />
+            <Setter Property="Padding" Value="9,13,13,13" />
           </DataTrigger>
         </Style.Triggers>
       </Style>
