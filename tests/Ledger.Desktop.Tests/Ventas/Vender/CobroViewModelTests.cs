@@ -165,24 +165,42 @@ public sealed class CobroViewModelTests
         _cobro.Contacto.ShouldBeEmpty();
     }
 
-    [Fact]
-    public void CambiarDeCliente_ConservaElContactoEscritoAMano()
+    [Theory]
+    [InlineData("Marta", "3209999999")]
+    [InlineData("Sofía", "")]
+    [InlineData("Pedro", "")]
+    public void CambiarDeCliente_ConservaElContactoEscritoAMano(string siguiente, string esperado)
     {
+        _cobro.MostrarOpciones(_ventas.Opciones with
+        {
+            Clientes =
+            [
+                .. _ventas.Opciones.Clientes,
+                new ClienteResumen(Guid.CreateVersion7(), "Marta", "3209999999"),
+                new ClienteResumen(Guid.CreateVersion7(), "Sofía", null),
+            ],
+        });
         _cobro.Contacto = "3110000000";
 
+        // Es del primer cliente guardado que se elige, y no pasa al siguiente.
         _cobro.Cliente = "Laura";
-        _cobro.Cliente = "Pedro";
+        _cobro.Contacto.ShouldBe("3110000000");
+        _cobro.Cliente = siguiente;
+        _cobro.Contacto.ShouldBe(esperado);
 
+        _cobro.Cliente = "Laura";
         _cobro.Contacto.ShouldBe("3110000000");
     }
 
     // Al escribir un nombre nuevo se pasa por el de clientes guardados: la lista lo completa sola.
-    [Fact]
-    public void ContactoAntesQueElNombre_SirveParaUnClienteNuevo()
+    [Theory]
+    [InlineData("L", "Laura", "Laura ", "Laura G", "Laura Gómez")]
+    [InlineData("Laura", "Lu", "Luisa")]
+    public void ContactoAntesQueElNombre_SirveParaUnClienteNuevo(params string[] escritos)
     {
         _cobro.Contacto = "3110000000";
 
-        foreach (string escrito in new[] { "L", "Laura", "Laura ", "Laura G", "Laura Gómez" })
+        foreach (string escrito in escritos)
         {
             _cobro.Cliente = escrito;
         }

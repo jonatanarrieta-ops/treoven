@@ -52,7 +52,8 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         Cliente? cliente = null;
         if (!string.IsNullOrWhiteSpace(datos.Cliente))
         {
-            var resultado = await ObtenerOCrearClienteAsync(datos.Cliente, datos.Contacto, ahora, cancellationToken);
+            var resultado = await ObtenerOCrearClienteAsync(
+                datos.Cliente, datos.Contacto, borrarContacto: false, ahora, cancellationToken);
             if (!resultado.EsExitoso)
             {
                 return Resultado.Fallo<VentaRegistrada>(resultado.Error!);
@@ -158,7 +159,8 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         Cliente? cliente = null;
         if (!string.IsNullOrWhiteSpace(datos.Cliente))
         {
-            var buscado = await ObtenerOCrearClienteAsync(datos.Cliente, datos.Contacto, ahora, cancellationToken);
+            var buscado = await ObtenerOCrearClienteAsync(
+                datos.Cliente, datos.Contacto, datos.BorrarContacto, ahora, cancellationToken);
             if (!buscado.EsExitoso)
             {
                 return Resultado.Fallo(buscado.Error!);
@@ -177,9 +179,10 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         return resultado;
     }
 
-    // "laura", "Laura" y "LAURA " son el mismo cliente. Si ya existe y se escribe un contacto, se actualiza.
+    // "laura", "Laura" y "LAURA " son el mismo cliente. Si ya existe y se escribe un contacto, se actualiza;
+    // vacío no cambia nada, salvo que se pida borrarlo.
     private async Task<Resultado<Cliente>> ObtenerOCrearClienteAsync(
-        string nombre, string? contacto, DateTime ahora, CancellationToken cancellationToken)
+        string nombre, string? contacto, bool borrarContacto, DateTime ahora, CancellationToken cancellationToken)
     {
         var existente = await repositorio.BuscarClienteAsync(TextoDeBusqueda.Normalizar(nombre), cancellationToken);
         if (existente is null)
@@ -187,7 +190,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             return Cliente.Crear(nombre, contacto, ahora);
         }
 
-        if (!string.IsNullOrWhiteSpace(contacto))
+        if (borrarContacto || !string.IsNullOrWhiteSpace(contacto))
         {
             var actualizacion = existente.Actualizar(existente.Nombre, contacto);
             if (!actualizacion.EsExitoso)

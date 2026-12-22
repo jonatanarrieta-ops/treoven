@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
@@ -26,6 +27,7 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
     ];
 
     private readonly ConsultaFalsa _consulta = new();
+    private readonly CobrosFalsos _cobros = new();
 
     [Fact]
     public void SaldoMuyGrande_NingunaCifraSeCorta()
@@ -70,11 +72,34 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
         Descendientes<FormularioDeCorreccion>(panel).Single().IsVisible.ShouldBeFalse();
     });
 
+    // Como quien presiona Intro dos veces: el segundo llega antes de que la pantalla quite el foco del botón ya escondido.
+    [Fact]
+    public void GuardarDosVecesSeguidas_NoRepiteElAbonoNiTapaElAviso() => ConElPanel((panel, detalle) =>
+    {
+        detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
+        detalle.Abono.Monto = "20.000";
+        AplicacionDePrueba.Esperar();
+        var guardar = Descendientes<Button>(panel).Single(b => Equals(b.Content, "Guardar abono"));
+        guardar.Focus();
+
+        Intro(panel);
+        Intro(panel);
+        _cobros.Llamadas.ShouldBe(1);
+        detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
+
+        // Y el foco queda en los botones del pie, sin que otro Intro se lleve el aviso.
+        AplicacionDePrueba.Esperar();
+        ((Button)Keyboard.FocusedElement).Content.ShouldBe("Registrar abono");
+        Intro(panel);
+        detalle.Aviso.EstaVisible.ShouldBeTrue();
+        detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
+    });
+
     [Fact]
     public void ElegirOtraVenta_LaMuestraDesdeArriba() => ConElPanel((panel, detalle) =>
     {
         var desplazamiento = Descendientes<ScrollViewer>(panel).Single(s => s.Name == "Desplazamiento");
-        detalle.AbrirCommand.Execute(FormularioDeVenta.Correccion);
+        desplazamiento.ScrollToEnd();
         AplicacionDePrueba.Esperar();
         desplazamiento.VerticalOffset.ShouldBeGreaterThan(0);
 
@@ -83,7 +108,59 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
 
         detalle.Venta!.Id.ShouldBe(VentaUno);
         desplazamiento.VerticalOffset.ShouldBe(0);
-    }, alto: 350);
+    }, alto: 300);
+
+    // 434 es el alto del panel en una ventana de 900 x 600, y 364 el que le queda con un aviso de dos líneas.
+    [Theory]
+    [InlineData(434, FormularioDeVenta.Ninguno)]
+    [InlineData(434, FormularioDeVenta.Abono, "Guardar abono", "Saldar $ 125.250.000")]
+    [InlineData(434, FormularioDeVenta.Correccion, "Guardar cambios", "Guardar comisión")]
+    [InlineData(434, FormularioDeVenta.Anulacion, "Anular venta")]
+    [InlineData(364, FormularioDeVenta.Ninguno)]
+    [InlineData(364, FormularioDeVenta.Abono, "Guardar abono", "Saldar $ 125.250.000")]
+    [InlineData(364, FormularioDeVenta.Correccion, "Guardar cambios", "Guardar comisión")]
+    [InlineData(364, FormularioDeVenta.Anulacion, "Anular venta")]
+    public void EnUnaVentaLarga_LasAccionesYLosBotonesDelFormularioSeVenSinDesplazarse(
+        double alto, FormularioDeVenta formulario, params string[] botones)
+    {
+        _consulta.AlLeer = v => v with { Saldo = 125_250_000m, Lineas = [.. Enumerable.Repeat(v.Lineas[0], 8)] };
+
+        ConElPanel((panel, detalle) =>
+        {
+            panel.Height = alto;
+            detalle.AbrirCommand.Execute(formulario);
+            AplicacionDePrueba.Esperar();
+
+            foreach (string nombre in botones.Concat(["Registrar abono", "Corregir", "Anular"]))
+            {
+                var boton = Descendientes<Button>(panel).Single(b => b.IsVisible && Equals(b.Content, nombre));
+                SeVeCompleto(boton, panel).ShouldBeTrue(nombre);
+            }
+        });
+    }
+
+    [Fact]
+    public void Tabulador_RecorreElPanelDeArribaAbajo() => ConElPanel((panel, detalle) =>
+    {
+        detalle.AbrirCommand.Execute(FormularioDeVenta.Anulacion);
+        AplicacionDePrueba.Esperar();
+
+        panel.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
+        var recorrido = new List<string>();
+        for (int i = 0; i < 7; i++)
+        {
+            var elemento = (FrameworkElement)Keyboard.FocusedElement;
+            string nombre = AutomationProperties.GetName(elemento);
+            recorrido.Add(nombre.Length > 0 ? nombre : (string)((Button)elemento).Content);
+            elemento.MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+        }
+
+        recorrido.ShouldBe(
+        [
+            "Ver la foto de Libreta larga", "Anular este abono", "Motivo de la anulación", "Anular venta",
+            "Registrar abono", "Corregir", "Anular",
+        ]);
+    });
 
     // La lista desplegable escribe en el ViewModel al vaciarse y al llenarse.
     [Fact]
@@ -129,7 +206,7 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var detalle = new DetalleVentaViewModel(
-            _consulta, new VentasFalsas(), new CobrosFalsos(), new ImagenesFalsas(), new DialogosFalsos(), new RelojFijo(Ahora));
+            _consulta, new VentasFalsas(), _cobros, new ImagenesFalsas(), new DialogosFalsos(), new RelojFijo(Ahora));
         var panel = new PanelDetalleDeVenta { DataContext = detalle, Width = AnchoEn900 };
         panel.SetResourceReference(Control.FontFamilyProperty, "FuenteInterfaz");
         var ventana = new Window { Content = panel, Width = 500, Height = alto };
@@ -145,6 +222,33 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
             ventana.Close();
         }
     });
+
+    private static void Intro(PanelDetalleDeVenta panel) => ((UIElement)Keyboard.FocusedElement).RaiseEvent(
+        new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(panel)!, 0, Key.Enter) { RoutedEvent = Keyboard.KeyDownEvent });
+
+    // Dentro del panel y de lo que muestra cada zona que se desplaza.
+    private static bool SeVeCompleto(FrameworkElement elemento, FrameworkElement panel)
+    {
+        for (DependencyObject? padre = elemento; padre is not null; padre = VisualTreeHelper.GetParent(padre))
+        {
+            if (padre is ScrollViewer or PanelDetalleDeVenta)
+            {
+                var zona = (FrameworkElement)padre;
+                var marco = elemento.TransformToAncestor(zona).TransformBounds(new Rect(elemento.RenderSize));
+                if (marco.Top < -0.5 || marco.Bottom > zona.ActualHeight + 0.5)
+                {
+                    return false;
+                }
+            }
+
+            if (padre == panel)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     private static double AnchoNatural(TextBlock texto)
     {

@@ -22,6 +22,7 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
     private static readonly string[] NuncaSeCortan = ["$ 125.250.000", " · 12:40 p.\u00a0m.", "Debe"];
 
     private readonly ConsultaFalsa _consulta = new();
+    private readonly CobrosFalsos _cobros = new();
     private readonly VentaPorAbrir _ventaPorAbrir = new();
 
     [Fact]
@@ -176,6 +177,27 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         }, 1018);
     }
 
+    // 818 x 562: lo que le queda a la página en una ventana de 900 x 600.
+    [Fact]
+    public void TrasUnError_ElBotonDeGuardarSigueALaVista() => ConLaPagina((marco, vm) =>
+    {
+        marco.Height = 562;
+        _cobros.Error = "El abono no puede ser mayor que lo que se debe.";
+        Lista(marco).SelectedIndex = 0;
+        vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
+        vm.Detalle.Abono.Monto = "999.000";
+        AplicacionDePrueba.Esperar();
+
+        vm.Detalle.RegistrarAbonoCommand.Execute(null);
+        AplicacionDePrueba.Esperar();
+
+        vm.Detalle.Aviso.EstaVisible.ShouldBeTrue();
+        var panel = Descendientes<PanelDetalleDeVenta>(marco).Single();
+        var guardar = Descendientes<Button>(panel).Single(b => Equals(b.Content, "Guardar abono"));
+        guardar.TranslatePoint(new Point(0, guardar.ActualHeight), panel).Y.ShouldBeLessThanOrEqualTo(panel.ActualHeight);
+        guardar.TranslatePoint(new Point(0, guardar.ActualHeight), marco).Y.ShouldBeLessThanOrEqualTo(marco.ActualHeight);
+    });
+
     private static List<VentaResumen> MilVentas() =>
         [.. Enumerable.Range(0, 1000).Select(i => Venta(new DateTime(2026, 12, 15, 9, 0, 0).AddHours(-i), 1_250_000m, numero: 1000 - i))];
 
@@ -184,7 +206,7 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(Ahora);
         var detalle = new DetalleVentaViewModel(
-            _consulta, new VentasFalsas(), new CobrosFalsos(), new ImagenesFalsas(), new DialogosFalsos(), reloj);
+            _consulta, new VentasFalsas(), _cobros, new ImagenesFalsas(), new DialogosFalsos(), reloj);
         var vm = new VentasViewModel(_consulta, detalle, _ventaPorAbrir, new ImagenesFalsas(), reloj);
         var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden, Width = ancho };
         var ventana = new Window { Content = marco, Width = ancho + 40, Height = 600 };

@@ -10,11 +10,13 @@ using Ledger.Domain.Ventas;
 
 namespace Ledger.Desktop.Ventas.Lista;
 
+public sealed record ComisionEscrita(bool Aplicar, string Porcentaje);
+
 // Lo que se puede corregir de una venta ya hecha. Los datos y la comisión se guardan por separado.
 public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewModel
 {
-    private DatosDeVentaEditados? _datosGuardados;
-    private (bool Aplicar, string Porcentaje) _comisionGuardada;
+    private DatosDeVentaEditados _datosGuardados = new(null, null, Guid.Empty, null, null);
+    private ComisionEscrita _comisionGuardada = new(false, string.Empty);
     private bool _fechaNoEntendida;
 
     public ObservableCollection<CanalResumen> Canales { get; } = [];
@@ -40,7 +42,9 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
     [ObservableProperty]
     public partial string Comision { get; set; } = string.Empty;
 
-    public bool TieneCambios => Datos() != _datosGuardados || (AplicarComision, Comision) != _comisionGuardada;
+    public ComisionEscrita ComisionEnPantalla => new(AplicarComision, Comision);
+
+    public bool TieneCambios => CambiaronLosDatos() || ComisionEnPantalla != _comisionGuardada;
 
     // Las listas de la pantalla sueltan lo elegido al vaciarse: por eso se guarda antes y se repone después.
     public void MostrarOpciones(OpcionesDeVenta opciones)
@@ -66,13 +70,14 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         _fechaNoEntendida = false;
         AplicarComision = venta.PorcentajeComision > 0;
         Comision = AplicarComision ? venta.PorcentajeComision.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
-        AnotarDatosGuardados();
-        AnotarComisionGuardada();
+        AnotarDatosGuardados(Datos());
+        AnotarComisionGuardada(ComisionEnPantalla);
     }
 
-    public void AnotarDatosGuardados() => _datosGuardados = Datos();
+    // Lo que se envió, no lo que se ve: mientras se guardaba pudo escribirse algo más.
+    public void AnotarDatosGuardados(DatosDeVentaEditados enviados) => _datosGuardados = enviados;
 
-    public void AnotarComisionGuardada() => _comisionGuardada = (AplicarComision, Comision);
+    public void AnotarComisionGuardada(ComisionEscrita enviada) => _comisionGuardada = enviada;
 
     // El campo de fecha descarta lo que no entiende y vuelve a la anterior: sin esto se guardaría una que nadie escribió.
     public void AvisarFechaNoEntendida() => _fechaNoEntendida = true;
@@ -113,7 +118,19 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         Contacto,
         Canal?.Id ?? Guid.Empty,
         EsCredito ? null : MetodoContado?.Id,
-        EsCredito && FechaAcordada is { } fecha ? DateOnly.FromDateTime(fecha) : null);
+        EsCredito && FechaAcordada is { } fecha ? DateOnly.FromDateTime(fecha) : null,
+        PideBorrarContacto);
+
+    // El contacto que propone el programa no lo cambió nadie.
+    private bool CambiaronLosDatos()
+    {
+        var datos = Datos();
+        return datos with
+        {
+            Contacto = ContactoEsEscrito ? datos.Contacto : _datosGuardados.Contacto,
+            BorrarContacto = _datosGuardados.BorrarContacto,
+        } != _datosGuardados;
+    }
 
     private void ElegirCanalYMetodo(Guid? canal, Guid? metodo)
     {

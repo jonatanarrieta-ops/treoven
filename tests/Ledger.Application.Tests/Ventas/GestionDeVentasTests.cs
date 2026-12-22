@@ -109,6 +109,34 @@ public sealed class GestionDeVentasTests
             .ShouldBe("Elija el canal de venta.");
     }
 
+    [Theory]
+    [InlineData(true, null)]
+    [InlineData(false, "3001234567")]
+    public async Task Editar_ConElContactoVacio_SoloLoBorraSiSePide(bool borrar, string? esperado)
+    {
+        Guid id = await VenderACreditoAsync();
+        var datos = new DatosDeVentaEditados("Laura", "3001234567", VentasEnMemoria.TiendaFisica, null, null);
+        (await _ventas.EditarAsync(id, datos, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        var resultado = await _ventas.EditarAsync(id, datos with { Contacto = "", BorrarContacto = borrar }, Cancelacion);
+
+        resultado.EsExitoso.ShouldBeTrue();
+        _repositorio.Ventas.Single().Cliente!.Contacto.ShouldBe(esperado);
+    }
+
+    [Fact]
+    public async Task Vender_ConElContactoVacio_NoBorraElGuardado()
+    {
+        Guid id = await VenderACreditoAsync();
+        var datos = new DatosDeVentaEditados("Laura", "3001234567", VentasEnMemoria.TiendaFisica, null, null);
+        (await _ventas.EditarAsync(id, datos, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        await VenderACreditoAsync();
+
+        _repositorio.Ventas.Count.ShouldBe(2);
+        _repositorio.Ventas.ShouldAllBe(v => v.Cliente!.Contacto == "3001234567");
+    }
+
     [Fact]
     public async Task Editar_PoneLaFechaAcordadaYRechazaUnaAnteriorAlDiaDelReloj()
     {

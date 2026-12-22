@@ -34,18 +34,18 @@ public sealed class DetalleVentaViewModelTests
         await Task.Yield();
 
         var detalle = _vm.Detalle;
-        detalle.Titulo.ShouldBe("Venta N° 2");
+        detalle.Textos!.Titulo.ShouldBe("Venta N° 2");
         detalle.Lineas.Single().RutaImagen.ShouldBe("detalle/abc.jpg");
-        detalle.Falta.ShouldBe("Falta $ 70.000");
-        detalle.Pagado.ShouldBe("Pagado $ 26.000");
-        detalle.Comprador.ShouldBe("Laura");
-        detalle.Momento.ShouldBe("Ayer, 9:00 a.\u00a0m. · Tienda física · a crédito");
+        detalle.Textos!.Falta.ShouldBe("Falta $ 70.000");
+        detalle.Textos!.Pagado.ShouldBe("Pagado $ 26.000");
+        detalle.Textos!.Comprador.ShouldBe("Laura");
+        detalle.Textos!.Momento.ShouldBe("Ayer, 9:00 a.\u00a0m. · Tienda física · a crédito");
         detalle.PuedeCobrar.ShouldBeTrue();
         detalle.Correccion.AplicarComision.ShouldBeTrue();
         detalle.Correccion.Comision.ShouldBe("10");
         detalle.Correccion.Cliente.ShouldBe("Laura");
-        detalle.MetodoAbono!.Nombre.ShouldBe("Efectivo");
-        detalle.FechaAbono.ShouldBe(new DateTime(2026, 12, 15));
+        detalle.Abono.Metodo!.Nombre.ShouldBe("Efectivo");
+        detalle.Abono.Fecha.ShouldBe(new DateTime(2026, 12, 15));
     }
 
     [Fact]
@@ -53,8 +53,8 @@ public sealed class DetalleVentaViewModelTests
     {
         await ElegirLaPrimeraAsync();
         var detalle = _vm.Detalle;
-        detalle.MontoAbono = "20.000";
-        detalle.MetodoAbono = detalle.MetodosPago[1];
+        detalle.Abono.Monto = "20.000";
+        detalle.Abono.Metodo = detalle.Abono.MetodosPago[1];
         int busquedas = _consulta.Busquedas;
 
         await detalle.RegistrarAbonoCommand.ExecuteAsync(null);
@@ -154,7 +154,7 @@ public sealed class DetalleVentaViewModelTests
     {
         await ElegirLaPrimeraAsync();
         _cobros.Error = "El abono no puede ser mayor que lo que se debe.";
-        _vm.Detalle.MontoAbono = "999.000";
+        _vm.Detalle.Abono.Monto = "999.000";
 
         await _vm.Detalle.RegistrarAbonoCommand.ExecuteAsync(null);
 
@@ -209,7 +209,7 @@ public sealed class DetalleVentaViewModelTests
 
         await ElegirLaPrimeraAsync();
 
-        _vm.Detalle.Avance.ShouldBe(esperado);
+        _vm.Detalle.Textos!.Avance.ShouldBe(esperado);
     }
 
     private async Task ElegirLaPrimeraAsync()

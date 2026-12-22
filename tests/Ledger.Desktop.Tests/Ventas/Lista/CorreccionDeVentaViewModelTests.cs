@@ -71,6 +71,61 @@ public sealed class CorreccionDeVentaViewModelTests
     }
 
     [Fact]
+    public void BorrarElContacto_DelClienteDeLaVenta_LoPide()
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.ArmarDatos().Valor.BorrarContacto.ShouldBeFalse();
+
+        _correccion.Contacto = " ";
+
+        _correccion.TieneCambios.ShouldBeTrue();
+        _correccion.ArmarDatos().Valor.BorrarContacto.ShouldBeTrue();
+    }
+
+    // Lo borró cuando la venta era de Laura: el de Marta no lo ha tocado nadie.
+    [Fact]
+    public void BorrarElContactoYCambiarDeCliente_NoBorraElDelOtro()
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.Contacto = string.Empty;
+
+        _correccion.Cliente = "Marta";
+
+        _correccion.Contacto.ShouldBe("3209999999");
+        _correccion.ArmarDatos().Valor.BorrarContacto.ShouldBeFalse();
+
+        _correccion.Contacto = string.Empty;
+        _correccion.ArmarDatos().Valor.BorrarContacto.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("Pedro Pérez")]
+    [InlineData("Pablo")]
+    [InlineData("")]
+    public void ClienteSinContactoGuardado_NoPideBorrarNada(string cliente)
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.Cliente = cliente;
+        _correccion.Contacto = "3110000000";
+        _correccion.Contacto = string.Empty;
+
+        _correccion.ArmarDatos().Valor.BorrarContacto.ShouldBeFalse();
+    }
+
+    // Lo cambiaron en Clientes: lo propone el programa, no lo escribió quien corrige.
+    [Fact]
+    public void ContactoPropuestoPorElPrograma_NoEsUnCambio()
+    {
+        _correccion.Empezar(DeLaura);
+
+        _correccion.MostrarOpciones(new OpcionesDeVenta(
+            [new CanalResumen(Tienda, "Tienda física", false)], [], [new ClienteResumen(Guid.CreateVersion7(), "Laura", "3225556677")]));
+
+        _correccion.Contacto.ShouldBe("3225556677");
+        _correccion.TieneCambios.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Corregir_VentaDeContado_NoMuestraLaFecha()
     {
         _correccion.Empezar(DeLaura with { Condicion = CondicionDePago.Contado, Saldo = 0m, FechaAcordada = null });

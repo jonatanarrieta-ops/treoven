@@ -23,7 +23,7 @@
           ClearButtonEnabled="False"
           FontSize="12.5"
           MaxLength="18"
-          Text="{Binding MontoAbono, UpdateSourceTrigger=PropertyChanged}" />
+          Text="{Binding Abono.Monto, UpdateSourceTrigger=PropertyChanged}" />
       </StackPanel>
       <StackPanel Grid.Column="2">
         <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Fecha" />
@@ -31,7 +31,7 @@
           AutomationProperties.Name="Fecha del abono"
           DateValidationError="AlNoEntenderLaFecha"
           FontSize="12.5"
-          SelectedDate="{Binding FechaAbono}"
+          SelectedDate="{Binding Abono.Fecha}"
           SelectedDateFormat="Short" />
       </StackPanel>
     </Grid>
@@ -41,8 +41,8 @@
       AutomationProperties.Name="Método de pago"
       DisplayMemberPath="Nombre"
       FontSize="12.5"
-      ItemsSource="{Binding MetodosPago}"
-      SelectedItem="{Binding MetodoAbono}" />
+      ItemsSource="{Binding Abono.MetodosPago}"
+      SelectedItem="{Binding Abono.Metodo}" />
     <!-- Con un saldo muy grande, "Saldar" pasa a otra línea en vez de cortarse. -->
     <WrapPanel Margin="0,12,0,-8">
       <ui:Button
@@ -54,7 +54,7 @@
       <ui:Button
         Margin="0,0,0,8"
         Command="{Binding SaldarCommand}"
-        Content="{Binding TextoSaldar}"
+        Content="{Binding Textos.Saldar}"
         FontSize="13" />
     </WrapPanel>
   </StackPanel>

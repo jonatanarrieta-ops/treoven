@@ -30,8 +30,7 @@ public partial class PanelDetalleDeVenta
         VentanaImagen.Mostrar(linea.RutaImagen, linea.Linea.Producto);
     }
 
-    // Al abrirse queda a la vista y listo para escribir; al cerrarse solo, el foco no se pierde. Se espera a que tenga su
-    // tamaño.
+    // Al abrirse queda listo para escribir; al cerrarse solo, el foco no se pierde. Se espera a que tenga su tamaño.
     private void AlMostrarFormulario(object sender, DependencyPropertyChangedEventArgs e)
     {
         var formulario = (FrameworkElement)sender;
@@ -41,11 +40,9 @@ public partial class PanelDetalleDeVenta
             {
                 if (abierto)
                 {
-                    // En este orden: recibir el foco trae a la vista solo el campo, y vale lo último que se pide.
                     formulario.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
-                    formulario.BringIntoView();
                 }
-                else if (Keyboard.FocusedElement is null or Window)
+                else if (formulario.IsKeyboardFocusWithin || Keyboard.FocusedElement is null or Window)
                 {
                     Acciones.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
                 }

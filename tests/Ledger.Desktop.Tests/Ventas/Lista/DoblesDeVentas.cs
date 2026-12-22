@@ -41,6 +41,8 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
     // Deja los detalles sin responder hasta llamar a ResponderDetalle, para cruzarlos.
     public bool RetenerDetalles { get; set; }
 
+    public int LecturasQueFallan { get; set; }
+
     // Cambia la venta que se lee: de contado, anulada, sin saldo...
     public Func<VentaDetalle, VentaDetalle> AlLeer { get; set; } = venta => venta;
 
@@ -78,6 +80,12 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
     public Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken = default)
     {
         Detalles++;
+        if (LecturasQueFallan > 0)
+        {
+            LecturasQueFallan--;
+            throw new InvalidOperationException("No se pudo leer la venta.");
+        }
+
         var venta = AlLeer(new VentaDetalle(
             id, id == VentaUno ? 1 : 2, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", null, "Tienda física", Tienda, CondicionDePago.Credito,
             96_000m, 10m, 9_600m, 70_000m, false, null, null,
@@ -108,6 +116,8 @@ internal sealed class VentasFalsas : IServicioDeVentas
     public (Guid, decimal?)? ComisionCorregida { get; private set; }
 
     public (Guid, string?)? Anulada { get; private set; }
+
+    public int Llamadas { get; private set; }
 
     public Guid? VentaEditada { get; private set; }
 
@@ -149,7 +159,11 @@ internal sealed class VentasFalsas : IServicioDeVentas
         return Responder();
     }
 
-    private Task<Resultado> Responder() => Pendiente?.Task ?? Task.FromResult(Resultado.Exito());
+    private Task<Resultado> Responder()
+    {
+        Llamadas++;
+        return Pendiente?.Task ?? Task.FromResult(Resultado.Exito());
+    }
 }
 
 internal sealed class CobrosFalsos : IServicioDeCobros
@@ -157,6 +171,8 @@ internal sealed class CobrosFalsos : IServicioDeCobros
     public (Guid, decimal, Guid, DateOnly)? Abono { get; private set; }
 
     public (Guid, Guid, string?)? AbonoAnulado { get; private set; }
+
+    public int Llamadas { get; private set; }
 
     public Guid? Saldada { get; private set; }
 
@@ -189,7 +205,11 @@ internal sealed class CobrosFalsos : IServicioDeCobros
         return Responder();
     }
 
-    private Task<Resultado> Responder() => Pendiente?.Task ?? Task.FromResult(Resultado.Exito());
+    private Task<Resultado> Responder()
+    {
+        Llamadas++;
+        return Pendiente?.Task ?? Task.FromResult(Resultado.Exito());
+    }
 }
 
 internal sealed class RelojFijo(DateTimeOffset ahora) : TimeProvider

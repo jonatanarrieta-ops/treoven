@@ -19,8 +19,11 @@ public sealed record NuevaVenta(
     IReadOnlyList<LineaVentaNueva> Lineas,
     DateOnly? FechaAcordada);
 
-// Lo que se puede cambiar de una venta ya hecha (RF-CON-04). El método solo aplica a ventas de contado.
-public sealed record DatosDeVentaEditados(string? Cliente, string? Contacto, Guid CanalVentaId, Guid? MetodoPagoDeContado, DateOnly? FechaAcordada);
+// Lo que se puede cambiar de una venta ya hecha (RF-CON-04). El método solo aplica a ventas de contado. Un contacto vacío
+// deja el que tenga el cliente; para quitárselo hay que pedirlo con BorrarContacto.
+public sealed record DatosDeVentaEditados(
+    string? Cliente, string? Contacto, Guid CanalVentaId, Guid? MetodoPagoDeContado, DateOnly? FechaAcordada,
+    bool BorrarContacto = false);
 
 public sealed record ClienteResumen(Guid Id, string Nombre, string? Contacto);
 

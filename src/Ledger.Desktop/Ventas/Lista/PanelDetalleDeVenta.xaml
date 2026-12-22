@@ -30,7 +30,7 @@
       <Setter Property="BorderThickness" Value="0,1,0,0" />
     </Style>
 
-    <!-- Cada formulario va debajo de los botones y sobre gris, para que se vea que lo abrió uno de ellos. -->
+    <!-- Cada formulario va sobre gris, para que se distinga del detalle. -->
     <Style x:Key="MarcoDeFormulario" TargetType="Border">
       <Setter Property="Margin" Value="0,12,0,0" />
       <Setter Property="Padding" Value="12" />
@@ -160,112 +160,27 @@
         Mensaje="Elija una venta para ver su detalle."
         Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidadInverso}}" />
 
-      <ScrollViewer
-        x:Name="Desplazamiento"
-        Focusable="False"
-        VerticalScrollBarVisibility="Auto"
-        Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidad}}">
-        <StackPanel Margin="18,16">
-          <!-- Quién, cuándo y cuánto -->
+      <DockPanel KeyboardNavigation.TabNavigation="Local" Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidad}}">
+        <!--
+          Al pie y siempre a la vista: los botones, que no se mueven, y encima el formulario que abre cada uno. Lo que se
+          encoge es el detalle de arriba. Si ni así cabe, el formulario se desplaza y los botones no. DockPanel reparte el
+          alto en el orden en que están escritos, de abajo arriba: TabIndex devuelve el tabulador al orden en que se ven.
+        -->
+        <Border
+          Padding="18,0"
+          BorderBrush="{StaticResource BrochaBordeSuave}"
+          BorderThickness="0,1,0,0"
+          DockPanel.Dock="Bottom"
+          KeyboardNavigation.TabIndex="2"
+          KeyboardNavigation.TabNavigation="Local"
+          Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
           <DockPanel>
-            <TextBlock
-              Margin="12,0,0,0"
-              DockPanel.Dock="Right"
-              FontSize="16"
-              FontWeight="Bold"
-              Text="{Binding Bruto}">
-              <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                  <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding Venta.Anulada}" Value="True">
-                      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
-                      <Setter Property="TextDecorations" Value="Strikethrough" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </TextBlock.Style>
-            </TextBlock>
-            <TextBlock
-              FontSize="16"
-              FontWeight="Bold"
-              Foreground="{StaticResource BrochaTextoTitulo}"
-              Text="{Binding Comprador}"
-              TextTrimming="CharacterEllipsis"
-              ToolTip="{Binding Comprador}" />
-          </DockPanel>
-          <TextBlock Margin="0,1,0,0" Style="{StaticResource NotaDelDetalle}" Text="{Binding Momento}" />
-          <TextBlock
-            Style="{StaticResource NotaDelDetalle}"
-            TargetUpdated="AlMostrarVenta"
-            Text="{Binding Titulo, NotifyOnTargetUpdated=True}" />
-
-          <Border
-            Margin="0,12,0,0"
-            Padding="12,8"
-            Background="{StaticResource BrochaPistaDeAvance}"
-            CornerRadius="8"
-            Visibility="{Binding Venta.Anulada, Converter={StaticResource BoolAVisibilidad}, FallbackValue=Collapsed}">
-            <StackPanel>
-              <TextBlock FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="{Binding MomentoDeAnulacion}" />
-              <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding Venta.MotivoAnulacion}" />
-            </StackPanel>
-          </Border>
-
-          <Border Padding="0,4,0,0" Style="{StaticResource Separado}">
-            <ItemsControl
-              Focusable="False"
-              ItemTemplate="{StaticResource PlantillaDeLinea}"
-              ItemsSource="{Binding Lineas}" />
-          </Border>
-
-          <Border Margin="0,12,0,0" Style="{StaticResource Separado}">
-            <StackPanel>
-              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="Pagos" />
-              <!-- En una anulada nada está pagado ni falta: los pagos solo quedan como historia. -->
-              <StackPanel Margin="0,0,0,10" Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
-                <ProgressBar
-                  AutomationProperties.Name="Parte de la venta que ya está pagada"
-                  Style="{StaticResource BarraDeAvance}"
-                  Value="{Binding Avance, Mode=OneWay}" />
-                <DockPanel Margin="0,4,0,0">
-                  <TextBlock
-                    DockPanel.Dock="Right"
-                    FontSize="12"
-                    Style="{StaticResource NotaDelDetalle}"
-                    Text="{Binding Falta}"
-                    Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}" />
-                  <TextBlock Margin="0,0,8,0" FontSize="12" Style="{StaticResource NotaDelDetalle}" Text="{Binding Pagado}" />
-                </DockPanel>
-              </StackPanel>
-              <ItemsControl
-                Margin="0,0,0,-10"
-                Focusable="False"
-                Grid.IsSharedSizeScope="True"
-                ItemTemplate="{StaticResource PlantillaDeHito}"
-                ItemsSource="{Binding Hitos}" />
-            </StackPanel>
-          </Border>
-
-          <Border
-            Margin="0,12,0,0"
-            Style="{StaticResource Separado}"
-            Visibility="{Binding HayComision, Converter={StaticResource BoolAVisibilidad}}">
-            <StackPanel>
-              <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Style="{StaticResource TextoDelDetalle}" Text="{Binding ComisionValor}" />
-                <TextBlock Style="{StaticResource TextoDelDetalle}" Text="{Binding TextoComision}" />
-              </DockPanel>
-              <DockPanel Margin="0,2,0,0">
-                <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="{Binding Neto}" />
-                <TextBlock FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="Neto" />
-              </DockPanel>
-            </StackPanel>
-          </Border>
-
-          <!-- Acciones: cada botón abre su formulario debajo, y lo cierra si ya estaba abierto. -->
-          <StackPanel Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
-            <WrapPanel x:Name="Acciones" Margin="0,14,0,-8">
+            <WrapPanel
+              x:Name="Acciones"
+              Margin="0,12,0,4"
+              DockPanel.Dock="Bottom"
+              KeyboardNavigation.TabIndex="2"
+              KeyboardNavigation.TabNavigation="Local">
               <ui:Button
                 Margin="0,0,8,8"
                 Command="{Binding AbrirCommand}"
@@ -298,64 +213,177 @@
                 Content="Anular"
                 FontSize="13" />
             </WrapPanel>
-
-            <Border IsVisibleChanged="AlMostrarFormulario">
-              <Border.Style>
-                <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Abono}">
-                      <Setter Property="Visibility" Value="Visible" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </Border.Style>
-              <lista:FormularioDeAbono />
-            </Border>
-
-            <Border IsVisibleChanged="AlMostrarFormulario">
-              <Border.Style>
-                <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Correccion}">
-                      <Setter Property="Visibility" Value="Visible" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </Border.Style>
-              <lista:FormularioDeCorreccion />
-            </Border>
-
-            <Border IsVisibleChanged="AlMostrarFormulario">
-              <Border.Style>
-                <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Anulacion}">
-                      <Setter Property="Visibility" Value="Visible" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </Border.Style>
+            <ScrollViewer
+              Focusable="False"
+              KeyboardNavigation.TabIndex="1"
+              KeyboardNavigation.TabNavigation="Local"
+              VerticalScrollBarVisibility="Auto">
               <StackPanel>
-                <TextBlock
-                  Style="{StaticResource NotaDelDetalle}"
-                  Text="Los productos vuelven al inventario y la venta deja de contar. Queda en el historial como anulada." />
-                <TextBlock Margin="0,8,0,3" Style="{StaticResource Etiqueta}" Text="Motivo" />
-                <ui:TextBox
-                  AutomationProperties.Name="Motivo de la anulación"
-                  FontSize="12.5"
-                  PlaceholderText="Por ejemplo: devolvió el producto"
-                  Text="{Binding MotivoAnulacion, UpdateSourceTrigger=PropertyChanged}" />
-                <ui:Button
-                  Margin="0,12,0,0"
-                  Appearance="Danger"
-                  Command="{Binding AnularCommand}"
-                  Content="Anular venta"
-                  FontSize="13" />
+                <Border IsVisibleChanged="AlMostrarFormulario">
+                  <Border.Style>
+                    <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Abono}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <lista:FormularioDeAbono />
+                </Border>
+
+                <Border IsVisibleChanged="AlMostrarFormulario">
+                  <Border.Style>
+                    <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Correccion}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <lista:FormularioDeCorreccion />
+                </Border>
+
+                <Border IsVisibleChanged="AlMostrarFormulario">
+                  <Border.Style>
+                    <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Anulacion}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <StackPanel>
+                    <TextBlock
+                      Style="{StaticResource NotaDelDetalle}"
+                      Text="Los productos vuelven al inventario y la venta deja de contar. Queda en el historial como anulada." />
+                    <TextBlock Margin="0,8,0,3" Style="{StaticResource Etiqueta}" Text="Motivo" />
+                    <ui:TextBox
+                      AutomationProperties.Name="Motivo de la anulación"
+                      FontSize="12.5"
+                      PlaceholderText="Por ejemplo: devolvió el producto"
+                      Text="{Binding MotivoAnulacion, UpdateSourceTrigger=PropertyChanged}" />
+                    <ui:Button
+                      Margin="0,12,0,0"
+                      Appearance="Danger"
+                      Command="{Binding AnularCommand}"
+                      Content="Anular venta"
+                      FontSize="13" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+
+        <ScrollViewer
+          x:Name="Desplazamiento"
+          Focusable="False"
+          KeyboardNavigation.TabIndex="1"
+          KeyboardNavigation.TabNavigation="Local"
+          VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="18,16">
+            <!-- Quién, cuándo y cuánto -->
+            <DockPanel>
+              <TextBlock
+                Margin="12,0,0,0"
+                DockPanel.Dock="Right"
+                FontSize="16"
+                FontWeight="Bold"
+                Text="{Binding Textos.Bruto}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Venta.Anulada}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              <TextBlock
+                FontSize="16"
+                FontWeight="Bold"
+                Foreground="{StaticResource BrochaTextoTitulo}"
+                Text="{Binding Textos.Comprador}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding Textos.Comprador}" />
+            </DockPanel>
+            <TextBlock Margin="0,1,0,0" Style="{StaticResource NotaDelDetalle}" Text="{Binding Textos.Momento}" />
+            <TextBlock
+              Style="{StaticResource NotaDelDetalle}"
+              TargetUpdated="AlMostrarVenta"
+              Text="{Binding Textos.Titulo, NotifyOnTargetUpdated=True}" />
+
+            <Border
+              Margin="0,12,0,0"
+              Padding="12,8"
+              Background="{StaticResource BrochaPistaDeAvance}"
+              CornerRadius="8"
+              Visibility="{Binding Venta.Anulada, Converter={StaticResource BoolAVisibilidad}, FallbackValue=Collapsed}">
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="{Binding Textos.MomentoDeAnulacion}" />
+                <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding Venta.MotivoAnulacion}" />
+              </StackPanel>
+            </Border>
+
+            <Border Padding="0,4,0,0" Style="{StaticResource Separado}">
+              <ItemsControl
+                Focusable="False"
+                ItemTemplate="{StaticResource PlantillaDeLinea}"
+                ItemsSource="{Binding Lineas}" />
+            </Border>
+
+            <Border Margin="0,12,0,0" Style="{StaticResource Separado}">
+              <StackPanel>
+                <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="Pagos" />
+                <!-- En una anulada nada está pagado ni falta: los pagos solo quedan como historia. -->
+                <StackPanel Margin="0,0,0,10" Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
+                  <ProgressBar
+                    AutomationProperties.Name="Parte de la venta que ya está pagada"
+                    Style="{StaticResource BarraDeAvance}"
+                    Value="{Binding Textos.Avance, Mode=OneWay}" />
+                  <DockPanel Margin="0,4,0,0">
+                    <TextBlock
+                      DockPanel.Dock="Right"
+                      FontSize="12"
+                      Style="{StaticResource NotaDelDetalle}"
+                      Text="{Binding Textos.Falta}"
+                      Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}" />
+                    <TextBlock Margin="0,0,8,0" FontSize="12" Style="{StaticResource NotaDelDetalle}" Text="{Binding Textos.Pagado}" />
+                  </DockPanel>
+                </StackPanel>
+                <ItemsControl
+                  Margin="0,0,0,-10"
+                  Focusable="False"
+                  Grid.IsSharedSizeScope="True"
+                  ItemTemplate="{StaticResource PlantillaDeHito}"
+                  ItemsSource="{Binding Hitos}" />
+              </StackPanel>
+            </Border>
+
+            <Border
+              Margin="0,12,0,0"
+              Style="{StaticResource Separado}"
+              Visibility="{Binding Textos.HayComision, Converter={StaticResource BoolAVisibilidad}}">
+              <StackPanel>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource TextoDelDetalle}" Text="{Binding Textos.ComisionValor}" />
+                  <TextBlock Style="{StaticResource TextoDelDetalle}" Text="{Binding Textos.Comision}" />
+                </DockPanel>
+                <DockPanel Margin="0,2,0,0">
+                  <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="{Binding Textos.Neto}" />
+                  <TextBlock FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="Neto" />
+                </DockPanel>
               </StackPanel>
             </Border>
           </StackPanel>
-        </StackPanel>
-      </ScrollViewer>
+        </ScrollViewer>
+      </DockPanel>
     </Grid>
   </Border>
 </UserControl>
