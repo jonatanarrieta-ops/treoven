@@ -1,4 +1,5 @@
 using Ledger.Domain.Common;
+using Ledger.Domain.Productos;
 using Ledger.Domain.Ventas;
 
 namespace Ledger.Application.Ventas;
@@ -41,17 +42,10 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             return Resultado.Fallo<VentaRegistrada>(opciones.Error!);
         }
 
-        Cliente? cliente = null;
-        if (!string.IsNullOrWhiteSpace(datos.Cliente))
+        var cliente = await ElegirClienteAsync(datos.Cliente, datos.Contacto, borrarContacto: false, ahora, cancellationToken);
+        if (!cliente.EsExitoso)
         {
-            var resultado = await ObtenerOCrearClienteAsync(
-                datos.Cliente, datos.Contacto, borrarContacto: false, ahora, cancellationToken);
-            if (!resultado.EsExitoso)
-            {
-                return Resultado.Fallo<VentaRegistrada>(resultado.Error!);
-            }
-
-            cliente = resultado.Valor;
+            return Resultado.Fallo<VentaRegistrada>(cliente.Error!);
         }
 
         var productos = await repositorio.ObtenerProductosAsync(
@@ -61,17 +55,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             return Resultado.Fallo<VentaRegistrada>("Uno de los productos de la venta ya no existe.");
         }
 
-        var registro = Venta.Registrar(
-            new DatosDeVenta(
-                cliente,
-                datos.CanalVentaId,
-                datos.EsCredito ? CondicionDePago.Credito : CondicionDePago.Contado,
-                datos.PorcentajeComision is decimal p ? Percentage.De(p) : null,
-                datos.MetodoPagoId,
-                Money.De(datos.AbonoInicial),
-                [.. datos.Lineas.Select(l => new LineaDeVenta(productos[l.ProductoId], l.Cantidad, Money.De(l.PrecioUnitario)))],
-                datos.FechaAcordada),
-            ahora);
+        var registro = Venta.Registrar(ParaElDominio(datos, cliente.Valor, productos), ahora);
         if (!registro.EsExitoso)
         {
             return Resultado.Fallo<VentaRegistrada>(registro.Error!);
@@ -148,21 +132,14 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         }
 
         var ahora = reloj.GetLocalNow().DateTime;
-        Cliente? cliente = null;
-        if (!string.IsNullOrWhiteSpace(datos.Cliente))
+        var cliente = await ElegirClienteAsync(datos.Cliente, datos.Contacto, datos.BorrarContacto, ahora, cancellationToken);
+        if (!cliente.EsExitoso)
         {
-            var buscado = await ObtenerOCrearClienteAsync(
-                datos.Cliente, datos.Contacto, datos.BorrarContacto, ahora, cancellationToken);
-            if (!buscado.EsExitoso)
-            {
-                return Resultado.Fallo(buscado.Error!);
-            }
-
-            cliente = buscado.Valor;
+            return Resultado.Fallo(cliente.Error!);
         }
 
         var resultado = venta.CambiarDatos(
-            cliente, datos.CanalVentaId, datos.MetodoPagoDeContado, datos.FechaAcordada, DateOnly.FromDateTime(ahora));
+            cliente.Valor, datos.CanalVentaId, datos.MetodoPagoDeContado, datos.FechaAcordada, DateOnly.FromDateTime(ahora));
         if (resultado.EsExitoso)
         {
             await repositorio.GuardarCambiosAsync(venta, [], [], cancellationToken);
@@ -190,15 +167,31 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
                 : Resultado.Exito();
     }
 
-    // "laura", "Laura" y "LAURA " son el mismo cliente. Si ya existe y se escribe un contacto, se actualiza;
-    // vacío no cambia nada, salvo que se pida borrarlo.
-    private async Task<Resultado<Cliente>> ObtenerOCrearClienteAsync(
-        string nombre, string? contacto, bool borrarContacto, DateTime ahora, CancellationToken cancellationToken)
+    private static DatosDeVenta ParaElDominio(NuevaVenta datos, Cliente? cliente, IReadOnlyDictionary<Guid, Producto> productos) => new(
+        cliente,
+        datos.CanalVentaId,
+        datos.EsCredito ? CondicionDePago.Credito : CondicionDePago.Contado,
+        datos.PorcentajeComision is decimal p ? Percentage.De(p) : null,
+        datos.MetodoPagoId,
+        Money.De(datos.AbonoInicial),
+        [.. datos.Lineas.Select(l => new LineaDeVenta(productos[l.ProductoId], l.Cantidad, Money.De(l.PrecioUnitario)))],
+        datos.FechaAcordada);
+
+    // Nulo si no se escribió ninguno. "laura", "Laura" y "LAURA " son el mismo cliente. Si ya existe y se escribe un
+    // contacto, se actualiza; vacío no cambia nada, salvo que se pida borrarlo.
+    private async Task<Resultado<Cliente?>> ElegirClienteAsync(
+        string? nombre, string? contacto, bool borrarContacto, DateTime ahora, CancellationToken cancellationToken)
     {
+        if (string.IsNullOrWhiteSpace(nombre))
+        {
+            return Resultado.Exito<Cliente?>(null);
+        }
+
         var existente = await repositorio.BuscarClienteAsync(TextoDeBusqueda.Normalizar(nombre), cancellationToken);
         if (existente is null)
         {
-            return Cliente.Crear(nombre, contacto, ahora);
+            var nuevo = Cliente.Crear(nombre, contacto, ahora);
+            return nuevo.EsExitoso ? Resultado.Exito<Cliente?>(nuevo.Valor) : Resultado.Fallo<Cliente?>(nuevo.Error!);
         }
 
         if (borrarContacto || !string.IsNullOrWhiteSpace(contacto))
@@ -206,10 +199,10 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             var actualizacion = existente.Actualizar(existente.Nombre, contacto);
             if (!actualizacion.EsExitoso)
             {
-                return Resultado.Fallo<Cliente>(actualizacion.Error!);
+                return Resultado.Fallo<Cliente?>(actualizacion.Error!);
             }
         }
 
-        return Resultado.Exito(existente);
+        return Resultado.Exito<Cliente?>(existente);
     }
 }
