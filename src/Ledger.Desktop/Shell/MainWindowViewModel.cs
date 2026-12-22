@@ -29,7 +29,7 @@ public sealed partial class MainWindowViewModel(MarcaDelNegocio marca) : Observa
         new("Productos", SymbolRegular.Box24, typeof(ProductosPage), typeof(KardexPage)),
         new("Compras", SymbolRegular.VehicleTruckProfile24, typeof(ComprasPage)),
         new("Gastos", SymbolRegular.Wallet24, typeof(GastosPage)),
-        new("Caja", SymbolRegular.Money24, typeof(CajaPage)),
+        new("Caja", SymbolRegular.Money24, typeof(CajaPage), typeof(DiasDeCajaPage)),
         new("Balance", SymbolRegular.DataBarVertical24, typeof(BalancePage)),
     ];
 

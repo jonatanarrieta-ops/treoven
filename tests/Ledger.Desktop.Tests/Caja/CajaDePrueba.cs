@@ -2,6 +2,7 @@ using System.Globalization;
 using Ledger.Application.Caja;
 using Ledger.Desktop.Caja;
 using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Tests.Ventas.Clientes;
 using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Domain.Caja;
 using Ledger.Domain.Common;
@@ -43,7 +44,7 @@ internal sealed class CajaDePrueba
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         Servicio = new CajaFalsa { Estado = estado ?? SinAbrir(), Historial = UltimosDias };
-        ViewModel = new CajaViewModel(Servicio, Ventanas, Dialogos, Reloj);
+        ViewModel = new CajaViewModel(Servicio, Ventanas, Dialogos, Navegador, Reloj);
     }
 
     public CajaFalsa Servicio { get; }
@@ -51,6 +52,8 @@ internal sealed class CajaDePrueba
     public VentanasDeCajaFalsas Ventanas { get; } = new();
 
     public DialogosFalsos Dialogos { get; } = new();
+
+    public NavegadorFalso Navegador { get; } = new();
 
     public RelojFijo Reloj { get; } = new(new DateTimeOffset(2026, 12, 22, 17, 0, 0, TimeSpan.FromHours(-5)));
 

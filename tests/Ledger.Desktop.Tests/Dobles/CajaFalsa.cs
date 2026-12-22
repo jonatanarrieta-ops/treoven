@@ -11,6 +11,9 @@ internal sealed class CajaFalsa : IServicioDeCaja
 
     public HistorialDeCaja Historial { get; set; } = new([], []);
 
+    // Para responder distinto según las fechas, o cuando la prueba lo diga. Nulo: siempre Historial.
+    public Func<DateOnly?, DateOnly?, Task<HistorialDeCaja>>? AlListar { get; set; }
+
     public string? Error { get; set; }
 
     // Lo que falla sin que nadie lo espere, como una base dañada.
@@ -43,7 +46,7 @@ internal sealed class CajaFalsa : IServicioDeCaja
     public Task<HistorialDeCaja> ListarAsync(DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken = default)
     {
         Historiales.Add((desde, hasta));
-        return Task.FromResult(Historial);
+        return AlListar is null ? Task.FromResult(Historial) : AlListar(desde, hasta);
     }
 
     public Task<Resultado> AbrirAsync(decimal baseInicial, CancellationToken cancellationToken = default)

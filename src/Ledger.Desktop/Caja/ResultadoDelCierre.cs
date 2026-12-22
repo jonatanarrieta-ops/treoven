@@ -1,5 +1,6 @@
 using Ledger.Application.Caja;
 using Ledger.Desktop.Common;
+using Ledger.Domain.Caja;
 
 namespace Ledger.Desktop.Caja;
 
@@ -23,14 +24,25 @@ public sealed record ResultadoDelCierre(
             FormatoMoneda.Formatear(Math.Abs(diferencia)),
             tono,
             dia.Nota is null ? string.Empty : $"Nota: {dia.Nota}",
-            FormatoMoneda.SinPartir(ContarLoQueCambio(dia)));
+            FormatoMoneda.SinPartir(ContarLoQueCambioHoy(dia)));
     }
 
     // Puede cambiar un rubro, o solo los centavos, y seguir debiendo haber lo mismo: ahí no se da otra cifra.
-    private static string ContarLoQueCambio(DiaDeCaja dia) => dia.CuentaCorregida is not { } corregida
+    public static string ContarLoQueCambio(DiaDeCaja dia)
+    {
+        ArgumentNullException.ThrowIfNull(dia);
+        return dia.CuentaCorregida is not { } corregida ? string.Empty
+            : DebiaHaberLoMismo(dia, corregida) ? "Algo cambió después de cerrar."
+            : $"Con lo que cambió después de cerrar, debía haber {FormatoMoneda.FormatearPromedio(corregida.Esperado.Valor)}.";
+    }
+
+    // La de hoy todavía se puede volver a abrir.
+    private static string ContarLoQueCambioHoy(DiaDeCaja dia) => dia.CuentaCorregida is not { } corregida
         ? string.Empty
-        : corregida.Esperado.EnPesos() == dia.Cuenta.Esperado.EnPesos()
-            ? "Algo cambió después de cerrar. Si quiere que quede en la cuenta, vuelva a abrirla y ciérrela contando otra vez."
-            : $"Con lo que cambió después de cerrar, debía haber {FormatoMoneda.FormatearPromedio(corregida.Esperado.Valor)}. "
-                + "Vuelva a abrirla y ciérrela contando otra vez.";
+        : ContarLoQueCambio(dia) + (DebiaHaberLoMismo(dia, corregida)
+            ? " Si quiere que quede en la cuenta, vuelva a abrirla y ciérrela contando otra vez."
+            : " Vuelva a abrirla y ciérrela contando otra vez.");
+
+    private static bool DebiaHaberLoMismo(DiaDeCaja dia, CuentaDeCaja corregida) =>
+        corregida.Esperado.EnPesos() == dia.Cuenta.Esperado.EnPesos();
 }

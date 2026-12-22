@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Caja;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Shell;
 using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Caja;
@@ -17,7 +18,8 @@ public enum VistaDeCaja
 
 // La caja de hoy: se ve una de sus cuatro vistas, según cómo esté.
 public sealed partial class CajaViewModel(
-    IServicioDeCaja servicio, IVentanasDeCaja ventanas, IDialogos dialogos, TimeProvider reloj) : ObservableObject
+    IServicioDeCaja servicio, IVentanasDeCaja ventanas, IDialogos dialogos, INavegador navegador, TimeProvider reloj)
+    : ObservableObject
 {
     // Los que se reconocen sin decir el mes.
     private const int DiasQueSeRevisan = FechasEnTexto.CuatroSemanas - 1;
@@ -162,6 +164,9 @@ public sealed partial class CajaViewModel(
             Mostrar(await servicio.ReabrirAsync());
         }
     });
+
+    [RelayCommand]
+    private void VerDiasAnteriores() => navegador.IrA(typeof(DiasDeCajaPage));
 
     // Una sola a la vez, y solo desde su vista: un doble clic no abre dos cajas ni registra dos movimientos. Pase lo que
     // pase, al final se vuelve a leer cómo quedó la caja.

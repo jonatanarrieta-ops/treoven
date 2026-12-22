@@ -119,6 +119,8 @@ public static class DesktopServiceCollectionExtensions
         services.AddSingleton<GastoPorRegistrar>();
         services.AddTransient<CajaViewModel>();
         services.AddTransient<CajaPage>();
+        services.AddTransient<DiasDeCajaViewModel>();
+        services.AddTransient<DiasDeCajaPage>();
         services.AddTransient<MoverPlataViewModel>();
         services.AddTransient<VentanaMoverPlata>();
         services.AddTransient<CerrarCajaViewModel>();
