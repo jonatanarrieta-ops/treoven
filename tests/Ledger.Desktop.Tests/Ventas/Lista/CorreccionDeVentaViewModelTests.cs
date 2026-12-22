@@ -1,0 +1,120 @@
+using System.Globalization;
+using Ledger.Application.Productos;
+using Ledger.Application.Ventas;
+using Ledger.Desktop.Ventas.Lista;
+using Ledger.Desktop.Ventas.Vender;
+using Ledger.Domain.Ventas;
+using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
+
+namespace Ledger.Desktop.Tests.Ventas.Lista;
+
+public sealed class CorreccionDeVentaViewModelTests
+{
+    private static readonly VentaDetalle DeLaura = new(
+        VentaDos, 2, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", "3001234567", "Tienda física", Tienda, CondicionDePago.Credito,
+        96_000m, 10m, 9_600m, 70_000m, false, null, null, [], [Pago(Efectivo)], FechaAcordada);
+
+    private readonly CorreccionDeVentaViewModel _correccion = new();
+
+    public CorreccionDeVentaViewModelTests()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
+        _correccion.MostrarOpciones(new OpcionesDeVenta(
+            [new CanalResumen(Tienda, "Tienda física", false)],
+            [new OpcionDeLista(Efectivo, "Efectivo"), new OpcionDeLista(Transferencia, "Transferencia")],
+            [
+                new ClienteResumen(Guid.CreateVersion7(), "Laura", "3001234567"),
+                new ClienteResumen(Guid.CreateVersion7(), "Marta", "3209999999"),
+                new ClienteResumen(Guid.CreateVersion7(), "Pedro Pérez", null),
+            ]));
+    }
+
+    [Fact]
+    public void Empezar_MuestraLoQueTieneLaVenta()
+    {
+        _correccion.Empezar(DeLaura);
+
+        _correccion.ArmarDatos().Valor.ShouldBe(new DatosDeVentaEditados("Laura", "3001234567", Tienda, null, FechaAcordada));
+        _correccion.ArmarComision().Valor.ShouldBe(10m);
+        _correccion.TieneCambios.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("Marta", "3209999999")]
+    [InlineData("Pedro Pérez", "")]
+    [InlineData("Laura Gómez", "")]
+    [InlineData("", "")]
+    public void CambiarDeCliente_NoLeLlevaElContactoDelAnterior(string siguiente, string esperado)
+    {
+        _correccion.Empezar(DeLaura);
+
+        for (int i = 1; i <= siguiente.Length; i++)
+        {
+            _correccion.Cliente = siguiente[..i];
+        }
+
+        _correccion.Cliente = siguiente;
+
+        _correccion.ArmarDatos().Valor.Contacto.ShouldBe(esperado);
+    }
+
+    [Fact]
+    public void ContactoDeUnNombreNuevo_NoPasaAUnGuardadoQueEmpiezaIgual()
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.Cliente = "Pedro";
+        _correccion.Contacto = "3110000000";
+
+        _correccion.Cliente = "Pedro Pérez";
+
+        _correccion.ArmarDatos().Valor.Contacto.ShouldBe(string.Empty);
+    }
+
+    [Fact]
+    public void Corregir_VentaDeContado_NoMuestraLaFecha()
+    {
+        _correccion.Empezar(DeLaura with { Condicion = CondicionDePago.Contado, Saldo = 0m, FechaAcordada = null });
+
+        _correccion.EsCredito.ShouldBeFalse();
+        _correccion.ArmarDatos().Valor.ShouldBe(new DatosDeVentaEditados("Laura", "3001234567", Tienda, Efectivo, null));
+    }
+
+    // Cambiar solo el cliente no puede cambiar también el método con que se pagó.
+    [Fact]
+    public void MetodoQueYaNoSeUsa_NoSeCambiaPorOtro()
+    {
+        _correccion.Empezar(DeLaura with { Condicion = CondicionDePago.Contado, Pagos = [Pago(Guid.CreateVersion7())] });
+
+        _correccion.ArmarDatos().Valor.MetodoPagoDeContado.ShouldBeNull();
+    }
+
+    [Fact]
+    public void QuitarLaFecha_LaEnviaVacia()
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.FechaAcordada = null;
+
+        _correccion.ArmarDatos().Valor.FechaAcordada.ShouldBeNull();
+    }
+
+    [Fact]
+    public void FechaQueNoSeEntendio_AvisaUnaVez()
+    {
+        _correccion.Empezar(DeLaura);
+        _correccion.AvisarFechaNoEntendida();
+
+        _correccion.ArmarDatos().Error.ShouldBe(CobroViewModel.FechaNoEntendida);
+        _correccion.ArmarDatos().EsExitoso.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void SinCanal_Avisa()
+    {
+        _correccion.Empezar(DeLaura with { CanalId = Guid.CreateVersion7() });
+
+        _correccion.ArmarDatos().Error.ShouldBe("Elija el canal de venta.");
+    }
+
+    private static PagoRegistrado Pago(Guid metodo) =>
+        new(PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), 26_000m, "Efectivo", metodo, false, null);
+}

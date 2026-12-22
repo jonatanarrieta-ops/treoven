@@ -20,8 +20,10 @@ public static class FechasEnTexto
     public static string Momento(DateTime fecha, DateOnly hoy)
     {
         var dia = DateOnly.FromDateTime(fecha);
-        return $"{Cercano(dia, hoy) ?? DiaCorto(dia, hoy)}, {Hora(fecha)}";
+        return $"{DiaBreve(dia, hoy)}, {Hora(fecha)}";
     }
+
+    public static string DiaBreve(DateOnly dia, DateOnly hoy) => Cercano(dia, hoy) ?? DiaCorto(dia, hoy);
 
     public static string Hora(DateTime fecha) => $"{fecha.ToString("h:mm", Colombia)} {fecha.ToString("tt", Colombia)}";
 

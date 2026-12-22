@@ -109,7 +109,6 @@ public sealed partial class LineaEnVenta : ObservableObject
 
     private void EscribirCantidad(int cantidad) => TextoCantidad = cantidad.ToString(CultureInfo.CurrentCulture);
 
-    // En centavos, como se guarda: así el total de la pantalla es el que queda en la venta.
     private decimal? LeerPrecio()
     {
         if (string.IsNullOrWhiteSpace(TextoPrecio))
@@ -118,7 +117,7 @@ public sealed partial class LineaEnVenta : ObservableObject
         }
 
         return FormatoMoneda.TryInterpretar(TextoPrecio, out decimal precio) && precio is >= 0 and <= PrecioMaximo
-            ? Money.De(precio).Valor
+            ? precio
             : null;
     }
 }

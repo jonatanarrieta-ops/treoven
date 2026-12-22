@@ -204,6 +204,23 @@ public sealed class VentasViewModelTests
         _vm.Ventas.Count.ShouldBe(1);
     }
 
+    // El detalle tarda; mientras tanto termina otra búsqueda, más nueva.
+    [Fact]
+    public async Task Resumen_DeUnaBusquedaVieja_NoReemplazaElDeLaNueva()
+    {
+        await ElegirLaPrimeraAsync();
+        _consulta.RetenerDetalles = true;
+        _ventaPorAbrir.Pedir(VentaUno, 1);
+        var vieja = _vm.CargarAsync();
+        _consulta.TotalVendido = 999_000m;
+
+        _ = _vm.CargarAsync();
+        _consulta.ResponderDetalle(0);
+        await vieja;
+
+        _vm.Resumen.ShouldBe("2 ventas por $ 999.000. Por cobrar: $ 70.000");
+    }
+
     [Fact]
     public async Task VentaPedida_SeEligeYCargaSuDetalleCuandoLlegaLaBusqueda()
     {

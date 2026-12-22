@@ -110,6 +110,7 @@ public sealed partial class VentasViewModel : ObservableObject
     {
         if (await _espera.EsperarAsync())
         {
+            Detalle.Aviso.Ocultar();
             await BuscarAsync();
         }
     }
@@ -140,9 +141,9 @@ public sealed partial class VentasViewModel : ObservableObject
     async partial void OnVentaSeleccionadaChanged(FilaDeVenta? value)
     {
         // Al refrescar, la tabla suelta la venta elegida y luego se vuelve a elegir: el detalle (y su aviso) no se toca.
-        if (!_recarga.EnCurso && value?.Venta.Id != Detalle.Venta?.Id)
+        if (!_recarga.EnCurso)
         {
-            await Detalle.CargarAsync(value?.Venta.Id);
+            await MostrarDetalleAsync();
         }
     }
 
@@ -152,6 +153,8 @@ public sealed partial class VentasViewModel : ObservableObject
     {
         if (_cargado && (!soloRango || EligeFechas))
         {
+            // Quien cambia los filtros ya pasó a otra cosa: el aviso de lo último que hizo hablaría de una venta que no está.
+            Detalle.Aviso.Ocultar();
             await BuscarAsync();
         }
     }
@@ -165,9 +168,12 @@ public sealed partial class VentasViewModel : ObservableObject
             return;
         }
 
-        await MostrarVentasAsync(resultado.Ventas);
+        MostrarVentas(resultado.Ventas);
         MostrarResumen(resultado);
         _cargado = true;
+
+        // Se carga la venta pedida desde otra pantalla, o se cierra el detalle si la elegida ya no entra en los filtros.
+        await MostrarDetalleAsync();
     }
 
     private FiltroVentas FiltroActual()
@@ -180,7 +186,7 @@ public sealed partial class VentasViewModel : ObservableObject
         return new FiltroVentas(Texto, EstadoSeleccionado?.Estado, desde, hasta);
     }
 
-    private async Task MostrarVentasAsync(IReadOnlyList<VentaResumen> ventas)
+    private void MostrarVentas(IReadOnlyList<VentaResumen> ventas)
     {
         Guid? elegida = _ventaPorElegir ?? VentaSeleccionada?.Venta.Id;
         _ventaPorElegir = null;
@@ -189,13 +195,13 @@ public sealed partial class VentasViewModel : ObservableObject
             Ventas.Reemplazar(CrearFilas(ventas));
             VentaSeleccionada = Ventas.FirstOrDefault(f => f.Venta.Id == elegida);
         });
-
-        // Se carga la venta pedida desde otra pantalla, o se cierra el detalle si la elegida ya no entra en los filtros.
-        if (VentaSeleccionada?.Venta.Id != Detalle.Venta?.Id)
-        {
-            await Detalle.CargarAsync(VentaSeleccionada?.Venta.Id);
-        }
     }
+
+    // Se compara con la última que se pidió y no con la que se ve: esa puede estar por cambiar.
+    private Task MostrarDetalleAsync() =>
+        VentaSeleccionada?.Venta.Id == Detalle.VentaPedida
+            ? Task.CompletedTask
+            : Detalle.CargarAsync(VentaSeleccionada?.Venta.Id);
 
     private List<FilaDeVenta> CrearFilas(IReadOnlyList<VentaResumen> ventas)
     {
@@ -205,7 +211,7 @@ public sealed partial class VentasViewModel : ObservableObject
             .. ventas.Select(v => new FilaDeVenta(
                 v,
                 dias[DateOnly.FromDateTime(v.Fecha)],
-                v.Cliente ?? "Cliente de mostrador",
+                v.Cliente ?? FilaDeVenta.SinCliente,
                 $"{v.Productos} · {FechasEnTexto.Hora(v.Fecha)}",
                 [.. v.Muestra.Select(CrearFoto)])),
         ];

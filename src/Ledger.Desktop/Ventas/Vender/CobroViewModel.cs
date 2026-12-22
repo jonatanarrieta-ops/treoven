@@ -8,7 +8,7 @@ using Ledger.Domain.Common;
 namespace Ledger.Desktop.Ventas.Vender;
 
 // Quién compra y cómo paga la venta en curso.
-public sealed partial class CobroViewModel : ObservableObject
+public sealed partial class CobroViewModel : ClienteDeLaVentaViewModel
 {
     public const string FechaNoEntendida =
         "La fecha en que queda de pagar no se entendió. Escríbala como 15/01/2027, elíjala en el calendario o déjela vacía.";
@@ -17,24 +17,11 @@ public sealed partial class CobroViewModel : ObservableObject
 
     private decimal _total;
 
-    // El contacto escrito a mano y el nombre que había en ese momento: es de esa persona, no de la siguiente.
-    private string _contactoEscrito = string.Empty;
-    private string _duenoDelContacto = string.Empty;
-    private bool _proponiendoContacto;
-
     private bool _fechaNoEntendida;
 
     public ObservableCollection<CanalResumen> Canales { get; } = [];
 
     public ObservableCollection<OpcionDeLista> MetodosPago { get; } = [];
-
-    public ObservableCollection<ClienteResumen> Clientes { get; } = [];
-
-    [ObservableProperty]
-    public partial string Cliente { get; set; } = string.Empty;
-
-    [ObservableProperty]
-    public partial string Contacto { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TextoMetodo), nameof(TextoCobrar))]
@@ -85,23 +72,20 @@ public sealed partial class CobroViewModel : ObservableObject
     }
 
     // Se repite cada vez que se muestra la pantalla: en Ajustes o en Clientes pudieron cambiar. Las listas de la pantalla
-    // sueltan lo elegido, y hasta el nombre del cliente, al vaciarse: por eso se guarda antes y se repone después.
+    // sueltan lo elegido al vaciarse: por eso se guarda antes y se repone después.
     public void MostrarOpciones(OpcionesDeVenta opciones)
     {
         ArgumentNullException.ThrowIfNull(opciones);
 
         var canal = CanalSeleccionado?.Id;
         var metodo = MetodoSeleccionado?.Id;
-        string cliente = Cliente;
 
         Canales.Reemplazar(opciones.Canales);
         MetodosPago.Reemplazar(opciones.MetodosPago);
-        Clientes.Reemplazar(opciones.Clientes);
+        ReemplazarClientes(opciones.Clientes);
 
         CanalSeleccionado = Canales.FirstOrDefault(c => c.Id == canal) ?? Canales.FirstOrDefault();
         MetodoSeleccionado = MetodosPago.FirstOrDefault(m => m.Id == metodo) ?? MetodosPago.FirstOrDefault();
-        Cliente = cliente;
-        ProponerContacto();
     }
 
     // El campo de fecha borra lo que no entiende. Sin esto, el crédito se guardaría sin fecha y sin decir nada.
@@ -146,10 +130,7 @@ public sealed partial class CobroViewModel : ObservableObject
 
     public void Limpiar()
     {
-        _contactoEscrito = string.Empty;
-        _duenoDelContacto = string.Empty;
-        Cliente = string.Empty;
-        ProponerContacto();
+        EmpezarConCliente(string.Empty, string.Empty);
         EsCredito = false;
         AplicarComision = false;
         Comision = string.Empty;
@@ -161,57 +142,6 @@ public sealed partial class CobroViewModel : ObservableObject
     }
 
     partial void OnFechaAcordadaChanged(DateTime? value) => _fechaNoEntendida = false;
-
-    partial void OnContactoChanged(string value)
-    {
-        if (!_proponiendoContacto)
-        {
-            _contactoEscrito = value;
-            _duenoDelContacto = Cliente;
-        }
-    }
-
-    partial void OnClienteChanged(string value) => ProponerContacto();
-
-    // El contacto queda guardado en el cliente de la venta: el de otra persona borraría el suyo.
-    private void ProponerContacto()
-    {
-        _proponiendoContacto = true;
-        Contacto = ContactoPara(TextoDeBusqueda.Normalizar(Cliente));
-        _proponiendoContacto = false;
-    }
-
-    // Depende solo del nombre que se ve, no de los anteriores: al escribir uno nuevo la lista lo completa con los
-    // guardados, y se pasa por ellos sin haberlos elegido.
-    private string ContactoPara(string nombre)
-    {
-        string dueno = TextoDeBusqueda.Normalizar(_duenoDelContacto);
-        string guardado = Guardado(nombre)?.Contacto ?? string.Empty;
-        if (string.IsNullOrWhiteSpace(_contactoEscrito))
-        {
-            return guardado;
-        }
-
-        if (nombre == dueno)
-        {
-            return _contactoEscrito;
-        }
-
-        if (guardado.Length > 0)
-        {
-            return guardado;
-        }
-
-        // Escrito antes que el nombre, o con un nombre nuevo a medio escribir.
-        bool esElMismo = dueno.Length == 0
-            || (nombre.Length > 0
-                && Guardado(dueno) is null
-                && (nombre.StartsWith(dueno, StringComparison.Ordinal) || dueno.StartsWith(nombre, StringComparison.Ordinal)));
-        return esElMismo ? _contactoEscrito : string.Empty;
-    }
-
-    private ClienteResumen? Guardado(string nombre) =>
-        Clientes.FirstOrDefault(c => TextoDeBusqueda.Normalizar(c.Nombre) == nombre);
 
     private bool TryLeerComision(out decimal porcentaje) => FormatoPorcentaje.TryInterpretar(Comision, out porcentaje);
 

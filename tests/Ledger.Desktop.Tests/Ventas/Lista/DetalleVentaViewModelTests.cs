@@ -36,11 +36,14 @@ public sealed class DetalleVentaViewModelTests
         var detalle = _vm.Detalle;
         detalle.Titulo.ShouldBe("Venta N° 2");
         detalle.Lineas.Single().RutaImagen.ShouldBe("detalle/abc.jpg");
-        detalle.Saldo.ShouldBe("$ 70.000");
+        detalle.Falta.ShouldBe("Falta $ 70.000");
+        detalle.Pagado.ShouldBe("Pagado $ 26.000");
+        detalle.Comprador.ShouldBe("Laura");
+        detalle.Momento.ShouldBe("Ayer, 9:00 a.\u00a0m. · Tienda física · a crédito");
         detalle.PuedeCobrar.ShouldBeTrue();
-        detalle.AplicarComision.ShouldBeTrue();
-        detalle.Comision.ShouldBe("10");
-        detalle.Cliente.ShouldBe("Laura");
+        detalle.Correccion.AplicarComision.ShouldBeTrue();
+        detalle.Correccion.Comision.ShouldBe("10");
+        detalle.Correccion.Cliente.ShouldBe("Laura");
         detalle.MetodoAbono!.Nombre.ShouldBe("Efectivo");
         detalle.FechaAbono.ShouldBe(new DateTime(2026, 12, 15));
     }
@@ -76,7 +79,7 @@ public sealed class DetalleVentaViewModelTests
     public async Task AnularAbono_PideElMotivoYSiSeCancelaNoHaceNada()
     {
         await ElegirLaPrimeraAsync();
-        var pago = _vm.Detalle.Pagos[0];
+        var pago = _vm.Detalle.Hitos[0].Pago;
 
         await _vm.Detalle.AnularAbonoCommand.ExecuteAsync(pago);
         _cobros.AbonoAnulado.ShouldBeNull();
@@ -91,7 +94,7 @@ public sealed class DetalleVentaViewModelTests
     public async Task CorregirComision_SinCasilla_EnviaNulo()
     {
         await ElegirLaPrimeraAsync();
-        _vm.Detalle.AplicarComision = false;
+        _vm.Detalle.Correccion.AplicarComision = false;
 
         await _vm.Detalle.GuardarComisionCommand.ExecuteAsync(null);
 
@@ -104,7 +107,7 @@ public sealed class DetalleVentaViewModelTests
     public async Task CorregirComision_ConPuntoOConComa_EsElMismoDecimal(string escrita)
     {
         await ElegirLaPrimeraAsync();
-        _vm.Detalle.Comision = escrita;
+        _vm.Detalle.Correccion.Comision = escrita;
 
         await _vm.Detalle.GuardarComisionCommand.ExecuteAsync(null);
 
@@ -115,7 +118,7 @@ public sealed class DetalleVentaViewModelTests
     public async Task CorregirComision_MalEscrita_AvisaYNoGuarda()
     {
         await ElegirLaPrimeraAsync();
-        _vm.Detalle.Comision = "1.000";
+        _vm.Detalle.Correccion.Comision = "1.000";
 
         await _vm.Detalle.GuardarComisionCommand.ExecuteAsync(null);
 
@@ -171,7 +174,7 @@ public sealed class DetalleVentaViewModelTests
 
         await ElegirLaPrimeraAsync();
 
-        _vm.Detalle.MetodoContado!.Nombre.ShouldBe("Transferencia");
+        _vm.Detalle.Correccion.MetodoContado!.Nombre.ShouldBe("Transferencia");
     }
 
     [Fact]
@@ -193,6 +196,20 @@ public sealed class DetalleVentaViewModelTests
         await _vm.Detalle.GuardarDatosCommand.ExecuteAsync(null);
 
         _ventas.Editada!.FechaAcordada.ShouldBe(FechaAcordada);
+    }
+
+    [Theory]
+    [InlineData(1_000_000, 1, 99)]
+    [InlineData(1_000_000, 999_999, 0)]
+    [InlineData(112_000, 60_000, 46)]
+    [InlineData(112_000, 0, 100)]
+    public async Task Avance_NoLlegaACienMientrasDeba(int bruto, int saldo, int esperado)
+    {
+        _consulta.AlLeer = v => v with { Bruto = bruto, Saldo = saldo };
+
+        await ElegirLaPrimeraAsync();
+
+        _vm.Detalle.Avance.ShouldBe(esperado);
     }
 
     private async Task ElegirLaPrimeraAsync()

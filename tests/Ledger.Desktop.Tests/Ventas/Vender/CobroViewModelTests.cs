@@ -226,6 +226,25 @@ public sealed class CobroViewModelTests
         _cobro.Contacto.ShouldBe("3110000000");
     }
 
+    // "Pedro Pérez" ya existe y no tiene contacto: el de otro Pedro se guardaría en su ficha.
+    [Fact]
+    public void ElegirUnGuardadoSinContactoCuyoNombreEmpiezaIgual_NoSeLlevaElDelNuevo()
+    {
+        _cobro.MostrarOpciones(_ventas.Opciones with
+        {
+            Clientes = [.. _ventas.Opciones.Clientes, new ClienteResumen(Guid.CreateVersion7(), "Pedro Pérez", null)],
+        });
+        _cobro.Cliente = "Pedro";
+        _cobro.Contacto = "3110000000";
+
+        _cobro.Cliente = "Pedro Pérez";
+        _cobro.Contacto.ShouldBeEmpty();
+
+        // Si solo se pasó por él al escribir un nombre más largo, el contacto vuelve.
+        _cobro.Cliente = "Pedro Pérez Gómez";
+        _cobro.Contacto.ShouldBe("3110000000");
+    }
+
     [Fact]
     public void VolverAlMismoCliente_RecuperaElContactoCorregido()
     {

@@ -1,0 +1,122 @@
+<UserControl
+  x:Class="Ledger.Desktop.Ventas.Lista.FormularioDeCorreccion"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:lista="clr-namespace:Ledger.Desktop.Ventas.Lista"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=lista:DetalleVentaViewModel}">
+
+  <StackPanel>
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="10" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+      <StackPanel>
+        <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Cliente" />
+        <ComboBox
+          HorizontalAlignment="Stretch"
+          AutomationProperties.Name="Cliente"
+          DisplayMemberPath="Nombre"
+          FontSize="12.5"
+          IsEditable="True"
+          IsTextSearchEnabled="True"
+          ItemsSource="{Binding Correccion.Clientes}"
+          Text="{Binding Correccion.Cliente, UpdateSourceTrigger=PropertyChanged}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Contacto (opcional)" />
+        <ui:TextBox
+          AutomationProperties.Name="Contacto"
+          ClearButtonEnabled="False"
+          FontSize="12.5"
+          Text="{Binding Correccion.Contacto, UpdateSourceTrigger=PropertyChanged}" />
+      </StackPanel>
+      <StackPanel Grid.Row="1" Margin="0,8,0,0">
+        <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Canal de venta" />
+        <ComboBox
+          HorizontalAlignment="Stretch"
+          AutomationProperties.Name="Canal de venta"
+          DisplayMemberPath="Nombre"
+          FontSize="12.5"
+          ItemsSource="{Binding Correccion.Canales}"
+          SelectedItem="{Binding Correccion.Canal}" />
+      </StackPanel>
+      <StackPanel
+        Grid.Row="1"
+        Grid.Column="2"
+        Margin="0,8,0,0"
+        Visibility="{Binding Correccion.EsCredito, Converter={StaticResource BoolAVisibilidadInverso}}">
+        <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Método de pago" />
+        <ComboBox
+          HorizontalAlignment="Stretch"
+          AutomationProperties.Name="Método de pago"
+          DisplayMemberPath="Nombre"
+          FontSize="12.5"
+          ItemsSource="{Binding Correccion.MetodosPago}"
+          SelectedItem="{Binding Correccion.MetodoContado}" />
+      </StackPanel>
+      <StackPanel
+        Grid.Row="1"
+        Grid.Column="2"
+        Margin="0,8,0,0"
+        Visibility="{Binding Correccion.EsCredito, Converter={StaticResource BoolAVisibilidad}}">
+        <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Queda de pagar el" />
+        <DatePicker
+          AutomationProperties.Name="Fecha en que queda de pagar"
+          DateValidationError="AlNoEntenderLaFecha"
+          FontSize="12.5"
+          SelectedDate="{Binding Correccion.FechaAcordada}"
+          SelectedDateFormat="Short" />
+      </StackPanel>
+    </Grid>
+    <ui:Button
+      Margin="0,12,0,0"
+      Appearance="Primary"
+      Command="{Binding GuardarDatosCommand}"
+      Content="Guardar cambios"
+      FontSize="13" />
+
+    <Border Margin="0,14,0,0" Padding="0,10,0,0" BorderBrush="{StaticResource BrochaBordeSuave}" BorderThickness="0,1,0,0">
+      <StackPanel>
+        <DockPanel>
+          <ui:Button
+            Margin="8,0,0,0"
+            Command="{Binding GuardarComisionCommand}"
+            Content="Guardar comisión"
+            DockPanel.Dock="Right"
+            FontSize="13" />
+          <ui:TextBox
+            Width="60"
+            AutomationProperties.Name="Porcentaje de comisión"
+            ClearButtonEnabled="False"
+            DockPanel.Dock="Right"
+            FontSize="12.5"
+            IsEnabled="{Binding Correccion.AplicarComision}"
+            MaxLength="6"
+            Text="{Binding Correccion.Comision, UpdateSourceTrigger=PropertyChanged}" />
+          <CheckBox
+            Margin="-11,0,0,0"
+            VerticalAlignment="Center"
+            Content="Comisión (%)"
+            FontSize="12.5"
+            IsChecked="{Binding Correccion.AplicarComision}" />
+        </DockPanel>
+        <TextBlock
+          Margin="0,4,0,0"
+          FontSize="11.5"
+          Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+          Text="Cambia el neto de la venta; lo que debe el cliente no cambia."
+          TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

@@ -27,6 +27,8 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
 
     private readonly List<TaskCompletionSource<ResultadoDeVentas>> _pendientes = [];
 
+    private readonly List<(TaskCompletionSource<VentaDetalle?> Respuesta, VentaDetalle Venta)> _detallesPendientes = [];
+
     public int Busquedas { get; private set; }
 
     public int Detalles { get; private set; }
@@ -35,6 +37,12 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
     public bool Retener { get; set; }
 
     public bool SinResultados { get; set; }
+
+    // Deja los detalles sin responder hasta llamar a ResponderDetalle, para cruzarlos.
+    public bool RetenerDetalles { get; set; }
+
+    // Cambia la venta que se lee: de contado, anulada, sin saldo...
+    public Func<VentaDetalle, VentaDetalle> AlLeer { get; set; } = venta => venta;
 
     public decimal TotalVendido { get; set; } = 144_000m;
 
@@ -70,13 +78,24 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
     public Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken = default)
     {
         Detalles++;
-        return Task.FromResult<VentaDetalle?>(new VentaDetalle(
+        var venta = AlLeer(new VentaDetalle(
             id, id == VentaUno ? 1 : 2, new DateTime(2026, 12, 14, 9, 0, 0), "Laura", null, "Tienda física", Tienda, CondicionDePago.Credito,
             96_000m, 10m, 9_600m, 70_000m, false, null, null,
             [new LineaVendida(Guid.CreateVersion7(), "Libreta larga", 2, 48_000m, "abc")],
             Pagos,
             FechaAcordada));
+        if (RetenerDetalles)
+        {
+            var pendiente = new TaskCompletionSource<VentaDetalle?>();
+            _detallesPendientes.Add((pendiente, venta));
+            return pendiente.Task;
+        }
+
+        return Task.FromResult<VentaDetalle?>(venta);
     }
+
+    public void ResponderDetalle(int lectura) =>
+        _detallesPendientes[lectura].Respuesta.SetResult(_detallesPendientes[lectura].Venta);
 
     private ResultadoDeVentas Resultado(bool soloUna)
     {
@@ -90,11 +109,21 @@ internal sealed class VentasFalsas : IServicioDeVentas
 
     public (Guid, string?)? Anulada { get; private set; }
 
+    public Guid? VentaEditada { get; private set; }
+
+    public IReadOnlyList<ClienteResumen> Clientes { get; set; } = [new ClienteResumen(Guid.CreateVersion7(), "Laura", null)];
+
+    public IReadOnlyList<OpcionDeLista> MetodosPago { get; set; } =
+        [new OpcionDeLista(Efectivo, "Efectivo"), new OpcionDeLista(Transferencia, "Transferencia")];
+
+    // Sin él, el servicio responde bien y al instante.
+    public TaskCompletionSource<Resultado>? Pendiente { get; set; }
+
     public Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(new OpcionesDeVenta(
             [new CanalResumen(Tienda, "Tienda física", false)],
-            [new OpcionDeLista(Efectivo, "Efectivo"), new OpcionDeLista(Transferencia, "Transferencia")],
-            [new ClienteResumen(Guid.CreateVersion7(), "Laura", null)]));
+            MetodosPago,
+            Clientes));
 
     public Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();
@@ -102,13 +131,13 @@ internal sealed class VentasFalsas : IServicioDeVentas
     public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default)
     {
         Anulada = (id, motivo);
-        return Task.FromResult(Resultado.Exito());
+        return Responder();
     }
 
     public Task<Resultado> CorregirComisionAsync(Guid id, decimal? porcentaje, CancellationToken cancellationToken = default)
     {
         ComisionCorregida = (id, porcentaje);
-        return Task.FromResult(Resultado.Exito());
+        return Responder();
     }
 
     public DatosDeVentaEditados? Editada { get; private set; }
@@ -116,8 +145,11 @@ internal sealed class VentasFalsas : IServicioDeVentas
     public Task<Resultado> EditarAsync(Guid id, DatosDeVentaEditados datos, CancellationToken cancellationToken = default)
     {
         Editada = datos;
-        return Task.FromResult(Resultado.Exito());
+        VentaEditada = id;
+        return Responder();
     }
+
+    private Task<Resultado> Responder() => Pendiente?.Task ?? Task.FromResult(Resultado.Exito());
 }
 
 internal sealed class CobrosFalsos : IServicioDeCobros
@@ -126,7 +158,12 @@ internal sealed class CobrosFalsos : IServicioDeCobros
 
     public (Guid, Guid, string?)? AbonoAnulado { get; private set; }
 
+    public Guid? Saldada { get; private set; }
+
     public string? Error { get; set; }
+
+    // Sin él, el servicio responde bien y al instante.
+    public TaskCompletionSource<Resultado>? Pendiente { get; set; }
 
     public Task<Resultado> RegistrarAbonoAsync(
         Guid ventaId, decimal monto, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default)
@@ -137,17 +174,22 @@ internal sealed class CobrosFalsos : IServicioDeCobros
         }
 
         Abono = (ventaId, monto, metodoPagoId, fecha);
-        return Task.FromResult(Resultado.Exito());
+        return Responder();
     }
 
-    public Task<Resultado> SaldarAsync(Guid ventaId, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Resultado.Exito());
+    public Task<Resultado> SaldarAsync(Guid ventaId, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default)
+    {
+        Saldada = ventaId;
+        return Responder();
+    }
 
     public Task<Resultado> AnularAbonoAsync(Guid ventaId, Guid pagoId, string? motivo, CancellationToken cancellationToken = default)
     {
         AbonoAnulado = (ventaId, pagoId, motivo);
-        return Task.FromResult(Resultado.Exito());
+        return Responder();
     }
+
+    private Task<Resultado> Responder() => Pendiente?.Task ?? Task.FromResult(Resultado.Exito());
 }
 
 internal sealed class RelojFijo(DateTimeOffset ahora) : TimeProvider

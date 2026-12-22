@@ -15,6 +15,8 @@ public sealed record FotoDeVenta(string Nombre, string? RutaMiniatura)
 public sealed record FilaDeVenta(
     VentaResumen Venta, DiaDeVentas Dia, string Cliente, string Detalle, IReadOnlyList<FotoDeVenta> Fotos)
 {
+    public const string SinCliente = "Cliente de mostrador";
+
     public string Hora => FechasEnTexto.Hora(Venta.Fecha);
 
     // Lo que dice un lector de pantalla al recorrer la lista.

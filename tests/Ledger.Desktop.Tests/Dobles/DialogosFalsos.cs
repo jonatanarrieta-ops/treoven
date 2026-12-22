@@ -15,6 +15,9 @@ internal sealed class DialogosFalsos : IDialogos
 
     public string? Carpeta { get; set; }
 
+    // Lo que pasa mientras la pregunta está abierta.
+    public Action? AlPreguntar { get; set; }
+
     public int Preguntas { get; private set; }
 
     public string? UltimoMensaje { get; private set; }
@@ -27,6 +30,7 @@ internal sealed class DialogosFalsos : IDialogos
     {
         Preguntas++;
         UltimoMensaje = mensaje;
+        AlPreguntar?.Invoke();
         return Task.FromResult(Confirmar);
     }
 
@@ -40,6 +44,7 @@ internal sealed class DialogosFalsos : IDialogos
     {
         Preguntas++;
         UltimoMensaje = mensaje;
+        AlPreguntar?.Invoke();
         return Task.FromResult(TextoEscrito);
     }
 

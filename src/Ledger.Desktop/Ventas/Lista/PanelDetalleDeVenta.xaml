@@ -7,341 +7,355 @@
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:lista="clr-namespace:Ledger.Desktop.Ventas.Lista"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
-  xmlns:aplicacion="clr-namespace:Ledger.Application.Ventas;assembly=Ledger.Application"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=lista:DetalleVentaViewModel}">
 
-  <Grid>
-    <comun:EstadoVacio
-      Mensaje="Elija una venta para ver su detalle."
-      Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidadInverso}}" />
+  <UserControl.Resources>
+    <Style x:Key="TextoDelDetalle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
 
-    <ScrollViewer
-      VerticalScrollBarVisibility="Auto"
-      Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidad}}">
-      <StackPanel Margin="0,0,8,0">
-        <Grid>
-          <ui:TextBlock FontTypography="Subtitle" Text="{Binding Titulo}" />
-          <ContentControl
-            HorizontalAlignment="Right"
-            Content="{Binding Venta}"
-            ContentTemplate="{StaticResource InsigniaEstado}" />
-        </Grid>
-        <ui:TextBlock Margin="0,4,0,0" Appearance="Secondary">
-          <Run Text="{Binding Venta.Fecha, StringFormat={}{0:dddd d \'de\' MMMM, h:mm tt}, Mode=OneWay}" />
-          <Run Text="·" />
-          <Run Text="{Binding Venta.Canal, Mode=OneWay}" />
-        </ui:TextBlock>
-        <ui:TextBlock Margin="0,2,0,0" Appearance="Secondary">
-          <Run Text="{Binding Venta.Cliente, TargetNullValue=Sin cliente, Mode=OneWay}" />
-          <Run Text="{Binding Venta.Contacto, Mode=OneWay}" />
-        </ui:TextBlock>
+    <Style x:Key="NotaDelDetalle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
 
-        <ui:InfoBar
-          Margin="0,12,0,0"
-          IsClosable="True"
-          IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
-          Message="{Binding Aviso.Mensaje}"
-          Severity="{Binding Aviso.Severidad}" />
+    <Style x:Key="Separado" TargetType="Border">
+      <Setter Property="Margin" Value="0,10,0,0" />
+      <Setter Property="Padding" Value="0,12,0,0" />
+      <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
 
-        <Border
-          Margin="0,12,0,0"
-          Padding="12"
-          Background="{DynamicResource ControlFillColorSecondaryBrush}"
-          CornerRadius="6"
-          Visibility="{Binding Venta.Anulada, Converter={StaticResource BoolAVisibilidad}, FallbackValue=Collapsed}">
-          <ui:TextBlock TextWrapping="Wrap">
-            <Run FontWeight="SemiBold" Text="Anulada" />
-            <Run Text="{Binding Venta.FechaAnulacion, StringFormat={}el {0:d}, Mode=OneWay}" />
-            <Run Text="{Binding Venta.MotivoAnulacion, StringFormat={}· {0}, Mode=OneWay}" />
-          </ui:TextBlock>
-        </Border>
+    <!-- Cada formulario va debajo de los botones y sobre gris, para que se vea que lo abrió uno de ellos. -->
+    <Style x:Key="MarcoDeFormulario" TargetType="Border">
+      <Setter Property="Margin" Value="0,12,0,0" />
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="Background" Value="{StaticResource BrochaFondoContenido}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
 
-        <!-- Productos -->
-        <ui:Card Margin="0,12,0,0" Padding="14">
-          <ItemsControl ItemsSource="{Binding Lineas}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate DataType="{x:Type lista:LineaConImagen}">
-                <Grid Margin="0,4">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                  <Border
-                    Width="44"
-                    Height="44"
-                    comun:AmpliarImagen.Ruta="{Binding RutaImagen}"
-                    comun:AmpliarImagen.Titulo="{Binding Linea.Producto}"
-                    Background="{DynamicResource ControlFillColorSecondaryBrush}"
-                    CornerRadius="4">
-                    <Grid>
-                      <Image
-                        RenderOptions.BitmapScalingMode="HighQuality"
-                        Source="{Binding RutaMiniatura, Converter={StaticResource ImagenDesdeArchivo}}"
-                        Stretch="Uniform" />
-                      <ui:SymbolIcon
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Foreground="{DynamicResource TextFillColorTertiaryBrush}"
-                        Symbol="Image24"
-                        Visibility="{Binding RutaMiniatura, Converter={StaticResource NuloAVisible}}" />
-                    </Grid>
-                  </Border>
-                  <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Linea.Producto}" TextTrimming="CharacterEllipsis" />
-                    <ui:TextBlock Appearance="Secondary" FontTypography="Caption">
-                      <Run Text="{Binding Linea.Cantidad, Mode=OneWay}" />
-                      <Run Text="×" />
-                      <Run Text="{Binding Linea.PrecioUnitario, Converter={StaticResource Moneda}, Mode=OneWay}" />
-                    </ui:TextBlock>
-                  </StackPanel>
-                  <TextBlock
-                    Grid.Column="2"
-                    VerticalAlignment="Center"
-                    Text="{Binding Linea.Subtotal, Converter={StaticResource Moneda}}" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </ui:Card>
+    <!-- La foto es un botón para que también se amplíe con el teclado. -->
+    <Style x:Key="BotonDeFoto" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
+      <Setter Property="ToolTip" Value="Ver imagen en grande" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <ContentPresenter />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding RutaImagen}" Value="{x:Null}">
+          <Setter Property="IsEnabled" Value="False" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
 
-        <!-- Totales -->
-        <ui:Card Margin="0,8,0,0" Padding="14">
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-              <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <ui:TextBlock FontTypography="BodyStrong" Text="Total" />
-            <ui:TextBlock Grid.Column="1" FontTypography="BodyStrong" Text="{Binding Bruto}" />
-            <ui:TextBlock Grid.Row="1" Margin="0,4,0,0" Appearance="Secondary" Text="{Binding TextoComision}" />
-            <ui:TextBlock Grid.Row="1" Grid.Column="1" Margin="0,4,0,0" Appearance="Secondary" Text="{Binding ComisionValor}" />
-            <ui:TextBlock Grid.Row="2" Margin="0,2,0,0" Appearance="Secondary" Text="Neto" />
-            <ui:TextBlock Grid.Row="2" Grid.Column="1" Margin="0,2,0,0" Appearance="Secondary" Text="{Binding Neto}" />
-            <ui:TextBlock Grid.Row="3" Margin="0,8,0,0" Text="Pagado" />
-            <ui:TextBlock Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" Text="{Binding Abonado}" />
+    <DataTemplate x:Key="PlantillaDeLinea" DataType="{x:Type lista:LineaConImagen}">
+      <Grid Margin="0,8,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Button
+          AutomationProperties.Name="{Binding Linea.Producto, StringFormat=Ver la foto de {0}}"
+          Click="AlTocarLaFoto"
+          Style="{StaticResource BotonDeFoto}">
+          <comun:FotoDeProducto
+            Width="40"
+            Height="40"
+            AnchoDePixeles="80"
+            Nombre="{Binding Linea.Producto}"
+            Ruta="{Binding RutaMiniatura}" />
+        </Button>
+        <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource TextoDelDetalle}" Text="{Binding Linea.Producto}" ToolTip="{Binding Linea.Producto}" />
+          <TextBlock Style="{StaticResource NotaDelDetalle}">
+            <Run Text="{Binding Linea.Cantidad, Mode=OneWay}" />
+            <Run Text="×" />
+            <Run Text="{Binding Linea.PrecioUnitario, Converter={StaticResource Moneda}, Mode=OneWay}" />
+          </TextBlock>
+        </StackPanel>
+        <TextBlock
+          Grid.Column="2"
+          VerticalAlignment="Center"
+          Style="{StaticResource TextoDelDetalle}"
+          Text="{Binding Linea.Subtotal, Converter={StaticResource Moneda}}" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PlantillaDeHito" DataType="{x:Type lista:HitoDePago}">
+      <Grid Margin="0,0,0,10">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="Montos" />
+        </Grid.ColumnDefinitions>
+        <Ellipse
+          x:Name="Punto"
+          Width="10"
+          Height="10"
+          Margin="0,4,10,0"
+          VerticalAlignment="Top"
+          Fill="{DynamicResource BrochaMarca}"
+          StrokeThickness="2" />
+        <StackPanel Grid.Column="1">
+          <TextBlock x:Name="Nombre" Style="{StaticResource TextoDelDetalle}" Text="{Binding Titulo}" />
+          <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding Cuando}" />
+        </StackPanel>
+        <!-- A la izquierda del monto: así quedan alineados los montos y también las equis. -->
+        <ui:Button
+          x:Name="Quitar"
+          Grid.Column="2"
+          Margin="6,-3,0,0"
+          Padding="4"
+          VerticalAlignment="Top"
+          Appearance="Transparent"
+          AutomationProperties.Name="Anular este abono"
+          BorderThickness="0"
+          Command="{Binding DataContext.AnularAbonoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+          CommandParameter="{Binding Pago}"
+          Icon="{ui:SymbolIcon Dismiss16}"
+          ToolTip="Anular este abono"
+          Visibility="{Binding DataContext.EsCreditoModificable, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolAVisibilidad}}" />
+        <TextBlock
+          x:Name="Monto"
+          Grid.Column="3"
+          Margin="8,0,0,0"
+          HorizontalAlignment="Right"
+          Style="{StaticResource TextoDelDetalle}"
+          Text="{Binding Monto, Converter={StaticResource Moneda}}" />
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Tipo}" Value="{x:Static lista:TipoDeHito.Falta}">
+          <Setter TargetName="Punto" Property="Fill" Value="Transparent" />
+          <Setter TargetName="Punto" Property="Stroke" Value="{DynamicResource SystemFillColorCautionBrush}" />
+          <Setter TargetName="Punto" Property="StrokeDashArray" Value="1.5,1" />
+          <Setter TargetName="Quitar" Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Tipo}" Value="{x:Static lista:TipoDeHito.Anulado}">
+          <Setter TargetName="Punto" Property="Fill" Value="Transparent" />
+          <Setter TargetName="Punto" Property="Stroke" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+          <Setter TargetName="Nombre" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+          <Setter TargetName="Monto" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+          <Setter TargetName="Monto" Property="TextDecorations" Value="Strikethrough" />
+          <Setter TargetName="Quitar" Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Border Style="{StaticResource Panel}">
+    <Grid>
+      <comun:EstadoVacio
+        Mensaje="Elija una venta para ver su detalle."
+        Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidadInverso}}" />
+
+      <ScrollViewer
+        x:Name="Desplazamiento"
+        Focusable="False"
+        VerticalScrollBarVisibility="Auto"
+        Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidad}}">
+        <StackPanel Margin="18,16">
+          <!-- Quién, cuándo y cuánto -->
+          <DockPanel>
             <TextBlock
-              Grid.Row="4"
-              Margin="0,2,0,0"
-              FontWeight="SemiBold"
-              Foreground="{DynamicResource SystemFillColorCautionBrush}"
-              Text="Debe"
-              Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}" />
-            <TextBlock
-              Grid.Row="4"
-              Grid.Column="1"
-              Margin="0,2,0,0"
-              FontWeight="SemiBold"
-              Foreground="{DynamicResource SystemFillColorCautionBrush}"
-              Text="{Binding Saldo}"
-              Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}" />
-          </Grid>
-        </ui:Card>
-
-        <!-- Pagos -->
-        <ui:Card Margin="0,8,0,0" Padding="14">
-          <StackPanel>
-            <ui:TextBlock FontTypography="BodyStrong" Text="Pagos" />
-            <ui:TextBlock
-              Margin="0,6,0,0"
-              Appearance="Tertiary"
-              Text="Todavía no ha pagado nada."
-              Visibility="{Binding Pagos.Count, Converter={StaticResource CeroAVisible}}" />
-            <ItemsControl Margin="0,4,0,0" ItemsSource="{Binding Pagos}">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate DataType="{x:Type aplicacion:PagoRegistrado}">
-                  <Grid x:Name="Fila" Margin="0,4">
-                    <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="*" />
-                      <ColumnDefinition Width="Auto" />
-                      <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center">
-                      <TextBlock>
-                        <Run Text="{Binding Fecha, StringFormat={}{0:d}, Mode=OneWay}" />
-                        <Run Text="·" />
-                        <Run Text="{Binding Metodo, Mode=OneWay}" />
-                      </TextBlock>
-                      <ui:TextBlock
-                        x:Name="Motivo"
-                        Appearance="Tertiary"
-                        FontTypography="Caption"
-                        Text="{Binding MotivoAnulacion, StringFormat={}Anulado: {0}}"
-                        TextWrapping="Wrap"
-                        Visibility="Collapsed" />
-                    </StackPanel>
-                    <TextBlock
-                      x:Name="Monto"
-                      Grid.Column="1"
-                      VerticalAlignment="Center"
-                      Text="{Binding Monto, Converter={StaticResource Moneda}}" />
-                    <ui:Button
-                      x:Name="BotonAnular"
-                      Grid.Column="2"
-                      Margin="6,0,0,0"
-                      Padding="4"
-                      Appearance="Transparent"
-                      Command="{Binding DataContext.AnularAbonoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                      CommandParameter="{Binding}"
-                      Icon="{ui:SymbolIcon Dismiss16}"
-                      ToolTip="Anular este abono"
-                      Visibility="{Binding DataContext.EsCreditoModificable, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolAVisibilidad}}" />
-                  </Grid>
-                  <DataTemplate.Triggers>
-                    <DataTrigger Binding="{Binding Anulado}" Value="True">
-                      <Setter TargetName="Fila" Property="Opacity" Value="0.6" />
-                      <Setter TargetName="Monto" Property="TextDecorations" Value="Strikethrough" />
-                      <Setter TargetName="Motivo" Property="Visibility" Value="Visible" />
-                      <Setter TargetName="BotonAnular" Property="Visibility" Value="Collapsed" />
+              Margin="12,0,0,0"
+              DockPanel.Dock="Right"
+              FontSize="16"
+              FontWeight="Bold"
+              Text="{Binding Bruto}">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Venta.Anulada}" Value="True">
+                      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                      <Setter Property="TextDecorations" Value="Strikethrough" />
                     </DataTrigger>
-                  </DataTemplate.Triggers>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-          </StackPanel>
-        </ui:Card>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+            <TextBlock
+              FontSize="16"
+              FontWeight="Bold"
+              Foreground="{StaticResource BrochaTextoTitulo}"
+              Text="{Binding Comprador}"
+              TextTrimming="CharacterEllipsis"
+              ToolTip="{Binding Comprador}" />
+          </DockPanel>
+          <TextBlock Margin="0,1,0,0" Style="{StaticResource NotaDelDetalle}" Text="{Binding Momento}" />
+          <TextBlock
+            Style="{StaticResource NotaDelDetalle}"
+            TargetUpdated="AlMostrarVenta"
+            Text="{Binding Titulo, NotifyOnTargetUpdated=True}" />
 
-        <!-- Acciones -->
-        <ui:CardExpander
-          Margin="0,8,0,0"
-          Header="Registrar abono"
-          Icon="{ui:SymbolIcon Money24}"
-          IsExpanded="True"
-          Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}">
-          <StackPanel>
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="10" />
-                <ColumnDefinition Width="*" />
-              </Grid.ColumnDefinitions>
+          <Border
+            Margin="0,12,0,0"
+            Padding="12,8"
+            Background="{StaticResource BrochaPistaDeAvance}"
+            CornerRadius="8"
+            Visibility="{Binding Venta.Anulada, Converter={StaticResource BoolAVisibilidad}, FallbackValue=Collapsed}">
+            <StackPanel>
+              <TextBlock FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="{Binding MomentoDeAnulacion}" />
+              <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding Venta.MotivoAnulacion}" />
+            </StackPanel>
+          </Border>
+
+          <Border Padding="0,4,0,0" Style="{StaticResource Separado}">
+            <ItemsControl
+              Focusable="False"
+              ItemTemplate="{StaticResource PlantillaDeLinea}"
+              ItemsSource="{Binding Lineas}" />
+          </Border>
+
+          <Border Margin="0,12,0,0" Style="{StaticResource Separado}">
+            <StackPanel>
+              <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="Pagos" />
+              <!-- En una anulada nada está pagado ni falta: los pagos solo quedan como historia. -->
+              <StackPanel Margin="0,0,0,10" Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
+                <ProgressBar
+                  AutomationProperties.Name="Parte de la venta que ya está pagada"
+                  Style="{StaticResource BarraDeAvance}"
+                  Value="{Binding Avance, Mode=OneWay}" />
+                <DockPanel Margin="0,4,0,0">
+                  <TextBlock
+                    DockPanel.Dock="Right"
+                    FontSize="12"
+                    Style="{StaticResource NotaDelDetalle}"
+                    Text="{Binding Falta}"
+                    Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}" />
+                  <TextBlock Margin="0,0,8,0" FontSize="12" Style="{StaticResource NotaDelDetalle}" Text="{Binding Pagado}" />
+                </DockPanel>
+              </StackPanel>
+              <ItemsControl
+                Margin="0,0,0,-10"
+                Focusable="False"
+                Grid.IsSharedSizeScope="True"
+                ItemTemplate="{StaticResource PlantillaDeHito}"
+                ItemsSource="{Binding Hitos}" />
+            </StackPanel>
+          </Border>
+
+          <Border
+            Margin="0,12,0,0"
+            Style="{StaticResource Separado}"
+            Visibility="{Binding HayComision, Converter={StaticResource BoolAVisibilidad}}">
+            <StackPanel>
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource TextoDelDetalle}" Text="{Binding ComisionValor}" />
+                <TextBlock Style="{StaticResource TextoDelDetalle}" Text="{Binding TextoComision}" />
+              </DockPanel>
+              <DockPanel Margin="0,2,0,0">
+                <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="{Binding Neto}" />
+                <TextBlock FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="Neto" />
+              </DockPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- Acciones: cada botón abre su formulario debajo, y lo cierra si ya estaba abierto. -->
+          <StackPanel Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
+            <WrapPanel x:Name="Acciones" Margin="0,14,0,-8">
+              <ui:Button
+                Margin="0,0,8,8"
+                Command="{Binding AbrirCommand}"
+                CommandParameter="{x:Static lista:FormularioDeVenta.Abono}"
+                Content="Registrar abono"
+                FontSize="13"
+                Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}">
+                <ui:Button.Style>
+                  <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                    <Setter Property="Appearance" Value="Secondary" />
+                    <!-- Con un formulario abierto, el botón principal es el que guarda. -->
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Ninguno}">
+                        <Setter Property="Appearance" Value="Primary" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </ui:Button.Style>
+              </ui:Button>
+              <ui:Button
+                Margin="0,0,8,8"
+                Command="{Binding AbrirCommand}"
+                CommandParameter="{x:Static lista:FormularioDeVenta.Correccion}"
+                Content="Corregir"
+                FontSize="13" />
+              <ui:Button
+                Margin="0,0,0,8"
+                Command="{Binding AbrirCommand}"
+                CommandParameter="{x:Static lista:FormularioDeVenta.Anulacion}"
+                Content="Anular"
+                FontSize="13" />
+            </WrapPanel>
+
+            <Border IsVisibleChanged="AlMostrarFormulario">
+              <Border.Style>
+                <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Abono}">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+              <lista:FormularioDeAbono />
+            </Border>
+
+            <Border IsVisibleChanged="AlMostrarFormulario">
+              <Border.Style>
+                <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Correccion}">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+              <lista:FormularioDeCorreccion />
+            </Border>
+
+            <Border IsVisibleChanged="AlMostrarFormulario">
+              <Border.Style>
+                <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Anulacion}">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
               <StackPanel>
-                <Label Content="Cuánto abona" />
-                <ui:TextBox Text="{Binding MontoAbono, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBlock
+                  Style="{StaticResource NotaDelDetalle}"
+                  Text="Los productos vuelven al inventario y la venta deja de contar. Queda en el historial como anulada." />
+                <TextBlock Margin="0,8,0,3" Style="{StaticResource Etiqueta}" Text="Motivo" />
+                <ui:TextBox
+                  AutomationProperties.Name="Motivo de la anulación"
+                  FontSize="12.5"
+                  PlaceholderText="Por ejemplo: devolvió el producto"
+                  Text="{Binding MotivoAnulacion, UpdateSourceTrigger=PropertyChanged}" />
+                <ui:Button
+                  Margin="0,12,0,0"
+                  Appearance="Danger"
+                  Command="{Binding AnularCommand}"
+                  Content="Anular venta"
+                  FontSize="13" />
               </StackPanel>
-              <StackPanel Grid.Column="2">
-                <Label Content="Fecha" />
-                <DatePicker SelectedDate="{Binding FechaAbono}" SelectedDateFormat="Short" />
-              </StackPanel>
-            </Grid>
-            <Label Margin="0,8,0,0" Content="Método de pago" />
-            <ComboBox
-              HorizontalAlignment="Stretch"
-              DisplayMemberPath="Nombre"
-              ItemsSource="{Binding MetodosPago}"
-              SelectedItem="{Binding MetodoAbono}" />
-            <UniformGrid Margin="0,12,0,0" Columns="2">
-              <ui:Button
-                Margin="0,0,5,0"
-                HorizontalAlignment="Stretch"
-                Appearance="Primary"
-                Command="{Binding RegistrarAbonoCommand}"
-                Content="Registrar abono" />
-              <ui:Button
-                Margin="5,0,0,0"
-                HorizontalAlignment="Stretch"
-                Command="{Binding SaldarCommand}"
-                Content="{Binding TextoSaldar}" />
-            </UniformGrid>
+            </Border>
           </StackPanel>
-        </ui:CardExpander>
-
-        <ui:CardExpander
-          Margin="0,8,0,0"
-          Header="Corregir comisión"
-          Icon="{ui:SymbolIcon Calculator24}"
-          Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
-          <StackPanel>
-            <StackPanel Orientation="Horizontal">
-              <CheckBox
-                VerticalAlignment="Center"
-                Content="Aplicar comisión (%)"
-                IsChecked="{Binding AplicarComision}" />
-              <ui:TextBox
-                Width="80"
-                Margin="12,0,0,0"
-                IsEnabled="{Binding AplicarComision}"
-                Text="{Binding Comision, UpdateSourceTrigger=PropertyChanged}" />
-            </StackPanel>
-            <ui:TextBlock
-              Margin="0,6,0,0"
-              Appearance="Tertiary"
-              FontTypography="Caption"
-              Text="Cambia el neto de la venta; lo que debe el cliente no cambia."
-              TextWrapping="Wrap" />
-            <ui:Button
-              Margin="0,10,0,0"
-              Command="{Binding GuardarComisionCommand}"
-              Content="Guardar comisión" />
-          </StackPanel>
-        </ui:CardExpander>
-
-        <ui:CardExpander
-          Margin="0,8,0,0"
-          Header="Cliente, canal y método"
-          Icon="{ui:SymbolIcon Person24}"
-          Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
-          <StackPanel>
-            <Label Content="Cliente" />
-            <ComboBox
-              DisplayMemberPath="Nombre"
-              IsEditable="True"
-              IsTextSearchEnabled="True"
-              ItemsSource="{Binding Clientes}"
-              Text="{Binding Cliente, UpdateSourceTrigger=PropertyChanged}" />
-            <Label Margin="0,8,0,0" Content="Contacto (opcional)" />
-            <ui:TextBox Text="{Binding Contacto, UpdateSourceTrigger=PropertyChanged}" />
-            <Label Margin="0,8,0,0" Content="Canal de venta" />
-            <ComboBox
-              HorizontalAlignment="Stretch"
-              DisplayMemberPath="Nombre"
-              ItemsSource="{Binding Canales}"
-              SelectedItem="{Binding Canal}" />
-            <StackPanel Visibility="{Binding EsContadoModificable, Converter={StaticResource BoolAVisibilidad}}">
-              <Label Margin="0,8,0,0" Content="Método de pago" />
-              <ComboBox
-                HorizontalAlignment="Stretch"
-                DisplayMemberPath="Nombre"
-                ItemsSource="{Binding MetodosPago}"
-                SelectedItem="{Binding MetodoContado}" />
-            </StackPanel>
-            <ui:Button
-              Margin="0,10,0,0"
-              Command="{Binding GuardarDatosCommand}"
-              Content="Guardar cambios" />
-          </StackPanel>
-        </ui:CardExpander>
-
-        <ui:CardExpander
-          Margin="0,8,0,12"
-          Header="Anular venta"
-          Icon="{ui:SymbolIcon DeleteDismiss24}"
-          Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
-          <StackPanel>
-            <ui:TextBlock
-              Appearance="Secondary"
-              Text="Los productos vuelven al inventario y la venta deja de contar. Queda en el historial como anulada."
-              TextWrapping="Wrap" />
-            <Label Margin="0,8,0,0" Content="Motivo" />
-            <ui:TextBox
-              PlaceholderText="Por ejemplo: el cliente devolvió el producto"
-              Text="{Binding MotivoAnulacion, UpdateSourceTrigger=PropertyChanged}" />
-            <ui:Button
-              Margin="0,10,0,0"
-              Appearance="Danger"
-              Command="{Binding AnularCommand}"
-              Content="Anular venta" />
-          </StackPanel>
-        </ui:CardExpander>
-      </StackPanel>
-    </ScrollViewer>
-  </Grid>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Border>
 </UserControl>

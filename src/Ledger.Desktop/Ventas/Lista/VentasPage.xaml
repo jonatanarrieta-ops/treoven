@@ -237,11 +237,20 @@
       </ListBox.GroupStyle>
     </ListBox>
 
-    <lista:PanelDetalleDeVenta
-      Grid.Row="2"
-      Grid.Column="2"
-      DataContext="{Binding Detalle}"
-      Visibility="{Binding DataContext.SinResultados, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource BoolAVisibilidadInverso}}" />
+    <!-- El aviso va fuera del detalle: se ve aunque el formulario esté abajo o la venta ya no entre en los filtros. -->
+    <DockPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,16">
+      <ui:InfoBar
+        Margin="0,0,0,8"
+        DataContext="{Binding Detalle}"
+        DockPanel.Dock="Top"
+        IsClosable="True"
+        IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+        Message="{Binding Aviso.Mensaje}"
+        Severity="{Binding Aviso.Severidad}" />
+      <lista:PanelDetalleDeVenta
+        DataContext="{Binding Detalle}"
+        Visibility="{Binding DataContext.SinResultados, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource BoolAVisibilidadInverso}}" />
+    </DockPanel>
 
     <comun:EstadoVacio
       Grid.Row="2"
