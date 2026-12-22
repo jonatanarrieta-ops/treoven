@@ -46,10 +46,10 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-PRO-04 | Cambiar a mano el precio real de un producto con unidades en la tienda queda en el kardex como un movimiento sin unidades. | Hecho |
 | RF-PRO-05 | Cada producto tiene una o más presentaciones; en la 0.1 tiene exactamente una, creada con él y oculta en pantalla. Stock, precio real, kardex y líneas de venta y de compra apuntan a la presentación. | Hecho |
 | RF-PRO-06 | Ajuste manual de stock (daño, pérdida, conteo físico) con motivo; positivo entra, negativo sale. | Hecho |
-| RF-PRO-07 | Kardex: historial de movimientos de un producto, del más reciente al más antiguo, con saldo y filtro por fechas. | Hecho |
+| RF-PRO-07 | Kardex: historial de movimientos de un producto en su propia página, del más reciente al más antiguo y agrupado por día, con lo que quedaba después de cada uno, gráfico de existencias, filtro por fechas y ajuste de stock. | Hecho |
 | RF-PRO-08 | Categorías creables desde el propio formulario del producto; una categoría repetida (sin importar tildes ni mayúsculas) se reutiliza y se reactiva si estaba desactivada. | Hecho |
-| RF-PRO-09 | Productos "por reponer" cuando el stock llega al mínimo; el aviso aparece en Inicio y en la lista. | Hecho |
-| RF-PRO-10 | Lista de productos agrupada por categoría con valor del inventario, avisos que filtran (por reponer, sin vender en 60 días, ganancia menor al 25 %), foto pequeña, barra de stock y detalle al lado. | 1.0 |
+| RF-PRO-09 | Productos "por reponer" cuando el stock llega al mínimo; el aviso aparece en Inicio y en la lista, donde también filtra. | Hecho |
+| RF-PRO-10 | Lista de productos agrupada por categoría con valor del inventario, avisos que filtran (por reponer, sin vender en 60 días, ganancia menor al 25 % del precio de venta), foto pequeña, barra de stock y detalle al lado. También se puede ordenar por los más vendidos de los últimos 60 días. | Hecho |
 
 ## 4. Compras
 
@@ -59,8 +59,8 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-COM-02 | El precio real del producto pasa a ser el costo promedio ponderado: (stock × costo actual + entra × costo que entra) ÷ stock nuevo. Los cargos adicionales se reparten en proporción al valor de cada línea y la última línea recibe el sobrante del redondeo. | Hecho |
 | RF-COM-03 | Anular una compra saca del stock lo que entró y devuelve el precio real al de antes. Si alguna parte ya se vendió o se ajustó, no se anula nada. | Hecho |
 | RF-COM-04 | Los proveedores se guardan una vez (sin importar tildes ni mayúsculas) y se comparten entre compras y gastos; si se escribe un contacto nuevo, se actualiza. | Hecho |
-| RF-COM-05 | Lista de compras con filtro por fecha y detalle de cada una. | Hecho |
-| RF-COM-06 | Compras agrupadas por fecha, con las fotos de lo que llegó y el detalle al lado. | 1.0 |
+| RF-COM-05 | Lista de compras con filtro por fecha, búsqueda por proveedor o producto y detalle de cada una. Las anuladas se muestran solo si se piden y no suman en los totales. | Hecho |
+| RF-COM-06 | Compras agrupadas por mes, con las fotos de lo que llegó y el detalle al lado. | Hecho |
 
 ## 5. Ventas
 
@@ -107,10 +107,10 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 |---|---|---|
 | RF-GAS-01 | Registrar gastos fijos (arriendo, luz…) y variables (bolsas, empaques…) con concepto, fecha, valor mayor que cero, proveedor opcional y nota. | Hecho |
 | RF-GAS-02 | Editar y borrar un gasto: no mueve inventario ni saldos. | Hecho |
-| RF-GAS-03 | Filtrar por periodo, tipo y texto (concepto o proveedor); sugerir conceptos y proveedores ya usados al escribir. | Hecho |
-| RF-GAS-04 | Copiar al mes actual los gastos fijos del mes anterior que todavía no estén, el mismo día (o el último del mes si es más corto). Repetirlo no duplica. | Hecho |
+| RF-GAS-03 | Filtrar por periodo y texto (concepto o proveedor); sugerir conceptos y proveedores ya usados al escribir. | Hecho |
+| RF-GAS-04 | Mostrar los gastos fijos del mes anterior que todavía no están en el actual y proponerlos uno por uno en el formulario, con el mismo valor y el mismo día (o el último del mes si es más corto), para revisarlos antes de guardar. Nada se registra solo. | Hecho |
 | RF-GAS-05 | Las compras de mercancía no son gastos: van al módulo de Compras porque además suben el stock. | Hecho |
-| RF-GAS-06 | Gastos agrupados por tipo con el total de cada grupo y del periodo; casilla "pagado con plata de la caja". | 1.0 |
+| RF-GAS-06 | Gastos agrupados por tipo con el total de cada grupo y del periodo; casilla "pagado con plata de la caja". | Hecho, salvo la casilla de la caja |
 
 ## 9. Balance
 
@@ -118,7 +118,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 |---|---|---|
 | RF-BAL-01 | Balance de un periodo elegido: ventas brutas, comisiones, ventas netas, costo de lo vendido, utilidad bruta, gastos fijos y variables, utilidad neta, dinero recibido, por cobrar, compras e inventario. Las ventas, compras y abonos anulados no cuentan. | Hecho |
 | RF-BAL-02 | Utilidad neta = ventas brutas − comisiones − costo de lo vendido − gastos. Las compras no se restan: son inventario. | Hecho |
-| RF-BAL-03 | Gráficas: ventas por día, ventas presenciales frente a virtuales, dinero recibido por método de pago y ventas por categoría. | Hecho |
+| RF-BAL-03 | Gráficas: ventas por día, ventas por canal (una barra por cada uno), dinero recibido por método de pago y ventas por categoría. | Hecho |
 | RF-BAL-04 | Balances guardados: una copia de los indicadores de un periodo para consultarla después. No cierra nada; los datos se pueden seguir corrigiendo. | Hecho |
 | RF-BAL-05 | La cartera y el inventario se calculan **al cierre del periodo** (lo que se debía y lo que valía el inventario en esa fecha), no con el estado de hoy. El precio de venta del inventario solo se muestra para el periodo actual. | Hecho |
 | RF-BAL-06 | Comparación con el periodo anterior: un mes completo con el mes anterior completo, un año con el anterior y cualquier otro rango con los mismos días justo antes. | Hecho |
@@ -164,8 +164,8 @@ anteriores. Donde la tabla no trae la columna Estado, todavía no existen.
 |---|---|---|
 | RF-UI-01 | Estilo "libro de caja con menú de íconos": riel vertical oscuro a la izquierda con ícono y texto corto, el elemento activo pintado con el color del negocio, y arriba el logo del negocio o sus iniciales. Orden: Inicio, Vender, Ventas, Clientes, Productos, Compras, Gastos, Caja, Balance y, abajo, Ajustes. | Hecho, salvo Caja |
 | RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). | Hecho |
-| RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. | Hecho, salvo Productos, Compras y Gastos |
-| RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. | Hecho, salvo Productos y Compras |
+| RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. | Hecho |
+| RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. | Hecho |
 | RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa: IBM Plex Sans para la interfaz, IBM Plex Mono para las cifras destacadas y los códigos, y Bricolage Grotesque para el título y el total de Vender, con su licencia junto al programa. | Hecho |
 | RF-UI-06 | Accesible: foco visible con teclado y contraste suficiente en todas las paletas. | Hecho |
 | RF-UI-07 | La barra de título lleva el nombre del negocio. | Hecho |
