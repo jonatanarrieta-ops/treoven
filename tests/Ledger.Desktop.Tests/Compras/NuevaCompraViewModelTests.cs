@@ -19,7 +19,7 @@ public sealed class NuevaCompraViewModelTests
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(new DateTimeOffset(ComprasDePrueba.Ahora, TimeSpan.FromHours(-5)));
-        _nueva = new NuevaCompraViewModel(_compras, _productos, new ImagenesFalsas(), reloj);
+        _nueva = new NuevaCompraViewModel(_compras, _productos, new ImagenesFalsas(), reloj) { Proveedor = "Temu" };
         _nueva.LineaPorEnfocar += (_, linea) => _enfocadas.Add(linea);
         _nueva.Registrada += (_, _) => _registradas++;
     }
@@ -204,13 +204,13 @@ public sealed class NuevaCompraViewModelTests
     {
         await _nueva.CargarAsync();
         Agregar("libreta");
-        _compras.Error = "Escriba el nombre del proveedor.";
+        _compras.Error = "Uno de los productos de la compra ya no existe.";
         await _nueva.GuardarCommand.ExecuteAsync(null);
 
-        _nueva.Aviso.Mensaje.ShouldBe("Escriba el nombre del proveedor.");
+        _nueva.Aviso.Mensaje.ShouldBe("Uno de los productos de la compra ya no existe.");
         (_nueva.NumeroRegistrado, _registradas).ShouldBe((null, 0));
 
-        _nueva.Proveedor = "Temu";
+        _nueva.Proveedor = "Textiles del Norte";
         _nueva.Aviso.EstaVisible.ShouldBeFalse();
         _compras.Error = null;
         await _nueva.GuardarCommand.ExecuteAsync(null);
@@ -289,6 +289,22 @@ public sealed class NuevaCompraViewModelTests
 
         await _nueva.GuardarCommand.ExecuteAsync(null);
         _nueva.Aviso.Mensaje.ShouldBe("Elija la fecha de la compra.");
+        _compras.Registradas.ShouldBeEmpty();
+    }
+
+    // Lo dice el dominio, sin llegar a registrar.
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public async Task Guardar_SinProveedor_LoPide(string proveedor)
+    {
+        await _nueva.CargarAsync();
+        Agregar("libreta");
+        _nueva.Proveedor = proveedor;
+
+        await _nueva.GuardarCommand.ExecuteAsync(null);
+
+        _nueva.Aviso.Mensaje.ShouldBe("Escriba el nombre del proveedor.");
         _compras.Registradas.ShouldBeEmpty();
     }
 

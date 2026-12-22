@@ -25,7 +25,7 @@ internal sealed class VentanaDeCompraAbierta
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var productos = new ProductosFalsos();
         preparar?.Invoke(productos);
-        Vm = new NuevaCompraViewModel(Servicio, productos, new ImagenesFalsas(), TimeProvider.System);
+        Vm = new NuevaCompraViewModel(Servicio, productos, new ImagenesFalsas(), TimeProvider.System) { Proveedor = "Temu" };
         Ventana = new VentanaNuevaCompra(Vm, Dialogos) { Width = ancho, Height = alto };
     }
 

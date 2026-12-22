@@ -42,6 +42,10 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
         var costo = abierta.Campo(0, "Costo");
         costo.IsKeyboardFocused.ShouldBeTrue();
         costo.SelectedText.ShouldBe("14.900");
+        cantidad.Select(0, 0);
+        Teclado.Presionar(Key.Tab, mayus: true);
+        AplicacionDePrueba.Esperar();
+        cantidad.SelectedText.ShouldBe("1");
     });
 
     [Fact]
@@ -112,6 +116,7 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
     public void EscribirUnProveedorConocido_LoSugiere() => Abrir(aplicacion, abierta =>
     {
         var proveedor = Descendientes<TextBox>(abierta.Con<ComboBox>("Proveedor")).Single();
+        proveedor.Clear();
         proveedor.Focus().ShouldBeTrue();
 
         TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, proveedor, "Tex"));
@@ -199,8 +204,8 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
         abierta.Dialogos.Preguntas.ShouldBe(1);
     });
 
+    // Cancelar está deshabilitado mientras tanto.
     [Theory]
-    [InlineData(FormaDeCerrar.Cancelar)]
     [InlineData(FormaDeCerrar.Esc)]
     [InlineData(FormaDeCerrar.Equis)]
     public void Cerrar_MientrasSeGuarda_NoLaPierdeNiLaRepite(FormaDeCerrar forma) => Abrir(aplicacion, abierta =>
@@ -228,7 +233,7 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
     public void Cerrar_MientrasSeGuardaYFalla_SigueAbiertaYLoDice() => Abrir(aplicacion, abierta =>
     {
         var registro = new TaskCompletionSource();
-        (abierta.Servicio.Registro, abierta.Servicio.Error) = (registro.Task, "Escriba el nombre del proveedor.");
+        (abierta.Servicio.Registro, abierta.Servicio.Error) = (registro.Task, "Uno de los productos de la compra ya no existe.");
         abierta.Agregar("libreta");
         GuardarDosVeces(abierta);
         abierta.Cerrar(FormaDeCerrar.Equis);
@@ -237,7 +242,7 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
         AplicacionDePrueba.Esperar();
 
         abierta.Ventana.IsVisible.ShouldBeTrue();
-        abierta.Vm.Aviso.Mensaje.ShouldBe("Escriba el nombre del proveedor.");
+        abierta.Vm.Aviso.Mensaje.ShouldBe("Uno de los productos de la compra ya no existe.");
         abierta.Vm.Lineas.Count.ShouldBe(1);
     });
 

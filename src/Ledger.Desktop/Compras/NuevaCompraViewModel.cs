@@ -6,6 +6,7 @@ using Ledger.Application.Compras;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Productos;
+using ProveedorDeCompra = Ledger.Domain.Compras.Proveedor;
 
 namespace Ledger.Desktop.Compras;
 
@@ -19,6 +20,9 @@ public sealed partial class NuevaCompraViewModel(
 
     // La que se acaba de agregar, la que ya estaba o la que no deja guardar: el cursor va a ella.
     public event EventHandler<LineaPorComprar>? LineaPorEnfocar;
+
+    // El dato que no deja guardar o, si no se guardó por otra cosa, desde dónde seguir.
+    public event EventHandler<CampoDeCompra>? CampoPorEnfocar;
 
     public Aviso Aviso { get; } = new();
 
@@ -154,7 +158,8 @@ public sealed partial class NuevaCompraViewModel(
         }
     }
 
-    [RelayCommand]
+    // Con ejecuciones a la vez, el botón ya sirve cuando se le devuelve el cursor. La segunda la detiene Guardando.
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task GuardarAsync()
     {
         // El segundo toque de un doble clic, mientras se guarda o recién guardada.
@@ -180,12 +185,16 @@ public sealed partial class NuevaCompraViewModel(
         finally
         {
             Guardando = false;
+            if (NumeroRegistrado is null)
+            {
+                CampoPorEnfocar?.Invoke(this, SinLineas ? CampoDeCompra.Buscador : CampoDeCompra.Guardar);
+            }
         }
 
         Registrada?.Invoke(this, EventArgs.Empty);
     }
 
-    // Lo que solo sabe la pantalla. Lo demás lo revisa el dominio al registrar.
+    // Lo que se puede señalar en su campo. Lo demás lo revisa el dominio al registrar.
     private bool SePuedeGuardar()
     {
         if (Lineas.FirstOrDefault(l => l.Error is not null) is { } mala)
@@ -195,13 +204,18 @@ public sealed partial class NuevaCompraViewModel(
             return false;
         }
 
-        string? error = ErrorDeCargos ?? (Fecha is null ? "Elija la fecha de la compra." : null);
-        if (error is not null)
+        var (campo, error) =
+            ProveedorDeCompra.Crear(Proveedor, Contacto).Error is { } delProveedor ? (CampoDeCompra.Proveedor, delProveedor)
+            : Fecha is null ? (CampoDeCompra.Fecha, "Elija la fecha de la compra.")
+            : (CampoDeCompra.Cargos, ErrorDeCargos);
+        if (error is null)
         {
-            Aviso.MostrarError(error);
+            return true;
         }
 
-        return error is null;
+        Aviso.MostrarError(error);
+        CampoPorEnfocar?.Invoke(this, campo);
+        return false;
     }
 
     private decimal? LeerCargos() => string.IsNullOrWhiteSpace(Cargos) ? 0m : TextoDeLinea.LeerValor(Cargos);
