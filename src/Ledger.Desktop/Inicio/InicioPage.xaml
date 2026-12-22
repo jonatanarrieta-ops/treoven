@@ -38,12 +38,8 @@
             <ui:Button
               Command="{Binding RealizarVentaCommand}"
               Content="Realizar venta"
-              Foreground="{DynamicResource BrochaMarcaOscuro}"
-              Background="{StaticResource BrochaSuperficie}"
-              MouseOverBackground="{DynamicResource BrochaMarcaSuave}"
-              Padding="16,8"
-              FontWeight="SemiBold"
-              Icon="{ui:SymbolIcon Add24}" />
+              Icon="{ui:SymbolIcon Add24}"
+              Style="{StaticResource BotonPrincipalDelBanner}" />
             <ui:Button
               Command="{Binding RegistrarGastoCommand}"
               Content="Registrar gasto"

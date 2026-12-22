@@ -204,6 +204,7 @@
             <Label Content="Nombre del negocio" Target="{Binding ElementName=CampoNombreNegocio}" />
             <ui:TextBox
               x:Name="CampoNombreNegocio"
+              AutomationProperties.Name="Nombre del negocio"
               MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaNombre}"
               PlaceholderText="Por ejemplo: Miscelánea La Esquina"
               Text="{Binding NombreNegocio, UpdateSourceTrigger=PropertyChanged}" />
@@ -219,6 +220,7 @@
             <Label Content="Contraseña" Target="{Binding ElementName=CampoContrasena}" />
             <ui:PasswordBox
               x:Name="CampoContrasena"
+              AutomationProperties.Name="Contraseña"
               MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
               Password="{Binding Contrasena, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             <Label
@@ -227,6 +229,7 @@
               Target="{Binding ElementName=CampoConfirmacion}" />
             <ui:PasswordBox
               x:Name="CampoConfirmacion"
+              AutomationProperties.Name="Repita la contraseña"
               MaxLength="{x:Static politica:PoliticaDeContrasena.LongitudMaxima}"
               Password="{Binding Confirmacion, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
             <ui:TextBlock

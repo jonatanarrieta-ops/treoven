@@ -192,12 +192,14 @@ public class AplicadorDeTemaTests(AplicacionDePrueba aplicacion)
         }
     });
 
-    // Son translúcidos: el fondo que se lee es el botón sobre cada punto del degradado.
-    [Fact]
-    public void BotonDelBanner_EnCadaPaleta_SeLeeEnTodoElDegradado() => aplicacion.Ejecutar(() =>
+    // Pueden ser translúcidos: el fondo que se lee es el botón sobre cada punto del degradado.
+    [Theory]
+    [InlineData("BotonPrincipalDelBanner")]
+    [InlineData("BotonDelBanner")]
+    public void BotonesDelBanner_EnCadaPaleta_SeLeenEnTodoElDegradado(string estilo) => aplicacion.Ejecutar(() =>
     {
         const int Puntos = 100;
-        var boton = new Wpf.Ui.Controls.Button { Content = "Productos", Style = Recurso<Style>("BotonDelBanner") };
+        var boton = new Wpf.Ui.Controls.Button { Content = "Productos", Style = Recurso<Style>(estilo) };
         var ventana = new Window { Content = boton, Width = 300, Height = 200 };
         AplicacionDePrueba.Mostrar(ventana);
         try

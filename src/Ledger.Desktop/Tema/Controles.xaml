@@ -103,7 +103,17 @@
     <Setter Property="ButtonsForeground" Value="White" />
   </Style>
 
-  <!-- Botón secundario sobre el degradado de Inicio. -->
+  <!-- Botones sobre el degradado de Inicio: el principal, claro, y los demás. -->
+  <Style x:Key="BotonPrincipalDelBanner" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource BrochaMarcaOscuro}" />
+    <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
+    <Setter Property="MouseOverBackground" Value="{DynamicResource BrochaMarcaSuave}" />
+    <Setter Property="PressedBackground" Value="{StaticResource BrochaBordeSuave}" />
+    <Setter Property="PressedForeground" Value="{DynamicResource BrochaMarcaOscuro}" />
+  </Style>
+
   <Style x:Key="BotonDelBanner" TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
     <Setter Property="Margin" Value="8,0,0,0" />
     <Setter Property="Padding" Value="14,8" />
