@@ -22,6 +22,7 @@ public sealed partial class KardexViewModel : ObservableObject
     private readonly TimeProvider _reloj;
     private readonly TurnoDeConsulta _turnos = new();
     private Guid _productoId;
+    private bool _abierta;
 
     public KardexViewModel(
         IServicioDeInventario servicio,
@@ -97,12 +98,16 @@ public sealed partial class KardexViewModel : ObservableObject
     // La página puede cargarse más de una vez; el producto pedido se toma en la primera.
     public async Task CargarAsync()
     {
+        _abierta = true;
         var pedido = _porAbrir.Tomar();
         VieneAAjustar = pedido?.Ajustar ?? false;
         _productoId = pedido?.ProductoId ?? _productoId;
         Ajuste.ProductoId = _productoId;
         await ConsultarAsync();
     }
+
+    // Quien ya salió está en otra pantalla: lo que se siga leyendo no debe avisarle ni sacarlo de ella.
+    public void AlSalir() => _abierta = false;
 
     [RelayCommand]
     private void Volver() => _navegador.IrA(typeof(ProductosPage));
@@ -112,7 +117,7 @@ public sealed partial class KardexViewModel : ObservableObject
         int turno = _turnos.Pedir();
         var (desde, hasta) = Fechas.Rango;
         var kardex = await _servicio.ConsultarKardexAsync(_productoId, desde, hasta);
-        if (!_turnos.EsVigente(turno))
+        if (!_abierta || !_turnos.EsVigente(turno))
         {
             return;
         }

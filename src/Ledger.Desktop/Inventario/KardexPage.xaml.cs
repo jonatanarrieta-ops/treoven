@@ -17,5 +17,6 @@ public partial class KardexPage
                 Unidades.Focus();
             }
         };
+        Unloaded += (_, _) => viewModel.AlSalir();
     }
 }

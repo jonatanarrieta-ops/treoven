@@ -96,6 +96,30 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
             ajustar: true);
     }
 
+    // El producto se eliminó mientras se leía: quien ya está en otra pantalla no debe ser llevado a Productos.
+    [Fact]
+    public void SiYaSeSalioDeLaPagina_UnProductoQueNoExisteNoAvisaNiCambiaDePantalla()
+    {
+        var lectura = new TaskCompletionSource();
+        ConLaPagina(
+            kardex =>
+            {
+                kardex.Inventario.Existe = false;
+                kardex.Inventario.AlConsultar = () => lectura.Task;
+            },
+            (marco, kardex) =>
+            {
+                marco.Navigate(new Page { Content = new TextBox() });
+                AplicacionDePrueba.Esperar();
+
+                lectura.SetResult();
+                AplicacionDePrueba.Esperar();
+
+                kardex.Navegador.Pagina.ShouldBeNull();
+                kardex.Dialogos.UltimoAviso.ShouldBeNull();
+            });
+    }
+
     [Fact]
     public void Teclado_SePuedeAjustarSinRaton_YTabEntraUnaVezALaLista() => ConLaPagina(
         _ => { },
