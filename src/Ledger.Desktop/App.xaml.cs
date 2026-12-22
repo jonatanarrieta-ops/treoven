@@ -15,7 +15,9 @@ using Ledger.Desktop.Productos;
 using Ledger.Desktop.Respaldos;
 using Ledger.Desktop.Seguridad;
 using Ledger.Desktop.Shell;
+using Ledger.Desktop.Tema;
 using Ledger.Desktop.Ventas;
+using Ledger.Domain.Configuracion;
 using Ledger.Infrastructure;
 using Ledger.Infrastructure.Almacenamiento;
 using Ledger.Infrastructure.Persistencia;
@@ -82,7 +84,8 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        Tema.Marca.Aplicar(Resources);
+        // Antes de cualquier ventana: hasta aplicar una paleta, sus recursos no existen.
+        _host.Services.GetRequiredService<IAplicadorDeTema>().Aplicar(Paleta.Petroleo);
         RegistrarManejadoresDeErrores();
         LogIniciado(_logger);
 
@@ -186,6 +189,7 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<IDialogos, Dialogos>();
         builder.Services.AddSingleton<IAccionesDelSistema, AccionesDelSistema>();
         builder.Services.AddSingleton<MarcaDelNegocio>();
+        builder.Services.AddSingleton<IAplicadorDeTema, AplicadorDeTema>();
         builder.Services.AddTransient<ListasViewModel>();
         builder.Services.AddTransient<RespaldosViewModel>();
         builder.Services.AddTransient<RespaldosPage>();

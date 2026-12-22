@@ -14,9 +14,6 @@
   <SolidColorBrush x:Key="NavigationViewContentBackground" Color="{StaticResource ColorFondoContenido}" />
   <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="{StaticResource ColorBordeSuave}" />
   <SolidColorBrush x:Key="NavigationViewItemBackgroundPointerOver" Color="{StaticResource ColorFilaResaltada}" />
-  <SolidColorBrush x:Key="NavigationViewItemBackgroundSelected" Color="{StaticResource ColorFilaElegida}" />
-  <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedLeftFluent" Color="{StaticResource ColorFilaElegida}" />
-  <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="{StaticResource ColorFilaPresionada}" />
 
   <SolidColorBrush x:Key="CardBackground" Color="{StaticResource ColorSuperficie}" />
   <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="{StaticResource ColorSuperficie}" />

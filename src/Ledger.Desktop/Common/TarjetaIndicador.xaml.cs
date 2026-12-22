@@ -83,7 +83,7 @@ public partial class TarjetaIndicador
         base.OnMouseEnter(e);
         if (Command is not null)
         {
-            Tarjeta.BorderBrush = (Brush)FindResource("BrochaMarca");
+            Tarjeta.SetResourceReference(System.Windows.Controls.Control.BorderBrushProperty, "BrochaMarca");
         }
     }
 
@@ -116,7 +116,7 @@ public partial class TarjetaIndicador
             return;
         }
 
-        Tonos.Pintar(this, FondoIcono, SimboloIcono, Tono);
+        Tonos.Pintar(FondoIcono, SimboloIcono, Tono);
         TextoValor.Foreground = ColorValor ?? (Brush)FindResource("BrochaTextoTitulo");
         TextoDetalle.Foreground = ColorDetalle ?? (Brush)FindResource("TextFillColorSecondaryBrush");
         TextoDetalle.Visibility = string.IsNullOrEmpty(Detalle) ? Visibility.Collapsed : Visibility.Visible;

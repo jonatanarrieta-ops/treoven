@@ -3,22 +3,9 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!--
-    Identidad del negocio. Cambiar de marca = cambiar estos colores y las imágenes de Tema/Imagenes.
-    ColorMarca también es el acento de WPF-UI (botones principales, selección del menú, casillas).
+    Recursos fijos del tema y sus imágenes. Los que cambian con la paleta elegida no están aquí: los escribe
+    AplicadorDeTema, y por eso se usan con DynamicResource.
   -->
-  <Color x:Key="ColorMarca">#0E7490</Color>
-  <Color x:Key="ColorMarcaOscuro">#155E75</Color>
-  <Color x:Key="ColorAcentoClaro">#3BA3B8</Color>
-  <Color x:Key="ColorMarcaSuave">#ECF7F9</Color>
-
-  <SolidColorBrush x:Key="BrochaMarca" Color="{StaticResource ColorMarca}" />
-  <SolidColorBrush x:Key="BrochaMarcaOscuro" Color="{StaticResource ColorMarcaOscuro}" />
-  <SolidColorBrush x:Key="BrochaMarcaSuave" Color="{StaticResource ColorMarcaSuave}" />
-
-  <LinearGradientBrush x:Key="DegradadoMarca" StartPoint="0,0" EndPoint="1,1">
-    <GradientStop Offset="0" Color="{StaticResource ColorMarca}" />
-    <GradientStop Offset="1" Color="{StaticResource ColorAcentoClaro}" />
-  </LinearGradientBrush>
 
   <!-- Botones sobre el degradado (banner de Inicio). -->
   <SolidColorBrush x:Key="BlancoTranslucido" Color="#33FFFFFF" />
@@ -26,17 +13,11 @@
   <SolidColorBrush x:Key="BlancoTranslucidoPresionado" Color="#22FFFFFF" />
   <SolidColorBrush x:Key="BlancoTranslucidoBorde" Color="#66FFFFFF" />
 
-  <!-- Gráficas: presencial frente a virtual y barras de ventas. -->
-  <SolidColorBrush x:Key="BrochaGraficaPrincipal" Color="{StaticResource ColorMarca}" />
-  <SolidColorBrush x:Key="BrochaGraficaSecundaria" Color="{StaticResource ColorAcentoClaro}" />
-
   <!-- Superficies: contenido sobre un gris muy claro y tarjetas blancas con borde suave. -->
   <Color x:Key="ColorFondoContenido">#F4F5F7</Color>
   <Color x:Key="ColorSuperficie">#FFFFFF</Color>
   <Color x:Key="ColorBordeSuave">#DFE3E7</Color>
   <Color x:Key="ColorFilaResaltada">#F2F4F6</Color>
-  <Color x:Key="ColorFilaElegida">#E3F1F4</Color>
-  <Color x:Key="ColorFilaPresionada">#D5EAEF</Color>
   <Color x:Key="ColorControlSecundario">#F8F9FA</Color>
   <Color x:Key="ColorControlTerciario">#EEF0F3</Color>
   <Color x:Key="ColorTextoTitulo">#1E2227</Color>
@@ -46,16 +27,12 @@
   <SolidColorBrush x:Key="BrochaSuperficie" Color="{StaticResource ColorSuperficie}" />
   <SolidColorBrush x:Key="BrochaBordeSuave" Color="{StaticResource ColorBordeSuave}" />
   <SolidColorBrush x:Key="BrochaFilaResaltada" Color="{StaticResource ColorFilaResaltada}" />
-  <SolidColorBrush x:Key="BrochaFilaElegida" Color="{StaticResource ColorFilaElegida}" />
   <SolidColorBrush x:Key="BrochaTextoTitulo" Color="{StaticResource ColorTextoTitulo}" />
 
   <!-- Encabezado de las tablas: color sólido con letra blanca. -->
-  <SolidColorBrush x:Key="BrochaEncabezadoTabla" Color="{StaticResource ColorMarca}" />
   <SolidColorBrush x:Key="BrochaTextoEncabezadoTabla" Color="White" />
 
   <!-- Tonos de los íconos de las tarjetas: fondo claro y color del ícono. -->
-  <SolidColorBrush x:Key="TonoMarcaFondo" Color="{StaticResource ColorMarcaSuave}" />
-  <SolidColorBrush x:Key="TonoMarcaIcono" Color="{StaticResource ColorMarca}" />
   <SolidColorBrush x:Key="TonoExitoFondo" Color="#E2F3E8" />
   <SolidColorBrush x:Key="TonoExitoIcono" Color="#1E7B45" />
   <SolidColorBrush x:Key="TonoExitoBorde" Color="#C9E8D4" />

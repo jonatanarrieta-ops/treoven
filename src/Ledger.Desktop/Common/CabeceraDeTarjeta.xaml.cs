@@ -21,7 +21,7 @@ public partial class CabeceraDeTarjeta
     public CabeceraDeTarjeta()
     {
         InitializeComponent();
-        Tonos.Pintar(this, FondoIcono, SimboloIcono, Tono);
+        Tonos.Pintar(FondoIcono, SimboloIcono, Tono);
     }
 
     public string Texto
@@ -58,6 +58,6 @@ public partial class CabeceraDeTarjeta
     private static void AlCambiarTono(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var cabecera = (CabeceraDeTarjeta)d;
-        Tonos.Pintar(cabecera, cabecera.FondoIcono, cabecera.SimboloIcono, (Tono)e.NewValue);
+        Tonos.Pintar(cabecera.FondoIcono, cabecera.SimboloIcono, (Tono)e.NewValue);
     }
 }

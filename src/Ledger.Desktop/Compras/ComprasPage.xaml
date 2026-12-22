@@ -161,9 +161,9 @@
                   <Border
                     Width="34"
                     Height="34"
-                    Background="{StaticResource TonoMarcaFondo}"
+                    Background="{DynamicResource TonoMarcaFondo}"
                     CornerRadius="17">
-                    <ui:SymbolIcon FontSize="17" Foreground="{StaticResource TonoMarcaIcono}" Symbol="BuildingShop24" />
+                    <ui:SymbolIcon FontSize="17" Foreground="{DynamicResource TonoMarcaIcono}" Symbol="BuildingShop24" />
                   </Border>
                   <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
                     <TextBlock FontWeight="SemiBold" Text="{Binding Proveedor}" TextTrimming="CharacterEllipsis" />

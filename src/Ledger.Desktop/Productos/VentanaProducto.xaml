@@ -194,7 +194,7 @@
         <Border
           Margin="0,10,0,0"
           Padding="10,8"
-          Background="{StaticResource TonoMarcaFondo}"
+          Background="{DynamicResource TonoMarcaFondo}"
           CornerRadius="8">
           <Grid>
             <Grid.ColumnDefinitions>
@@ -204,7 +204,7 @@
             <ui:SymbolIcon
               VerticalAlignment="Top"
               FontSize="16"
-              Foreground="{StaticResource TonoMarcaIcono}"
+              Foreground="{DynamicResource TonoMarcaIcono}"
               Symbol="LightbulbFilament24" />
             <TextBlock
               Grid.Column="1"

@@ -1,6 +1,4 @@
-using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Common;
@@ -14,17 +12,17 @@ public enum Tono
     Informacion,
 }
 
-// Los colores de cada tono están en Tema/Marca.xaml como "Tono{Nombre}Fondo" y "Tono{Nombre}Icono".
+// Los colores de cada tono son los recursos "Tono{Nombre}Fondo" y "Tono{Nombre}Icono" (Tema).
 public static class Tonos
 {
-    public static void Pintar(FrameworkElement dueno, Border? fondo, SymbolIcon? icono, Tono tono)
+    public static void Pintar(Border? fondo, SymbolIcon? icono, Tono tono)
     {
         if (fondo is null || icono is null)
         {
             return;
         }
 
-        fondo.Background = (Brush)dueno.FindResource($"Tono{tono}Fondo");
-        icono.Foreground = (Brush)dueno.FindResource($"Tono{tono}Icono");
+        fondo.SetResourceReference(Border.BackgroundProperty, $"Tono{tono}Fondo");
+        icono.SetResourceReference(IconElement.ForegroundProperty, $"Tono{tono}Icono");
     }
 }

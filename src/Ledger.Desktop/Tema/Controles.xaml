@@ -71,8 +71,8 @@
     <Setter Property="FontSize" Value="12.5" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Padding" Value="10,11,10,11" />
-    <Setter Property="Background" Value="{StaticResource BrochaEncabezadoTabla}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BrochaEncabezadoTabla}" />
+    <Setter Property="Background" Value="{DynamicResource BrochaEncabezadoTabla}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BrochaEncabezadoTabla}" />
     <Setter Property="BorderThickness" Value="0" />
   </Style>
 
@@ -82,7 +82,7 @@
         <Setter Property="Background" Value="{StaticResource BrochaFilaResaltada}" />
       </Trigger>
       <Trigger Property="IsSelected" Value="True">
-        <Setter Property="Background" Value="{StaticResource BrochaFilaElegida}" />
+        <Setter Property="Background" Value="{DynamicResource BrochaFilaElegida}" />
       </Trigger>
     </Style.Triggers>
   </Style>

@@ -290,8 +290,8 @@
                     <Setter TargetName="InsigniaCanal" Property="Visibility" Value="Visible" />
                   </DataTrigger>
                   <DataTrigger Binding="{Binding EsVirtual}" Value="True">
-                    <Setter TargetName="InsigniaCanal" Property="Background" Value="{StaticResource TonoMarcaFondo}" />
-                    <Setter TargetName="TextoCanal" Property="Foreground" Value="{StaticResource TonoMarcaIcono}" />
+                    <Setter TargetName="InsigniaCanal" Property="Background" Value="{DynamicResource TonoMarcaFondo}" />
+                    <Setter TargetName="TextoCanal" Property="Foreground" Value="{DynamicResource TonoMarcaIcono}" />
                     <Setter TargetName="TextoCanal" Property="Text" Value="Virtual" />
                   </DataTrigger>
                   <DataTrigger Binding="{Binding Activo}" Value="False">

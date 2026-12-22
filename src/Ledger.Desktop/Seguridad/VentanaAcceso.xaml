@@ -25,7 +25,7 @@
         <ui:ImageIcon Source="{StaticResource Isotipo}" />
       </ui:TitleBar.Icon>
     </ui:TitleBar>
-    <Border Height="4" Background="{StaticResource DegradadoMarca}" />
+    <Border Height="4" Background="{DynamicResource DegradadoMarca}" />
 
     <StackPanel Margin="32,20,32,32">
       <Image

@@ -28,7 +28,7 @@
     <StackPanel Margin="32,24,32,32">
 
       <!-- Banner de bienvenida -->
-      <Border Padding="28,24" Background="{StaticResource DegradadoMarca}" CornerRadius="12">
+      <Border Padding="28,24" Background="{DynamicResource DegradadoMarca}" CornerRadius="12">
         <Grid>
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
@@ -52,9 +52,9 @@
             <ui:Button
               Command="{Binding RealizarVentaCommand}"
               Content="Realizar venta"
-              Foreground="{StaticResource BrochaMarcaOscuro}"
+              Foreground="{DynamicResource BrochaMarcaOscuro}"
               Background="{StaticResource BrochaSuperficie}"
-              MouseOverBackground="{StaticResource BrochaMarcaSuave}"
+              MouseOverBackground="{DynamicResource BrochaMarcaSuave}"
               Padding="16,8"
               FontWeight="SemiBold"
               Icon="{ui:SymbolIcon Add24}" />
