@@ -106,7 +106,7 @@
             <Border Style="{StaticResource DatoDeLaTarjeta}">
               <DockPanel>
                 <TextBlock Style="{StaticResource RotuloDelDato}" Text="Precio real" />
-                <TextBlock Style="{StaticResource CifraDelDato}" Text="{Binding Producto.Costo, Converter={StaticResource Moneda}}" />
+                <TextBlock Style="{StaticResource CifraDelDato}" Text="{Binding Producto.Costo, Converter={StaticResource MonedaPromedio}}" />
               </DockPanel>
             </Border>
             <Border Style="{StaticResource DatoDeLaTarjeta}">

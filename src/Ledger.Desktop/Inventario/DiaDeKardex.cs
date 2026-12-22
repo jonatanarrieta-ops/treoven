@@ -28,8 +28,7 @@ public sealed record FilaDeKardex(MovimientoDeKardex Movimiento, DiaDeKardex Dia
     public string Detalle => Movimiento switch
     {
         { Tipo: TipoMovimiento.StockInicial } => "Al crear el producto",
-        { CostoAnterior: decimal antes } when antes != Movimiento.CostoResultante =>
-            $"El precio real pasó de {FormatoMoneda.Formatear(antes)} a {FormatoMoneda.Formatear(Movimiento.CostoResultante)}",
+        _ when CambioDeCosto is string cambio => cambio,
         { Tipo: TipoMovimiento.DevolucionAnulacionVenta } => Movimiento.Cantidad == 1 ? "Volvió a la tienda" : "Volvieron a la tienda",
         { Tipo: TipoMovimiento.ReversionAnulacionCompra } => Movimiento.Cantidad == -1 ? "Salió de la tienda" : "Salieron de la tienda",
         _ => FechasEnTexto.Hora(Movimiento.Fecha),
@@ -52,6 +51,17 @@ public sealed record FilaDeKardex(MovimientoDeKardex Movimiento, DiaDeKardex Dia
         {
             string?[] partes = [Titulo, Movio, Detalle, $"{Rotulo.ToLower(CultureInfo.CurrentCulture)} {Unidades}"];
             return string.Join(", ", partes.Where(p => p is not null));
+        }
+    }
+
+    // Nulo si no cambió o si, en pesos enteros, se ve igual.
+    private string? CambioDeCosto
+    {
+        get
+        {
+            string? antes = Movimiento.CostoAnterior is decimal costo ? FormatoMoneda.FormatearPromedio(costo) : null;
+            string ahora = FormatoMoneda.FormatearPromedio(Movimiento.CostoResultante);
+            return antes is null || antes == ahora ? null : $"El precio real pasó de {antes} a {ahora}";
         }
     }
 

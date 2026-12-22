@@ -11,7 +11,8 @@ internal static class TextosDibujados
     {
         foreach (string esperado in esperados)
         {
-            var texto = Descendientes<TextBlock>(dentroDe).Single(t => t.IsVisible && t.Text == esperado);
+            var texto = Descendientes<TextBlock>(dentroDe).Where(t => t.IsVisible && t.Text == esperado)
+                .ShouldHaveSingleItem($"No se ve \"{esperado}\".");
             var copia = new TextBlock
             {
                 Text = esperado, FontFamily = texto.FontFamily, FontSize = texto.FontSize, FontWeight = texto.FontWeight,

@@ -81,6 +81,16 @@ public sealed class FormatoMonedaTests
         FormatoMoneda.Formatear((decimal)valor).ShouldBe(esperado);
     }
 
+    // Un promedio casi nunca da pesos justos, y sus centavos no le dicen nada a nadie.
+    [Theory]
+    [InlineData(52_857.14, "$ 52.857")]
+    [InlineData(52_857.5, "$ 52.858")]
+    [InlineData(52_856.5, "$ 52.857")]
+    [InlineData(-52_856.5, "−$ 52.857")]
+    [InlineData(35_000, "$ 35.000")]
+    public void FormatearPromedio_EnPesosEnteros(double valor, string esperado) =>
+        FormatoMoneda.FormatearPromedio((decimal)valor).ShouldBe(esperado);
+
     [Theory]
     [InlineData(14_900, "14.900")]
     [InlineData(14_900.5, "14.900,50")]

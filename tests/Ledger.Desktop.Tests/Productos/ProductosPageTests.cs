@@ -57,7 +57,7 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
     public void Ficha_ConPreciosDeMillones_NoCortaCifras_YLosBotonesSeVen(double ancho, double alto) => ConLaPagina(
         bodega =>
         {
-            bodega.Agregar(Producto(NombreLargo, "Chaquetas", "CHA-0001", minimo: 5, costo: 9_500_000m, precio: 12_500_000m));
+            bodega.Agregar(Producto(NombreLargo, "Chaquetas", "CHA-0001", minimo: 5, costo: 9_499_999.5m, precio: 12_500_000m));
             bodega.Inventario.AlConsultar = _ => TresMovimientos();
         },
         (marco, _) =>

@@ -11,6 +11,9 @@ public static partial class FormatoMoneda
     public static string Formatear(decimal valor) =>
         valor.ToString(EsEntero(valor) ? "$ #,0;−$ #,0" : "$ #,0.00;−$ #,0.00", CultureInfo.CurrentCulture);
 
+    // Para un costo promedio, que casi nunca da justo: en pesos enteros.
+    public static string FormatearPromedio(decimal valor) => Formatear(Math.Round(valor, MidpointRounding.AwayFromZero));
+
     public static string ParaEditar(decimal valor) =>
         valor.ToString(EsEntero(valor) ? "#,0" : "#,0.00", CultureInfo.CurrentCulture);
 

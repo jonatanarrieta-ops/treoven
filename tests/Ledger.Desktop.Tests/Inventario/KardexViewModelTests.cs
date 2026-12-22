@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
@@ -156,6 +157,24 @@ public sealed class KardexViewModelTests
             new(new DateTime(2026, 12, 19, 16, 40, 0), 8),
         ]);
         DateOnly.FromDateTime(ViewModel.Existencias.Hasta).ShouldBe(new DateOnly(2026, 12, 19));
+    }
+
+    // Creado con cero unidades: lo primero que tiene es una compra, y antes de ella había cero.
+    [Theory]
+    [InlineData(Periodo.UltimosTresMeses, "2026-09-22 00:00")]
+    [InlineData(Periodo.Todo, "2026-12-21 09:00")]
+    public async Task Grafico_SiLoPrimeroEsUnaCompra_SubeDesdeCero(Periodo periodo, string desde)
+    {
+        _kardex.Inventario.Movimientos.Clear();
+        _kardex.Inventario.Movimientos.Add(InventarioFalso.De(
+            TipoMovimiento.EntradaCompra, 20, 20, new DateTime(2026, 12, 21, 9, 0, 0), anterior: null, compra: 1));
+        await ViewModel.CargarAsync();
+
+        ViewModel.Fechas.Seleccionado = Periodos.Opciones.Single(o => o.Periodo == periodo);
+
+        ViewModel.Existencias!.Puntos.Select(p => p.Unidades).ShouldBe([0, 20]);
+        ViewModel.Existencias.Desde.ShouldBe(DateTime.Parse(desde, CultureInfo.InvariantCulture));
+        ViewModel.VerGrafico.ShouldBeTrue();
     }
 
     [Fact]

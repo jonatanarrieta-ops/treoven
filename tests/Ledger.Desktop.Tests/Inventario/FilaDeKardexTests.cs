@@ -39,6 +39,14 @@ public sealed class FilaDeKardexTests
         Normal(Fila(De(TipoMovimiento.EntradaCompra, 20, 28, Fecha, 50_000m, null, compra: 12)).Detalle).ShouldBe("10:14 a. m.");
     }
 
+    // Se ve en pesos enteros: "pasó de $ 52.857 a $ 52.857" no diría nada.
+    [Theory]
+    [InlineData(50_000, 52_857.14, "El precio real pasó de $ 50.000 a $ 52.857")]
+    [InlineData(52_857.14, 52_857.49, "10:14 a. m.")]
+    [InlineData(52_857.49, 52_857.5, "El precio real pasó de $ 52.857 a $ 52.858")]
+    public void Compra_ConCentavosEnElPromedio_LosRedondea(double antes, double despues, string esperado) =>
+        Normal(Fila(De(TipoMovimiento.EntradaCompra, 20, 28, Fecha, (decimal)despues, (decimal)antes, compra: 12)).Detalle).ShouldBe(esperado);
+
     [Fact]
     public void CambioDePrecioReal_LlevaSignoPesosEnVezDeMasOMenos()
     {

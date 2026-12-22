@@ -7,12 +7,13 @@ namespace Ledger.Desktop.Tests.Inventario;
 public sealed class AjusteDeStockViewModelTests
 {
     private readonly InventarioFalso _inventario = new();
+    private readonly Cronometro _reloj = new();
     private readonly AjusteDeStockViewModel _ajuste;
     private int _registrados;
 
     public AjusteDeStockViewModelTests()
     {
-        _ajuste = new AjusteDeStockViewModel(_inventario) { ProductoId = _inventario.Producto.Id };
+        _ajuste = new AjusteDeStockViewModel(_inventario, _reloj) { ProductoId = _inventario.Producto.Id };
         _ajuste.Registrado += (_, _) => _registrados++;
     }
 
@@ -100,6 +101,20 @@ public sealed class AjusteDeStockViewModelTests
         _ajuste.Aviso.Mensaje.ShouldBe("Ajuste registrado.");
     }
 
+    // Ya no es el segundo toque de un doble clic: si no respondiera, parecería que registró otro.
+    [Fact]
+    public async Task Ajustar_VacioUnRatoDespuesDeRegistrar_AvisaQueFaltaLaCantidad()
+    {
+        await RegistrarAsync("2", "Conteo físico");
+
+        _reloj.Pasado = TimeSpan.FromSeconds(2);
+        ComoElBoton(_ajuste.RegistrarCommand);
+
+        _inventario.Ajustes.ShouldHaveSingleItem();
+        _ajuste.Aviso.Severidad.ShouldBe(InfoBarSeverity.Error);
+        _ajuste.Aviso.Mensaje.ShouldContain("número entero mayor que cero");
+    }
+
     private static void ComoElBoton(ICommand comando)
     {
         if (comando.CanExecute(null))
@@ -114,5 +129,14 @@ public sealed class AjusteDeStockViewModelTests
         _ajuste.Cantidad = cantidad;
         _ajuste.Motivo = motivo;
         return _ajuste.RegistrarCommand.ExecuteAsync(null);
+    }
+
+    private sealed class Cronometro : TimeProvider
+    {
+        public TimeSpan Pasado { get; set; }
+
+        public override long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        public override long GetTimestamp() => Pasado.Ticks;
     }
 }

@@ -30,7 +30,7 @@
   <!-- La línea que une los movimientos; pasa por el centro de los círculos. -->
   <Style x:Key="HiloDelTiempo" TargetType="Border">
     <Setter Property="Width" Value="2" />
-    <Setter Property="Margin" Value="15,0,0,0" />
+    <Setter Property="Margin" Value="21,0,0,0" />
     <Setter Property="HorizontalAlignment" Value="Left" />
     <Setter Property="Background" Value="{StaticResource BrochaBordeSuave}" />
   </Style>
@@ -40,9 +40,11 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="GroupItem">
-          <StackPanel Margin="14,0,16,0">
+          <StackPanel Margin="8,0,10,0">
             <ContentPresenter x:Name="PART_Header" />
             <ItemsPresenter />
+            <!-- Con la última fila pegada al borde de la lista, la tecla Fin se queda en la anterior: WPF la da por tapada. -->
+            <Border Height="2" Style="{StaticResource HiloDelTiempo}" />
           </StackPanel>
         </ControlTemplate>
       </Setter.Value>
@@ -53,7 +55,7 @@
     <Grid>
       <Border Style="{StaticResource HiloDelTiempo}" />
       <TextBlock
-        Margin="44,10,0,4"
+        Margin="50,8,0,4"
         FontSize="12"
         Foreground="{DynamicResource TextFillColorSecondaryBrush}"
         Text="{Binding Name.Titulo}" />
@@ -79,7 +81,8 @@
   <DataTemplate x:Key="PlantillaDeMovimiento" DataType="{x:Type inventario:FilaDeKardex}">
     <Grid>
       <Border Style="{StaticResource HiloDelTiempo}" />
-      <DockPanel Margin="0,4">
+      <!-- A los lados, sitio para que el marco del foco no pise las cifras. -->
+      <DockPanel Margin="6,4">
         <!-- El borde blanco separa el círculo del hilo. Con cifras largas se alarga y no corta ninguna. -->
         <Border
           x:Name="Circulo"

@@ -126,6 +126,7 @@ public sealed class AplicacionDePrueba : IDisposable
         app.Resources["Negacion"] = new NegacionConverter();
         app.Resources["CeroAVisible"] = new CeroAVisibleConverter();
         app.Resources["Moneda"] = new MonedaConverter();
+        app.Resources["MonedaPromedio"] = new MonedaPromedioConverter();
         app.Resources["ImagenDesdeArchivo"] = new ImagenDesdeArchivoConverter();
         app.Resources["MarcaDelNegocio"] = new MarcaDelNegocio(
             new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance);

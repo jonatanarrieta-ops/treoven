@@ -102,6 +102,27 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
         ajustar: true);
 
     [Fact]
+    public void Teclado_AlRecorrerUnaListaLarga_ElFocoSigueEnUnaFilaALaVista() => ConLaPagina(TrescientosMovimientos, (marco, kardex) =>
+    {
+        var lista = Con<ListBox>(marco, "Lista");
+        Descendientes<Button>(marco).Single(b => b.Content is "Registrar ajuste").Focus();
+        Presionar(Key.Tab);
+        FilaEnfocada(lista).ShouldBe(kardex.ViewModel.Movimientos[0]);
+
+        Presionar(Key.End);
+        FilaEnfocada(lista).ShouldBe(kardex.ViewModel.Movimientos[^1]);
+        Presionar(Key.Up);
+        FilaEnfocada(lista).ShouldBe(kardex.ViewModel.Movimientos[^2]);
+        Presionar(Key.Home);
+        FilaEnfocada(lista).ShouldBe(kardex.ViewModel.Movimientos[0]);
+    });
+
+    [Fact]
+    public void PrecioReal_SeVeEnPesosEnteros() => ConLaPagina(
+        kardex => kardex.Inventario.Producto = kardex.Inventario.Producto with { Costo = 52_857.14m },
+        (marco, _) => EstanCompletos(Con<Border>(marco, "Tarjeta"), "$ 52.857"));
+
+    [Fact]
     public void LosLectoresDePantalla_OyenElGraficoLosDiasYLosMovimientos() => ConLaPagina(_ => { }, (marco, kardex) =>
     {
         var ventana = Window.GetWindow(marco);
@@ -184,6 +205,14 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
     {
         Teclado.Presionar(tecla);
         AplicacionDePrueba.Esperar();
+    }
+
+    private static object FilaEnfocada(ListBox lista)
+    {
+        var fila = Keyboard.FocusedElement.ShouldBeOfType<ListBoxItem>();
+        double arriba = fila.TranslatePoint(default, lista).Y;
+        arriba.ShouldBeInRange(-1, lista.ActualHeight - fila.ActualHeight + 1);
+        return fila.DataContext;
     }
 
     private static T Con<T>(DependencyObject raiz, string nombre)

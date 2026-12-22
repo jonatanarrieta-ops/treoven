@@ -125,7 +125,7 @@
               <Border Style="{StaticResource CuadroDeCifra}">
                 <StackPanel>
                   <TextBlock Style="{StaticResource NotaDeLaFicha}" Text="Precio real" />
-                  <TextBlock Style="{StaticResource CifraDeLaFicha}" Text="{Binding Producto.Producto.Costo, Converter={StaticResource Moneda}}" />
+                  <TextBlock Style="{StaticResource CifraDeLaFicha}" Text="{Binding Producto.Producto.Costo, Converter={StaticResource MonedaPromedio}}" />
                 </StackPanel>
               </Border>
               <Border Style="{StaticResource CuadroDeCifra}">

@@ -21,14 +21,15 @@ internal sealed class KardexDePrueba
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         PorAbrir.Pedir(Inventario.Producto.Id, ajustar);
+        var reloj = new RelojFijo(new DateTimeOffset(Ahora, TimeSpan.FromHours(-5)));
         ViewModel = new KardexViewModel(
             Inventario,
             new ImagenesFalsas(),
             Dialogos,
             Navegador,
             PorAbrir,
-            new AjusteDeStockViewModel(Inventario),
-            new RelojFijo(new DateTimeOffset(Ahora, TimeSpan.FromHours(-5))));
+            new AjusteDeStockViewModel(Inventario, reloj),
+            reloj);
     }
 
     public InventarioFalso Inventario { get; } = new();

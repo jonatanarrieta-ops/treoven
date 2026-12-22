@@ -27,6 +27,7 @@
       <comun:NegacionConverter x:Key="Negacion" />
       <comun:CeroAVisibleConverter x:Key="CeroAVisible" />
       <comun:MonedaConverter x:Key="Moneda" />
+      <comun:MonedaPromedioConverter x:Key="MonedaPromedio" />
       <comun:ImagenDesdeArchivoConverter x:Key="ImagenDesdeArchivo" />
     </ResourceDictionary>
   </Application.Resources>

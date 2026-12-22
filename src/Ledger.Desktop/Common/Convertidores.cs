@@ -15,6 +15,15 @@ public sealed class MonedaConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+public sealed class MonedaPromedioConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is decimal valor ? FormatoMoneda.FormatearPromedio(valor) : null;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 // Carga una imagen del disco sin dejar el archivo bloqueado (OnLoad) y congelada, para usar poca memoria.
 public sealed class ImagenDesdeArchivoConverter : IValueConverter
 {
