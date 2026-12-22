@@ -1,0 +1,96 @@
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Ledger.Desktop.Ajustes;
+using Ledger.Desktop.Common;
+using Ledger.Desktop.Inicio;
+using Ledger.Desktop.Shell;
+using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Ventas;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Ledger.Desktop.Tests.Shell;
+
+[Collection(nameof(AplicacionDePrueba))]
+public class MainWindowTests(AplicacionDePrueba aplicacion)
+{
+    // Un lector de pantalla no hace clic: usa el patrón "Select" del botón de opción.
+    [Fact]
+    public void Riel_ElegirPorAutomatizacion_NavegaIgualQueElClic() => ConLaVentanaAbierta((ventana, menu, paginas) =>
+    {
+        Elegir(ventana, "Vender");
+
+        menu.PaginaActual.ShouldBe(typeof(RealizarVentaPage));
+        Marcadas(ventana).ShouldBe(["Vender"]);
+
+        Elegir(ventana, "Ajustes");
+
+        menu.PaginaActual.ShouldBe(typeof(AjustesPage));
+        Marcadas(ventana).ShouldBe(["Ajustes"]);
+        paginas.Pedidas.ShouldBe([typeof(InicioPage), typeof(RealizarVentaPage), typeof(AjustesPage)]);
+    });
+
+    [Fact]
+    public void Riel_ElegirLaPaginaActual_NoLaVuelveACrear() => ConLaVentanaAbierta((ventana, _, paginas) =>
+    {
+        Elegir(ventana, "Inicio");
+
+        paginas.Pedidas.ShouldBe([typeof(InicioPage)]);
+        Marcadas(ventana).ShouldBe(["Inicio"]);
+    });
+
+    // Cambiar el tema de Windows vuelve a lanzar Loaded: crear otra página perdería, por ejemplo, una venta a medias.
+    [Fact]
+    public void Loaded_OtraVez_ConservaLaPagina() => ConLaVentanaAbierta((ventana, _, paginas) =>
+    {
+        ventana.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+        AplicacionDePrueba.Esperar();
+
+        paginas.Pedidas.ShouldBe([typeof(InicioPage)]);
+    });
+
+    private void ConLaVentanaAbierta(Action<MainWindow, MainWindowViewModel, PaginasFalsas> prueba) =>
+        aplicacion.Ejecutar(() =>
+        {
+            var menu = new MainWindowViewModel(
+                new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance));
+            var paginas = new PaginasFalsas();
+            var ventana = new MainWindow(menu, paginas, new DialogosFalsos());
+            AplicacionDePrueba.Mostrar(ventana);
+
+            prueba(ventana, menu, paginas);
+
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+        });
+
+    private static void Elegir(MainWindow ventana, string texto)
+    {
+        var opcion = Opciones(ventana).Single(o => ((OpcionDeMenu)o.DataContext).Texto == texto);
+        var automatizacion = UIElementAutomationPeer.CreatePeerForElement(opcion);
+        ((ISelectionItemProvider)automatizacion.GetPattern(PatternInterface.SelectionItem)).Select();
+        AplicacionDePrueba.Esperar();
+    }
+
+    private static IEnumerable<string> Marcadas(MainWindow ventana) =>
+        Opciones(ventana).Where(o => o.IsChecked == true).Select(o => ((OpcionDeMenu)o.DataContext).Texto);
+
+    private static IEnumerable<RadioButton> Opciones(DependencyObject raiz) =>
+        Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(raiz))
+            .Select(i => VisualTreeHelper.GetChild(raiz, i))
+            .SelectMany(hijo => hijo is RadioButton opcion ? [opcion] : Opciones(hijo));
+
+    // Entrega una página vacía por cada una que se pida y recuerda cuáles fueron.
+    private sealed class PaginasFalsas : IServiceProvider
+    {
+        public List<Type> Pedidas { get; } = [];
+
+        public object GetService(Type serviceType)
+        {
+            Pedidas.Add(serviceType);
+            return new Page();
+        }
+    }
+}

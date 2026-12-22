@@ -15,8 +15,7 @@
     <DataTemplate x:Key="PlantillaDeOpcion" DataType="{x:Type shell:OpcionDeMenu}">
       <RadioButton
         AutomationProperties.Name="{Binding Texto}"
-        Command="{Binding DataContext.IrACommand, RelativeSource={RelativeSource AncestorType=shell:RielDeMenu}}"
-        CommandParameter="{Binding Pagina}"
+        Checked="AlMarcarOpcion"
         IsChecked="{Binding EsActual, Mode=OneWay}"
         Style="{StaticResource OpcionDelRiel}">
         <StackPanel>

@@ -33,6 +33,20 @@ public sealed class ServicioDeConfiguracionTests
         _repositorio.Actualizaciones.ShouldBe(1);
     }
 
+    // El límite es inclusivo: el campo de la pantalla deja escribir justo esa cantidad.
+    [Fact]
+    public async Task Guardar_ConUnMensajeDe200Caracteres_LoConserva()
+    {
+        string mensaje = new('a', 200);
+
+        var resultado = await _servicio.GuardarAsync(
+            new DatosNegocio("Mi Negocio", new DatosDelRecibo(null, null, null, mensaje, FormatoDeRecibo.Tirilla)),
+            Cancelacion);
+
+        resultado.EsExitoso.ShouldBeTrue();
+        (await _servicio.ObtenerAsync(Cancelacion)).Recibo.Mensaje.ShouldBe(mensaje);
+    }
+
     [Fact]
     public async Task Guardar_SinNombre_FallaSinGuardar()
     {
@@ -84,6 +98,22 @@ public sealed class ServicioDeConfiguracionTests
     }
 
     [Fact]
+    public async Task ObtenerIdentidad_ConLogo_DaLaRutaDeSuArchivo()
+    {
+        _repositorio.Configuracion!.CambiarLogo($"logo-{Guid.NewGuid():N}.png");
+        string archivo = _logos.Ruta(_repositorio.Configuracion.Logo!);
+        await File.WriteAllBytesAsync(archivo, [], Cancelacion);
+        try
+        {
+            (await _servicio.ObtenerIdentidadAsync(Cancelacion)).RutaDelLogo.ShouldBe(archivo);
+        }
+        finally
+        {
+            File.Delete(archivo);
+        }
+    }
+
+    [Fact]
     public async Task ObtenerIdentidad_SiFaltaElArchivoDelLogo_DaRutaNula()
     {
         _repositorio.Configuracion!.CambiarLogo("borrado.png");
@@ -122,7 +152,7 @@ public sealed class ServicioDeConfiguracionTests
                 ? Resultado.Exito($"logo-{++_guardados}.png")
                 : Resultado.Fallo<string>("El archivo no es una imagen válida o su formato no es compatible."));
 
-        public string Ruta(string nombre) => Path.Combine(Path.GetTempPath(), "no-existe", nombre);
+        public string Ruta(string nombre) => Path.Combine(Path.GetTempPath(), "prueba-" + nombre);
 
         public void Eliminar(string nombre) => Eliminados.Add(nombre);
     }

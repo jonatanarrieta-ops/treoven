@@ -1,5 +1,4 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Balance;
 using Ledger.Desktop.Common;
@@ -34,7 +33,6 @@ public sealed partial class MainWindowViewModel(MarcaDelNegocio marca) : Observa
     public partial Type PaginaActual { get; private set; } = typeof(InicioPage);
 
     // Ir a la página en la que ya se está no avisa ningún cambio: lo que hay en ella (una venta a medias) sigue ahí.
-    [RelayCommand]
     public void IrA(Type pagina)
     {
         OpcionDeMenu[] todas = [.. Opciones, Ajustes];

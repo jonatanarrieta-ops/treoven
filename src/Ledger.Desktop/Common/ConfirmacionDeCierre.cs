@@ -7,15 +7,19 @@ namespace Ledger.Desktop.Common;
 // confirma, la ventana se vuelve a cerrar sin preguntar.
 public static class ConfirmacionDeCierre
 {
+    private const string Pregunta = "¿Seguro que quiere cerrar el programa?";
+
     // Para cierres que pide el propio programa, como reiniciar después de restaurar un respaldo.
     public static bool Omitir { get; set; }
 
-    public static void Activar(Window ventana, IDialogos dialogos, Func<bool> debePreguntar)
+    // Sin debePreguntar se pregunta siempre. La advertencia es lo que se perdería al cerrar en ese momento, si hay algo.
+    public static void Activar(
+        Window ventana, IDialogos dialogos, Func<bool>? debePreguntar = null, Func<string?>? advertencia = null)
     {
         bool confirmado = false;
         ventana.Closing += (_, e) =>
         {
-            if (Omitir || confirmado || !debePreguntar())
+            if (e.Cancel || Omitir || confirmado || debePreguntar?.Invoke() == false)
             {
                 return;
             }
@@ -24,7 +28,8 @@ public static class ConfirmacionDeCierre
             e.Cancel = true;
             ventana.Dispatcher.BeginInvoke(async () =>
             {
-                if (await dialogos.ConfirmarAsync("Cerrar Ledger", "¿Seguro que quiere cerrar el programa?", "Cerrar"))
+                string mensaje = advertencia?.Invoke() is { } aviso ? $"{aviso}\n\n{Pregunta}" : Pregunta;
+                if (await dialogos.ConfirmarAsync("Cerrar Ledger", mensaje, "Cerrar"))
                 {
                     confirmado = true;
                     ventana.Close();
@@ -32,6 +37,4 @@ public static class ConfirmacionDeCierre
             });
         };
     }
-
-    public static void Activar(Window ventana, IDialogos dialogos) => Activar(ventana, dialogos, () => true);
 }

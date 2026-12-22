@@ -64,6 +64,17 @@ public sealed class RespaldosViewModelTests
         _sistema.Reiniciado.ShouldBeTrue();
     }
 
+    [Fact]
+    public async Task HacerRespaldo_AvisaYActualizaLaLista()
+    {
+        await _vm.HacerRespaldoCommand.ExecuteAsync(null);
+
+        _vm.Aviso.EstaVisible.ShouldBeTrue();
+        _vm.Aviso.Mensaje.ShouldBe("Respaldo listo. Quedó guardado en la carpeta de respaldos del programa.");
+        _servicio.Lecturas.ShouldBe(1);
+        _vm.Respaldos.Count.ShouldBe(2);
+    }
+
     [Theory]
     [InlineData(500, "1 KB")]
     [InlineData(300_000, "292 KB")]

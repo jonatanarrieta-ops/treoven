@@ -1,7 +1,7 @@
 <Project>
   <!-- Opciones de compilación comunes a todos los proyectos de la solución. -->
   <PropertyGroup>
-    <!-- Versión del programa: la usan el ejecutable, la pantalla de Configuración y el instalador. -->
+    <!-- Versión del programa: la usan el ejecutable, la pantalla de Ajustes y el instalador. -->
     <Version>0.1.0</Version>
 
     <LangVersion>latest</LangVersion>

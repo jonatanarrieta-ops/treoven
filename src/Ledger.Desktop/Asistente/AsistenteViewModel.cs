@@ -33,26 +33,44 @@ public sealed record OpcionDeTienda(TipoDeTienda Tipo, string Nombre, SymbolRegu
     public string Categorias { get; } = string.Join(", ", CategoriasIniciales.De(Tipo));
 }
 
-public sealed partial class AsistenteViewModel(
-    IServicioDeAcceso acceso,
-    IServicioDeAsistente asistente,
-    MarcaDelNegocio marca,
-    LogoViewModel logo,
-    ColoresViewModel colores,
-    DatosDelReciboViewModel recibo) : ObservableObject
+public sealed partial class AsistenteViewModel : ObservableObject
 {
     private static readonly string[] NombresDeLosPasos =
         ["Su negocio", "Contraseña", "Logo y colores", "Tipo de tienda", "Recibo"];
+
+    private readonly IServicioDeAcceso _acceso;
+    private readonly IServicioDeAsistente _asistente;
+    private readonly MarcaDelNegocio _marca;
+
+    public AsistenteViewModel(
+        IServicioDeAcceso acceso,
+        IServicioDeAsistente asistente,
+        MarcaDelNegocio marca,
+        LogoViewModel logo,
+        ColoresViewModel colores,
+        DatosDelReciboViewModel recibo)
+    {
+        _acceso = acceso;
+        _asistente = asistente;
+        _marca = marca;
+        Logo = logo;
+        Colores = colores;
+        Recibo = recibo;
+
+        // Van en el mismo paso, donde no caben los dos avisos: queda solo el último.
+        OcultarAlMostrar(logo.Aviso, colores.Aviso);
+        OcultarAlMostrar(colores.Aviso, logo.Aviso);
+    }
 
     public event EventHandler? Terminado;
 
     public Aviso Aviso { get; } = new();
 
-    public LogoViewModel Logo => logo;
+    public LogoViewModel Logo { get; }
 
-    public ColoresViewModel Colores => colores;
+    public ColoresViewModel Colores { get; }
 
-    public DatosDelReciboViewModel Recibo => recibo;
+    public DatosDelReciboViewModel Recibo { get; }
 
     public IReadOnlyList<OpcionDeTienda> Tiendas { get; } =
     [
@@ -89,10 +107,10 @@ public sealed partial class AsistenteViewModel(
     [NotifyCanExecuteChangedFor(nameof(ContinuarCommand))]
     public partial OpcionDeTienda? TiendaElegida { get; set; }
 
-    // Mientras se guarda algo no se puede volver atrás: la respuesta llegaría a otro paso.
+    // Mientras se guarda algo no se puede volver atrás ni cerrar: la respuesta llegaría a otro paso, o a ninguno.
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(VolverCommand))]
-    private partial bool Guardando { get; set; }
+    public partial bool Guardando { get; private set; }
 
     public bool EsNegocio => Paso == PasoDelAsistente.Negocio;
 
@@ -140,6 +158,12 @@ public sealed partial class AsistenteViewModel(
         _ => "Son opcionales: puede dejarlos vacíos y llenarlos después, en Ajustes.",
     };
 
+    // El código solo se muestra en ese paso: cerrar sin anotarlo es perderlo.
+    public string? AdvertenciaAlCerrar => EsCodigo && !CodigoAnotado
+        ? "Todavía no ha anotado el código de recuperación y no se volverá a mostrar. Si cierra, podrá generar otro " +
+          "en Ajustes, en Seguridad."
+        : null;
+
     public string TextoDeContinuar => EsRecibo ? "Terminar" : "Continuar";
 
     private bool PuedeContinuar => Paso switch
@@ -154,14 +178,14 @@ public sealed partial class AsistenteViewModel(
     public Task InicializarAsync(EstadoDelAsistente estado)
     {
         Paso = estado == EstadoDelAsistente.SinEmpezar ? PasoDelAsistente.Negocio : PasoDelAsistente.Identidad;
-        return colores.CargarAsync();
+        return Colores.CargarAsync();
     }
 
     partial void OnPasoChanged(PasoDelAsistente value)
     {
         Aviso.Ocultar();
-        logo.Aviso.Ocultar();
-        colores.Aviso.Ocultar();
+        Logo.Aviso.Ocultar();
+        Colores.Aviso.Ocultar();
     }
 
     [RelayCommand(CanExecute = nameof(PuedeContinuar))]
@@ -227,7 +251,7 @@ public sealed partial class AsistenteViewModel(
 
     private async Task CrearContrasenaAsync()
     {
-        var resultado = await acceso.ConfigurarPrimerUsoAsync(NombreNegocio, Contrasena, Confirmacion);
+        var resultado = await _acceso.ConfigurarPrimerUsoAsync(NombreNegocio, Contrasena, Confirmacion);
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarError(resultado.Error!);
@@ -238,12 +262,12 @@ public sealed partial class AsistenteViewModel(
         LimpiarContrasenas();
         Codigo = resultado.Valor;
         Paso = PasoDelAsistente.Codigo;
-        await marca.CargarAsync();
+        await _marca.CargarAsync();
     }
 
     private async Task TerminarAsync()
     {
-        var resultado = await asistente.TerminarAsync(TiendaElegida!.Tipo, recibo.Leer());
+        var resultado = await _asistente.TerminarAsync(TiendaElegida!.Tipo, Recibo.Leer());
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarError(resultado.Error!);
@@ -252,6 +276,15 @@ public sealed partial class AsistenteViewModel(
 
         Terminado?.Invoke(this, EventArgs.Empty);
     }
+
+    private static void OcultarAlMostrar(Aviso mostrado, Aviso otro) =>
+        mostrado.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(Aviso.EstaVisible) && mostrado.EstaVisible)
+            {
+                otro.Ocultar();
+            }
+        };
 
     private void LimpiarContrasenas()
     {

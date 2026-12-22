@@ -10,10 +10,21 @@ public partial class RecursosDelTemaTests
         Coincidencias(ColorEscrito(), ruta => !ruta.StartsWith("Tema" + Path.DirectorySeparatorChar, StringComparison.Ordinal))
             .ShouldBeEmpty();
 
-    // Con StaticResource la pantalla se quedaría con el color de la paleta anterior.
+    // Con StaticResource o FindResource la pantalla se quedaría con el color de la paleta anterior.
     [Fact]
     public void LosRecursosDeLaPaleta_SeUsanComoDinamicos() =>
         Coincidencias(RecursoDePaletaEstatico(), _ => true).ShouldBeEmpty();
+
+    [Theory]
+    [InlineData("Background=\"{StaticResource BrochaMarca}\"", true)]
+    [InlineData("Background=\"{StaticResource ResourceKey=BrochaMarca}\"", true)]
+    [InlineData("borde.Background = (Brush)FindResource(\"BrochaMarca\");", true)]
+    [InlineData("var brocha = TryFindResource( \"DegradadoMarca\") as Brush;", true)]
+    [InlineData("Background=\"{DynamicResource BrochaMarca}\"", false)]
+    [InlineData("borde.SetResourceReference(Border.BackgroundProperty, \"BrochaMarca\");", false)]
+    [InlineData("texto.Foreground = (Brush)FindResource(\"BrochaTextoTitulo\");", false)]
+    public void RecursoDePaletaEstatico_ReconoceLasDosFormas(string linea, bool esperado) =>
+        RecursoDePaletaEstatico().IsMatch(linea).ShouldBe(esperado);
 
     private static List<string> Coincidencias(Regex patron, Func<string, bool> incluir)
     {
@@ -49,7 +60,8 @@ public partial class RecursosDelTemaTests
     private static partial Regex ColorEscrito();
 
     [GeneratedRegex(
-        @"StaticResource\s+(ResourceKey=[""']?)?(BrochaMarca|BrochaMarcaOscuro|BrochaMarcaSuave|BrochaGraficaPrincipal|" +
-        @"BrochaGraficaSecundaria|BrochaEncabezadoTabla|BrochaFilaElegida|TonoMarcaFondo|TonoMarcaIcono|DegradadoMarca)\b")]
+        @"(StaticResource\s+(ResourceKey=[""']?)?|FindResource\(\s*"")" +
+        @"(BrochaMarca|BrochaMarcaOscuro|BrochaMarcaSuave|BrochaGraficaPrincipal|BrochaGraficaSecundaria|" +
+        @"BrochaEncabezadoTabla|BrochaFilaElegida|TonoMarcaFondo|TonoMarcaIcono|DegradadoMarca)\b")]
     private static partial Regex RecursoDePaletaEstatico();
 }

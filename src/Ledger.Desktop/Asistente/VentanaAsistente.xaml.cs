@@ -25,7 +25,11 @@ public partial class VentanaAsistente
         viewModel.Colores.Aviso.PropertyChanged += (_, _) => MostrarElAvisoDeColores();
         viewModel.Terminado += (_, _) => DialogResult = true;
         Loaded += (_, _) => EmpezarElPaso();
-        ConfirmacionDeCierre.Activar(this, dialogos, () => DialogResult != true);
+
+        // A medio guardar no se cierra ni se pregunta; al terminar, el propio asistente cierra mientras guarda.
+        Closing += (_, e) => e.Cancel = viewModel.Guardando && DialogResult != true;
+        ConfirmacionDeCierre.Activar(
+            this, dialogos, () => DialogResult != true, () => viewModel.AdvertenciaAlCerrar);
     }
 
     // Devuelve false si se cerró antes de terminar.

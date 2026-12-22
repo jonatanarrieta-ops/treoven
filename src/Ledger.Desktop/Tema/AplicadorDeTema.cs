@@ -14,6 +14,13 @@ public interface IAplicadorDeTema
 // Cambia la paleta con las ventanas abiertas: lo que usa estos recursos con DynamicResource se repinta solo.
 public sealed class AplicadorDeTema : IAplicadorDeTema
 {
+    // Los grises de texto de WPF-UI son negro translúcido, y WPF con aceleración de video dibuja el texto translúcido
+    // más claro de lo debido. Aquí están los mismos grises ya opacos; el terciario va más oscuro que el original, que
+    // no llegaba al contraste AA.
+    private static readonly Color TextoPrincipal = Color.FromRgb(0x1B, 0x1B, 0x1B);
+    private static readonly Color TextoSecundario = Color.FromRgb(0x61, 0x61, 0x61);
+    private static readonly Color TextoTerciario = Color.FromRgb(0x68, 0x68, 0x68);
+
     public void Aplicar(Paleta paleta)
     {
         var recursos = System.Windows.Application.Current.Resources;
@@ -29,7 +36,38 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
         // WPF-UI deja sus brochas ya creadas con el acento anterior: un diccionario nuevo las vuelve a crear.
         var diccionarios = recursos.MergedDictionaries;
         int tema = diccionarios.IndexOf(diccionarios.OfType<ThemesDictionary>().Single());
-        diccionarios[tema] = new ThemesDictionary { Theme = ApplicationTheme.Light };
+        diccionarios[tema] = CrearTemaClaro();
+    }
+
+    private static ThemesDictionary CrearTemaClaro()
+    {
+        var tema = new ThemesDictionary { Theme = ApplicationTheme.Light };
+        var principal = (Color)tema["TextFillColorPrimary"];
+        var secundario = (Color)tema["TextFillColorSecondary"];
+
+        // Cada control tiene sus propias brochas (ButtonForeground, LabelForeground…) con estos mismos grises: se
+        // cambian por su color y no por su nombre, para que no quede ninguna por fuera.
+        foreach (var clave in tema.Keys.Cast<object>().ToList())
+        {
+            if (tema[clave] is SolidColorBrush brocha)
+            {
+                if (brocha.Color == principal)
+                {
+                    tema[clave] = Brocha(TextoPrincipal);
+                }
+                else if (brocha.Color == secundario)
+                {
+                    tema[clave] = Brocha(TextoSecundario);
+                }
+            }
+        }
+
+        // El gris terciario también lo usan bordes y barras de desplazamiento, que no son texto: solo cambia este.
+        tema["TextFillColorTertiaryBrush"] = Brocha(TextoTerciario);
+
+        // Las páginas y los campos de fecha toman el color, no la brocha.
+        tema["TextFillColorPrimary"] = TextoPrincipal;
+        return tema;
     }
 
     private static void EscribirBrochas(ResourceDictionary recursos, ColoresDePaleta colores)

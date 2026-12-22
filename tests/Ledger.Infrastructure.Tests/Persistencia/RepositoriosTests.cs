@@ -2,6 +2,7 @@ using Ledger.Domain.Common;
 using Ledger.Domain.Configuracion;
 using Ledger.Domain.Seguridad;
 using Ledger.Infrastructure.Persistencia.Repositorios;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
@@ -101,6 +102,18 @@ public sealed class RepositoriosTests : IAsyncLifetime
         leida.MensajeDelRecibo.ShouldBe("Gracias por su compra");
         leida.FormatoDelRecibo.ShouldBe(FormatoDeRecibo.MediaCarta);
         leida.AsistenteCompletado.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Configuracion_FormatoDeReciboDesconocido_LoRechazaLaBaseDeDatos()
+    {
+        await _accesos.CrearPrimerUsoAsync(NuevoAcceso(), ConfiguracionNegocio.Crear("Mi Negocio").Valor, Cancelacion);
+        await using var contexto = _baseDeDatos.NuevoContexto();
+
+        var error = await Should.ThrowAsync<SqliteException>(() => contexto.Database.ExecuteSqlAsync(
+            $"UPDATE ConfiguracionNegocio SET FormatoDelRecibo = 3", Cancelacion));
+
+        error.Message.ShouldContain("CK_ConfiguracionNegocio_FormatoDelRecibo");
     }
 
     private static Acceso NuevoAcceso() =>

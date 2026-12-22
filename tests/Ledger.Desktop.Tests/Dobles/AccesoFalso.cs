@@ -9,6 +9,8 @@ internal sealed class AccesoFalso : IServicioDeAcceso
 
     public const string CodigoGenerado = "ABCD-EFGH";
 
+    public const string CodigoAnterior = "JKLM-NPQR";
+
     private const string Error = "La contraseña no es correcta.";
 
     // Lo que responde el primer uso: nombre, contraseña y confirmación.
@@ -27,7 +29,9 @@ internal sealed class AccesoFalso : IServicioDeAcceso
 
     public Task<Resultado<string>> RecuperarAccesoAsync(
         string? codigo, string? nueva, string? confirmacion, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException();
+        Task.FromResult(codigo == CodigoAnterior
+            ? Resultado.Exito(CodigoGenerado)
+            : Resultado.Fallo<string>("El código no es correcto."));
 
     public Task<Resultado<string>> GenerarNuevoCodigoAsync(string? contrasena, CancellationToken cancellationToken = default) =>
         Task.FromResult(contrasena == Correcta ? Resultado.Exito(CodigoGenerado) : Resultado.Fallo<string>(Error));

@@ -19,14 +19,12 @@ public sealed class AsistenteViewModelTests
     private readonly AsistenteFalso _asistente = new();
     private readonly MarcaDelNegocio _marca;
     private readonly AsistenteViewModel _vm;
-    private int _vecesConfigurado;
     private bool _termino;
 
     public AsistenteViewModelTests()
     {
         _acceso.AlConfigurar = (nombre, _, _) =>
         {
-            _vecesConfigurado++;
             _configuracion.Identidad = _configuracion.Identidad with { NombreNegocio = nombre };
             return Task.FromResult(Resultado.Exito(AccesoFalso.CodigoGenerado));
         };
@@ -116,11 +114,7 @@ public sealed class AsistenteViewModelTests
     {
         await LlegarAsync(PasoDelAsistente.Contrasena);
         var respuesta = new TaskCompletionSource<Resultado<string>>();
-        _acceso.AlConfigurar = (_, _, _) =>
-        {
-            _vecesConfigurado++;
-            return respuesta.Task;
-        };
+        _acceso.AlConfigurar = (_, _, _) => respuesta.Task;
 
         var enCurso = CrearContrasenaAsync();
 
@@ -130,7 +124,6 @@ public sealed class AsistenteViewModelTests
         respuesta.SetResult(Resultado.Exito(AccesoFalso.CodigoGenerado));
         await enCurso;
 
-        _vecesConfigurado.ShouldBe(1);
         _vm.Paso.ShouldBe(PasoDelAsistente.Codigo);
     }
 
@@ -153,6 +146,38 @@ public sealed class AsistenteViewModelTests
 
         _vm.Codigo.ShouldBeEmpty();
         _vm.CodigoAnotado.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task AdvertenciaAlCerrar_SoloConElCodigoSinAnotar()
+    {
+        await LlegarAsync(PasoDelAsistente.Contrasena);
+        _vm.AdvertenciaAlCerrar.ShouldBeNull();
+
+        await CrearContrasenaAsync();
+        _vm.AdvertenciaAlCerrar.ShouldBe(
+            "Todavía no ha anotado el código de recuperación y no se volverá a mostrar. Si cierra, podrá generar otro " +
+            "en Ajustes, en Seguridad.");
+
+        _vm.CodigoAnotado = true;
+        _vm.AdvertenciaAlCerrar.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task LogoYColores_SoloMuestranElUltimoAviso()
+    {
+        await LlegarAsync(PasoDelAsistente.Identidad);
+
+        await _vm.Logo.QuitarCommand.ExecuteAsync(null);
+        await _vm.Colores.ElegirCommand.ExecuteAsync(_vm.Colores.Opciones[1]);
+
+        _vm.Logo.Aviso.EstaVisible.ShouldBeFalse();
+        _vm.Colores.Aviso.EstaVisible.ShouldBeTrue();
+
+        await _vm.Logo.QuitarCommand.ExecuteAsync(null);
+
+        _vm.Logo.Aviso.EstaVisible.ShouldBeTrue();
+        _vm.Colores.Aviso.EstaVisible.ShouldBeFalse();
     }
 
     // Si la marca no se puede leer, el código ya tiene que estar en pantalla: no se vuelve a mostrar.

@@ -23,7 +23,14 @@ public partial class MainWindow
                 MostrarPaginaActual();
             }
         };
-        Loaded += (_, _) => MostrarPaginaActual();
+        Loaded += (_, _) =>
+        {
+            // Puede repetirse, por ejemplo al cambiar el tema de Windows: otra página nueva perdería una venta a medias.
+            if (Contenido.Content is null)
+            {
+                MostrarPaginaActual();
+            }
+        };
         ConfirmacionDeCierre.Activar(this, dialogos);
     }
 

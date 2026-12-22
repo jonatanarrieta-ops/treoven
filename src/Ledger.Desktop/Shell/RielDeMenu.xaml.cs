@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace Ledger.Desktop.Shell;
@@ -17,6 +18,16 @@ public partial class RielDeMenu
             var direccion = e.Key == Key.Up ? FocusNavigationDirection.Up : FocusNavigationDirection.Down;
             opcion.MoveFocus(new TraversalRequest(direccion));
             e.Handled = true;
+        }
+    }
+
+    // Se atiende la marca y no el clic: un lector de pantalla elige la opción sin hacer clic. También llega aquí la que
+    // acaba de marcar el propio menú, que ya es la actual.
+    private void AlMarcarOpcion(object sender, RoutedEventArgs e)
+    {
+        if (((RadioButton)sender).DataContext is OpcionDeMenu { EsActual: false } opcion)
+        {
+            ((MainWindowViewModel)DataContext).IrA(opcion.Pagina);
         }
     }
 }

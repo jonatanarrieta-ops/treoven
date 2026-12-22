@@ -57,7 +57,20 @@
     <Setter Property="Padding" Value="8" />
   </Style>
 
+  <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Background" Value="{StaticResource BrochaFilaResaltada}" />
+      </Trigger>
+      <Trigger Property="IsSelected" Value="True">
+        <Setter Property="Background" Value="{DynamicResource BrochaFilaElegida}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- El estilo de tabla de WPF-UI trae su propio RowStyle, que le gana al estilo implícito de las filas. -->
   <Style BasedOn="{StaticResource {x:Type DataGrid}}" TargetType="DataGrid">
+    <Setter Property="RowStyle" Value="{StaticResource {x:Type DataGridRow}}" />
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="RowBackground" Value="Transparent" />
     <Setter Property="AlternatingRowBackground" Value="Transparent" />
@@ -74,17 +87,6 @@
     <Setter Property="Background" Value="{DynamicResource BrochaEncabezadoTabla}" />
     <Setter Property="BorderBrush" Value="{DynamicResource BrochaEncabezadoTabla}" />
     <Setter Property="BorderThickness" Value="0" />
-  </Style>
-
-  <Style BasedOn="{StaticResource {x:Type DataGridRow}}" TargetType="DataGridRow">
-    <Style.Triggers>
-      <Trigger Property="IsMouseOver" Value="True">
-        <Setter Property="Background" Value="{StaticResource BrochaFilaResaltada}" />
-      </Trigger>
-      <Trigger Property="IsSelected" Value="True">
-        <Setter Property="Background" Value="{DynamicResource BrochaFilaElegida}" />
-      </Trigger>
-    </Style.Triggers>
   </Style>
 
   <Style x:Key="TituloDeTarjeta" TargetType="TextBlock">

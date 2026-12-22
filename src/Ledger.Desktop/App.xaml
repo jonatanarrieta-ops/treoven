@@ -7,7 +7,8 @@
   ShutdownMode="OnExplicitShutdown">
   <!--
     Sin StartupUri: las ventanas se crean desde el contenedor de dependencias (App.xaml.cs).
-    El cierre es explícito mientras se pide el acceso; al abrir la ventana principal pasa a "al cerrarla".
+    El cierre es explícito mientras se pide el acceso o se completa el asistente; al abrir la ventana principal pasa a
+    "al cerrarla".
   -->
   <Application.Resources>
     <ResourceDictionary>

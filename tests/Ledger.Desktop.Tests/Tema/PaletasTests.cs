@@ -25,7 +25,7 @@ public class PaletasTests
     }
 
     // Razón de contraste de WCAG 2.1.
-    private static double Contraste(Color a, Color b)
+    internal static double Contraste(Color a, Color b)
     {
         double la = Luminancia(a);
         double lb = Luminancia(b);
