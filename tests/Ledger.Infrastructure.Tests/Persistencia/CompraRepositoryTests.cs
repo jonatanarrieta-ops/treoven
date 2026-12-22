@@ -69,10 +69,10 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
         var detalle = (await _compras.ObtenerDetalleAsync(id, Cancelacion))!;
 
         detalle.Proveedor.ShouldBe("Temu");
-        detalle.Lineas.Select(l => (l.Producto, l.Codigo, l.Cantidad, l.CostoUnitarioFinal)).ShouldBe(
+        detalle.Lineas.Select(l => (l.Producto, l.Cantidad, l.CostoUnitarioFinal)).ShouldBe(
         [
-            ("Libreta larga", "LIB-01", 4, 16_500m),
-            ("Termo nylon", null, 5, 8_800m),
+            ("Libreta larga", 4, 16_500m),
+            ("Termo nylon", 5, 8_800m),
         ]);
         detalle.Lineas.Select(l => l.ImagenId).ShouldBe(["foto-libreta", null]);
         detalle.Unidades.ShouldBe(9);

@@ -32,7 +32,7 @@ public sealed record CompraResumen(
     IReadOnlyList<ProductoDeMuestra> Muestra);
 
 public sealed record LineaDetalle(
-    string Producto, string? Codigo, int Cantidad, decimal CostoUnitario, decimal CostoUnitarioFinal, string? ImagenId)
+    string Producto, int Cantidad, decimal CostoUnitario, decimal CostoUnitarioFinal, string? ImagenId)
 {
     public decimal Subtotal => CostoUnitario * Cantidad;
 }

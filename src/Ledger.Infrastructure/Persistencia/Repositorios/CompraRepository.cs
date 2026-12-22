@@ -113,13 +113,8 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             return null;
         }
 
-        var ids = compra.Lineas.Select(l => l.PresentacionId).ToList();
-        var productos = await (
-            from presentacion in contexto.Presentaciones.AsNoTracking()
-            join producto in contexto.Productos on presentacion.ProductoId equals producto.Id
-            where ids.Contains(presentacion.Id)
-            select new { presentacion.Id, producto.Nombre, presentacion.Codigo, producto.ImagenId })
-            .ToDictionaryAsync(p => p.Id, cancellationToken);
+        var productos = await contexto.LeerProductosAsync(
+            [.. compra.Lineas.Select(l => l.PresentacionId)], cancellationToken);
 
         return new CompraDetalle(
             compra.Id,
@@ -134,7 +129,6 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             compra.MotivoAnulacion,
             [.. compra.Lineas.OrderBy(l => l.Id).Select(l => new LineaDetalle(
                 productos[l.PresentacionId].Nombre,
-                productos[l.PresentacionId].Codigo,
                 l.Cantidad,
                 l.CostoUnitario.Valor,
                 l.CostoUnitarioFinal.Valor,

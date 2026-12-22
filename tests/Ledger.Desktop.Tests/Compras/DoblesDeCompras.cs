@@ -177,5 +177,5 @@ internal sealed class ComprasDePrueba
     };
 
     public static LineaDetalle Linea(string producto, int cantidad, decimal costo, decimal? final = null, string? imagen = null) =>
-        new(producto, null, cantidad, costo, final ?? costo, imagen);
+        new(producto, cantidad, costo, final ?? costo, imagen);
 }
