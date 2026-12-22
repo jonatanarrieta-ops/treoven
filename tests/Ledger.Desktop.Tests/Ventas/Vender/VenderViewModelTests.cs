@@ -51,6 +51,28 @@ public sealed class VenderViewModelTests
         _vm.SinProductos.ShouldBeTrue();
     }
 
+    // Quien abre el programa por primera vez no ha buscado nada: hay que decirle qué sigue.
+    [Fact]
+    public async Task SinNadaQueMostrar_ElMensajeDicePorQue()
+    {
+        _vm.SinProductos.ShouldBeFalse();
+        _productos.Categorias.Add(new OpcionDeLista(Guid.CreateVersion7(), "Agendas"));
+        await _vm.CargarAsync();
+
+        _vm.Texto = "nada";
+        _vm.MensajeSinProductos.ShouldBe("Ningún producto disponible con esa búsqueda.");
+
+        _vm.Texto = string.Empty;
+        _vm.Categorias[3].EsElegida = true;
+        _vm.SinProductos.ShouldBeTrue();
+        _vm.MensajeSinProductos.ShouldBe("No hay productos en esta categoría.");
+
+        _productos.Todos.Clear();
+        await _vm.CargarAsync();
+        _vm.SinProductos.ShouldBeTrue();
+        _vm.MensajeSinProductos.ShouldBe("Todavía no hay productos para vender. Agréguelos en Productos.");
+    }
+
     [Fact]
     public async Task ElegirCategoria_FiltraYSueltaLaAnterior()
     {

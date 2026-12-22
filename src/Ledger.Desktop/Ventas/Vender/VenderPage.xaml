@@ -229,7 +229,7 @@
       </comun:ListaDeFichas>
       <comun:EstadoVacio
         Grid.Row="3"
-        Mensaje="Ningún producto disponible con esa búsqueda."
+        Mensaje="{Binding MensajeSinProductos}"
         Visibility="{Binding SinProductos, Converter={StaticResource BoolAVisibilidad}}" />
 
       <!-- Encima y no entre las fichas: si las moviera, el siguiente clic caería en otro producto. -->

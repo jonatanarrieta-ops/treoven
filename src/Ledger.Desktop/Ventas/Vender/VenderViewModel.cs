@@ -19,6 +19,7 @@ public sealed partial class VenderViewModel : ObservableObject
     private readonly TurnoDeConsulta _turno = new();
     private IReadOnlyList<ProductoEnVitrina> _todos = [];
     private CategoriaDeVitrina? _categoria;
+    private bool _leidos;
 
     public VenderViewModel(IServicioDeVentas ventas, IServicioDeProductos productos, IAlmacenDeImagenes imagenes)
     {
@@ -39,13 +40,18 @@ public sealed partial class VenderViewModel : ObservableObject
     public ObservableCollection<CategoriaDeVitrina> Categorias { get; } = [];
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SinProductos))]
+    [NotifyPropertyChangedFor(nameof(SinProductos), nameof(MensajeSinProductos))]
     public partial IReadOnlyList<ProductoEnVitrina> Productos { get; private set; } = [];
 
     [ObservableProperty]
     public partial string Texto { get; set; } = string.Empty;
 
-    public bool SinProductos => Productos.Count == 0;
+    public bool SinProductos => _leidos && Productos.Count == 0;
+
+    public string MensajeSinProductos =>
+        _todos.Count == 0 ? "Todavía no hay productos para vender. Agréguelos en Productos."
+        : Texto.Trim().Length == 0 ? "No hay productos en esta categoría."
+        : "Ningún producto disponible con esa búsqueda.";
 
     public bool SinLineas => Carrito.Lineas.Count == 0;
 
@@ -153,6 +159,7 @@ public sealed partial class VenderViewModel : ObservableObject
         }
 
         _todos = [.. vigentes.Select(p => new ProductoEnVitrina(p, p.ImagenId is null ? null : _imagenes.RutaDetalle(p.ImagenId)))];
+        _leidos = true;
         Cobro.MostrarOpciones(opciones);
         Carrito.ActualizarProductos(_todos);
         MostrarCategorias(categorias);
