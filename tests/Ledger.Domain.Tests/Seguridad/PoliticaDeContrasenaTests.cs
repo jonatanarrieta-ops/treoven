@@ -25,6 +25,14 @@ public sealed class PoliticaDeContrasenaTests
     }
 
     [Fact]
+    public void Validar_De128Caracteres_EsExitoso()
+    {
+        string contrasena = new('a', 128);
+
+        PoliticaDeContrasena.Validar(contrasena, contrasena).EsExitoso.ShouldBeTrue();
+    }
+
+    [Fact]
     public void Validar_MuyLarga_Falla()
     {
         string contrasena = new('a', PoliticaDeContrasena.LongitudMaxima + 1);

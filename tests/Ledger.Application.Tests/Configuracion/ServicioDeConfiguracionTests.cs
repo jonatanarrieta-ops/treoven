@@ -22,7 +22,10 @@ public sealed class ServicioDeConfiguracionTests
     [Fact]
     public async Task Guardar_DatosValidos_SeLeenIgual()
     {
-        var datos = new DatosNegocio("Mi Negocio", "900123456", "3001234567", "Calle 10 # 20-30");
+        var datos = new DatosNegocio(
+            "Mi Negocio",
+            new DatosDelRecibo(
+                "900123456", "3001234567", "Calle 10 # 20-30", "Gracias por su compra", FormatoDeRecibo.MediaCarta));
 
         (await _servicio.GuardarAsync(datos, Cancelacion)).EsExitoso.ShouldBeTrue();
 
@@ -33,7 +36,8 @@ public sealed class ServicioDeConfiguracionTests
     [Fact]
     public async Task Guardar_SinNombre_FallaSinGuardar()
     {
-        var resultado = await _servicio.GuardarAsync(new DatosNegocio(" ", null, null, null), Cancelacion);
+        var resultado = await _servicio.GuardarAsync(
+            new DatosNegocio(" ", new DatosDelRecibo(null, null, null, null, FormatoDeRecibo.Tirilla)), Cancelacion);
 
         resultado.Error.ShouldBe("Escriba el nombre del negocio.");
         _repositorio.Actualizaciones.ShouldBe(0);
@@ -57,13 +61,51 @@ public sealed class ServicioDeConfiguracionTests
         await _servicio.CambiarLogoAsync(null, Cancelacion);
 
         _repositorio.Configuracion!.Logo.ShouldBeNull();
-        (await _servicio.ObtenerRutaDelLogoAsync(Cancelacion)).ShouldBeNull();
+        (await _servicio.ObtenerIdentidadAsync(Cancelacion)).RutaDelLogo.ShouldBeNull();
     }
 
     [Fact]
     public async Task CambiarLogo_ArchivoQueNoEsImagen_NoCambiaNada()
     {
         var resultado = await _servicio.CambiarLogoAsync("notas.txt", Cancelacion);
+
+        resultado.EsExitoso.ShouldBeFalse();
+        _repositorio.Actualizaciones.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task ObtenerIdentidad_AntesDelPrimerUso_DaPetroleoSinNombreNiLogo()
+    {
+        _repositorio.Configuracion = null;
+
+        var identidad = await _servicio.ObtenerIdentidadAsync(Cancelacion);
+
+        identidad.ShouldBe(new IdentidadDelNegocio(NombreNegocio: null, RutaDelLogo: null, Paleta.Petroleo));
+    }
+
+    [Fact]
+    public async Task ObtenerIdentidad_SiFaltaElArchivoDelLogo_DaRutaNula()
+    {
+        _repositorio.Configuracion!.CambiarLogo("borrado.png");
+
+        var identidad = await _servicio.ObtenerIdentidadAsync(Cancelacion);
+
+        identidad.ShouldBe(new IdentidadDelNegocio("Mi Negocio", RutaDelLogo: null, Paleta.Petroleo));
+    }
+
+    [Fact]
+    public async Task CambiarPaleta_LaGuarda()
+    {
+        (await _servicio.CambiarPaletaAsync(Paleta.Bosque, Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        (await _servicio.ObtenerIdentidadAsync(Cancelacion)).Paleta.ShouldBe(Paleta.Bosque);
+        _repositorio.Actualizaciones.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task CambiarPaleta_QueNoExiste_FallaSinGuardar()
+    {
+        var resultado = await _servicio.CambiarPaletaAsync((Paleta)99, Cancelacion);
 
         resultado.EsExitoso.ShouldBeFalse();
         _repositorio.Actualizaciones.ShouldBe(0);

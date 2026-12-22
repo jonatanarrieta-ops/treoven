@@ -20,7 +20,7 @@ public sealed partial class MarcaDelNegocio(IServicioDeConfiguracion configuraci
     [ObservableProperty]
     public partial bool TieneLogoPropio { get; set; }
 
-    public async Task CargarAsync() => Aplicar(await configuracion.ObtenerRutaDelLogoAsync());
+    public async Task CargarAsync() => Aplicar((await configuracion.ObtenerIdentidadAsync()).RutaDelLogo);
 
     public async Task<Resultado> CambiarAsync(string? rutaOrigen)
     {

@@ -60,9 +60,9 @@ public sealed partial class ConfiguracionViewModel(
     {
         var datos = await configuracion.ObtenerAsync();
         NombreNegocio = datos.NombreNegocio;
-        Documento = datos.Documento ?? string.Empty;
-        Telefono = datos.Telefono ?? string.Empty;
-        Direccion = datos.Direccion ?? string.Empty;
+        Documento = datos.Recibo.Documento ?? string.Empty;
+        Telefono = datos.Recibo.Telefono ?? string.Empty;
+        Direccion = datos.Recibo.Direccion ?? string.Empty;
         AvisoNegocio.Ocultar();
         await listas.CargarAsync();
     }
@@ -96,7 +96,10 @@ public sealed partial class ConfiguracionViewModel(
     [RelayCommand]
     private async Task GuardarNegocioAsync()
     {
-        var datos = new DatosNegocio(NombreNegocio, Documento, Telefono, Direccion);
+        // Esta pantalla aún no edita el mensaje ni el formato del recibo: se conservan los guardados.
+        var recibo = (await configuracion.ObtenerAsync()).Recibo;
+        var datos = new DatosNegocio(
+            NombreNegocio, recibo with { Documento = Documento, Telefono = Telefono, Direccion = Direccion });
         var resultado = await configuracion.GuardarAsync(datos);
         if (!resultado.EsExitoso)
         {

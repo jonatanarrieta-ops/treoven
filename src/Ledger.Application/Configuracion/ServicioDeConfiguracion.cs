@@ -3,8 +3,10 @@ using Ledger.Domain.Configuracion;
 
 namespace Ledger.Application.Configuracion;
 
-public sealed record DatosNegocio(
-    string NombreNegocio, string? Documento, string? Telefono, string? Direccion);
+public sealed record DatosNegocio(string NombreNegocio, DatosDelRecibo Recibo);
+
+// Lo que distingue a un negocio en pantalla. Sin nombre mientras no se haya hecho el primer uso.
+public sealed record IdentidadDelNegocio(string? NombreNegocio, string? RutaDelLogo, Paleta Paleta);
 
 public interface IConfiguracionNegocioRepository
 {
@@ -24,8 +26,10 @@ public interface IAlmacenDeLogo
 
 public interface IServicioDeConfiguracion
 {
-    // Ruta del logo propio, o null si se usa el de la marca.
-    Task<string?> ObtenerRutaDelLogoAsync(CancellationToken cancellationToken = default);
+    // La ruta del logo es null si no hay uno propio o falta su archivo.
+    Task<IdentidadDelNegocio> ObtenerIdentidadAsync(CancellationToken cancellationToken = default);
+
+    Task<Resultado> CambiarPaletaAsync(Paleta paleta, CancellationToken cancellationToken = default);
 
     // Con ruta null vuelve al logo de la marca.
     Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default);
@@ -38,17 +42,30 @@ public interface IServicioDeConfiguracion
 public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repositorio, IAlmacenDeLogo logos)
     : IServicioDeConfiguracion
 {
-    public async Task<string?> ObtenerRutaDelLogoAsync(CancellationToken cancellationToken = default)
+    public async Task<IdentidadDelNegocio> ObtenerIdentidadAsync(CancellationToken cancellationToken = default)
     {
-        // Antes del primer uso todavía no hay configuración: se usa el logo de la marca.
+        // Antes del primer uso todavía no hay configuración: se usa la identidad por defecto.
         var configuracion = await repositorio.ObtenerAsync(cancellationToken);
-        if (configuracion?.Logo is null)
+        if (configuracion is null)
         {
-            return null;
+            return new IdentidadDelNegocio(NombreNegocio: null, RutaDelLogo: null, Paleta.Petroleo);
         }
 
-        string ruta = logos.Ruta(configuracion.Logo);
-        return File.Exists(ruta) ? ruta : null;
+        string? ruta = configuracion.Logo is null ? null : logos.Ruta(configuracion.Logo);
+        return new IdentidadDelNegocio(
+            configuracion.NombreNegocio, File.Exists(ruta) ? ruta : null, configuracion.Paleta);
+    }
+
+    public async Task<Resultado> CambiarPaletaAsync(Paleta paleta, CancellationToken cancellationToken = default)
+    {
+        var configuracion = await ObtenerConfiguracionAsync(cancellationToken);
+        var cambio = configuracion.CambiarPaleta(paleta);
+        if (cambio.EsExitoso)
+        {
+            await repositorio.ActualizarAsync(configuracion, cancellationToken);
+        }
+
+        return cambio;
     }
 
     public async Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default)
@@ -82,9 +99,12 @@ public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repo
         var configuracion = await ObtenerConfiguracionAsync(cancellationToken);
         return new DatosNegocio(
             configuracion.NombreNegocio,
-            configuracion.Documento,
-            configuracion.Telefono,
-            configuracion.Direccion);
+            new DatosDelRecibo(
+                configuracion.Documento,
+                configuracion.Telefono,
+                configuracion.Direccion,
+                configuracion.MensajeDelRecibo,
+                configuracion.FormatoDelRecibo));
     }
 
     public async Task<Resultado> GuardarAsync(DatosNegocio datos, CancellationToken cancellationToken = default)
@@ -92,8 +112,7 @@ public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repo
         ArgumentNullException.ThrowIfNull(datos);
 
         var configuracion = await ObtenerConfiguracionAsync(cancellationToken);
-        var actualizacion = configuracion.ActualizarDatos(
-            datos.NombreNegocio, datos.Documento, datos.Telefono, datos.Direccion);
+        var actualizacion = configuracion.ActualizarDatos(datos.NombreNegocio, datos.Recibo);
         if (!actualizacion.EsExitoso)
         {
             return actualizacion;

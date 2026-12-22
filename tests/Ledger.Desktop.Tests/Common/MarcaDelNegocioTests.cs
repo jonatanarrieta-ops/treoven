@@ -2,6 +2,7 @@ using System.IO;
 using Ledger.Application.Configuracion;
 using Ledger.Desktop.Common;
 using Ledger.Domain.Common;
+using Ledger.Domain.Configuracion;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Desktop.Tests.Common;
@@ -25,8 +26,11 @@ public sealed class MarcaDelNegocioTests : IDisposable
 
     private sealed class ConfiguracionConLogo(string ruta) : IServicioDeConfiguracion
     {
-        public Task<string?> ObtenerRutaDelLogoAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<string?>(ruta);
+        public Task<IdentidadDelNegocio> ObtenerIdentidadAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(new IdentidadDelNegocio("Mi Negocio", ruta, Paleta.Petroleo));
+
+        public Task<Resultado> CambiarPaletaAsync(Paleta paleta, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
 
         public Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();

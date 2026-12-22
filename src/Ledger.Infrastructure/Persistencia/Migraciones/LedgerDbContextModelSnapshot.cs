@@ -247,6 +247,9 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.Property<Guid>("Id")
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("AsistenteCompletado")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Direccion")
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
@@ -255,14 +258,24 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                         .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("FormatoDelRecibo")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Logo")
                         .HasMaxLength(80)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("MensajeDelRecibo")
+                        .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("NombreNegocio")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Paleta")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Telefono")
                         .HasMaxLength(30)
@@ -273,6 +286,8 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     b.ToTable("ConfiguracionNegocio", t =>
                         {
                             t.HasCheckConstraint("CK_ConfiguracionNegocio_FilaUnica", "\"Id\" = '019B4000-0000-7000-8000-000000000102'");
+
+                            t.HasCheckConstraint("CK_ConfiguracionNegocio_FormatoDelRecibo", "FormatoDelRecibo IN (1, 2)");
                         });
                 });
 

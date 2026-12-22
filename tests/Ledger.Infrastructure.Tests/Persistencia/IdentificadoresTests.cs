@@ -56,7 +56,10 @@ public sealed class IdentificadoresTests : IAsyncLifetime
         await contexto.SaveChangesAsync(Cancelacion);
 
         var error = await Should.ThrowAsync<SqliteException>(() => contexto.Database.ExecuteSqlAsync(
-            $"INSERT INTO ConfiguracionNegocio (Id, NombreNegocio) VALUES ({Guid.CreateVersion7()}, 'Otra')",
+            $"""
+             INSERT INTO ConfiguracionNegocio (Id, NombreNegocio, FormatoDelRecibo, Paleta, AsistenteCompletado)
+             VALUES ({Guid.CreateVersion7()}, 'Otra', 1, 1, 0)
+             """,
             Cancelacion));
         error.Message.ShouldContain("CK_ConfiguracionNegocio_FilaUnica");
     }

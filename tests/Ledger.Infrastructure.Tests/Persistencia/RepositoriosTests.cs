@@ -73,12 +73,34 @@ public sealed class RepositoriosTests : IAsyncLifetime
         await _accesos.CrearPrimerUsoAsync(NuevoAcceso(), ConfiguracionNegocio.Crear("Mi Negocio").Valor, Cancelacion);
         var configuracion = (await _configuraciones.ObtenerAsync(Cancelacion))!;
 
-        configuracion.ActualizarDatos("Mi Negocio", "900123456", "3001234567", "Calle 10");
+        configuracion.ActualizarDatos(
+            "Mi Negocio",
+            new DatosDelRecibo("900123456", "3001234567", "Calle 10", Mensaje: null, FormatoDeRecibo.Tirilla));
         await _configuraciones.ActualizarAsync(configuracion, Cancelacion);
 
         var leida = (await _configuraciones.ObtenerAsync(Cancelacion))!;
         leida.Documento.ShouldBe("900123456");
         leida.Telefono.ShouldBe("3001234567");
+    }
+
+    [Fact]
+    public async Task Configuracion_GuardaYLeePaletaReciboYAsistente()
+    {
+        await _accesos.CrearPrimerUsoAsync(NuevoAcceso(), ConfiguracionNegocio.Crear("Mi Negocio").Valor, Cancelacion);
+        var configuracion = (await _configuraciones.ObtenerAsync(Cancelacion))!;
+
+        configuracion.CambiarPaleta(Paleta.Vino);
+        configuracion.ActualizarDatos(
+            "Mi Negocio",
+            new DatosDelRecibo(null, null, null, "Gracias por su compra", FormatoDeRecibo.MediaCarta));
+        configuracion.CompletarAsistente();
+        await _configuraciones.ActualizarAsync(configuracion, Cancelacion);
+
+        var leida = (await _configuraciones.ObtenerAsync(Cancelacion))!;
+        leida.Paleta.ShouldBe(Paleta.Vino);
+        leida.MensajeDelRecibo.ShouldBe("Gracias por su compra");
+        leida.FormatoDelRecibo.ShouldBe(FormatoDeRecibo.MediaCarta);
+        leida.AsistenteCompletado.ShouldBeTrue();
     }
 
     private static Acceso NuevoAcceso() =>

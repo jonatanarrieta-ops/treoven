@@ -111,12 +111,17 @@ namespace Ledger.Infrastructure.Persistencia.Migraciones
                     Documento = table.Column<string>(type: "TEXT", maxLength: 30, nullable: true),
                     Telefono = table.Column<string>(type: "TEXT", maxLength: 30, nullable: true),
                     Direccion = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                    MensajeDelRecibo = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
+                    FormatoDelRecibo = table.Column<int>(type: "INTEGER", nullable: false),
+                    Paleta = table.Column<int>(type: "INTEGER", nullable: false),
+                    AsistenteCompletado = table.Column<bool>(type: "INTEGER", nullable: false),
                     Logo = table.Column<string>(type: "TEXT", maxLength: 80, nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_ConfiguracionNegocio", x => x.Id);
                     table.CheckConstraint("CK_ConfiguracionNegocio_FilaUnica", "\"Id\" = '019B4000-0000-7000-8000-000000000102'");
+                    table.CheckConstraint("CK_ConfiguracionNegocio_FormatoDelRecibo", "FormatoDelRecibo IN (1, 2)");
                 });
 
             migrationBuilder.CreateTable(
