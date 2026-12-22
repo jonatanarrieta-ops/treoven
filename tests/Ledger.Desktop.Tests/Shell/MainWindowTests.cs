@@ -43,6 +43,10 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
+    public void Riel_LosLectoresDePantallaLeenSoloElTexto() => ConLaVentanaAbierta((ventana, menu, _) =>
+        LectorDePantalla.Leer(ventana, "Menu").Select(e => e.Nombre).ShouldAllBe(n => !n.Contains("OpcionDeMenu")));
+
+    [Fact]
     public void Riel_ElEmblemaDiceElNombreDelNegocio() => ConLaVentanaAbierta((ventana, menu, _) =>
         Descendientes<EmblemaDelNegocio>(ventana).ShouldHaveSingleItem().ToolTip.ShouldBe(menu.Marca.Nombre));
 
