@@ -32,21 +32,10 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         ArgumentNullException.ThrowIfNull(datos);
         var ahora = reloj.GetLocalNow().DateTime;
 
-        if (datos.PorcentajeComision is decimal porcentaje && !Percentage.EstaEnRango(porcentaje))
+        var opciones = await ValidarOpcionesAsync(datos, cancellationToken);
+        if (!opciones.EsExitoso)
         {
-            return Resultado.Fallo<VentaRegistrada>("La comisión debe estar entre 0 % y 100 %.");
-        }
-
-        var canales = await repositorio.ListarCanalesActivosAsync(cancellationToken);
-        if (canales.All(c => c.Id != datos.CanalVentaId))
-        {
-            return Resultado.Fallo<VentaRegistrada>("Elija el canal de venta.");
-        }
-
-        if (datos.MetodoPagoId is Guid metodo
-            && (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).All(m => m.Id != metodo))
-        {
-            return Resultado.Fallo<VentaRegistrada>("Elija el método de pago.");
+            return Resultado.Fallo<VentaRegistrada>(opciones.Error!);
         }
 
         Cliente? cliente = null;
@@ -177,6 +166,25 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         }
 
         return resultado;
+    }
+
+    private async Task<Resultado> ValidarOpcionesAsync(NuevaVenta datos, CancellationToken cancellationToken)
+    {
+        if (datos.PorcentajeComision is decimal porcentaje && !Percentage.EstaEnRango(porcentaje))
+        {
+            return Resultado.Fallo("La comisión debe estar entre 0 % y 100 %.");
+        }
+
+        var canales = await repositorio.ListarCanalesActivosAsync(cancellationToken);
+        if (canales.All(c => c.Id != datos.CanalVentaId))
+        {
+            return Resultado.Fallo("Elija el canal de venta.");
+        }
+
+        return datos.MetodoPagoId is Guid metodo
+            && (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).All(m => m.Id != metodo)
+                ? Resultado.Fallo("Elija el método de pago.")
+                : Resultado.Exito();
     }
 
     // "laura", "Laura" y "LAURA " son el mismo cliente. Si ya existe y se escribe un contacto, se actualiza;

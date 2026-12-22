@@ -150,28 +150,13 @@ public sealed partial class Venta : Entidad
             }
         }
 
-        if (datos.Condicion == CondicionDePago.Credito && datos.Cliente is null)
-        {
-            return Resultado.Fallo("Una venta a crédito necesita el cliente: escriba su nombre.");
-        }
-
         var bruto = lineas.Aggregate(Money.Cero, (total, l) => total + (l.PrecioUnitario * l.Cantidad));
         if (datos.Condicion == CondicionDePago.Credito)
         {
-            if (datos.AbonoInicial < Money.Cero)
+            var credito = ValidarCredito(datos, bruto, hoy);
+            if (!credito.EsExitoso)
             {
-                return Resultado.Fallo("El abono no puede ser negativo.");
-            }
-
-            if (datos.AbonoInicial > bruto)
-            {
-                return Resultado.Fallo("El abono no puede ser mayor que el total de la venta.");
-            }
-
-            var fecha = ValidarFechaAcordada(datos.FechaAcordada, hoy);
-            if (!fecha.EsExitoso)
-            {
-                return fecha;
+                return credito;
             }
         }
 
@@ -179,6 +164,23 @@ public sealed partial class Venta : Entidad
         return pagoInicial > Money.Cero && datos.MetodoPagoId is null
             ? Resultado.Fallo("Elija el método de pago.")
             : Resultado.Exito();
+    }
+
+    private static Resultado ValidarCredito(DatosDeVenta datos, Money bruto, DateOnly hoy)
+    {
+        if (datos.Cliente is null)
+        {
+            return Resultado.Fallo("Una venta a crédito necesita el cliente: escriba su nombre.");
+        }
+
+        if (datos.AbonoInicial < Money.Cero)
+        {
+            return Resultado.Fallo("El abono no puede ser negativo.");
+        }
+
+        return datos.AbonoInicial > bruto
+            ? Resultado.Fallo("El abono no puede ser mayor que el total de la venta.")
+            : ValidarFechaAcordada(datos.FechaAcordada, hoy);
     }
 
     private static Resultado ValidarFechaAcordada(DateOnly? fechaAcordada, DateOnly hoy) =>
