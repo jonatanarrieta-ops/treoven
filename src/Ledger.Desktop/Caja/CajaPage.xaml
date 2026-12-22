@@ -124,12 +124,20 @@
 
     <comun:EncabezadoDePagina Margin="0,0,0,12" Subtitulo="{Binding Subtitulo}" Titulo="Caja">
       <comun:EncabezadoDePagina.Acciones>
-        <ui:Button
-          Height="35"
-          Command="{Binding MoverPlataCommand}"
-          Content="Meter o sacar plata"
-          FontSize="13"
-          Visibility="{Binding EstaAbierta, Converter={StaticResource BoolAVisibilidad}}" />
+        <StackPanel Orientation="Horizontal" Visibility="{Binding EstaAbierta, Converter={StaticResource BoolAVisibilidad}}">
+          <ui:Button
+            Height="35"
+            Command="{Binding MoverPlataCommand}"
+            Content="Meter o sacar plata"
+            FontSize="13" />
+          <ui:Button
+            Height="35"
+            Margin="8,0,0,0"
+            Appearance="Primary"
+            Command="{Binding CerrarCommand}"
+            Content="Cerrar caja"
+            FontSize="13" />
+        </StackPanel>
       </comun:EncabezadoDePagina.Acciones>
     </comun:EncabezadoDePagina>
 
@@ -150,20 +158,32 @@
       BorderThickness="1"
       CornerRadius="9"
       Visibility="{Binding EstaSinCerrar, Converter={StaticResource BoolAVisibilidad}}">
-      <StackPanel>
-        <TextBlock
-          FontSize="14"
-          FontWeight="SemiBold"
-          Foreground="{StaticResource BrochaTextoTitulo}"
-          Text="{Binding TituloDeLaSinCerrar}"
-          TextWrapping="Wrap" />
-        <TextBlock
-          Margin="0,2,0,0"
-          FontSize="12.5"
-          Foreground="{StaticResource TonoAdvertenciaTexto}"
-          Text="{Binding QueHacerConLaSinCerrar}"
-          TextWrapping="Wrap" />
-      </StackPanel>
+      <DockPanel>
+        <ui:Button
+          x:Name="CerrarLaPendiente"
+          Height="35"
+          Margin="16,0,0,0"
+          VerticalAlignment="Center"
+          Appearance="Primary"
+          Command="{Binding CerrarLaPendienteCommand}"
+          Content="{Binding TextoDeCerrarLaPendiente}"
+          DockPanel.Dock="Right"
+          FontSize="13" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock
+            FontSize="14"
+            FontWeight="SemiBold"
+            Foreground="{StaticResource BrochaTextoTitulo}"
+            Text="{Binding TituloDeLaSinCerrar}"
+            TextWrapping="Wrap" />
+          <TextBlock
+            Margin="0,2,0,0"
+            FontSize="12.5"
+            Foreground="{StaticResource TonoAdvertenciaTexto}"
+            Text="{Binding QueHacerConLaSinCerrar}"
+            TextWrapping="Wrap" />
+        </StackPanel>
+      </DockPanel>
     </Border>
 
     <caja:CajaAbierta

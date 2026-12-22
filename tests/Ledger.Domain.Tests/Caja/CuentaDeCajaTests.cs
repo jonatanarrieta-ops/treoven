@@ -65,4 +65,14 @@ public sealed class CuentaDeCajaTests
     [Fact]
     public void Esperado_PuedeSerNegativo() =>
         CuentaDeCaja.De(Money.De(10_000m), [Hecho(RubroDeCaja.Gastos, -45_000m)]).Esperado.ShouldBe(Money.De(-35_000m));
+
+    // En pesos enteros, como se ve en pantalla.
+    [Theory]
+    [InlineData(100_000, 0)]
+    [InlineData(98_000, -2_000)]
+    [InlineData(100_500, 500)]
+    [InlineData(100_000.40, 0)]
+    [InlineData(99_999.40, -1)]
+    public void DiferenciaCon_DiceCuantoFaltaOSobra(double contado, int diferencia) =>
+        CuentaDeCaja.De(Money.De(99_999.50m), []).DiferenciaCon(Money.De((decimal)contado)).ShouldBe(Money.De(diferencia));
 }

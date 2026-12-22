@@ -78,6 +78,9 @@ public partial class CajaPage
             case VistaDeCaja.SinAbrir:
                 CursorEnCampo.Llevar(Base);
                 break;
+            case VistaDeCaja.SinCerrar:
+                CerrarLaPendiente.Focus();
+                break;
             case VistaDeCaja.Cerrada:
                 Reabrir.Focus();
                 break;

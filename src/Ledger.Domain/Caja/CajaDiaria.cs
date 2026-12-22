@@ -35,7 +35,7 @@ public sealed class CajaDiaria : Entidad
     public bool EstaCerrada => Cerrada is not null;
 
     // Negativa si falta plata; positiva si sobra.
-    public Money? Diferencia => Contado is { } contado && Cierre is { } cierre ? Comparar(contado, cierre) : null;
+    public Money? Diferencia => Contado is { } contado && Cierre is { } cierre ? cierre.DiferenciaCon(contado) : null;
 
     public static Resultado<CajaDiaria> Abrir(Money baseInicial, DateTime ahora) =>
         baseInicial < Money.Cero ? Resultado.Fallo<CajaDiaria>("La plata para empezar no puede ser negativa.")
@@ -95,23 +95,24 @@ public sealed class CajaDiaria : Entidad
             return Resultado.Fallo(ValorDemasiadoGrande);
         }
 
-        string? notaLimpia = string.IsNullOrWhiteSpace(nota) ? null : nota.Trim();
-        if (notaLimpia?.Length > LongitudMaximaNota)
+        if (RevisarNota(nota, cuenta.DiferenciaCon(contado)).Error is { } error)
         {
-            return Resultado.Fallo($"La nota no puede tener más de {LongitudMaximaNota} caracteres.");
-        }
-
-        if (Comparar(contado, cuenta) != Money.Cero && notaLimpia is null)
-        {
-            return Resultado.Fallo("No cuadra: escriba qué pasó.");
+            return Resultado.Fallo(error);
         }
 
         Cerrada = ahora;
         Contado = contado;
-        Nota = notaLimpia;
+        Nota = string.IsNullOrWhiteSpace(nota) ? null : nota.Trim();
         Cierre = cuenta;
         return Resultado.Exito();
     }
+
+    // Si no cuadra, la nota es obligatoria.
+    public static Resultado RevisarNota(string? nota, Money diferencia) =>
+        nota?.Trim().Length > LongitudMaximaNota
+            ? Resultado.Fallo($"La nota no puede tener más de {LongitudMaximaNota} caracteres.")
+        : diferencia != Money.Cero && string.IsNullOrWhiteSpace(nota) ? Resultado.Fallo("No cuadra: escriba qué pasó.")
+        : Resultado.Exito();
 
     public Resultado Reabrir(DateOnly hoy)
     {
@@ -131,9 +132,6 @@ public sealed class CajaDiaria : Entidad
         Cierre = null;
         return Resultado.Exito();
     }
-
-    // En el cajón no hay centavos: se compara en pesos enteros, como se ve en pantalla. Lo guardado queda exacto.
-    private static Money Comparar(Money contado, CuentaDeCaja cuenta) => contado.EnPesos() - cuenta.Esperado.EnPesos();
 
     private static Resultado RevisarValor(TipoDeMovimientoDeCaja tipo, Money valor, Money esperado) =>
         valor <= Money.Cero ? Resultado.Fallo("El valor debe ser mayor que cero.")

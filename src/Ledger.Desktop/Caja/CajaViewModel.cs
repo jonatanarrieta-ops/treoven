@@ -61,6 +61,9 @@ public sealed partial class CajaViewModel(
     public partial string QueHacerConLaSinCerrar { get; private set; } = string.Empty;
 
     [ObservableProperty]
+    public partial string TextoDeCerrarLaPendiente { get; private set; } = string.Empty;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SinUltimosDias))]
     public partial IReadOnlyList<UltimoDia> UltimosDias { get; private set; } = [];
 
@@ -139,6 +142,14 @@ public sealed partial class CajaViewModel(
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task MoverPlataAsync() => HacerAsync(
         VistaDeCaja.Abierta, () => ventanas.MoverPlataAsync(_estado!.DeHoy!.Cuenta.Esperado.Valor));
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task CerrarAsync() => HacerAsync(
+        VistaDeCaja.Abierta, () => ventanas.CerrarAsync(_estado!.DeHoy!, _estado.EfectivoDeHoy));
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task CerrarLaPendienteAsync() => HacerAsync(
+        VistaDeCaja.SinCerrar, () => ventanas.CerrarAsync(_estado!.SinCerrar!, _estado.EfectivoDeHoy));
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task ReabrirAsync() => HacerAsync(VistaDeCaja.Cerrada, async () =>
@@ -270,6 +281,7 @@ public sealed partial class CajaViewModel(
 
         string dia = FechasEnTexto.DiaEnFrase(sinCerrar.Dia, estado.Hoy);
         Indicacion = $"Primero cierre la caja del {dia}. Mientras tanto puede seguir vendiendo.";
+        TextoDeCerrarLaPendiente = $"Cerrar la del {FechasEnTexto.NombreDelDia(sinCerrar.Dia)}";
         TituloDeLaSinCerrar = $"La caja del {dia} quedó sin cerrar";
         QueHacerConLaSinCerrar = FormatoMoneda.SinPartir(
             $"Debía haber {FormatoMoneda.FormatearPromedio(sinCerrar.Cuenta.Esperado.Valor)}. "

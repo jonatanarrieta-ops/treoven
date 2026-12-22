@@ -8,6 +8,10 @@ public sealed record CuentaDeCaja(
 {
     public Money Esperado => Base + Ventas + Abonos + Gastos + Entradas + Retiros + Devoluciones;
 
+    // Negativa si falta plata; positiva si sobra. En el cajón no hay centavos: se compara en pesos enteros, como se ve en
+    // pantalla.
+    public Money DiferenciaCon(Money contado) => contado.EnPesos() - Esperado.EnPesos();
+
     public static CuentaDeCaja De(Money baseInicial, IEnumerable<HechoDeCaja> hechos)
     {
         var porRubro = hechos.ToLookup(h => h.Rubro, h => h.Valor);

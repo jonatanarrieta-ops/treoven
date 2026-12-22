@@ -21,6 +21,28 @@
   <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="{StaticResource ColorControlSecundario}" />
   <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="{StaticResource ColorControlTerciario}" />
 
+  <!--
+    El cajón donde se cuenta la plata al cerrar la caja, igual en todas las paletas. Los colores solo adornan: cada billete y
+    cada moneda lleva escrito cuánto vale, con contraste de 4,5 también cuando está atenuado.
+  -->
+  <SolidColorBrush x:Key="BrochaCajon" Color="#30363D" />
+  <SolidColorBrush x:Key="BrochaHuecoDelCajon" Color="#22272D" />
+  <SolidColorBrush x:Key="BrochaBotonDelCajon" Color="#3B424A" />
+  <SolidColorBrush x:Key="BrochaBotonDelCajonResaltado" Color="#525B65" />
+  <SolidColorBrush x:Key="BrochaTextoDelCajon" Color="#C3C9D0" />
+  <SolidColorBrush x:Key="BrochaSombraDelCajon" Color="#59000000" />
+  <SolidColorBrush x:Key="BrochaFiloDeBillete" Color="#66FFFFFF" />
+  <SolidColorBrush x:Key="BrochaBillete100000" Color="#2F6B4F" />
+  <SolidColorBrush x:Key="BrochaBillete50000" Color="#6A4C93" />
+  <SolidColorBrush x:Key="BrochaBillete20000" Color="#A8501B" />
+  <SolidColorBrush x:Key="BrochaBillete10000" Color="#A3293B" />
+  <SolidColorBrush x:Key="BrochaBillete5000" Color="#75583A" />
+  <SolidColorBrush x:Key="BrochaBillete2000" Color="#2B5F9E" />
+  <SolidColorBrush x:Key="BrochaMonedaDorada" Color="#D9BE76" />
+  <SolidColorBrush x:Key="BrochaBordeDeMonedaDorada" Color="#C2A254" />
+  <SolidColorBrush x:Key="BrochaMonedaPlateada" Color="#D3D7DB" />
+  <SolidColorBrush x:Key="BrochaBordeDeMonedaPlateada" Color="#B3BAC1" />
+
   <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
   <CornerRadius x:Key="OverlayCornerRadius">12</CornerRadius>
 </ResourceDictionary>

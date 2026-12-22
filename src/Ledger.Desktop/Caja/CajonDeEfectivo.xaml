@@ -1,0 +1,317 @@
+<UserControl
+  x:Class="Ledger.Desktop.Caja.CajonDeEfectivo"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:caja="clr-namespace:Ledger.Desktop.Caja"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=caja:CerrarCajaViewModel}">
+
+  <UserControl.Resources>
+    <!-- Lo que no se ha contado se ve apagado. Solo el papel: el número encima conserva su contraste. -->
+    <sys:Double x:Key="OpacidadSinContar">0.45</sys:Double>
+
+    <!-- Se usan con el ratón. Con el teclado, las flechas hacen lo mismo dentro de la casilla. -->
+    <Style x:Key="BotonDeCasilla" TargetType="Button">
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="27" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Background" Value="{StaticResource BrochaBotonDelCajon}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Background="{TemplateBinding Background}" CornerRadius="5">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Estrecho, RelativeSource={RelativeSource AncestorType={x:Type caja:CajonDeEfectivo}}}" Value="True">
+          <Setter Property="Width" Value="20" />
+        </DataTrigger>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Background" Value="{StaticResource BrochaBotonDelCajonResaltado}" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- El marco de foco es blanco y va por fuera: el de la marca casi no se vería sobre el cajón. -->
+    <Style x:Key="CampoDeCasilla" TargetType="TextBox">
+      <Setter Property="Height" Value="27" />
+      <Setter Property="MaxLength" Value="18" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextAlignment" Value="Center" />
+      <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
+      <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Grid>
+              <Border
+                x:Name="Foco"
+                Margin="-3"
+                BorderBrush="White"
+                BorderThickness="2"
+                CornerRadius="7"
+                Visibility="Collapsed" />
+              <Border Background="{TemplateBinding Background}" CornerRadius="5" />
+              <ScrollViewer
+                x:Name="PART_ContentHost"
+                Margin="-2,0"
+                VerticalAlignment="Center"
+                Focusable="False"
+                HorizontalScrollBarVisibility="Hidden"
+                VerticalScrollBarVisibility="Hidden" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Foco" Property="Visibility" Value="Visible" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+      <Style.Triggers>
+        <!-- Una cantidad de cuatro o cinco cifras se ve más pequeña, nunca cortada. -->
+        <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="4">
+          <Setter Property="FontSize" Value="11.5" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="5">
+          <Setter Property="FontSize" Value="9.5" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding SeEntiende}" Value="False">
+          <Setter Property="Background" Value="{StaticResource TonoPeligroFondo}" />
+          <Setter Property="Foreground" Value="{StaticResource TonoPeligroIcono}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Hueco" TargetType="Border">
+      <Setter Property="Margin" Value="4,0" />
+      <Setter Property="Padding" Value="7,8,7,7" />
+      <Setter Property="Background" Value="{StaticResource BrochaHuecoDelCajon}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Style.Triggers>
+        <!-- Más ancho para la cantidad, que en la ventana pequeña no tendría dónde caber. -->
+        <DataTrigger Binding="{Binding Estrecho, RelativeSource={RelativeSource AncestorType={x:Type caja:CajonDeEfectivo}}}" Value="True">
+          <Setter Property="Padding" Value="5,8,5,7" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="RotuloDeDenominacion" TargetType="TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontSize" Value="14.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="White" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Estrecho, RelativeSource={RelativeSource AncestorType={x:Type caja:CajonDeEfectivo}}}" Value="True">
+          <Setter Property="FontSize" Value="13" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Papel" TargetType="Grid">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding HayAlguno}" Value="False">
+          <Setter Property="Opacity" Value="{StaticResource OpacidadSinContar}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ColorDelBillete" TargetType="Border">
+      <Setter Property="CornerRadius" Value="4" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Valor}" Value="100000">
+          <Setter Property="Background" Value="{StaticResource BrochaBillete100000}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Valor}" Value="50000">
+          <Setter Property="Background" Value="{StaticResource BrochaBillete50000}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Valor}" Value="20000">
+          <Setter Property="Background" Value="{StaticResource BrochaBillete20000}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Valor}" Value="10000">
+          <Setter Property="Background" Value="{StaticResource BrochaBillete10000}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Valor}" Value="5000">
+          <Setter Property="Background" Value="{StaticResource BrochaBillete5000}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Valor}" Value="2000">
+          <Setter Property="Background" Value="{StaticResource BrochaBillete2000}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- Las de 1.000 y 500 son doradas. -->
+    <Style x:Key="ColorDeLaMoneda" TargetType="Border">
+      <Setter Property="BorderThickness" Value="4" />
+      <Setter Property="CornerRadius" Value="31" />
+      <Setter Property="Background" Value="{StaticResource BrochaMonedaPlateada}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeDeMonedaPlateada}" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Valor}" Value="1000">
+          <Setter Property="Background" Value="{StaticResource BrochaMonedaDorada}" />
+          <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeDeMonedaDorada}" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Valor}" Value="500">
+          <Setter Property="Background" Value="{StaticResource BrochaMonedaDorada}" />
+          <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeDeMonedaDorada}" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <Style x:Key="Moneda" TargetType="Grid">
+      <Setter Property="Width" Value="62" />
+      <Setter Property="Height" Value="62" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Estrecho, RelativeSource={RelativeSource AncestorType={x:Type caja:CajonDeEfectivo}}}" Value="True">
+          <Setter Property="Width" Value="48" />
+          <Setter Property="Height" Value="48" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <!-- "− 3 +" y, debajo, cuánto suman. Lo que sobre de alto se reparte encima de cada uno. -->
+    <DataTemplate x:Key="Conteo" DataType="{x:Type caja:Denominacion}">
+      <Grid>
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" MinHeight="5" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" MinHeight="5" />
+          <RowDefinition Height="16" />
+        </Grid.RowDefinitions>
+        <DockPanel Grid.Row="1" MaxWidth="112">
+          <Button
+            AutomationProperties.Name="{Binding NombreDeMenos}"
+            Command="{Binding MenosCommand}"
+            Content="−"
+            DockPanel.Dock="Left"
+            Style="{StaticResource BotonDeCasilla}" />
+          <Button
+            AutomationProperties.Name="{Binding NombreDeMas}"
+            Command="{Binding MasCommand}"
+            Content="+"
+            DockPanel.Dock="Right"
+            Style="{StaticResource BotonDeCasilla}" />
+          <TextBox
+            Margin="3,0"
+            AutomationProperties.HelpText="{Binding TextoDelSubtotal}"
+            AutomationProperties.Name="{Binding Nombre}"
+            PreviewKeyDown="AlPresionarEnUnaCasilla"
+            Style="{StaticResource CampoDeCasilla}"
+            Text="{Binding Cantidad, UpdateSourceTrigger=PropertyChanged}" />
+        </DockPanel>
+        <Viewbox Grid.Row="3" StretchDirection="DownOnly">
+          <TextBlock FontSize="11.5" Foreground="{StaticResource BrochaTextoDelCajon}" Text="{Binding TextoDelSubtotal}" />
+        </Viewbox>
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PlantillaDeBillete" DataType="{x:Type caja:Denominacion}">
+      <Border Style="{StaticResource Hueco}">
+        <Grid>
+          <Grid.RowDefinitions>
+            <!-- El billete crece hasta donde quepa. -->
+            <RowDefinition Height="1000*" MaxHeight="150" />
+            <RowDefinition Height="*" MinHeight="53" />
+          </Grid.RowDefinitions>
+          <Grid>
+            <Grid Style="{StaticResource Papel}">
+              <Border Margin="0,2,0,-2" Background="{StaticResource BrochaSombraDelCajon}" CornerRadius="4" />
+              <Border x:Name="Papel" Style="{StaticResource ColorDelBillete}" />
+              <Border
+                Margin="5"
+                BorderBrush="{StaticResource BrochaFiloDeBillete}"
+                BorderThickness="1"
+                CornerRadius="2" />
+            </Grid>
+            <TextBlock x:Name="Rotulo" Style="{StaticResource RotuloDeDenominacion}" Text="{Binding Rotulo}" />
+          </Grid>
+          <ContentControl
+            Grid.Row="1"
+            HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Stretch"
+            Content="{Binding}"
+            ContentTemplate="{StaticResource Conteo}"
+            Focusable="False" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PlantillaDeMoneda" DataType="{x:Type caja:Denominacion}">
+      <Border Style="{StaticResource Hueco}">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" Style="{StaticResource Moneda}">
+            <Grid Style="{StaticResource Papel}">
+              <Border Margin="0,2,0,-2" Background="{StaticResource BrochaSombraDelCajon}" CornerRadius="31" />
+              <Border x:Name="Papel" Style="{StaticResource ColorDeLaMoneda}" />
+            </Grid>
+            <TextBlock x:Name="Rotulo" Text="{Binding Rotulo}">
+              <TextBlock.Style>
+                <Style BasedOn="{StaticResource RotuloDeDenominacion}" TargetType="TextBlock">
+                  <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding HayAlguno}" Value="False">
+                      <Setter Property="Foreground" Value="White" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Grid>
+          <ContentControl
+            HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Stretch"
+            Content="{Binding}"
+            ContentTemplate="{StaticResource Conteo}"
+            Focusable="False" />
+        </DockPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Border Padding="7,11" Background="{StaticResource BrochaCajon}" CornerRadius="12">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="1.25*" />
+        <RowDefinition Height="9" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <comun:ListaSinEnvoltorio
+        x:Name="Billetes"
+        Focusable="False"
+        ItemTemplate="{StaticResource PlantillaDeBillete}"
+        ItemsSource="{Binding Billetes}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Rows="1" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </comun:ListaSinEnvoltorio>
+      <comun:ListaSinEnvoltorio
+        x:Name="Monedas"
+        Grid.Row="2"
+        Focusable="False"
+        ItemTemplate="{StaticResource PlantillaDeMoneda}"
+        ItemsSource="{Binding Monedas}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Rows="1" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </comun:ListaSinEnvoltorio>
+    </Grid>
+  </Border>
+</UserControl>

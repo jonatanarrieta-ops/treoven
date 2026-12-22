@@ -39,6 +39,9 @@ public static class FechasEnTexto
     // "diciembre", para ponerlo en medio de una frase.
     public static string NombreDelMes(DateOnly dia) => dia.ToString("MMMM", Colombia);
 
+    // "lunes", para ponerlo en medio de una frase.
+    public static string NombreDelDia(DateOnly dia) => dia.ToString("dddd", Colombia);
+
     // "lun", para poner bajo el número del día.
     public static string DiaDeLaSemana(DateOnly dia) => Colombia.DateTimeFormat.GetAbbreviatedDayName(dia.DayOfWeek).TrimEnd('.');
 

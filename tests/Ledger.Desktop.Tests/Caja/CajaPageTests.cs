@@ -161,7 +161,7 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
         Abierta(),
         (marco, caja) =>
         {
-            Boton(marco, "Meter o sacar plata").Focus().ShouldBeTrue();
+            Boton(marco, "Cerrar caja").Focus().ShouldBeTrue();
             Presionar(Key.Tab);
             var fila = Keyboard.FocusedElement.ShouldBeOfType<ListBoxItem>();
             fila.DataContext.ShouldBe(caja.ViewModel.Hechos[0]);

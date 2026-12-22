@@ -1,5 +1,6 @@
 using Ledger.Application.Caja;
 using Ledger.Desktop.Common;
+using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Caja;
 
@@ -31,7 +32,7 @@ public sealed record EstadoDelDia(string Texto, TonoDelDia Tono)
     public static decimal? DiferenciaDe(DiaDeCaja dia)
     {
         ArgumentNullException.ThrowIfNull(dia);
-        return dia.Contado is decimal contado ? FormatoMoneda.EnPesos(contado) - dia.Cuenta.Esperado.EnPesos().Valor : null;
+        return dia.Contado is decimal contado ? dia.Cuenta.DiferenciaCon(Money.De(contado)).Valor : null;
     }
 
     public static (string Rotulo, TonoDelDia Tono) Comparar(decimal diferencia) => diferencia switch

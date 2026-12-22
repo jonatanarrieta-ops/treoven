@@ -46,6 +46,14 @@ public sealed class ContenedorTests(AplicacionDePrueba aplicacion)
         ventana.Close();
     });
 
+    [Fact]
+    public void LaVentanaDeCerrarLaCaja_TambienEsta() => ConElContenedor(servicios =>
+    {
+        var ventana = servicios.GetRequiredService<VentanaCerrarCaja>();
+        ventana.DataContext.ShouldNotBeNull();
+        ventana.Close();
+    });
+
     // Sus ventanas no: preguntan antes de cerrarse.
     [Theory]
     [InlineData(typeof(VentanaAccesoViewModel))]

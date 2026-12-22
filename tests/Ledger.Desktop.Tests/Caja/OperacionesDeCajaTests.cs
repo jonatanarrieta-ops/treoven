@@ -151,6 +151,86 @@ public sealed class OperacionesDeCajaTests
         caja.ViewModel.Base.ShouldBe("80.000");
     }
 
+    [Fact]
+    public async Task CerrarLaDeHoy_MuestraSuResultado()
+    {
+        var caja = await CargarAsync(Abierta());
+        var ventana = new TaskCompletionSource<bool>();
+        caja.Ventanas.Ventana = ventana.Task;
+
+        var cierre = caja.ViewModel.CerrarCommand.ExecuteAsync(null);
+        caja.Ventanas.Cerradas.ShouldBe([(caja.Servicio.Estado.DeHoy!, 330_000m)]);
+        caja.Servicio.Estado = CerradaHoy();
+        ventana.SetResult(true);
+        await cierre;
+
+        caja.ViewModel.Vista.ShouldBe(VistaDeCaja.Cerrada);
+        caja.ViewModel.Cierre!.Contado.ShouldBe("$ 428.000");
+    }
+
+    [Fact]
+    public async Task CerrarLaPendiente_DejaAbrirLaDeHoy()
+    {
+        var caja = await CargarAsync(SinCerrar() with { Hechos = [Hechos[^1]] });
+        caja.ViewModel.TextoDeCerrarLaPendiente.ShouldBe("Cerrar la del lunes");
+        var pendiente = caja.Servicio.Estado.SinCerrar!;
+        var ventana = new TaskCompletionSource<bool>();
+        caja.Ventanas.Ventana = ventana.Task;
+
+        var cierre = caja.ViewModel.CerrarLaPendienteCommand.ExecuteAsync(null);
+        caja.Servicio.Estado = SinAbrir();
+        ventana.SetResult(true);
+        await cierre;
+
+        // Lo que ya entró hoy va aparte, para no contarlo.
+        caja.Ventanas.Cerradas.ShouldBe([(pendiente, 89_000m)]);
+        caja.ViewModel.Vista.ShouldBe(VistaDeCaja.SinAbrir);
+    }
+
+    // Una copia vieja de la caja podría deshacer un cierre: mientras una operación sigue, las demás esperan.
+    [Fact]
+    public async Task ConUnaOperacionEnCurso_LasDemasNoEmpiezan()
+    {
+        var caja = await CargarAsync(Abierta());
+        var ventana = new TaskCompletionSource<bool>();
+        caja.Ventanas.Ventana = ventana.Task;
+
+        Task[] alCerrar =
+        [
+            caja.ViewModel.CerrarCommand.ExecuteAsync(null),
+            caja.ViewModel.CerrarCommand.ExecuteAsync(null),
+            caja.ViewModel.MoverPlataCommand.ExecuteAsync(null),
+            caja.ViewModel.ReabrirCommand.ExecuteAsync(null),
+            caja.ViewModel.AbrirCommand.ExecuteAsync(null),
+        ];
+        ventana.SetResult(false);
+        await Task.WhenAll(alCerrar);
+        (caja.Ventanas.Cerradas.Count, caja.Ventanas.Movidas.Count).ShouldBe((1, 0));
+
+        ventana = new TaskCompletionSource<bool>();
+        caja.Ventanas.Ventana = ventana.Task;
+        Task[] alMover =
+        [
+            caja.ViewModel.MoverPlataCommand.ExecuteAsync(null), caja.ViewModel.CerrarCommand.ExecuteAsync(null),
+        ];
+        ventana.SetResult(false);
+        await Task.WhenAll(alMover);
+        (caja.Ventanas.Cerradas.Count, caja.Ventanas.Movidas.Count).ShouldBe((1, 1));
+        (caja.Servicio.Abiertas.Count, caja.Servicio.Reabiertas).ShouldBe((0, 0));
+    }
+
+    [Fact]
+    public async Task CerrarPasadaLaMedianoche_NoAbreLaVentana()
+    {
+        var caja = await CargarAsync(Abierta());
+        PasarLaMedianoche(caja);
+
+        await caja.ViewModel.CerrarCommand.ExecuteAsync(null);
+
+        caja.Ventanas.Cerradas.ShouldBeEmpty();
+        (caja.ViewModel.Vista, caja.ViewModel.TextoDeCerrarLaPendiente).ShouldBe((VistaDeCaja.SinCerrar, "Cerrar la del martes"));
+    }
+
     private static void PasarLaMedianoche(CajaDePrueba caja)
     {
         caja.Reloj.Ahora = caja.Reloj.Ahora.AddHours(8);
