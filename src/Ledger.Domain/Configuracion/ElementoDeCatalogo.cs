@@ -20,7 +20,7 @@ public abstract class ElementoDeCatalogo : Entidad
 
     public int Orden { get; private set; }
 
-    // Validación compartida por todo lo que crea o renombra elementos (Configuración y el + del producto).
+    // Validación compartida por todo lo que crea o renombra elementos (Ajustes y el + del producto).
     public static Resultado ValidarNombre(string? nombre)
     {
         if (string.IsNullOrWhiteSpace(nombre))

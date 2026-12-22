@@ -1,13 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Balance;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Compras;
-using Ledger.Desktop.Configuracion;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Productos;
-using Ledger.Desktop.Respaldos;
 using Ledger.Desktop.Ventas;
 using Wpf.Ui.Controls;
 
@@ -27,10 +26,9 @@ public sealed partial class MainWindowViewModel(MarcaDelNegocio marca) : Observa
         new("Compras", SymbolRegular.VehicleTruckProfile24, typeof(ComprasPage)),
         new("Gastos", SymbolRegular.Wallet24, typeof(GastosPage)),
         new("Balance", SymbolRegular.DataBarVertical24, typeof(BalancePage)),
-        new("Respaldos", SymbolRegular.ShieldCheckmark24, typeof(RespaldosPage)),
     ];
 
-    public OpcionDeMenu Ajustes { get; } = new("Ajustes", SymbolRegular.Settings24, typeof(ConfiguracionPage));
+    public OpcionDeMenu Ajustes { get; } = new("Ajustes", SymbolRegular.Settings24, typeof(AjustesPage));
 
     [ObservableProperty]
     public partial Type PaginaActual { get; private set; } = typeof(InicioPage);

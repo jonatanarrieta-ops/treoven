@@ -4,10 +4,10 @@ using System.Windows.Markup;
 using System.Windows.Threading;
 using Ledger.Application;
 using Ledger.Application.Respaldos;
+using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Balance;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Compras;
-using Ledger.Desktop.Configuracion;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Inventario;
@@ -158,8 +158,15 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<MainWindow>();
         builder.Services.AddTransient<InicioViewModel>();
         builder.Services.AddTransient<InicioPage>();
-        builder.Services.AddTransient<ConfiguracionViewModel>();
-        builder.Services.AddTransient<ConfiguracionPage>();
+        builder.Services.AddTransient<AjustesViewModel>();
+        builder.Services.AddTransient<AjustesPage>();
+        builder.Services.AddTransient<NegocioViewModel>();
+        builder.Services.AddTransient<LogoViewModel>();
+        builder.Services.AddTransient<DatosDelReciboViewModel>();
+        builder.Services.AddTransient<ColoresViewModel>();
+        builder.Services.AddTransient<ListasViewModel>();
+        builder.Services.AddTransient<SeguridadViewModel>();
+        builder.Services.AddTransient<RespaldosViewModel>();
         builder.Services.AddTransient<ProductosViewModel>();
         builder.Services.AddTransient<ProductosPage>();
         builder.Services.AddTransient<ProductoViewModel>();
@@ -192,9 +199,6 @@ public partial class App : System.Windows.Application
         builder.Services.AddSingleton<IAccionesDelSistema, AccionesDelSistema>();
         builder.Services.AddSingleton<MarcaDelNegocio>();
         builder.Services.AddSingleton<IAplicadorDeTema, AplicadorDeTema>();
-        builder.Services.AddTransient<ListasViewModel>();
-        builder.Services.AddTransient<RespaldosViewModel>();
-        builder.Services.AddTransient<RespaldosPage>();
 
         return builder.Build();
     }

@@ -71,7 +71,7 @@
           Margin="0,6,0,0"
           Appearance="Secondary"
           FontTypography="Caption"
-          Text="Podrá cambiarlo y completar los demás datos después, en Configuración."
+          Text="Podrá cambiarlo y completar los demás datos después, en Ajustes."
           TextWrapping="Wrap" />
         <ui:Button
           Margin="0,24,0,0"

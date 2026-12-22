@@ -36,7 +36,7 @@ public partial class CabeceraDeTarjeta
         set => SetValue(IconoProperty, value);
     }
 
-    // Título de una sección (Configuración) en lugar de la etiqueta pequeña de un indicador (Balance).
+    // Título de una sección (Ajustes) en lugar de la etiqueta pequeña de un indicador (Balance).
     public bool EsTitulo
     {
         get => (bool)GetValue(EsTituloProperty);

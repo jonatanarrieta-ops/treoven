@@ -1,0 +1,51 @@
+<UserControl
+  x:Class="Ledger.Desktop.Ajustes.FormularioDeRecibo"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:ajustes="clr-namespace:Ledger.Desktop.Ajustes"
+  xmlns:dominio="clr-namespace:Ledger.Domain.Configuracion;assembly=Ledger.Domain"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=ajustes:DatosDelReciboViewModel}">
+
+  <StackPanel>
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="16" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <StackPanel>
+        <Label Content="NIT o cédula (opcional)" />
+        <ui:TextBox
+          MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaDocumento}"
+          Text="{Binding Documento, UpdateSourceTrigger=PropertyChanged}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <Label Content="Teléfono (opcional)" />
+        <ui:TextBox
+          MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaTelefono}"
+          Text="{Binding Telefono, UpdateSourceTrigger=PropertyChanged}" />
+      </StackPanel>
+    </Grid>
+
+    <Label Margin="0,12,0,0" Content="Dirección (opcional)" />
+    <ui:TextBox
+      MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaDireccion}"
+      Text="{Binding Direccion, UpdateSourceTrigger=PropertyChanged}" />
+
+    <Label Margin="0,12,0,0" Content="Mensaje al pie del recibo (opcional)" />
+    <ui:TextBox
+      MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaMensaje}"
+      PlaceholderText="Por ejemplo: Gracias por su compra"
+      Text="{Binding Mensaje, UpdateSourceTrigger=PropertyChanged}" />
+
+    <Label Margin="0,12,0,0" Content="Formato del recibo" />
+    <WrapPanel>
+      <RadioButton Margin="0,0,24,0" Content="Tirilla, para enviar por WhatsApp" IsChecked="{Binding EsTirilla}" />
+      <RadioButton Content="Media carta, para imprimir" IsChecked="{Binding EsMediaCarta}" />
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

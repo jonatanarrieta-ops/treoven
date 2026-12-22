@@ -4,6 +4,7 @@ using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Respaldos;
+using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Respaldos;
@@ -11,7 +12,8 @@ namespace Ledger.Desktop.Respaldos;
 public sealed record FilaDeRespaldo(string Ruta, string Nombre, string Fecha, string Tipo, string Tamano, DateTime FechaReal);
 
 public sealed partial class RespaldosViewModel(
-    IServicioDeRespaldos respaldos, IDialogos dialogos, IAccionesDelSistema sistema, TimeProvider reloj) : ObservableObject
+    IServicioDeRespaldos respaldos, IDialogos dialogos, IAccionesDelSistema sistema, TimeProvider reloj)
+    : ObservableObject, ISeccionDeAjustes
 {
     public ObservableCollection<FilaDeRespaldo> Respaldos { get; } = [];
 
@@ -35,7 +37,13 @@ public sealed partial class RespaldosViewModel(
 
     private bool Libre => !Ocupado;
 
-    public async Task CargarAsync()
+    public Task CargarAsync()
+    {
+        Aviso.Ocultar();
+        return LeerAsync();
+    }
+
+    private async Task LeerAsync()
     {
         var lista = await respaldos.ListarAsync();
         Colecciones.Reemplazar(Respaldos, lista.Select(r => new FilaDeRespaldo(
@@ -151,7 +159,7 @@ public sealed partial class RespaldosViewModel(
         try
         {
             await trabajo();
-            await CargarAsync();
+            await LeerAsync();
         }
         finally
         {

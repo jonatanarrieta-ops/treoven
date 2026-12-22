@@ -79,6 +79,7 @@ public sealed partial class MarcaDelNegocio(
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException
                                        or FormatException or ArgumentException or InvalidOperationException
+                                       or OverflowException
                                        or System.Runtime.InteropServices.COMException)
         {
             LogLogoIlegible(logger, ex);

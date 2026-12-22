@@ -10,14 +10,24 @@ internal sealed class ConfiguracionFalsa : IServicioDeConfiguracion
 
     public string? ErrorAlCambiarPaleta { get; set; }
 
+    public string? ErrorAlCambiarLogo { get; set; }
+
     public Task<IdentidadDelNegocio> ObtenerIdentidadAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(Identidad);
 
     public Task<Resultado> CambiarPaletaAsync(Paleta paleta, CancellationToken cancellationToken = default) =>
         Task.FromResult(ErrorAlCambiarPaleta is null ? Resultado.Exito() : Resultado.Fallo(ErrorAlCambiarPaleta));
 
-    public Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException();
+    public Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default)
+    {
+        if (ErrorAlCambiarLogo is not null)
+        {
+            return Task.FromResult(Resultado.Fallo(ErrorAlCambiarLogo));
+        }
+
+        Identidad = Identidad with { RutaDelLogo = rutaOrigen };
+        return Task.FromResult(Resultado.Exito());
+    }
 
     public Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

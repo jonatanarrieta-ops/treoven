@@ -1,0 +1,54 @@
+<UserControl
+  x:Class="Ledger.Desktop.Ajustes.SeccionNegocio"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:comun="clr-namespace:Ledger.Desktop.Common"
+  xmlns:ajustes="clr-namespace:Ledger.Desktop.Ajustes"
+  xmlns:dominio="clr-namespace:Ledger.Domain.Configuracion;assembly=Ledger.Domain"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=ajustes:NegocioViewModel}">
+
+  <StackPanel>
+    <ui:Card Padding="24">
+      <StackPanel>
+        <comun:CabeceraDeTarjeta Icono="ImageEdit24" Texto="Logo" Tono="Marca" EsTitulo="True" />
+        <ajustes:EditorDeLogo Margin="0,10,0,0" DataContext="{Binding Logo}" />
+      </StackPanel>
+    </ui:Card>
+
+    <ui:Card Margin="0,16,0,0" Padding="24">
+      <StackPanel>
+        <comun:CabeceraDeTarjeta Icono="BuildingShop24" Texto="Datos del negocio" Tono="Marca" EsTitulo="True" />
+
+        <Label Margin="0,10,0,0" Content="Nombre del negocio" />
+        <ui:TextBox
+          MaxLength="{x:Static dominio:ConfiguracionNegocio.LongitudMaximaNombre}"
+          Text="{Binding NombreNegocio, UpdateSourceTrigger=PropertyChanged}" />
+
+        <ajustes:FormularioDeRecibo Margin="0,12,0,0" DataContext="{Binding Recibo}" />
+
+        <ui:InfoBar
+          Margin="0,16,0,0"
+          IsClosable="True"
+          IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+          Message="{Binding Aviso.Mensaje}"
+          Severity="{Binding Aviso.Severidad}" />
+        <ui:Button
+          Margin="0,16,0,0"
+          Appearance="Primary"
+          Command="{Binding GuardarCommand}"
+          Content="Guardar cambios"
+          Icon="{ui:SymbolIcon Checkmark24}" />
+      </StackPanel>
+    </ui:Card>
+
+    <ui:TextBlock
+      Margin="0,16,0,0"
+      Appearance="Tertiary"
+      FontTypography="Caption"
+      Text="{Binding Version}" />
+  </StackPanel>
+</UserControl>

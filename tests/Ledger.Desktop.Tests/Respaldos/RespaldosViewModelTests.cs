@@ -1,9 +1,6 @@
 using System.Globalization;
-using Ledger.Application.Respaldos;
-using Ledger.Desktop.Common;
 using Ledger.Desktop.Respaldos;
 using Ledger.Desktop.Tests.Dobles;
-using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Tests.Respaldos;
 
@@ -67,55 +64,25 @@ public sealed class RespaldosViewModelTests
         _sistema.Reiniciado.ShouldBeTrue();
     }
 
+    [Fact]
+    public async Task HacerRespaldo_AvisaHastaQueSeVuelveALaSeccion()
+    {
+        await _vm.HacerRespaldoCommand.ExecuteAsync(null);
+
+        _vm.Aviso.Mensaje.ShouldBe("Respaldo listo. Quedó guardado en la carpeta de respaldos del programa.");
+        _vm.Aviso.EstaVisible.ShouldBeTrue();
+        _vm.Respaldos.Count.ShouldBe(2);
+
+        await _vm.CargarAsync();
+
+        _vm.Aviso.EstaVisible.ShouldBeFalse();
+    }
+
     [Theory]
     [InlineData(500, "1 KB")]
     [InlineData(300_000, "292 KB")]
     [InlineData(52_428_800, "50,0 MB")]
     public void Tamano_EnKbOMb(long bytes, string esperado) => RespaldosViewModel.Tamano(bytes).ShouldBe(esperado);
-
-    private sealed class RespaldosFalsos : IServicioDeRespaldos
-    {
-        public const string Correcta = "clave";
-
-        public string? Restaurado { get; private set; }
-
-        public string CarpetaPropia => @"C:\datos\respaldos";
-
-        public Task<Resultado<bool>> CrearAutomaticoSiFaltaAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult(Resultado.Exito(false));
-
-        public Task<Resultado<string>> CrearManualAsync(string? carpeta, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Resultado.Exito(carpeta ?? string.Empty));
-
-        public Task<IReadOnlyList<RespaldoResumen>> ListarAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<RespaldoResumen>>(
-            [
-                new(@"C:\datos\respaldos\respaldo-automatico-2026-12-02.zip", "respaldo-automatico-2026-12-02.zip", new DateTime(2026, 12, 2, 15, 0, 0), TipoDeRespaldo.Automatico, 2_000_000),
-                new(@"C:\datos\respaldos\respaldo-automatico-2026-12-01.zip", "respaldo-automatico-2026-12-01.zip", new DateTime(2026, 12, 1, 9, 0, 0), TipoDeRespaldo.Automatico, 1_900_000),
-            ]);
-
-        public Task<Resultado> RestaurarAsync(string? archivo, string? contrasena, CancellationToken cancellationToken = default)
-        {
-            if (contrasena != Correcta)
-            {
-                return Task.FromResult(Resultado.Fallo("La contraseña no es correcta."));
-            }
-
-            Restaurado = archivo;
-            return Task.FromResult(Resultado.Exito());
-        }
-    }
-
-    private sealed class SistemaFalso : IAccionesDelSistema
-    {
-        public bool Reiniciado { get; private set; }
-
-        public void AbrirCarpeta(string carpeta)
-        {
-        }
-
-        public void Reiniciar() => Reiniciado = true;
-    }
 
     private sealed class RelojFijo(DateTime ahora) : TimeProvider
     {

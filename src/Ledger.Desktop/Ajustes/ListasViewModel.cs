@@ -5,12 +5,13 @@ using Ledger.Application.Configuracion;
 using Ledger.Desktop.Common;
 using Ledger.Domain.Common;
 
-namespace Ledger.Desktop.Configuracion;
+namespace Ledger.Desktop.Ajustes;
 
 public sealed record FilaDeLista(Guid Id, string Nombre, bool Activo, bool EsVirtual, string Usos, bool SePuedeBorrar, bool EsCanal);
 
 // Métodos de pago, canales de venta y categorías (RF-CFG-02): una sola pantalla que cambia de lista.
-public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos dialogos) : ObservableObject
+public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos dialogos)
+    : ObservableObject, ISeccionDeAjustes
 {
     public ObservableCollection<FilaDeLista> Elementos { get; } = [];
 
@@ -51,7 +52,13 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
         _ => "Para agrupar los productos y filtrar al vender.",
     };
 
-    public async Task CargarAsync()
+    public Task CargarAsync()
+    {
+        Aviso.Ocultar();
+        return LeerAsync();
+    }
+
+    private async Task LeerAsync()
     {
         string unidad = Tipo switch
         {
@@ -77,7 +84,6 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
 
     async partial void OnTipoChanged(TipoDeLista value)
     {
-        Aviso.Ocultar();
         NombreNuevo = string.Empty;
         await CargarAsync();
     }
@@ -141,7 +147,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
             Aviso.MostrarError(resultado.Error!);
 
             // El interruptor Activo ya cambió en pantalla: se vuelve a leer la lista para que muestre lo guardado.
-            await CargarAsync();
+            await LeerAsync();
             return false;
         }
 

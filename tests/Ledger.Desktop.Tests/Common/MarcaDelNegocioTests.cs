@@ -1,6 +1,4 @@
 using System.IO;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using Ledger.Application.Configuracion;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
@@ -51,14 +49,8 @@ public sealed class MarcaDelNegocioTests : IDisposable
     [Fact]
     public async Task Cargar_ConUnLogo_LoMuestra()
     {
-        var pixel = BitmapSource.Create(1, 1, 96, 96, PixelFormats.Bgra32, null, new byte[4], 4);
-        var codificador = new PngBitmapEncoder { Frames = { BitmapFrame.Create(pixel) } };
-        using (var archivo = File.Create(_archivoDelLogo))
-        {
-            codificador.Save(archivo);
-        }
-
-        _configuracion.Identidad = new IdentidadDelNegocio("Mi Negocio", _archivoDelLogo, Paleta.Petroleo);
+        using var imagen = new ImagenDePrueba();
+        _configuracion.Identidad = new IdentidadDelNegocio("Mi Negocio", imagen.Ruta, Paleta.Petroleo);
 
         await _marca.CargarAsync();
 
@@ -115,6 +107,33 @@ public sealed class MarcaDelNegocioTests : IDisposable
         resultado.Error.ShouldBe("Paleta desconocida.");
         _marca.Paleta.ShouldBe(Paleta.Petroleo);
         _tema.UltimaPaleta.ShouldBe(Paleta.Petroleo);
+    }
+
+    [Fact]
+    public async Task CambiarLogo_SiSeGuarda_VuelveACargarLaIdentidad()
+    {
+        using var imagen = new ImagenDePrueba();
+        await _marca.CargarAsync();
+
+        var resultado = await _marca.CambiarLogoAsync(imagen.Ruta);
+
+        resultado.EsExitoso.ShouldBeTrue();
+        _marca.TieneLogo.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task CambiarLogo_SiFalla_ConservaElAnterior()
+    {
+        using var imagen = new ImagenDePrueba();
+        _configuracion.Identidad = new IdentidadDelNegocio("Mi Negocio", imagen.Ruta, Paleta.Petroleo);
+        await _marca.CargarAsync();
+        var anterior = _marca.Logo;
+        _configuracion.ErrorAlCambiarLogo = "No se encontró el archivo del logo.";
+
+        var resultado = await _marca.CambiarLogoAsync(null);
+
+        resultado.Error.ShouldBe("No se encontró el archivo del logo.");
+        _marca.Logo.ShouldBeSameAs(anterior);
     }
 
     public void Dispose() => File.Delete(_archivoDelLogo);

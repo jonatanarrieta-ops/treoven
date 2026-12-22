@@ -1,3 +1,4 @@
+using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Balance;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Compras;
@@ -19,7 +20,7 @@ public class MainWindowViewModelTests
     [Fact]
     public void Opciones_VanEnElOrdenAcordado()
     {
-        _menu.Opciones.Take(8).Select(o => (o.Texto, o.Pagina)).ShouldBe(
+        _menu.Opciones.Select(o => (o.Texto, o.Pagina)).ShouldBe(
         [
             ("Inicio", typeof(InicioPage)),
             ("Vender", typeof(RealizarVentaPage)),
@@ -31,6 +32,7 @@ public class MainWindowViewModelTests
             ("Balance", typeof(BalancePage)),
         ]);
         _menu.Ajustes.Texto.ShouldBe("Ajustes");
+        _menu.Ajustes.Pagina.ShouldBe(typeof(AjustesPage));
         _menu.Opciones.ShouldNotContain(_menu.Ajustes);
     }
 

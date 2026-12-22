@@ -36,7 +36,7 @@ public sealed class Dialogos : IDialogos
     {
         var dialogo = new OpenFileDialog
         {
-            Title = "Elegir imagen del producto",
+            Title = "Elegir imagen",
             Filter = "Imágenes|*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.tif;*.tiff|Todos los archivos|*.*",
         };
         return dialogo.ShowDialog() == true ? dialogo.FileName : null;
