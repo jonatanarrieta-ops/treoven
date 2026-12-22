@@ -42,7 +42,7 @@ public partial class PanelDetalleDeVenta
                 {
                     formulario.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
                 }
-                else if (formulario.IsKeyboardFocusWithin || Keyboard.FocusedElement is null or Window)
+                else if (formulario.IsKeyboardFocusWithin || FocoPerdido.En(this))
                 {
                     Acciones.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
                 }

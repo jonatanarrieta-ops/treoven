@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Input;
 using System.Windows.Threading;
 using Ledger.Desktop.Common;
 
@@ -83,7 +82,7 @@ public partial class ClientesPage
 
     private void RecuperarElFoco(int indice)
     {
-        if (!IsLoaded || Keyboard.FocusedElement is not (null or Window))
+        if (!FocoPerdido.En(this))
         {
             return;
         }

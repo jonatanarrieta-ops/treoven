@@ -96,6 +96,19 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
         detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
     });
 
+    [Fact]
+    public void CerrarseUnFormularioConOtraVentanaEncima_NoIntentaQuitarleElFoco() => ConElPanel((panel, detalle) =>
+    {
+        detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
+        detalle.Abono.Monto = "20.000";
+        AplicacionDePrueba.Esperar();
+
+        var corregir = Descendientes<Button>(panel).Single(b => b.Content is "Corregir");
+        AplicacionDePrueba.ConOtraVentanaEncima(corregir, () => detalle.RegistrarAbonoCommand.Execute(null));
+
+        detalle.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
+    });
+
     // Al volver a leer la venta, sus líneas y pagos son iguales a los de antes, pero los controles son otros.
     [Fact]
     public void DespuesDeGuardar_LosLectoresDePantallaVenLasLineasYLosPagos()

@@ -247,6 +247,17 @@ public sealed class ComprasPageTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBeOfType<ListBoxItem>().IsSelected.ShouldBe(mostrarAnuladas);
     });
 
+    // Como quien cambia los filtros y abre "Nueva compra" antes de que termine la búsqueda.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RecargarConOtraVentanaEncima_NoIntentaQuitarleElFoco(bool hayCompras) => ConLaPagina(DeLaPlantilla, (marco, tienda) =>
+        AplicacionDePrueba.ConOtraVentanaEncima(Con<CheckBox>(marco, "Anuladas"), () =>
+        {
+            tienda.Servicio.Guardadas.RemoveAll(c => !hayCompras && !c.Anulada);
+            tienda.ViewModel.Fechas.Seleccionado = Periodos.Opciones.Single(o => o.Periodo == Periodo.MesAnterior);
+        }));
+
     [Fact]
     public void LosLectoresDePantalla_OyenMesesComprasYDetalle() => ConLaPagina(DeLaPlantilla, (marco, tienda) =>
     {

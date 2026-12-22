@@ -1,6 +1,7 @@
 using System.Windows.Controls;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Clientes;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
@@ -34,6 +35,19 @@ public sealed class ClientesPageDesplazamientoTests(AplicacionDePrueba aplicacio
             vm.Editor.CerrarCommand.Execute(null);
             AplicacionDePrueba.Esperar();
             LaElegida(marco, cliente);
+        });
+    }
+
+    [Fact]
+    public void CerrarElPanelConOtraVentanaEncima_NoIntentaQuitarleElFoco()
+    {
+        _clientes.Llenar(3);
+
+        ConLaPagina((marco, vm) =>
+        {
+            Tocar(Tarjetas(marco)[0]);
+            var buscador = Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador");
+            AplicacionDePrueba.ConOtraVentanaEncima(buscador, () => vm.Editor.CerrarCommand.Execute(null));
         });
     }
 

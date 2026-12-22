@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Threading;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tema;
@@ -91,6 +92,39 @@ public sealed class AplicacionDePrueba : IDisposable
         ventana.Top = -5000;
         ventana.ShowInTaskbar = false;
         ventana.ShowActivated = false;
+    }
+
+    // Abre otra ventana encima de la página y comprueba que nadie intenta quitarle el foco mientras tanto. El intento se ve
+    // en el aviso previo de WPF: a una ventana deshabilitada, Windows no se lo da. Al cerrarla vuelve a donde estaba.
+    public static void ConOtraVentanaEncima(FrameworkElement conElFoco, Action mientras)
+    {
+        conElFoco.Focus().ShouldBeTrue();
+
+        // Sin el estilo de WPF-UI, que cambia la transparencia cuando la ventana ya está abierta.
+        var otra = new Window { Style = null };
+        SacarDeLaPantalla(otra);
+        bool intentaronQuitarlo = false;
+        bool seguiaIntacto = false;
+        otra.Dispatcher.InvokeAsync(
+            () =>
+            {
+                try
+                {
+                    otra.Focus().ShouldBeTrue();
+                    otra.PreviewLostKeyboardFocus += (_, _) => intentaronQuitarlo = true;
+                    mientras();
+                    Esperar();
+                    seguiaIntacto = !intentaronQuitarlo;
+                }
+                finally
+                {
+                    otra.Close();
+                }
+            },
+            DispatcherPriority.ApplicationIdle);
+        otra.ShowDialog();
+        seguiaIntacto.ShouldBeTrue("La página intentó quitarle el foco a la ventana de encima.");
+        FocusManager.GetFocusedElement(Window.GetWindow(conElFoco)).ShouldBeSameAs(conElFoco);
     }
 
     public static void Esperar() =>

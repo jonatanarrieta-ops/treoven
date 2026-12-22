@@ -1,6 +1,5 @@
 using System.Collections.Specialized;
 using System.Windows;
-using System.Windows.Input;
 using System.Windows.Threading;
 using Ledger.Desktop.Common;
 
@@ -31,7 +30,7 @@ public partial class ComprasPage
 
     private void RecuperarElFoco()
     {
-        if (Keyboard.FocusedElement is not (null or Window))
+        if (!FocoPerdido.En(this))
         {
             return;
         }
