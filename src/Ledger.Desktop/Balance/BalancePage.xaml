@@ -10,7 +10,8 @@
   xmlns:aplicacion="clr-namespace:Ledger.Application.Balance;assembly=Ledger.Application"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=balance:BalanceViewModel}"
-  Title="Balance">
+  Title="Balance"
+  FontFamily="{StaticResource FuenteInterfaz}">
 
   <Page.Resources>
     <!-- Fila "concepto ........ valor" de las tarjetas. -->

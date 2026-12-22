@@ -1,6 +1,26 @@
 <ResourceDictionary
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+
+  <FontFamily x:Key="FuenteInterfaz">pack://application:,,,/Ledger;component/Tema/Fuentes/#IBM Plex Sans</FontFamily>
+  <FontFamily x:Key="FuenteCifras">pack://application:,,,/Ledger;component/Tema/Fuentes/#IBM Plex Mono</FontFamily>
+
+  <!--
+    Las páginas y ventanas ponen la fuente en su raíz. Los globos, los menús y los diálogos de WPF-UI no cuelgan de
+    ninguna: la reciben aquí.
+  -->
+  <Style BasedOn="{StaticResource {x:Type ToolTip}}" TargetType="ToolTip">
+    <Setter Property="FontFamily" Value="{StaticResource FuenteInterfaz}" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type ContextMenu}}" TargetType="ContextMenu">
+    <Setter Property="FontFamily" Value="{StaticResource FuenteInterfaz}" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type ui:MessageBox}}" TargetType="ui:MessageBox">
+    <Setter Property="FontFamily" Value="{StaticResource FuenteInterfaz}" />
+  </Style>
 
   <Style x:Key="Etiqueta" TargetType="TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />

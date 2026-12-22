@@ -10,7 +10,8 @@
   xmlns:respaldos="clr-namespace:Ledger.Desktop.Respaldos"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=ajustes:AjustesViewModel}"
-  Title="Ajustes">
+  Title="Ajustes"
+  FontFamily="{StaticResource FuenteInterfaz}">
 
   <Page.Resources>
     <DataTemplate DataType="{x:Type ajustes:NegocioViewModel}">

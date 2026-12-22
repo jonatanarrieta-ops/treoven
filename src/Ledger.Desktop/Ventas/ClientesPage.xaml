@@ -10,7 +10,8 @@
   xmlns:aplicacion="clr-namespace:Ledger.Application.Ventas;assembly=Ledger.Application"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=ventas:ClientesViewModel}"
-  Title="Clientes">
+  Title="Clientes"
+  FontFamily="{StaticResource FuenteInterfaz}">
 
   <Grid Margin="32,24,32,16">
     <Grid.ColumnDefinitions>
@@ -80,7 +81,7 @@
             SelectedItem="{Binding ClienteSeleccionado}"
             SelectionMode="Single">
             <DataGrid.Columns>
-              <DataGridTextColumn Width="*" MinWidth="160" Binding="{Binding Nombre}" Header="Cliente" />
+              <DataGridTextColumn Width="*" MinWidth="120" Binding="{Binding Nombre}" Header="Cliente" />
               <DataGridTextColumn Width="130" Binding="{Binding Contacto}" Header="Contacto" />
               <DataGridTextColumn Width="80" Binding="{Binding Compras}" Header="Compras" />
               <DataGridTextColumn

@@ -83,7 +83,7 @@
         Visibility="{Binding HayCodigoNuevo, Converter={StaticResource BoolAVisibilidad}}">
         <ui:TextBox
           HorizontalContentAlignment="Center"
-          FontFamily="Consolas"
+          FontFamily="{StaticResource FuenteCifras}"
           FontSize="22"
           IsReadOnly="True"
           Text="{Binding CodigoNuevo, Mode=OneWay}" />

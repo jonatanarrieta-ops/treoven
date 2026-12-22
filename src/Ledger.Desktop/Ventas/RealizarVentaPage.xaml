@@ -9,7 +9,8 @@
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=ventas:RealizarVentaViewModel}"
-  Title="Realizar venta">
+  Title="Realizar venta"
+  FontFamily="{StaticResource FuenteInterfaz}">
 
   <Page.InputBindings>
     <KeyBinding Key="F12" Command="{Binding ConfirmarCommand}" />

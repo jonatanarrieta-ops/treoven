@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 namespace Ledger.Desktop.Tests.Tema;
 
@@ -14,6 +15,22 @@ public partial class RecursosDelTemaTests
     [Fact]
     public void LosRecursosDeLaPaleta_SeUsanComoDinamicos() =>
         Coincidencias(RecursoDePaletaEstatico(), _ => true).ShouldBeEmpty();
+
+    // Un Page dentro de un Frame no hereda la fuente de la ventana.
+    [Fact]
+    public void CadaPaginaYVentana_DefineLaFuente()
+    {
+        var raiz = Path.Combine(RaizDelRepositorio(), "src", "Ledger.Desktop");
+        var vistas = Directory.EnumerateFiles(raiz, "*.xaml", SearchOption.AllDirectories)
+            .Select(a => (Archivo: Path.GetRelativePath(raiz, a), Raiz: XDocument.Load(a).Root!))
+            .Where(v => v.Raiz.Name.LocalName is "Page" or "FluentWindow")
+            .ToList();
+        vistas.ShouldNotBeEmpty();
+
+        vistas.Where(v => (string?)v.Raiz.Attribute("FontFamily") != "{StaticResource FuenteInterfaz}")
+            .Select(v => v.Archivo)
+            .ShouldBeEmpty();
+    }
 
     [Theory]
     [InlineData("Background=\"{StaticResource BrochaMarca}\"", true)]

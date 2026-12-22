@@ -166,7 +166,7 @@ anteriores. Donde la tabla no trae la columna Estado, todavía no existen.
 | RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). | 1.0 |
 | RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. | 1.0 |
 | RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. | 1.0 |
-| RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa. | 1.0 |
+| RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa: IBM Plex Sans para la interfaz e IBM Plex Mono para las cifras destacadas y los códigos, con su licencia junto al programa. | Hecho, salvo Bricolage Grotesque en Vender |
 | RF-UI-06 | Accesible: foco visible con teclado y contraste suficiente en todas las paletas. | Hecho |
 | RF-UI-07 | La barra de título lleva el nombre del negocio. | Hecho |
 

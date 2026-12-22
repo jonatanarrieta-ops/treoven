@@ -9,7 +9,8 @@
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=productos:ProductosViewModel}"
-  Title="Productos">
+  Title="Productos"
+  FontFamily="{StaticResource FuenteInterfaz}">
 
   <Grid Margin="32,24,32,16">
     <Grid.RowDefinitions>

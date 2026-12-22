@@ -17,7 +17,8 @@
   ResizeMode="NoResize"
   WindowStartupLocation="CenterScreen"
   ExtendsContentIntoTitleBar="True"
-  WindowBackdropType="None">
+  WindowBackdropType="None"
+  FontFamily="{StaticResource FuenteInterfaz}">
 
   <StackPanel>
     <ui:TitleBar HorizontalContentAlignment="Left" ShowMaximize="False" ShowMinimize="False">
@@ -92,7 +93,7 @@
           x:Name="CampoCodigo"
           AutomationProperties.Name="Código de recuperación"
           CharacterCasing="Upper"
-          FontFamily="Consolas"
+          FontFamily="{StaticResource FuenteCifras}"
           PlaceholderText="XXXXX-XXXXX-XXXXX-XXXXX"
           Text="{Binding CodigoEscrito, UpdateSourceTrigger=PropertyChanged}" />
         <Label

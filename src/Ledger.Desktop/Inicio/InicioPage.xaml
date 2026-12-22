@@ -9,7 +9,8 @@
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=inicio:InicioViewModel}"
-  Title="Inicio">
+  Title="Inicio"
+  FontFamily="{StaticResource FuenteInterfaz}">
 
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="32,24,32,32">

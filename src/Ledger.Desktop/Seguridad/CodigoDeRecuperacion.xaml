@@ -13,7 +13,7 @@
       Margin="0,16,0,0"
       HorizontalContentAlignment="Center"
       AutomationProperties.Name="Código de recuperación"
-      FontFamily="Consolas"
+      FontFamily="{StaticResource FuenteCifras}"
       FontSize="22"
       IsReadOnly="True"
       Text="{Binding Codigo, ElementName=Raiz, Mode=OneWay}" />

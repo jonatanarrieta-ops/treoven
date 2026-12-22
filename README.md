@@ -20,6 +20,9 @@ detalle, con lo que ya hace y lo planeado para la 1.0, está en [docs/requisitos
 | Pruebas | xUnit v3 sobre Microsoft Testing Platform y [Shouldly](https://github.com/shouldly/shouldly) |
 | Instalador | Inno Setup 6 |
 
+El programa lleva embebidas las tipografías [IBM Plex](https://github.com/IBM/plex) Sans y Mono, bajo la licencia
+[SIL Open Font License 1.1](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-IBM-Plex.txt).
+
 ## Compilar y probar
 
 Requisito: [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) en Windows.

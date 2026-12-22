@@ -10,7 +10,8 @@
   xmlns:aplicacion="clr-namespace:Ledger.Application.Ventas;assembly=Ledger.Application"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=ventas:VerVentasViewModel}"
-  Title="Ver ventas">
+  Title="Ver ventas"
+  FontFamily="{StaticResource FuenteInterfaz}">
 
   <Grid Margin="32,24,32,16">
     <Grid.ColumnDefinitions>

@@ -16,7 +16,8 @@
   ShowInTaskbar="False"
   WindowStartupLocation="CenterOwner"
   ExtendsContentIntoTitleBar="True"
-  WindowBackdropType="None">
+  WindowBackdropType="None"
+  FontFamily="{StaticResource FuenteInterfaz}">
 
   <Grid>
     <Grid.RowDefinitions>
