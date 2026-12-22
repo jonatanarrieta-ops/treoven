@@ -33,19 +33,7 @@
     </Grid.RowDefinitions>
 
     <DockPanel>
-      <comun:SelectorDePeriodo DataContext="{Binding Fechas}" DockPanel.Dock="Right">
-        <!-- Sin el espacio que el selector deja a su derecha y debajo: queda contra el borde de la página. -->
-        <comun:SelectorDePeriodo.Style>
-          <Style TargetType="comun:SelectorDePeriodo">
-            <Setter Property="Margin" Value="16,4,-12,-8" />
-            <Style.Triggers>
-              <DataTrigger Binding="{Binding EligeFechas}" Value="True">
-                <Setter Property="Margin" Value="16,4,0,-8" />
-              </DataTrigger>
-            </Style.Triggers>
-          </Style>
-        </comun:SelectorDePeriodo.Style>
-      </comun:SelectorDePeriodo>
+      <comun:SelectorDePeriodo Margin="16,4,0,0" DataContext="{Binding Fechas}" DockPanel.Dock="Right" />
       <StackPanel>
         <ui:HyperlinkButton
           Margin="-6,0,0,0"

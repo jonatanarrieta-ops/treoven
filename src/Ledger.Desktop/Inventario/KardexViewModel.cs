@@ -111,11 +111,6 @@ public sealed partial class KardexViewModel : ObservableObject
     {
         int turno = _turnos.Pedir();
         var (desde, hasta) = Fechas.Rango;
-        if (desde > hasta)
-        {
-            (desde, hasta) = (hasta, desde);
-        }
-
         var kardex = await _servicio.ConsultarKardexAsync(_productoId, desde, hasta);
         if (!_turnos.EsVigente(turno))
         {

@@ -85,18 +85,6 @@ public sealed class ServicioDeInventarioTests
     }
 
     [Fact]
-    public async Task ConsultarKardex_FechasAlReves_LasOrdena()
-    {
-        Guid id = await CrearProductoAsync(stock: 1);
-        var desde = new DateOnly(2026, 12, 31);
-        var hasta = new DateOnly(2026, 12, 1);
-
-        await _servicio.ConsultarKardexAsync(id, desde, hasta, Cancelacion);
-
-        _inventario.UltimaConsulta.ShouldBe((id, hasta, desde));
-    }
-
-    [Fact]
     public async Task ConsultarKardex_ProductoInexistente_DevuelveNulo()
     {
         (await _servicio.ConsultarKardexAsync(Guid.CreateVersion7(), cancellationToken: Cancelacion)).ShouldBeNull();

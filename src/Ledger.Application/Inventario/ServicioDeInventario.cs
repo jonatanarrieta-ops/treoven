@@ -59,11 +59,6 @@ public sealed class ServicioDeInventario(
     public async Task<KardexDeProducto?> ConsultarKardexAsync(
         Guid productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default)
     {
-        if (desde > hasta)
-        {
-            (desde, hasta) = (hasta, desde);
-        }
-
         var producto = await productos.ObtenerDetalleAsync(productoId, cancellationToken);
         if (producto is null)
         {

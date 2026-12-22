@@ -127,7 +127,7 @@
         PlaceholderText="N° de venta o cliente"
         Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
         ToolTip="Buscar (F2)" />
-      <comun:SelectorDePeriodo DataContext="{Binding Fechas}">
+      <comun:SelectorDePeriodo Margin="0,0,0,8" DataContext="{Binding Fechas}">
         <comun:SelectorDePeriodo.Antes>
           <!-- Tab entra una vez y las flechas recorren los filtros. -->
           <comun:ListaSinEnvoltorio

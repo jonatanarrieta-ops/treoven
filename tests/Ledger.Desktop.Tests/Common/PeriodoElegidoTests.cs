@@ -56,6 +56,19 @@ public sealed class PeriodoElegidoTests
     }
 
     [Fact]
+    public void Rango_ConLasFechasAlReves_VieneOrdenadoYNoSeTocaLoEscrito()
+    {
+        _periodo.ElegirRango(new DateOnly(2026, 12, 20), new DateOnly(2026, 12, 5));
+
+        _periodo.Rango.ShouldBe((new DateOnly(2026, 12, 5), new DateOnly(2026, 12, 20)));
+        _periodo.Desde.ShouldBe(new DateTime(2026, 12, 20));
+        _periodo.Hasta.ShouldBe(new DateTime(2026, 12, 5));
+
+        _periodo.Hasta = null;
+        _periodo.Rango.ShouldBe((new DateOnly(2026, 12, 20), null));
+    }
+
+    [Fact]
     public void PeriodoElegido_ConElMismoRangoEnOtraOpcion_NoAvisa()
     {
         _periodo.Hasta = new DateTime(2026, 12, 31);

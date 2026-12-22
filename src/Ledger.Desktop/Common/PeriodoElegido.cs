@@ -38,7 +38,15 @@ public sealed partial class PeriodoElegido : ObservableObject
 
     public bool EligeFechas => _periodo == Periodo.Rango;
 
-    public (DateOnly? Desde, DateOnly? Hasta) Rango => Periodos.Resolver(_periodo, Hoy, Dia(Desde), Dia(Hasta));
+    // Siempre en orden, aunque las dos fechas se hayan escrito al revés.
+    public (DateOnly? Desde, DateOnly? Hasta) Rango
+    {
+        get
+        {
+            var (desde, hasta) = Periodos.Resolver(_periodo, Hoy, Dia(Desde), Dia(Hasta));
+            return desde > hasta ? (hasta, desde) : (desde, hasta);
+        }
+    }
 
     private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
 

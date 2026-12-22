@@ -94,13 +94,8 @@ public interface IServicioDeConsultaDeVentas
 
 public sealed class ServicioDeConsultaDeVentas(IConsultaDeVentas consulta) : IServicioDeConsultaDeVentas
 {
-    public Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(filtro);
-        return consulta.BuscarAsync(
-            filtro.Desde > filtro.Hasta ? filtro with { Desde = filtro.Hasta, Hasta = filtro.Desde } : filtro,
-            cancellationToken);
-    }
+    public Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken = default) =>
+        consulta.BuscarAsync(filtro, cancellationToken);
 
     public Task<bool> HayVentasAsync(CancellationToken cancellationToken = default) =>
         consulta.HayVentasAsync(cancellationToken);
