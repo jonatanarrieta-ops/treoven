@@ -89,8 +89,7 @@ public sealed class ComprasViewModelTests
         _tienda.Servicio.Filtros[^1].ShouldBe(new FiltroCompras(new(2026, 11, 1), new(2026, 11, 30), string.Empty));
         _tienda.Detalle.Compra!.Numero.ShouldBe(12);
 
-        Vm.Texto = "rionegro";
-        await EsperarBusquedaAsync(3);
+        await EscribirAsync("rionegro");
         _tienda.Servicio.Filtros[^1].Texto.ShouldBe("rionegro");
         Numeros.ShouldBe([11]);
         _tienda.Detalle.HayCompra.ShouldBeFalse();
@@ -161,8 +160,7 @@ public sealed class ComprasViewModelTests
     public async Task Nueva_QueLosFiltrosEsconden_TambienSeConfirma()
     {
         await Vm.CargarAsync();
-        Vm.Texto = "rionegro";
-        await EsperarBusquedaAsync(2);
+        await EscribirAsync("rionegro");
         _tienda.Elegir(11);
 
         _tienda.Ventanas.Nueva = Compra(13, new(2026, 12, 22), "Temu", 0m, Linea("Termo", 2, 9_000m));
@@ -231,11 +229,32 @@ public sealed class ComprasViewModelTests
         Numeros.ShouldBe([12]);
     }
 
-    private async Task EsperarBusquedaAsync(int cuantas)
+    // Vuelve cuando el resultado ya está en pantalla. Sin interfaz, la búsqueda sigue en otro hilo: contar las consultas no
+    // alcanza, porque a la última todavía le falta mostrar lo que encontró.
+    private async Task EscribirAsync(string texto)
     {
-        for (int i = 0; i < 100 && _tienda.Servicio.Filtros.Count < cuantas; i++)
+        var busqueda = new HastaQueTermine();
+        var anterior = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(busqueda);
+        try
         {
-            await Task.Delay(20, TestContext.Current.CancellationToken);
+            Vm.Texto = texto;
         }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(anterior);
+        }
+
+        await busqueda.Terminada.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+    }
+
+    // Un async void no devuelve nada que esperar, pero sí le avisa a su contexto cuando termina.
+    private sealed class HastaQueTermine : SynchronizationContext
+    {
+        private readonly TaskCompletionSource _terminada = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public Task Terminada => _terminada.Task;
+
+        public override void OperationCompleted() => _terminada.TrySetResult();
     }
 }
