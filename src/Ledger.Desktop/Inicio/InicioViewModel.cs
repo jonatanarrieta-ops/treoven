@@ -34,6 +34,7 @@ public sealed partial class InicioViewModel(
     private const int MaximoPorReponer = 5;
 
     private readonly TurnoDeConsulta _turnos = new();
+    private DateOnly? _diaLeido;
 
     [ObservableProperty]
     public partial string Saludo { get; private set; } = string.Empty;
@@ -91,9 +92,12 @@ public sealed partial class InicioViewModel(
     [ObservableProperty]
     public partial bool NadaPorReponer { get; private set; }
 
+    private DateOnly Hoy => DateOnly.FromDateTime(reloj.GetLocalNow().Date);
+
     public async Task CargarAsync()
     {
         int turno = _turnos.Pedir();
+        var hoy = Hoy;
         var negocio = await configuracion.ObtenerAsync();
         var resumen = await inicio.ObtenerAsync();
         var enCaja = await LeerLaCajaAsync();
@@ -102,6 +106,7 @@ public sealed partial class InicioViewModel(
             return;
         }
 
+        _diaLeido = hoy;
         Saludo = $"{SaludoSegunLaHora(reloj.GetLocalNow().Hour)}, {negocio.NombreNegocio}";
         Fecha = FechasEnTexto.DiaCompleto(resumen.Hoy, resumen.Hoy);
         MostrarCifras(resumen);
@@ -109,6 +114,9 @@ public sealed partial class InicioViewModel(
         MostrarVentasPorDia(resumen);
         MostrarPorReponer(resumen.PorReponer);
     }
+
+    // Con el programa abierto pasó la medianoche: lo vendido hoy y la caja que se ven ya son los de ayer.
+    public Task RevisarElDiaAsync() => _diaLeido is null || _diaLeido == Hoy ? Task.CompletedTask : CargarAsync();
 
     public static string SaludoSegunLaHora(int hora) => hora switch
     {

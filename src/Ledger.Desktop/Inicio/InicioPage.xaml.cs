@@ -1,4 +1,5 @@
 using System.Windows;
+using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Inicio;
 
@@ -12,6 +13,7 @@ public partial class InicioPage
         DataContext = viewModel;
         InitializeComponent();
         SizeChanged += AlCambiarElTamano;
+        VolverALaPagina.Conectar(this, viewModel.RevisarElDiaAsync);
         Loaded += async (_, _) => await viewModel.CargarAsync();
     }
 

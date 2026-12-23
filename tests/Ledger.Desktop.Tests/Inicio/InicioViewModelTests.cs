@@ -226,6 +226,27 @@ public sealed class InicioViewModelTests
         vm.Barras.Where(b => !b.Tenue).ShouldHaveSingleItem().Etiqueta.ShouldBe("19");
     }
 
+    // Unas cifras pueden ser de antes de la medianoche: al volver a la página se leen otra vez, y una sola.
+    [Fact]
+    public async Task SiCambiaElDiaMientrasSeLee_AlVolverSeLeeOtraVez()
+    {
+        var reloj = new RelojFijo(new DateTimeOffset(2026, 12, 19, 23, 59, 0, TimeSpan.FromHours(-5)));
+        var vm = new InicioViewModel(
+            _inicio, _caja, _configuracion, new ImagenesFalsas(), _navegador, _gastoPorRegistrar, reloj,
+            NullLogger<InicioViewModel>.Instance);
+        _inicio.Retener = true;
+        var lectura = vm.CargarAsync();
+        reloj.Ahora = reloj.Ahora.AddMinutes(2);
+        _inicio.Responder(0);
+        await lectura;
+        _inicio.Retener = false;
+
+        await vm.RevisarElDiaAsync();
+        await vm.RevisarElDiaAsync();
+
+        _caja.Lecturas.ShouldBe(2);
+    }
+
     [Fact]
     public async Task UnNegocioSinVentas_NoMuestraElGrafico()
     {

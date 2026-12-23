@@ -28,6 +28,7 @@ public sealed class CajaEnInicioPageTests(AplicacionDePrueba aplicacion)
 
     private readonly CajaFalsa _caja = new() { Estado = Abierta() };
     private readonly NavegadorFalso _navegador = new();
+    private readonly RelojFijo _reloj = new(new DateTimeOffset(Hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.FromHours(-5)));
 
     // El miércoles 30 de septiembre es de lo más largo que puede decir una caja sin cerrar.
     public static TheoryData<bool, string, string> Casos => new()
@@ -94,6 +95,39 @@ public sealed class CajaEnInicioPageTests(AplicacionDePrueba aplicacion)
     public void SuMarcoDeFoco_SeVeCompleto(bool enChica) => ConLaPagina(enChica ? Chica : Grande, (marco, _) =>
         MarcoDeFoco.EstaCompleto(Con<Button>(marco, "EnCaja"), marco));
 
+    [Fact]
+    public void AlReactivarLaVentanaOtroDia_YaNoMuestraLaCajaDeAyer() => ConLaPagina(Grande, (marco, _) =>
+    {
+        EstanCompletos(Con<Button>(marco, "EnCaja"), "$ 430.000", "Abierta desde las 8:12 a.\u00a0m.");
+        _reloj.Ahora = _reloj.Ahora.AddDays(1);
+        _caja.Estado = SinAbrir() with { Hoy = Hoy.AddDays(1), SinCerrar = _caja.Estado.DeHoy };
+
+        Reactivar(Window.GetWindow(marco));
+
+        EstanCompletos(Con<Button>(marco, "EnCaja"), "Sin cerrar", "La del martes 22");
+    });
+
+    [Fact]
+    public void AlReactivarLaVentanaElMismoDia_NoVuelveALeer() => ConLaPagina(Grande, (marco, _) =>
+    {
+        Reactivar(Window.GetWindow(marco));
+
+        _caja.Lecturas.ShouldBe(1);
+    });
+
+    // La ventana vive más que la página: una que ya no se ve no debe seguir leyendo.
+    [Fact]
+    public void AlSalirDeLaPagina_YaNoEscuchaALaVentana() => ConLaPagina(Grande, (marco, _) =>
+    {
+        marco.Navigate(new Page());
+        AplicacionDePrueba.Esperar();
+        _reloj.Ahora = _reloj.Ahora.AddDays(1);
+
+        Reactivar(Window.GetWindow(marco));
+
+        _caja.Lecturas.ShouldBe(1);
+    });
+
     private void ConLaPagina(Size tamano, Action<Frame, InicioViewModel> prueba) => aplicacion.Ejecutar(() =>
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
@@ -101,7 +135,7 @@ public sealed class CajaEnInicioPageTests(AplicacionDePrueba aplicacion)
         configuracion.Identidad = configuracion.Identidad with { NombreNegocio = "Variedades y Confecciones La Esquina del Centro" };
         var vm = new InicioViewModel(
             new InicioFalso(), _caja, configuracion, new ImagenesFalsas(), _navegador, new GastoPorRegistrar(),
-            new RelojFijo(new DateTimeOffset(Hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.FromHours(-5))), NullLogger<InicioViewModel>.Instance);
+            _reloj, NullLogger<InicioViewModel>.Instance);
         var marco = new Frame
         {
             NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden,

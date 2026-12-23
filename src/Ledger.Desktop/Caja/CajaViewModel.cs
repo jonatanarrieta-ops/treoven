@@ -254,7 +254,7 @@ public sealed partial class CajaViewModel(
         Vista = vista;
     }
 
-    // También decide lo que dice Inicio y si Vender pregunta por la caja.
+    // También decide lo que dice Inicio.
     public static VistaDeCaja Elegir(EstadoDeCaja estado)
     {
         ArgumentNullException.ThrowIfNull(estado);
