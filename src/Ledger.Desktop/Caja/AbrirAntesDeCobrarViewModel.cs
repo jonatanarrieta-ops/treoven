@@ -10,6 +10,8 @@ namespace Ledger.Desktop.Caja;
 public sealed partial class AbrirAntesDeCobrarViewModel(
     IServicioDeCaja servicio, ILogger<AbrirAntesDeCobrarViewModel> logger) : ObservableObject
 {
+    private bool _seCerro;
+
     public event EventHandler? Decidida;
 
     // No se abrió con lo escrito: la ventana lleva el cursor ahí.
@@ -43,6 +45,9 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
 
         return await revisar() ? await MostrarAsync(mostrar) : AntesDeCobrar.Cancelar;
     }
+
+    // La persona cerró la ventana: desde aquí, Decision es lo que respondió.
+    public void AlCerrar() => _seCerro = true;
 
     partial void OnBaseChanged(string value) => Aviso.Ocultar();
 
@@ -130,6 +135,12 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
+            if (_seCerro)
+            {
+                LogDespuesDeResponder(logger, ex);
+                return Decision;
+            }
+
             LogSinPregunta(logger, ex);
             return AntesDeCobrar.Cobrar;
         }
@@ -137,4 +148,7 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo preguntar por la caja; se cobró sin preguntar")]
     private static partial void LogSinPregunta(ILogger logger, Exception excepcion);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Falló la pregunta por la caja ya respondida; se hizo lo que se respondió")]
+    private static partial void LogDespuesDeResponder(ILogger logger, Exception excepcion);
 }

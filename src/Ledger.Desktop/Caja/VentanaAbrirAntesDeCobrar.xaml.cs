@@ -17,6 +17,7 @@ public partial class VentanaAbrirAntesDeCobrar
 
         // A medio abrir no se cierra: al terminar se cierra sola, o dice por qué no se abrió la caja.
         Closing += (_, e) => e.Cancel = viewModel.Abriendo;
+        Closed += (_, _) => viewModel.AlCerrar();
     }
 
     public void Mostrar()

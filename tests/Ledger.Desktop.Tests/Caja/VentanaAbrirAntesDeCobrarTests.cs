@@ -44,6 +44,41 @@ public sealed class VentanaAbrirAntesDeCobrarTests(AplicacionDePrueba aplicacion
         servicio.Abiertas.ShouldBeEmpty();
     });
 
+    // Falla algo cuando la ventana ya se cerró: vale lo que la persona respondió, y si no respondió nada se cobra.
+    [Theory]
+    [InlineData(Key.Escape, AntesDeCobrar.Cancelar)]
+    [InlineData(Key.Enter, AntesDeCobrar.Cobrar)]
+    [InlineData(null, AntesDeCobrar.Cobrar)]
+    public void SiFallaDespuesDeMostrarla_ValeLoQueSeRespondio(Key? tecla, AntesDeCobrar esperada) => aplicacion.Ejecutar(() =>
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
+        var registro = new RegistroFalso<AbrirAntesDeCobrarViewModel>();
+        var falla = new InvalidOperationException("se cayó la pantalla");
+        var pregunta = new AbrirAntesDeCobrarViewModel(new CajaFalsa { Estado = SinAbrir() }, registro);
+        var ventana = new VentanaAbrirAntesDeCobrar(pregunta);
+        try
+        {
+            var decision = pregunta.PreguntarAsync(() => Task.FromResult(true), () =>
+            {
+                AplicacionDePrueba.Mostrar(ventana);
+                if (tecla is Key presionada)
+                {
+                    Presionar(presionada);
+                }
+
+                throw falla;
+            });
+
+            decision.IsCompletedSuccessfully.ShouldBeTrue();
+            decision.GetAwaiter().GetResult().ShouldBe(esperada);
+            registro.Errores.ShouldBe([falla]);
+        }
+        finally
+        {
+            ventana.Close();
+        }
+    });
+
     [Fact]
     public void LaX_CancelaElCobro() => ConLaVentana((ventana, pregunta, _) =>
     {
