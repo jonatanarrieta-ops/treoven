@@ -110,7 +110,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-GAS-03 | Filtrar por periodo y texto (concepto o proveedor); sugerir conceptos y proveedores ya usados al escribir. | Hecho |
 | RF-GAS-04 | Mostrar los gastos fijos del mes anterior que todavía no están en el actual y proponerlos uno por uno en el formulario, con el mismo valor y el mismo día (o el último del mes si es más corto), para revisarlos antes de guardar. Nada se registra solo. | Hecho |
 | RF-GAS-05 | Las compras de mercancía no son gastos: van al módulo de Compras porque además suben el stock. | Hecho |
-| RF-GAS-06 | Gastos agrupados por tipo con el total de cada grupo y del periodo; casilla "pagado con plata de la caja". | Hecho, salvo la casilla de la caja |
+| RF-GAS-06 | Gastos agrupados por tipo con el total de cada grupo y del periodo. La casilla "Pagado con plata de la caja" resta el gasto de lo que debe haber en el cajón el día en que se registra; la lista dice cuáles se pagaron así. | Hecho |
 
 ## 9. Balance
 
@@ -122,8 +122,8 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-BAL-04 | Balances guardados: una copia de los indicadores de un periodo para consultarla después. No cierra nada; los datos se pueden seguir corrigiendo. | Hecho |
 | RF-BAL-05 | La cartera y el inventario se calculan **al cierre del periodo** (lo que se debía y lo que valía el inventario en esa fecha), no con el estado de hoy. El precio de venta del inventario solo se muestra para el periodo actual. | Hecho |
 | RF-BAL-06 | Comparación con el periodo anterior: un mes completo con el mes anterior completo, un año con el anterior y cualquier otro rango con los mismos días justo antes. | Hecho |
-| RF-BAL-07 | Inicio: saludo con la fecha, botones "Registrar gasto" y "Nueva venta", y tira de cifras: vendido hoy, ganancia del mes con la del mes anterior completo como referencia, por cobrar con aviso de los clientes que llevan más de 30 días sin abonar, y vendido en el mes. | Hecho |
-| RF-BAL-08 | Inicio con gráfica de ventas de los últimos 14 días, lista "Por reponer" con foto que lleva a Productos y, en la tira de cifras, el dinero en caja. | Hecho, salvo el dinero en caja |
+| RF-BAL-07 | Inicio: saludo con la fecha, botones "Registrar gasto" y "Nueva venta", y tira de cifras: vendido hoy, ganancia del mes con la del mes anterior completo como referencia, por cobrar con aviso de los clientes que llevan más de 30 días sin abonar, y el dinero en caja. | Hecho |
+| RF-BAL-08 | Inicio con gráfica de ventas de los últimos 14 días, lista "Por reponer" con foto que lleva a Productos y, en la tira de cifras, "En caja ahora", que lleva a Caja: con la caja abierta, lo que debe haber; cerrada, lo que se contó; si no, "Sin abrir" o "Sin cerrar" con el día que quedó pendiente. | Hecho |
 
 ## 10. Ajustes
 
@@ -134,7 +134,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-CFG-03 | Hay una sola configuración por base de datos. | Hecho |
 | RF-CFG-04 | El negocio elige entre seis paletas de color probadas (contraste AA); el cambio se ve al instante, sin reiniciar. Ninguna paleta es la de otra marca. | Hecho |
 | RF-CFG-05 | Datos del recibo: NIT o cédula, dirección, teléfono, mensaje al pie y formato por defecto. | Hecho |
-| RF-CFG-06 | Los métodos de pago llevan la marca "es efectivo". | 1.0 |
+| RF-CFG-06 | Los métodos de pago llevan la marca "Va al cajón" (es efectivo). Cambiarla vale para los pagos que se registren desde ese momento; los anteriores no cambian. | Hecho |
 
 ## 11. Respaldos
 
@@ -162,7 +162,7 @@ anteriores. Donde la tabla no trae la columna Estado, todavía no existen.
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-UI-01 | Estilo "libro de caja con menú de íconos": riel vertical oscuro a la izquierda con ícono y texto corto, el elemento activo pintado con el color del negocio, y arriba el logo del negocio o sus iniciales. Orden: Inicio, Vender, Ventas, Clientes, Productos, Compras, Gastos, Caja, Balance y, abajo, Ajustes. | Hecho, salvo Caja |
+| RF-UI-01 | Estilo "libro de caja con menú de íconos": riel vertical oscuro a la izquierda con ícono y texto corto, el elemento activo pintado con el color del negocio, y arriba el logo del negocio o sus iniciales. Orden: Inicio, Vender, Ventas, Clientes, Productos, Compras, Gastos, Caja, Balance y, abajo, Ajustes. | Hecho |
 | RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). | Hecho |
 | RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. | Hecho |
 | RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. | Hecho |
@@ -193,15 +193,15 @@ anteriores. Donde la tabla no trae la columna Estado, todavía no existen.
 
 ### 13.4 Caja diaria (RF-CAJ)
 
-| Id | Requisito |
-|---|---|
-| RF-CAJ-01 | Abrir caja con la base en efectivo, con la primera venta del día o desde la pantalla Caja. Si se descarta, se puede vender igual: el programa lo recuerda, no bloquea. |
-| RF-CAJ-02 | Una caja por día calendario. Lo esperado en el cajón suma las ventas y abonos pagados con un método de efectivo, resta los gastos marcados "pagado con plata de la caja" y suma o resta los movimientos manuales (retiros y entradas, siempre con motivo). Los pagos que no son efectivo se muestran aparte. |
-| RF-CAJ-03 | El efectivo cuenta el día en que se registra en el programa, no la fecha del documento; por eso cada pago, gasto y movimiento guarda su momento de registro. |
-| RF-CAJ-04 | Cerrar caja: se cuenta el efectivo (por denominación o solo el total) y el programa muestra si cuadra, sobra o falta; con diferencia pide una nota. Una caja cerrada no cambia: lo que se corrija después aparece como ajuste automático en la caja abierta, con referencia a lo que cambió. |
-| RF-CAJ-05 | Historial de cajas cerradas con su resumen, y generación en PDF. Un día con efectivo y sin caja abierta se muestra como "día sin caja", sin cuadre. |
-| RF-CAJ-06 | Una caja sin cerrar se avisa al día siguiente y debe cerrarse antes de abrir la nueva. |
-| RF-CAJ-07 | Las compras no tocan la caja; si se paga una compra con efectivo del cajón, se registra como retiro manual con motivo. |
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-CAJ-01 | Abrir caja con la plata para empezar (puede ser cero), desde la pantalla Caja o al cobrar la primera venta del día. Propone la de la última caja. Al cobrar se puede vender sin abrirla: el programa lo ofrece, no bloquea. Lo que ya entró o salió ese día queda incluido al abrir. | Hecho |
+| RF-CAJ-02 | Una caja por día calendario. Lo que debe haber en el cajón es la plata para empezar más las ventas y los abonos en efectivo, menos los gastos marcados "Pagado con plata de la caja", más lo que se mete y menos lo que se saca, siempre con motivo. No se puede sacar más de lo que debe haber. La pantalla muestra esa cuenta por rubros y cada movimiento con su hora; los pagos que no son efectivo van aparte, por método. | Hecho |
+| RF-CAJ-03 | El efectivo cuenta el día en que se registra en el programa, no la fecha del documento; por eso cada pago, gasto y movimiento guarda su momento de registro. Anular un pago en efectivo de otro día resta el día en que se anula, como "Devoluciones de otros días". | Hecho |
+| RF-CAJ-04 | Cerrar caja: se cuenta el efectivo (por billetes y monedas, o solo el total) y el programa dice si cuadra, sobra o falta; si no cuadra, pide una nota. La caja de hoy se puede volver a abrir hasta que termina el día, y para cerrarla se cuenta otra vez; la de un día pasado queda fija. Lo guardado al cerrar no se reescribe: si después cambia algo de ese día (una venta posterior, el método de un pago, un gasto), se muestra al lado cuánto debía haber, y la caja de los demás días no cambia. | Hecho |
+| RF-CAJ-05 | Días anteriores: las cajas cerradas por mes, con la cuenta de cada una y si cuadró, y filtro por periodo. Un día con pagos en efectivo y sin caja abierta aparece como "Sin caja", sin cuadre, desde el día de la primera caja. El cierre se guarda en un PDF de media carta en la carpeta que se elija, desde la caja cerrada o desde Días anteriores, y se abre al terminar. | Hecho |
+| RF-CAJ-06 | Una caja sin cerrar se avisa desde el día siguiente y debe cerrarse antes de abrir la nueva; mientras tanto se puede seguir vendiendo. Su cuenta solo tiene lo de su día, y al cerrarla se avisa cuánto efectivo entró después, para no contarlo. | Hecho |
+| RF-CAJ-07 | Las compras no tocan la caja; si se paga una compra con efectivo del cajón, se registra sacando la plata con su motivo. | Hecho |
 
 ### 13.5 Asistente de primer uso (RF-ASI)
 

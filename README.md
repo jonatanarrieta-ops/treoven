@@ -5,9 +5,10 @@ necesita servidores ni conexión a internet.
 
 ## Qué hace
 
-Ventas, inventario con kardex, compras, gastos, cartera de clientes, balance, respaldos y acceso con contraseña. Cada
-negocio le pone su nombre, su logo (o sus iniciales) y una de seis paletas de color; un asistente guía el primer uso. El
-detalle, con lo que ya hace y lo planeado para la 1.0, está en [docs/requisitos-funcionales.md](docs/requisitos-funcionales.md).
+Ventas, inventario con kardex, compras, gastos, cartera de clientes, caja diaria con cierre en PDF, balance, respaldos y
+acceso con contraseña. Cada negocio le pone su nombre, su logo (o sus iniciales) y una de seis paletas de color; un
+asistente guía el primer uso. El detalle, con lo que ya hace y lo planeado para la 1.0, está en
+[docs/requisitos-funcionales.md](docs/requisitos-funcionales.md).
 
 ## Tecnologías
 
@@ -16,6 +17,7 @@ detalle, con lo que ya hace y lo planeado para la 1.0, está en [docs/requisitos
 | Lenguaje y plataforma | C# sobre .NET 10 |
 | Interfaz | WPF con MVVM ([CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)) y [WPF-UI](https://github.com/lepoco/wpfui) |
 | Base de datos | SQLite embebida, con Entity Framework Core y migraciones |
+| Documentos PDF | [PDFsharp y MigraDoc](https://github.com/empira/PDFsharp) |
 | Registro de errores | [Serilog](https://serilog.net/) en archivos diarios |
 | Pruebas | xUnit v3 sobre Microsoft Testing Platform y [Shouldly](https://github.com/shouldly/shouldly) |
 | Instalador | Inno Setup 6 |
