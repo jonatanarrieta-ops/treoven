@@ -9,6 +9,8 @@ using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Clientes;
 using Ledger.Desktop.Tests.Ventas.Lista;
+using Ledger.Domain.Caja;
+using Ledger.Domain.Common;
 using Microsoft.Extensions.Logging.Abstractions;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 using static Ledger.Desktop.Tests.Caja.PantallaDeCaja;
@@ -59,6 +61,18 @@ public sealed class CajaEnInicioPageTests(AplicacionDePrueba aplicacion)
 
         ConLaPagina(enChica ? Chica : Grande, (marco, _) =>
             EstanCompletos(Con<Button>(marco, "EnCaja"), "En caja ahora", cifra, detalle));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ConOtraVentaDespuesDeCerrar_SeVeCompleto(bool enChica)
+    {
+        _caja.Estado = CerradaHoy(
+            12_438_000m, despues: new HechoDeCaja(A(19, 40), RubroDeCaja.Ventas, Money.De(62_000m), NumeroDeVenta: 220));
+
+        ConLaPagina(enChica ? Chica : Grande, (marco, _) =>
+            EstanCompletos(Con<Button>(marco, "EnCaja"), "En caja ahora", "$ 12.500.000", "Cambió después de cerrar"));
     }
 
     [Fact]

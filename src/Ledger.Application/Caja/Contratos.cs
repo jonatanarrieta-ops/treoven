@@ -23,6 +23,12 @@ public sealed record DiaDeCaja(
     // Lo corregido después de cerrar deja el mismo "debía haber".
     public bool CambioSinMoverElTotal =>
         CuentaCorregida is { } corregida && corregida.Esperado.EnPesos() == Cuenta.Esperado.EnPesos();
+
+    // Lo contado al cerrar y lo que cambió después, en pesos enteros; nulo si la caja sigue abierta. Lo que faltaba o sobraba
+    // sigue igual.
+    public decimal? EnElCajon => CuentaCorregida is { } corregida
+        ? Contado + (corregida.Esperado.EnPesos() - Cuenta.Esperado.EnPesos()).Valor
+        : Contado;
 }
 
 // Efectivo: lo cobrado ese día en ventas y abonos, sin lo que se anuló el mismo día. Cobros: cuántos fueron.

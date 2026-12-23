@@ -19,8 +19,10 @@ public sealed record CajaAhora(string Cifra, string Detalle)
             FormatoMoneda.FormatearPromedio(estado.DeHoy!.Cuenta.Esperado.Valor),
             $"Abierta desde las {FechasEnTexto.Hora(estado.DeHoy.Abierta)}"),
         VistaDeCaja.Cerrada => new(
-            FormatoMoneda.FormatearPromedio(estado.DeHoy!.Contado!.Value),
-            $"Cerrada a las {FechasEnTexto.Hora(estado.DeHoy.Cerrada!.Value)}"),
+            FormatoMoneda.FormatearPromedio(estado.DeHoy!.EnElCajon!.Value),
+            estado.DeHoy is { CuentaCorregida: not null, CambioSinMoverElTotal: false }
+                ? "Cambió después de cerrar"
+                : $"Cerrada a las {FechasEnTexto.Hora(estado.DeHoy.Cerrada!.Value)}"),
         _ => new("Sin abrir", "Abrir la caja"),
     };
 }

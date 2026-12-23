@@ -7,6 +7,8 @@ using Ledger.Desktop.Tests.Caja;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Clientes;
 using Ledger.Desktop.Tests.Ventas.Lista;
+using Ledger.Domain.Caja;
+using Ledger.Domain.Common;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 
 namespace Ledger.Desktop.Tests.Inicio;
@@ -41,6 +43,22 @@ public sealed class CajaEnInicioTests
 
     [Fact]
     public Task EnCajaAhora_Cerrada() => DiceAsync(CerradaHoy(), "$ 428.000", "Cerrada a las 7:15 p.\u00a0m.");
+
+    [Fact]
+    public Task EnCajaAhora_CerradaYConOtraVenta_LaCuenta() => DiceAsync(
+        CerradaHoy(despues: new HechoDeCaja(A(19, 40), RubroDeCaja.Ventas, Money.De(62_000m), NumeroDeVenta: 220)),
+        "$ 490.000",
+        "Cambió después de cerrar");
+
+    [Fact]
+    public Task EnCajaAhora_CerradaYConElMismoTotal_SigueIgual() => DiceAsync(
+        CerradaHoy(despues:
+        [
+            new HechoDeCaja(A(19, 50), RubroDeCaja.Gastos, Money.De(-62_000m), Detalle: "Aseo"),
+            new HechoDeCaja(A(19, 40), RubroDeCaja.Ventas, Money.De(62_000m), NumeroDeVenta: 220),
+        ]),
+        "$ 428.000",
+        "Cerrada a las 7:15 p.\u00a0m.");
 
     [Fact]
     public Task EnCajaAhora_DeAyerSinCerrar() => DiceAsync(SinCerrar(), "Sin cerrar", "La del lunes 21");
