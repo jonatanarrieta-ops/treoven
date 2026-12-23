@@ -60,6 +60,22 @@ public sealed class CajaEnInicioTests
         "$ 428.000",
         "Cerrada a las 7:15 p.\u00a0m.");
 
+    // La venta de las 9:05 pasó a Nequi: la plata contada es la misma.
+    [Fact]
+    public Task EnCajaAhora_CerradaYConUnPagoCorregido_EsLoContado()
+    {
+        var cerrada = CerradaHoy();
+        HechoDeCaja[] sinLaVenta = [.. Hechos.SkipLast(1)];
+        return DiceAsync(
+            cerrada with
+            {
+                DeHoy = cerrada.DeHoy! with { CuentaCorregida = CuentaDeCaja.De(Money.De(100_000m), sinLaVenta) },
+                Hechos = sinLaVenta,
+            },
+            "$ 428.000",
+            "Cerrada a las 7:15 p.\u00a0m.");
+    }
+
     [Fact]
     public Task EnCajaAhora_DeAyerSinCerrar() => DiceAsync(SinCerrar(), "Sin cerrar", "La del lunes 21");
 

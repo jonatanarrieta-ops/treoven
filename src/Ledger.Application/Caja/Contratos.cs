@@ -23,12 +23,6 @@ public sealed record DiaDeCaja(
     // Lo corregido después de cerrar deja el mismo "debía haber".
     public bool CambioSinMoverElTotal =>
         CuentaCorregida is { } corregida && corregida.Esperado.EnPesos() == Cuenta.Esperado.EnPesos();
-
-    // Lo contado al cerrar y lo que cambió después, en pesos enteros; nulo si la caja sigue abierta. Lo que faltaba o sobraba
-    // sigue igual.
-    public decimal? EnElCajon => CuentaCorregida is { } corregida
-        ? Contado + (corregida.Esperado.EnPesos() - Cuenta.Esperado.EnPesos()).Valor
-        : Contado;
 }
 
 // Efectivo: lo cobrado ese día en ventas y abonos, sin lo que se anuló el mismo día. Cobros: cuántos fueron.
@@ -49,6 +43,14 @@ public sealed record EstadoDeCaja(
 {
     // Sin la plata con la que se empezó.
     public decimal EfectivoDeHoy => Hechos.Sum(h => h.Valor.Valor);
+
+    // Lo que entró, menos lo que salió, después de cerrar la de hoy, en pesos enteros. Corregir un pago o un gasto de antes no
+    // cuenta: del cajón no salió nada (ADR-0013).
+    public decimal EfectivoTrasElCierre =>
+        Money.De(Hechos.Where(h => h.Momento > DeHoy?.Cerrada).Sum(h => h.Valor.Valor)).EnPesos().Valor;
+
+    // Lo contado al cerrar la de hoy y lo que entró o salió después; nulo si no está cerrada. Lo que faltaba o sobraba sigue igual.
+    public decimal? EnElCajon => DeHoy?.Contado + EfectivoTrasElCierre;
 
     // Lo que entró, menos lo que salió, después del día de SinCerrar y hasta hoy: también está en el cajón y no es de esa caja.
     // Cero si no hay ninguna sin cerrar.

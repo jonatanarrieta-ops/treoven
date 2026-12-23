@@ -123,7 +123,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-BAL-05 | La cartera y el inventario se calculan **al cierre del periodo** (lo que se debía y lo que valía el inventario en esa fecha), no con el estado de hoy. El precio de venta del inventario solo se muestra para el periodo actual. | Hecho |
 | RF-BAL-06 | Comparación con el periodo anterior: un mes completo con el mes anterior completo, un año con el anterior y cualquier otro rango con los mismos días justo antes. | Hecho |
 | RF-BAL-07 | Inicio: saludo con la fecha, botones "Registrar gasto" y "Nueva venta", y tira de cifras: vendido hoy, ganancia del mes con la del mes anterior completo como referencia, por cobrar con aviso de los clientes que llevan más de 30 días sin abonar, y el dinero en caja. | Hecho |
-| RF-BAL-08 | Inicio con gráfica de ventas de los últimos 14 días, lista "Por reponer" con foto que lleva a Productos y, en la tira de cifras, "En caja ahora", que lleva a Caja: con la caja abierta, lo que debe haber; cerrada, lo que se contó más lo que cambió después de cerrar, y lo avisa; si no, "Sin abrir" o "Sin cerrar" con el día que quedó pendiente. | Hecho |
+| RF-BAL-08 | Inicio con gráfica de ventas de los últimos 14 días, lista "Por reponer" con foto que lleva a Productos y, en la tira de cifras, "En caja ahora", que lleva a Caja: con la caja abierta, lo que debe haber; cerrada, lo que se contó más el efectivo que entró y menos el que salió después de cerrar, y lo avisa (corregir un pago o un gasto anterior no la cambia); si no, "Sin abrir" o "Sin cerrar" con el día que quedó pendiente. | Hecho |
 
 ## 10. Ajustes
 
