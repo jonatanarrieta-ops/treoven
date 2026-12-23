@@ -1,5 +1,5 @@
 using System.Windows;
-using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using Ledger.Desktop.Common;
 
@@ -7,21 +7,25 @@ namespace Ledger.Desktop.Ajustes;
 
 public partial class SeccionListas
 {
-    private Guid? _marcada;
+    private (Guid Fila, Type Control)? _usado;
 
     public SeccionListas() => InitializeComponent();
 
-    private void AlMarcar(object sender, RoutedEventArgs e) => _marcada = ((FilaDeLista)((CheckBox)sender).DataContext).Id;
+    // La casilla o el interruptor de una fila.
+    private void AlCambiar(object sender, RoutedEventArgs e) => _usado = Cual((ToggleButton)sender);
 
-    // Después de marcar, la lista se vuelve a leer y la casilla es otra: el foco pasa a la nueva. Se espera a que Windows
-    // lo suelte de la que ya no está.
-    private void AlAparecerUnaCasilla(object sender, RoutedEventArgs e)
+    // Después de cambiarlo, la lista se vuelve a leer y el control es otro: el foco pasa al nuevo. Se espera a que Windows
+    // lo suelte del que ya no está.
+    private void AlAparecer(object sender, RoutedEventArgs e)
     {
-        var casilla = (CheckBox)sender;
-        if (casilla.DataContext is FilaDeLista fila && fila.Id == _marcada)
+        var control = (ToggleButton)sender;
+        if (_usado is not null && Cual(control) == _usado)
         {
-            _marcada = null;
-            Dispatcher.InvokeAsync(() => FocoPerdido.En(this) && casilla.Focus(), DispatcherPriority.Background);
+            _usado = null;
+            Dispatcher.InvokeAsync(() => FocoPerdido.En(this) && control.Focus(), DispatcherPriority.Background);
         }
     }
+
+    private static (Guid Fila, Type Control)? Cual(ToggleButton control) =>
+        control.DataContext is FilaDeLista fila ? (fila.Id, control.GetType()) : null;
 }

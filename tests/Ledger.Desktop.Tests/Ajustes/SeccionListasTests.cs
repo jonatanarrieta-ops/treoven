@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Tests.Dobles;
+using ToggleSwitch = Wpf.Ui.Controls.ToggleSwitch;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Ajustes;
@@ -24,6 +25,26 @@ public sealed class SeccionListasTests(AplicacionDePrueba aplicacion)
 
         servicio.MarcasCambiadas.ShouldBe([(vm.Tipo, id, true)]);
         var despues = CasillaDe(ventana, id);
+        despues.ShouldNotBeSameAs(antes);
+        despues.IsKeyboardFocused.ShouldBeTrue();
+    });
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Debe quedar al menos un método de pago activo.")]
+    public void CambiarActivoConElTeclado_DejaElFocoEnElMismoInterruptor(string? error) => ConLaSeccion(1000, (ventana, vm, servicio) =>
+    {
+        servicio.ErrorAlCambiarActivo = error;
+        var id = vm.Elementos[1].Id;
+        var antes = InterruptorDe(ventana, id);
+        antes.Focus();
+
+        Teclado.Presionar(Key.Space);
+        Teclado.Soltar(Key.Space);
+        AplicacionDePrueba.Esperar();
+
+        servicio.Lecturas.ShouldBe(2);
+        var despues = InterruptorDe(ventana, id);
         despues.ShouldNotBeSameAs(antes);
         despues.IsKeyboardFocused.ShouldBeTrue();
     });
@@ -58,6 +79,9 @@ public sealed class SeccionListasTests(AplicacionDePrueba aplicacion)
 
     private static CheckBox CasillaDe(Window ventana, Guid id) =>
         Descendientes<CheckBox>(ventana).Single(c => c.DataContext is FilaDeLista fila && fila.Id == id);
+
+    private static ToggleSwitch InterruptorDe(Window ventana, Guid id) =>
+        Descendientes<ToggleSwitch>(ventana).Single(c => c.DataContext is FilaDeLista fila && fila.Id == id);
 
     private void ConLaSeccion(double ancho, Action<Window, ListasViewModel, ListasFalsas> prueba) => aplicacion.Ejecutar(() =>
     {

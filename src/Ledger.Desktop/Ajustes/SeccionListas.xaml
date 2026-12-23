@@ -143,12 +143,12 @@
                   <CheckBox
                     Margin="0,0,8,0"
                     AutomationProperties.Name="{Binding LecturaDeMarca, Mode=OneWay}"
-                    Click="AlMarcar"
+                    Click="AlCambiar"
                     Command="{Binding DataContext.CambiarMarcaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                     CommandParameter="{Binding}"
                     Content="{Binding TextoDeMarca}"
                     IsChecked="{Binding Marcado, Mode=OneWay}"
-                    Loaded="AlAparecerUnaCasilla"
+                    Loaded="AlAparecer"
                     Visibility="{Binding LlevaMarca, Converter={StaticResource BoolAVisibilidad}}" />
                   <ui:Button
                     Appearance="Transparent"
@@ -169,9 +169,11 @@
                   <ui:ToggleSwitch
                     Margin="12,0,0,0"
                     AutomationProperties.Name="{Binding Nombre, StringFormat='Ofrecer {0}'}"
+                    Click="AlCambiar"
                     Command="{Binding DataContext.CambiarActivoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                     CommandParameter="{Binding}"
                     IsChecked="{Binding Activo, Mode=OneWay}"
+                    Loaded="AlAparecer"
                     OffContent="Inactivo"
                     OnContent="Activo"
                     ToolTip="Un elemento inactivo deja de ofrecerse al vender, pero el historial lo sigue mostrando" />
