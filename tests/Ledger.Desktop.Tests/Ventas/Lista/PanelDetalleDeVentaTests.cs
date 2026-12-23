@@ -73,6 +73,16 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
         Descendientes<FormularioDeCorreccion>(panel).Single().IsVisible.ShouldBeFalse();
     });
 
+    [Fact]
+    public void AlCorregirElCliente_ElCampoDiceSuNombre() => ConElPanel((panel, detalle) =>
+    {
+        detalle.AbrirCommand.Execute(FormularioDeVenta.Correccion);
+        AplicacionDePrueba.Esperar();
+        Descendientes<ComboBox>(panel).Single(c => c.IsVisible && c.IsEditable).Focus();
+
+        LectorDePantalla.NombreDelEnfocado().ShouldBe("Cliente");
+    });
+
     // Como quien presiona Intro dos veces: el segundo llega antes de que la pantalla quite el foco del botón ya escondido.
     [Fact]
     public void GuardarDosVecesSeguidas_NoRepiteElAbonoNiTapaElAviso() => ConElPanel((panel, detalle) =>

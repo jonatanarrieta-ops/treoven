@@ -80,6 +80,14 @@ public sealed class VentanaNuevaCompraFocoTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBeAssignableTo<TextBox>()!.SelectedText.ShouldBe(abierta.Vm.Cargos);
     });
 
+    [Fact]
+    public void AlLlegarAlProveedor_ElCampoDiceSuNombre() => Abrir(aplicacion, abierta =>
+    {
+        abierta.Con<ComboBox>("Proveedor").Focus();
+
+        LectorDePantalla.NombreDelEnfocado().ShouldBe("Proveedor");
+    });
+
     // Sin productos no hay línea a la que ir: se va a buscarlos.
     [Fact]
     public void Guardar_SinProductos_LlevaElCursorAlBuscador() => Abrir(aplicacion, abierta =>

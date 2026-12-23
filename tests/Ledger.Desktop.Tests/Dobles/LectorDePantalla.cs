@@ -1,5 +1,7 @@
 using System.Windows;
 using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
 
@@ -28,6 +30,10 @@ internal static class LectorDePantalla
         lectura.IsCompleted.ShouldBeTrue("El lector no terminó.");
         return lectura.GetAwaiter().GetResult();
     }
+
+    // Lo que diría al llegar a donde está el teclado. Para uno solo basta con el suyo, que se crea al pedirlo.
+    public static string NombreDelEnfocado() =>
+        UIElementAutomationPeer.CreatePeerForElement((UIElement)Keyboard.FocusedElement).GetName();
 
     private static IEnumerable<ElementoLeido> Recorrer(AutomationElement raiz)
     {

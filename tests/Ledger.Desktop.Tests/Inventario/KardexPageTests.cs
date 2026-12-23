@@ -151,6 +151,30 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
         ajustar: true);
 
     [Fact]
+    public void Flechas_CambianEntreEntranYSalen_YConservanLoEscrito() => ConLaPagina(_ => { }, (marco, kardex) =>
+    {
+        var ajuste = kardex.ViewModel.Ajuste;
+        (ajuste.Cantidad, ajuste.Motivo) = ("4", "Se mojaron en la bodega");
+        Opcion(marco, "Entran").Focus().ShouldBeTrue();
+
+        Presionar(Key.Right);
+        (Opcion(marco, "Salen").IsKeyboardFocused, ajuste.EsEntrada).ShouldBe((true, false));
+        Presionar(Key.Left);
+        (Opcion(marco, "Entran").IsKeyboardFocused, ajuste.EsEntrada).ShouldBe((true, true));
+
+        (Con<TextBox>(marco, "Unidades").Text, Con<ComboBox>(marco, "Motivo").Text).ShouldBe(("4", "Se mojaron en la bodega"));
+        (ajuste.Cantidad, ajuste.Motivo).ShouldBe(("4", "Se mojaron en la bodega"));
+    });
+
+    [Fact]
+    public void AlLlegarAlMotivo_ElCampoDiceSuNombre() => ConLaPagina(_ => { }, (marco, _) =>
+    {
+        Con<ComboBox>(marco, "Motivo").Focus();
+
+        LectorDePantalla.NombreDelEnfocado().ShouldBe("Motivo");
+    });
+
+    [Fact]
     public void Teclado_AlRecorrerUnaListaLarga_ElFocoSigueEnUnaFilaALaVista() => ConLaPagina(TrescientosMovimientos, (marco, kardex) =>
     {
         var lista = Con<ListBox>(marco, "Lista");
@@ -255,6 +279,9 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
         Teclado.Presionar(tecla);
         AplicacionDePrueba.Esperar();
     }
+
+    private static RadioButton Opcion(DependencyObject raiz, string texto) =>
+        Descendientes<RadioButton>(raiz).Single(r => Equals(r.Content, texto));
 
     private static object FilaEnfocada(ListBox lista)
     {
