@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Windows;
 using System.Windows.Threading;
 using Ledger.Desktop.Common;
 
@@ -8,7 +7,6 @@ namespace Ledger.Desktop.Caja;
 public partial class CajaPage
 {
     private readonly CajaViewModel _viewModel;
-    private Window? _ventana;
 
     public CajaPage(CajaViewModel viewModel)
     {
@@ -18,27 +16,10 @@ public partial class CajaPage
         CursorEnCampo.SeleccionarAlLlegarConTab(this);
         viewModel.BasePorCorregir += (_, _) => CursorEnCampo.Llevar(Base);
         viewModel.PropertyChanged += AlCambiarDeVista;
-        IsKeyboardFocusWithinChanged += AlVolver;
-        Unloaded += (_, _) => SoltarLaVentana();
-        Loaded += async (_, _) =>
-        {
-            SoltarLaVentana();
-            _ventana = Window.GetWindow(this);
-            _ventana?.Activated += AlVolver;
-            await viewModel.CargarAsync();
-        };
+        Loaded += async (_, _) => await viewModel.CargarAsync();
     }
 
-    // La ventana vive más que la página: suscrita a ella, no se liberaría.
-    private void SoltarLaVentana()
-    {
-        _ventana?.Activated -= AlVolver;
-        _ventana = null;
-    }
-
-    private async void AlVolver(object? sender, EventArgs e) => await _viewModel.RevisarElDiaAsync();
-
-    private async void AlVolver(object sender, DependencyPropertyChangedEventArgs e) => await _viewModel.RevisarElDiaAsync();
+    protected override Task RevisarElDiaAsync() => _viewModel.RevisarElDiaAsync();
 
     // Con la vista se va el botón que tenía el foco. Se espera a que la nueva esté dibujada y a que WPF
     // note que ese botón ya no se ve, que lo hace con prioridad Input.

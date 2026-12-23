@@ -239,6 +239,36 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
         alto);
 
     [Fact]
+    public void AlReactivarLaVentanaOtroDia_ApareceLaDeAyer_YElFocoSigueEnElElegido() => ConLaPagina(
+        new([Abierta().DeHoy!, .. DeLaMaqueta.Dias], []),
+        (marco, dias) =>
+        {
+            dias.Elegir(18);
+            AplicacionDePrueba.Esperar();
+            ((UIElement)Lista(marco).ItemContainerGenerator.ContainerFromItem(dias.ViewModel.Elegido)).Focus().ShouldBeTrue();
+            dias.Reloj.Ahora = dias.Reloj.Ahora.AddDays(1);
+
+            Reactivar(Window.GetWindow(marco));
+
+            dias.ViewModel.Dias[0].Dia.ShouldBe(Hoy);
+            var fila = Keyboard.FocusedElement.ShouldBeOfType<ListBoxItem>();
+            fila.DataContext.ShouldBe(dias.ViewModel.Elegido);
+            ((FilaDeDia)fila.DataContext).Dia.Day.ShouldBe(18);
+        });
+
+    [Fact]
+    public void AlSalirDeLaPagina_YaNoEscuchaALaVentana() => ConLaPagina(DeLaMaqueta, (marco, dias) =>
+    {
+        marco.Navigate(new Page());
+        AplicacionDePrueba.Esperar();
+        dias.Reloj.Ahora = dias.Reloj.Ahora.AddDays(1);
+
+        Reactivar(Window.GetWindow(marco));
+
+        dias.Servicio.Historiales.Count.ShouldBe(1);
+    });
+
+    [Fact]
     public void LosLectoresDePantalla_NoOyenDatosInternos() => ConLaPagina(DeLaMaqueta, (marco, _) =>
         LectorDePantalla.Leer(Window.GetWindow(marco), "Marco").ShouldAllBe(e => !e.Nombre.Contains('{') && !e.Nombre.Contains("Ledger.")));
 

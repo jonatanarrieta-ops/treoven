@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -40,6 +41,14 @@ internal static class PantallaDeCaja
     {
         Teclado.Soltar(tecla);
         Teclado.Presionar(tecla);
+        AplicacionDePrueba.Esperar();
+    }
+
+    // Lanza el aviso de WPF: la prueba no depende de qué ventana está al frente.
+    public static void Reactivar(Window ventana)
+    {
+        typeof(Window).GetMethod("OnActivated", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(ventana, [EventArgs.Empty]);
         AplicacionDePrueba.Esperar();
     }
 

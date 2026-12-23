@@ -14,6 +14,7 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
     private readonly INavegador _navegador;
     private readonly TimeProvider _reloj;
     private readonly TurnoDeConsulta _turnos = new();
+    private DateOnly? _diaLeido;
 
     public DiasDeCajaViewModel(IServicioDeCaja servicio, INavegador navegador, TimeProvider reloj)
     {
@@ -43,6 +44,7 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
     public async Task CargarAsync()
     {
         int turno = _turnos.Pedir();
+        var hoy = Hoy;
         var (desde, hasta) = Fechas.Rango;
         var dias = await LeerAsync(desde, hasta);
         bool hayEnOtrasFechas = dias.Count == 0 && (await LeerAsync(null, null)).Count > 0;
@@ -50,6 +52,8 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
         {
             return;
         }
+
+        _diaLeido = hoy;
 
         // Al reemplazar las filas, la lista suelta la elegida.
         var elegido = Elegido?.Dia;
@@ -59,6 +63,18 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
             ? "No hay cajas en estas fechas."
             : "Todavía no hay cajas cerradas. Cuando cierre la primera, aquí verá si cuadró cada día.";
         SinDias = Dias.Count == 0;
+    }
+
+    // Con el programa abierto pasó la medianoche: la caja de ayer ya va en la lista. Verdadero si se volvió a leer.
+    public async Task<bool> RevisarElDiaAsync()
+    {
+        if (_diaLeido is null || _diaLeido == Hoy)
+        {
+            return false;
+        }
+
+        await CargarAsync();
+        return true;
     }
 
     [RelayCommand]

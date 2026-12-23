@@ -216,6 +216,23 @@ public sealed class DiasDeCajaViewModelTests
     }
 
     [Fact]
+    public async Task AlPasarLaMedianoche_LeeOtraVezUnaSolaVez_YConservaElElegido()
+    {
+        var dias = await DiasDePrueba.CargarAsync(new([Abierta().DeHoy!, .. DeLaMaqueta.Dias], []));
+        dias.Elegir(18);
+        (await dias.ViewModel.RevisarElDiaAsync()).ShouldBeFalse();
+        dias.Servicio.Historiales.Count.ShouldBe(1);
+
+        dias.Reloj.Ahora = dias.Reloj.Ahora.AddDays(1);
+        (await dias.ViewModel.RevisarElDiaAsync()).ShouldBeTrue();
+        (await dias.ViewModel.RevisarElDiaAsync()).ShouldBeFalse();
+
+        dias.Servicio.Historiales.Count.ShouldBe(2);
+        (dias.ViewModel.Dias[0].Dia, dias.ViewModel.Dias[0].Estado.Texto).ShouldBe((Hoy, "Sin cerrar"));
+        dias.ViewModel.Elegido!.Dia.Day.ShouldBe(18);
+    }
+
+    [Fact]
     public async Task SiDosLecturasSeCruzan_QuedaElUltimoPeriodo()
     {
         var dias = await DiasDePrueba.CargarAsync();

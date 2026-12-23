@@ -231,14 +231,6 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
     public void LosLectoresDePantalla_NoOyenDatosInternos() => Abrir(aplicacion, Abierta(), (marco, _) =>
         LectorDePantalla.Leer(Window.GetWindow(marco), "Marco").ShouldAllBe(e => !e.Nombre.Contains('{') && !e.Nombre.Contains("Ledger.")));
 
-    // Lanza el aviso de WPF: la prueba no depende de qué ventana está al frente.
-    private static void Reactivar(Window ventana)
-    {
-        typeof(Window).GetMethod("OnActivated", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
-            .Invoke(ventana, [EventArgs.Empty]);
-        AplicacionDePrueba.Esperar();
-    }
-
     // El texto que contiene esa cifra puede ocupar varios renglones, pero se lee entero.
     private static void SeVeTodo(FrameworkElement marco, string parte) => SeLeeEntero(
         marco, Descendientes<TextBlock>(marco).Where(t => t.IsVisible && t.Text.Contains(parte)).ShouldHaveSingleItem());
