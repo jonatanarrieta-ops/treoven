@@ -85,8 +85,10 @@ public sealed class AplicacionDePrueba : IDisposable
         Esperar();
     }
 
+    // Toda ventana de prueba pasa por aquí antes de abrirse, también las modales.
     public static void SacarDeLaPantalla(Window ventana)
     {
+        FocoSinOtrosProgramas.Conservar(ventana);
         ventana.WindowStartupLocation = WindowStartupLocation.Manual;
         ventana.Left = -5000;
         ventana.Top = -5000;

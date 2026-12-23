@@ -1,12 +1,9 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Navigation;
-using System.Windows.Threading;
 using Ledger.Desktop.Balance;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Lista;
@@ -20,9 +17,6 @@ internal sealed class PantallaDeBalance
     // Lo que le queda a la página en una ventana de 900 × 600 y en una de 1100 × 700.
     public static readonly Size Pequena = new(818, 562);
     public static readonly Size Mediana = new(1018, 662);
-
-    private const int RecibeElFoco = 0x0007;
-    private const int PierdeElFoco = 0x0008;
 
     private PantallaDeBalance(Window ventana, BalanceViewModel viewModel, DialogosFalsos dialogos) =>
         (Ventana, ViewModel, Dialogos) = (ventana, viewModel, dialogos);
@@ -51,7 +45,6 @@ internal sealed class PantallaDeBalance
             };
             var ventana = new Window { Content = marco, Width = tamano.Width + 40, Height = tamano.Height + 60 };
             AplicacionDePrueba.Mostrar(ventana);
-            ((HwndSource)PresentationSource.FromVisual(ventana)).AddHook(SinOtrosProgramas);
             try
             {
                 marco.Navigate(new BalancePage(viewModel) { Language = XmlLanguage.GetLanguage("es-CO") });
@@ -77,28 +70,4 @@ internal sealed class PantallaDeBalance
 
     public IEnumerable<string> Textos(string pieza) =>
         Descendientes<TextBlock>(Con<FrameworkElement>(pieza)).Where(t => t.IsVisible && t.Text.Length > 0).Select(t => t.Text);
-
-    // Cuando otro programa pasa al frente, Windows le quita el foco a la ventana sin decir a cuál se lo da. Aquí lo recupera
-    // sin volver al frente, y WPF no se entera de que se fue ni de que volvió: solo lo mueve la página.
-    private static nint SinOtrosProgramas(nint ventana, int mensaje, nint otra, nint dato, ref bool atendido)
-    {
-        if (mensaje == PierdeElFoco && (otra == 0 || otra == ventana))
-        {
-            atendido = true;
-            if (otra == 0)
-            {
-                Dispatcher.CurrentDispatcher.InvokeAsync(() => SetFocus(ventana), DispatcherPriority.Send);
-            }
-        }
-        else if (mensaje == RecibeElFoco)
-        {
-            atendido |= Keyboard.FocusedElement is not null;
-        }
-
-        return 0;
-    }
-
-    [DllImport("user32.dll")]
-    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern nint SetFocus(nint ventana);
 }
