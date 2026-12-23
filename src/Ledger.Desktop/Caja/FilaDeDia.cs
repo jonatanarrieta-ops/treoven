@@ -10,7 +10,7 @@ public sealed record MesDeCaja(string Titulo, string Cuantos)
     // Ni los días sin caja ni las que siguen abiertas cuadraron o dejaron de cuadrar.
     public static MesDeCaja De(DateOnly dia, DateOnly hoy, IEnumerable<DiaDeCaja> cajas)
     {
-        var diferencias = cajas.Select(EstadoDelDia.DiferenciaDe).OfType<decimal>().ToList();
+        var diferencias = cajas.Select(c => c.Diferencia).OfType<decimal>().ToList();
         int cuadraron = diferencias.Count(d => d == 0m);
         return new(FechasEnTexto.Mes(dia, hoy), Contar(cuadraron, diferencias.Count - cuadraron));
     }

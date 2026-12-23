@@ -1,27 +1,21 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Ledger.Application.Common;
 
 namespace Ledger.Desktop.Common;
 
 // Pesos colombianos: "$ 35.000" y solo se muestran decimales si los hay ("$ 35.000,50").
 public static partial class FormatoMoneda
 {
-    // Con el signo menos y no el guion, que junto a una cifra grande casi no se ve. Es solo para mostrar: lo que se va a
-    // volver a leer sale de ParaEditar.
-    public static string Formatear(decimal valor) =>
-        valor.ToString(EsEntero(valor) ? "$ #,0;−$ #,0" : "$ #,0.00;−$ #,0.00", CultureInfo.CurrentCulture);
+    // Es solo para mostrar: lo que se va a volver a leer sale de ParaEditar.
+    public static string Formatear(decimal valor) => PesosEnTexto.Formatear(valor);
 
     // Para un costo promedio, que casi nunca da justo, y para los totales: en pesos enteros.
     public static string FormatearPromedio(decimal valor) => Formatear(EnPesos(valor));
 
     public static decimal EnPesos(decimal valor) => Math.Round(valor, MidpointRounding.AwayFromZero);
 
-    // Con un espacio que no se parte: si no cabe en un renglón, el signo baja con su cifra.
-    public static string SinPartir(string texto)
-    {
-        ArgumentNullException.ThrowIfNull(texto);
-        return texto.Replace("$ ", "$\u00A0", StringComparison.Ordinal);
-    }
+    public static string SinPartir(string texto) => PesosEnTexto.SinPartir(texto);
 
     public static string ParaEditar(decimal valor) =>
         valor.ToString(EsEntero(valor) ? "#,0" : "#,0.00", CultureInfo.CurrentCulture);

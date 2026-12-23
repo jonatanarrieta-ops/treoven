@@ -57,4 +57,13 @@ internal sealed class DialogosFalsos : IDialogos
     public string? ElegirCarpeta(string titulo) => Carpeta;
 
     public string? ElegirRespaldo() => Archivo;
+
+    // Los nombres que se propusieron al guardar.
+    public List<string> NombresSugeridos { get; } = [];
+
+    public string? ElegirDondeGuardar(string titulo, string nombreSugerido, string filtro)
+    {
+        NombresSugeridos.Add(nombreSugerido);
+        return Archivo;
+    }
 }

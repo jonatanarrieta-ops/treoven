@@ -18,7 +18,12 @@ public enum VistaDeCaja
 
 // La caja de hoy: se ve una de sus cuatro vistas, según cómo esté.
 public sealed partial class CajaViewModel(
-    IServicioDeCaja servicio, IVentanasDeCaja ventanas, IDialogos dialogos, INavegador navegador, TimeProvider reloj)
+    IServicioDeCaja servicio,
+    IVentanasDeCaja ventanas,
+    IDialogos dialogos,
+    INavegador navegador,
+    CierreEnPdf pdf,
+    TimeProvider reloj)
     : ObservableObject
 {
     // Los que se reconocen sin decir el mes.
@@ -164,6 +169,9 @@ public sealed partial class CajaViewModel(
             Mostrar(await servicio.ReabrirAsync());
         }
     });
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private Task GuardarEnPdfAsync() => HacerAsync(VistaDeCaja.Cerrada, () => pdf.GuardarAsync(_estado!.DeHoy!, Aviso));
 
     [RelayCommand]
     private void VerDiasAnteriores() => navegador.IrA(typeof(DiasDeCajaPage));

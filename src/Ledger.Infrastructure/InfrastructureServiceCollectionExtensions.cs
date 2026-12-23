@@ -9,6 +9,7 @@ using Ledger.Application.Respaldos;
 using Ledger.Application.Seguridad;
 using Ledger.Application.Ventas;
 using Ledger.Infrastructure.Almacenamiento;
+using Ledger.Infrastructure.Documentos;
 using Ledger.Infrastructure.Imagenes;
 using Ledger.Infrastructure.Persistencia;
 using Ledger.Infrastructure.Persistencia.Repositorios;
@@ -50,6 +51,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IAlmacenDeImagenes, AlmacenDeImagenes>();
         services.AddSingleton<IAlmacenDeRespaldos, AlmacenDeRespaldos>();
         services.AddSingleton<IAlmacenDeLogo, AlmacenDeLogo>();
+        services.AddTransient<IDocumentoDeCaja, DocumentoDeCaja>();
 
         return services;
     }

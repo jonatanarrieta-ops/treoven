@@ -4,6 +4,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:caja="clr-namespace:Ledger.Desktop.Caja"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   mc:Ignorable="d"
@@ -49,6 +50,19 @@
         </DockPanel>
       </Border>
 
+      <Border
+        Padding="16,11"
+        BorderBrush="{StaticResource BrochaBordeSuave}"
+        BorderThickness="0,1,0,0"
+        DockPanel.Dock="Bottom"
+        Visibility="{Binding EstaCerrada, Converter={StaticResource BoolAVisibilidad}}">
+        <ui:Button
+          Height="35"
+          Command="{Binding DataContext.GuardarEnPdfCommand, RelativeSource={RelativeSource AncestorType={x:Type caja:DiasDeCajaPage}}}"
+          Content="Guardar en PDF"
+          FontSize="13" />
+      </Border>
+
       <Grid>
         <TextBlock
           Margin="16,20"
@@ -58,10 +72,8 @@
           TextWrapping="Wrap"
           Visibility="{Binding TieneCuenta, Converter={StaticResource BoolAVisibilidadInverso}}" />
 
-        <!-- El margen de abajo es para los botones del día. -->
         <ScrollViewer
           x:Name="Zona"
-          Margin="0,0,0,58"
           AutomationProperties.Name="La cuenta del día"
           Style="{StaticResource ColumnaDeslizable}"
           Visibility="{Binding TieneCuenta, Converter={StaticResource BoolAVisibilidad}}">

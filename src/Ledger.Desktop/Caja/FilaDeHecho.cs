@@ -1,4 +1,5 @@
 using Ledger.Application.Caja;
+using Ledger.Application.Common;
 using Ledger.Desktop.Common;
 using Ledger.Domain.Caja;
 
@@ -57,7 +58,7 @@ public sealed record FilaDeHecho(
             hora,
             titulo,
             detalle,
-            FilaDeCuenta.ConSigno(valor),
+            PesosEnTexto.ConSigno(valor),
             queda,
             entra ? SentidoDeHecho.Entra : SentidoDeHecho.Sale,
             esDevolucion,

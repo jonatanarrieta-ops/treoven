@@ -21,6 +21,11 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
   </ItemGroup>
 
+  <ItemGroup Label="Documentos">
+    <!-- No subir a la 6.5: desde ahí es AGPL y obligaría a publicar el código o a pagar licencia (ADR-0008). -->
+    <PackageVersion Include="PDFsharp-MigraDoc" Version="[6.2.4]" />
+  </ItemGroup>
+
   <ItemGroup Label="Pruebas">
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />

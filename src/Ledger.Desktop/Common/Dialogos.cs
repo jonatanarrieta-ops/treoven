@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using Microsoft.Win32;
@@ -26,6 +27,9 @@ public interface IDialogos
     string? ElegirCarpeta(string titulo);
 
     string? ElegirRespaldo();
+
+    // Si ya hay un archivo con ese nombre, Windows pregunta antes de reemplazarlo.
+    string? ElegirDondeGuardar(string titulo, string nombreSugerido, string filtro);
 }
 
 public sealed class Dialogos : IDialogos
@@ -106,6 +110,18 @@ public sealed class Dialogos : IDialogos
         {
             Title = "Elegir respaldo de Ledger",
             Filter = "Respaldos de Ledger|*.zip",
+        };
+        return dialogo.ShowDialog() == true ? dialogo.FileName : null;
+    }
+
+    public string? ElegirDondeGuardar(string titulo, string nombreSugerido, string filtro)
+    {
+        var dialogo = new SaveFileDialog
+        {
+            Title = titulo,
+            FileName = nombreSugerido,
+            DefaultExt = Path.GetExtension(nombreSugerido),
+            Filter = filtro,
         };
         return dialogo.ShowDialog() == true ? dialogo.FileName : null;
     }

@@ -26,10 +26,14 @@ internal sealed class DiasDePrueba
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         Servicio = new CajaFalsa { Estado = SinAbrir(), Historial = historial ?? DeLaMaqueta };
-        ViewModel = new DiasDeCajaViewModel(Servicio, Navegador, Reloj);
+        ViewModel = new DiasDeCajaViewModel(Servicio, Navegador, Pdf.Cierre(Dialogos), Reloj);
     }
 
     public CajaFalsa Servicio { get; }
+
+    public DialogosFalsos Dialogos { get; } = new();
+
+    public PdfFalso Pdf { get; } = new();
 
     public NavegadorFalso Navegador { get; } = new();
 

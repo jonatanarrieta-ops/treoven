@@ -1,6 +1,5 @@
 using Ledger.Application.Caja;
 using Ledger.Desktop.Common;
-using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Caja;
 
@@ -19,7 +18,8 @@ public sealed record EstadoDelDia(string Texto, TonoDelDia Tono)
 
     public static EstadoDelDia De(DiaDeCaja dia)
     {
-        if (DiferenciaDe(dia) is not decimal diferencia)
+        ArgumentNullException.ThrowIfNull(dia);
+        if (dia.Diferencia is not decimal diferencia)
         {
             return new("Sin cerrar", TonoDelDia.Neutro);
         }
@@ -28,17 +28,12 @@ public sealed record EstadoDelDia(string Texto, TonoDelDia Tono)
         return new(diferencia == 0m ? rotulo : $"{rotulo} {FormatoMoneda.Formatear(Math.Abs(diferencia))}", tono);
     }
 
-    // En pesos enteros, como al cerrar. Negativa si falta plata; nula si la caja sigue abierta.
-    public static decimal? DiferenciaDe(DiaDeCaja dia)
-    {
-        ArgumentNullException.ThrowIfNull(dia);
-        return dia.Contado is decimal contado ? dia.Cuenta.DiferenciaCon(Money.De(contado)).Valor : null;
-    }
-
-    public static (string Rotulo, TonoDelDia Tono) Comparar(decimal diferencia) => diferencia switch
-    {
-        < 0m => ("Faltaron", TonoDelDia.Falta),
-        > 0m => ("Sobraron", TonoDelDia.Sobra),
-        _ => ("Cuadró", TonoDelDia.Cuadra),
-    };
+    public static (string Rotulo, TonoDelDia Tono) Comparar(decimal diferencia) => (
+        CuentaEnTexto.Rotulo(diferencia),
+        diferencia switch
+        {
+            < 0m => TonoDelDia.Falta,
+            > 0m => TonoDelDia.Sobra,
+            _ => TonoDelDia.Cuadra,
+        });
 }

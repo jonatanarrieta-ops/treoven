@@ -97,6 +97,7 @@
   <Grid Margin="20,12,20,0">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
@@ -117,8 +118,16 @@
       <comun:SelectorDePeriodo Grid.Column="1" Margin="16,4,0,0" DataContext="{Binding Fechas}" />
     </Grid>
 
-    <Grid
+    <ui:InfoBar
       Grid.Row="1"
+      Margin="0,12,0,0"
+      IsClosable="True"
+      IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+      Message="{Binding Aviso.Mensaje}"
+      Severity="{Binding Aviso.Severidad}" />
+
+    <Grid
+      Grid.Row="2"
       Margin="0,12,0,0"
       Visibility="{Binding SinDias, Converter={StaticResource BoolAVisibilidadInverso}}">
       <Grid.ColumnDefinitions>
@@ -160,7 +169,7 @@
     </Grid>
 
     <comun:EstadoVacio
-      Grid.Row="1"
+      Grid.Row="2"
       Icono="Money24"
       Mensaje="{Binding PorQueNoHay}"
       Visibility="{Binding SinDias, Converter={StaticResource BoolAVisibilidad}}" />

@@ -308,8 +308,15 @@
                 <ContentControl Content="{Binding Cierre.LoQueCambio}" Style="{StaticResource RecuadroDeAdvertencia}" />
                 <StackPanel Margin="0,20,0,0" Orientation="Horizontal">
                   <ui:Button
+                    Height="35"
+                    Appearance="Primary"
+                    Command="{Binding GuardarEnPdfCommand}"
+                    Content="Guardar en PDF"
+                    FontSize="13" />
+                  <ui:Button
                     x:Name="Reabrir"
                     Height="35"
+                    Margin="8,0,0,0"
                     Command="{Binding ReabrirCommand}"
                     Content="Volver a abrir"
                     FontSize="13" />

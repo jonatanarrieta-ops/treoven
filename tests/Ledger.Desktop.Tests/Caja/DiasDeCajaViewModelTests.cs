@@ -114,7 +114,6 @@ public sealed class DiasDeCajaViewModelTests
         dias.ViewModel.Elegido!.Cuenta.LoQueCambio.ShouldBe("Algo cambió después de cerrar.");
     }
 
-    // Que ahí no se ofrezca el PDF se comprueba cuando exista el botón.
     [Theory]
     [InlineData(3, "Hubo 3 pagos en efectivo por $\u00a0214.000. Como no se abrió la caja, no hay cuenta para comparar.")]
     [InlineData(1, "Hubo 1 pago en efectivo por $\u00a0214.000. Como no se abrió la caja, no hay cuenta para comparar.")]

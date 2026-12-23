@@ -44,7 +44,7 @@ internal sealed class CajaDePrueba
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         Servicio = new CajaFalsa { Estado = estado ?? SinAbrir(), Historial = UltimosDias };
-        ViewModel = new CajaViewModel(Servicio, Ventanas, Dialogos, Navegador, Reloj);
+        ViewModel = new CajaViewModel(Servicio, Ventanas, Dialogos, Navegador, Pdf.Cierre(Dialogos), Reloj);
     }
 
     public CajaFalsa Servicio { get; }
@@ -52,6 +52,8 @@ internal sealed class CajaDePrueba
     public VentanasDeCajaFalsas Ventanas { get; } = new();
 
     public DialogosFalsos Dialogos { get; } = new();
+
+    public PdfFalso Pdf { get; } = new();
 
     public NavegadorFalso Navegador { get; } = new();
 

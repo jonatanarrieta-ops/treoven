@@ -15,6 +15,12 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <!-- Solo para generar migraciones en desarrollo; no viaja con la aplicación. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="PDFsharp-MigraDoc" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Las mismas del programa, para que el PDF no dependa de las que tenga instaladas Windows. -->
+    <EmbeddedResource Include="..\Ledger.Desktop\Tema\Fuentes\IBMPlexSans-*.ttf" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

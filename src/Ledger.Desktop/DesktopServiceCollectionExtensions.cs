@@ -1,3 +1,4 @@
+using Ledger.Application.Configuracion;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Asistente;
 using Ledger.Desktop.Balance;
@@ -41,6 +42,7 @@ public static class DesktopServiceCollectionExtensions
         services.AddSingleton<IAccionesDelSistema, AccionesDelSistema>();
         services.AddSingleton<MarcaDelNegocio>();
         services.AddSingleton<IAplicadorDeTema, AplicadorDeTema>();
+        services.AddSingleton<IColorDeLaPaleta, ColorDeLaPaleta>();
         return services;
     }
 
@@ -117,6 +119,7 @@ public static class DesktopServiceCollectionExtensions
         services.AddTransient<GastosViewModel>();
         services.AddTransient<GastosPage>();
         services.AddSingleton<GastoPorRegistrar>();
+        services.AddTransient<CierreEnPdf>();
         services.AddTransient<CajaViewModel>();
         services.AddTransient<CajaPage>();
         services.AddTransient<DiasDeCajaViewModel>();

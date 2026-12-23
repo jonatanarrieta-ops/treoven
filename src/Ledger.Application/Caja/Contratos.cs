@@ -1,4 +1,5 @@
 using Ledger.Domain.Caja;
+using Ledger.Domain.Common;
 
 namespace Ledger.Application.Caja;
 
@@ -14,7 +15,15 @@ public sealed record DiaDeCaja(
     decimal? Contado,
     string? Nota,
     CuentaDeCaja Cuenta,
-    CuentaDeCaja? CuentaCorregida);
+    CuentaDeCaja? CuentaCorregida)
+{
+    // En pesos enteros, como al cerrar. Negativa si falta plata; nula si la caja sigue abierta.
+    public decimal? Diferencia => Contado is decimal contado ? Cuenta.DiferenciaCon(Money.De(contado)).Valor : null;
+
+    // Lo corregido después de cerrar deja el mismo "debía haber".
+    public bool CambioSinMoverElTotal =>
+        CuentaCorregida is { } corregida && corregida.Esperado.EnPesos() == Cuenta.Esperado.EnPesos();
+}
 
 // Efectivo: lo cobrado ese día en ventas y abonos, sin lo que se anuló el mismo día. Cobros: cuántos fueron.
 public sealed record DiaSinCaja(DateOnly Dia, decimal Efectivo, int Cobros);

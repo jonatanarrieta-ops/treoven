@@ -4,6 +4,7 @@ using Ledger.Desktop.Common;
 namespace Ledger.Desktop.Caja;
 
 // Lo que se ve al elegir un día. Contado y Nota: vacíos si no los hay. Explicacion: por qué no hay cuenta, si no la hay.
+// Cierre: lo que se guarda en PDF; nulo si ese día no se cerró la caja.
 public sealed record CuentaDelDia(string Fecha, string Horario, EstadoDelDia Estado)
 {
     public IReadOnlyList<FilaDeCuenta> Renglones { get; private init; } = [];
@@ -18,6 +19,10 @@ public sealed record CuentaDelDia(string Fecha, string Horario, EstadoDelDia Est
 
     public string Explicacion { get; private init; } = string.Empty;
 
+    public DiaDeCaja? Cierre { get; private init; }
+
+    public bool EstaCerrada => Cierre is not null;
+
     public bool TieneCuenta => Renglones.Count > 0;
 
     public static CuentaDelDia De(DiaDeCaja dia, DateOnly hoy)
@@ -29,7 +34,8 @@ public sealed record CuentaDelDia(string Fecha, string Horario, EstadoDelDia Est
             Debia = FormatoMoneda.FormatearPromedio(dia.Cuenta.Esperado.Valor),
             Contado = dia.Contado is decimal contado ? FormatoMoneda.FormatearPromedio(contado) : string.Empty,
             Nota = dia.Nota ?? string.Empty,
-            LoQueCambio = FormatoMoneda.SinPartir(ResultadoDelCierre.ContarLoQueCambio(dia)),
+            LoQueCambio = CuentaEnTexto.LoQueCambio(dia),
+            Cierre = dia.Contado is null ? null : dia,
         };
     }
 

@@ -12,18 +12,23 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
 {
     private readonly IServicioDeCaja _servicio;
     private readonly INavegador _navegador;
+    private readonly CierreEnPdf _pdf;
     private readonly TimeProvider _reloj;
     private readonly TurnoDeConsulta _turnos = new();
+    private bool _guardando;
     private DateOnly? _diaLeido;
 
-    public DiasDeCajaViewModel(IServicioDeCaja servicio, INavegador navegador, TimeProvider reloj)
+    public DiasDeCajaViewModel(IServicioDeCaja servicio, INavegador navegador, CierreEnPdf pdf, TimeProvider reloj)
     {
         _servicio = servicio;
         _navegador = navegador;
+        _pdf = pdf;
         _reloj = reloj;
         Fechas = new PeriodoElegido(reloj, Periodos.Opciones, Periodo.UltimosTresMeses);
         Fechas.Cambio += async (_, _) => await CargarAsync();
     }
+
+    public Aviso Aviso { get; } = new();
 
     public PeriodoElegido Fechas { get; }
 
@@ -75,6 +80,27 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
 
         await CargarAsync();
         return true;
+    }
+
+    // Con ejecuciones a la vez, el botón no pierde el foco del teclado. La segunda se detiene aquí: un clic, un archivo.
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task GuardarEnPdfAsync()
+    {
+        if (_guardando || Elegido?.Cuenta.Cierre is not { } cierre)
+        {
+            return;
+        }
+
+        _guardando = true;
+        try
+        {
+            Aviso.Ocultar();
+            await _pdf.GuardarAsync(cierre, Aviso);
+        }
+        finally
+        {
+            _guardando = false;
+        }
     }
 
     [RelayCommand]
