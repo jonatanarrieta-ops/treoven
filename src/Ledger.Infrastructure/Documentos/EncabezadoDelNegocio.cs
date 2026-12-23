@@ -10,6 +10,8 @@ namespace Ledger.Infrastructure.Documentos;
 public sealed class EncabezadoDelNegocio(string nombre, string iniciales, XColor color, Stream? logo)
 {
     private const double Lado = 40;
+    private const double AnchoDelEmblema = Lado + 12;
+    private const double TamanoDelNombre = 13;
 
     // Las proporciones del emblema del programa.
     private const double Redondeo = 0.55 * Lado;
@@ -20,16 +22,17 @@ public sealed class EncabezadoDelNegocio(string nombre, string iniciales, XColor
         ArgumentNullException.ThrowIfNull(seccion);
         var tabla = seccion.AddTable();
         tabla.LeftPadding = tabla.RightPadding = 0;
-        tabla.AddColumn(Unit.FromPoint(Lado + 12));
-        tabla.AddColumn(AnchoUtil(seccion) - Unit.FromPoint(Lado + 12));
+        var anchoDelNombre = AnchoUtil(seccion) - Unit.FromPoint(AnchoDelEmblema);
+        tabla.AddColumn(Unit.FromPoint(AnchoDelEmblema));
+        tabla.AddColumn(anchoDelNombre);
         var fila = tabla.AddRow();
         fila.HeightRule = RowHeightRule.AtLeast;
         fila.Height = Unit.FromPoint(Lado);
         fila.VerticalAlignment = VerticalAlignment.Center;
         var texto = fila[1].AddParagraph();
-        texto.Format.Font.Size = 13;
+        texto.Format.Font.Size = TamanoDelNombre;
         texto.Format.Font.Bold = true;
-        texto.AgregarTexto(nombre);
+        texto.AgregarTexto(nombre, new XFont(TipografiaDelPdf.Normal, TamanoDelNombre, XFontStyleEx.Bold), anchoDelNombre);
     }
 
     public void DibujarEmblema(PdfPage pagina, Section seccion)

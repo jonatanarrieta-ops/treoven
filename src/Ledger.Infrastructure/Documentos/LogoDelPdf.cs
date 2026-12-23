@@ -21,6 +21,7 @@ public static class LogoDelPdf
         return png;
     }
 
+    // La misma lista de MarcaDelNegocio.Cargar, en Desktop: si cambia una, cambia la otra.
     public static bool EsIlegible(Exception error) => error is IOException or UnauthorizedAccessException or NotSupportedException
         or FormatException or ArgumentException or InvalidOperationException or OverflowException or COMException;
 }

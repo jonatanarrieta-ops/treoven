@@ -70,7 +70,8 @@ public sealed partial class MarcaDelNegocio(
         Paleta = paleta;
     }
 
-    // Un logo dañado o ilegible no debe impedir abrir el programa: se ven las iniciales.
+    // Un logo dañado o ilegible no debe impedir abrir el programa: se ven las iniciales. La misma lista de errores de
+    // LogoDelPdf.EsIlegible, en Infrastructure.
     private BitmapImage? Cargar(string ruta)
     {
         try

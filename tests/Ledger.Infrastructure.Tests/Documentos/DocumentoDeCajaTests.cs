@@ -101,7 +101,6 @@ public sealed class DocumentoDeCajaTests : IDisposable
         pdf.Trozos.ShouldAllBe(t => t.Length < 40);
     }
 
-    // La W es la letra más ancha: a 13 puntos ocupa 12,34.
     [Fact]
     public async Task Guardar_ConUnNombreAncho_NoSeSaleDelMargen()
     {
@@ -109,17 +108,30 @@ public sealed class DocumentoDeCajaTests : IDisposable
 
         var pdf = await GuardarAsync(Caja());
 
-        double x = 0;
-        double derecha = 0;
-        foreach (Match paso in Regex.Matches(pdf.Dibujo, @"(?<x>\S+) \S+ Td\s+\((?<letras>W+)\) Tj"))
-        {
-            x += double.Parse(paso.Groups["x"].Value, CultureInfo.InvariantCulture);
-            derecha = Math.Max(derecha, x + (paso.Groups["letras"].Length * 12.34));
-        }
-
         pdf.Texto.ShouldContain(new string('W', 120));
-        double enMilimetros = derecha * 25.4 / 72;
-        enMilimetros.ShouldBeInRange(pdf.Ancho / 2, pdf.Ancho - 14);
+        BordeDelNombre(pdf).ShouldBeInRange(pdf.Ancho / 2, pdf.Ancho - 14);
+    }
+
+    // Corta en letras, pero más ancha que el renglón.
+    [Fact]
+    public async Task Guardar_ConUnNombreCortoDeLetrasAnchas_NoSeSaleDelMargen()
+    {
+        _identidad = _identidad with { NombreNegocio = new('W', 24) };
+
+        var pdf = await GuardarAsync(Caja());
+
+        pdf.Texto.ShouldContain(new string('W', 24));
+        BordeDelNombre(pdf).ShouldBeInRange(pdf.Ancho / 2, pdf.Ancho - 14);
+    }
+
+    // Una que cabe no se parte, aunque tenga muchas letras.
+    [Fact]
+    public async Task Guardar_ConUnaPalabraLargaQueCabe_NoLaParte()
+    {
+        string palabra = new('i', 30);
+        _identidad = _identidad with { NombreNegocio = palabra };
+
+        (await GuardarAsync(Caja(nota: palabra))).Trozos.Count(t => t == palabra).ShouldBe(2);
     }
 
     [Fact]
@@ -211,6 +223,20 @@ public sealed class DocumentoDeCajaTests : IDisposable
     {
         await Documento().GuardarAsync(caja, Ruta, Cancelacion);
         return PdfLeido.Abrir(Ruta);
+    }
+
+    // En milímetros, de un nombre de puras W: es la letra más ancha, y a 13 puntos ocupa 12,34.
+    private static double BordeDelNombre(PdfLeido pdf)
+    {
+        double x = 0;
+        double derecha = 0;
+        foreach (Match paso in Regex.Matches(pdf.Dibujo, @"(?<x>\S+) \S+ Td\s+\((?<letras>W+)\) Tj"))
+        {
+            x += double.Parse(paso.Groups["x"].Value, CultureInfo.InvariantCulture);
+            derecha = Math.Max(derecha, x + (paso.Groups["letras"].Length * 12.34));
+        }
+
+        return derecha * 25.4 / 72;
     }
 
     private DocumentoDeCaja Documento() =>

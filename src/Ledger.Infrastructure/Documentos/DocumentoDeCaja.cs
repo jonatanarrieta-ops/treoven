@@ -9,7 +9,6 @@ using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;
 using MigraDoc.Rendering;
 using PdfSharp.Drawing;
-using PdfSharp.Pdf;
 
 namespace Ledger.Infrastructure.Documentos;
 
@@ -17,6 +16,8 @@ namespace Ledger.Infrastructure.Documentos;
 public sealed partial class DocumentoDeCaja(
     IServicioDeConfiguracion configuracion, IColorDeLaPaleta colores, ILogger<DocumentoDeCaja> logger) : IDocumentoDeCaja
 {
+    private const double TamanoNormal = 10;
+
     private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
 
     public async Task GuardarAsync(DiaDeCaja caja, string ruta, CancellationToken cancellationToken = default)
@@ -31,20 +32,16 @@ public sealed partial class DocumentoDeCaja(
 
         // Dibujar la página ocupa el procesador: fuera del hilo de la ventana, para no congelarla.
         await Task.Run(
-            () =>
-            {
-                using var pdf = Dibujar(caja, contado, diferencia, identidad);
-                ArchivoCompleto.Escribir(ruta, archivo => pdf.Save(archivo), cancellationToken);
-            },
+            () => ArchivoCompleto.Escribir(ruta, archivo => Dibujar(caja, contado, diferencia, identidad, archivo), cancellationToken),
             cancellationToken);
     }
 
-    private PdfDocument Dibujar(DiaDeCaja caja, decimal contado, decimal diferencia, IdentidadDelNegocio identidad)
+    private void Dibujar(DiaDeCaja caja, decimal contado, decimal diferencia, IdentidadDelNegocio identidad, Stream destino)
     {
         TipografiaDelPdf.Registrar();
         var documento = new Document { Info = { Title = $"Cierre de caja {caja.Dia:yyyy-MM-dd}" } };
         documento.Styles[StyleNames.Normal]!.Font.Name = TipografiaDelPdf.Normal;
-        documento.Styles[StyleNames.Normal]!.Font.Size = 10;
+        documento.Styles[StyleNames.Normal]!.Font.Size = TamanoNormal;
 
         var seccion = documento.AddSection();
         PrepararMediaCarta(seccion.PageSetup);
@@ -57,8 +54,9 @@ public sealed partial class DocumentoDeCaja(
 
         var dibujante = new PdfDocumentRenderer { Document = documento };
         dibujante.RenderDocument();
-        encabezado.DibujarEmblema(dibujante.PdfDocument.Pages[0], seccion);
-        return dibujante.PdfDocument;
+        using var pdf = dibujante.PdfDocument;
+        encabezado.DibujarEmblema(pdf.Pages[0], seccion);
+        pdf.Save(destino);
     }
 
     private static void PrepararMediaCarta(PageSetup hoja)
@@ -136,7 +134,7 @@ public sealed partial class DocumentoDeCaja(
         fila[1].AddParagraph(valor);
         fila.Format.Font.Name = destacado ? TipografiaDelPdf.Normal : TipografiaDelPdf.Media;
         fila.Format.Font.Bold = destacado;
-        fila.Format.Font.Size = destacado ? 11.5 : 10;
+        fila.Format.Font.Size = destacado ? 11.5 : TamanoNormal;
         return fila;
     }
 
@@ -147,7 +145,7 @@ public sealed partial class DocumentoDeCaja(
             var parrafo = seccion.AddParagraph();
             parrafo.Format.SpaceBefore = 14;
             parrafo.AddFormattedText("Nota: ", TextFormat.Bold);
-            parrafo.AgregarTexto(nota);
+            parrafo.AgregarTexto(nota, new XFont(TipografiaDelPdf.Normal, TamanoNormal), EncabezadoDelNegocio.AnchoUtil(seccion));
         }
 
         if (CuentaEnTexto.LoQueCambio(caja) is { Length: > 0 } cambio)

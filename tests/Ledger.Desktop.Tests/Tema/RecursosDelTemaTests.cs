@@ -25,7 +25,7 @@ public partial class RecursosDelTemaTests
     public void CadaPaginaYVentana_DefineLaFuente()
     {
         var vistas = Vistas()
-            .Where(v => v.Raiz.Name.LocalName is "Page" or "Window" or "FluentWindow")
+            .Where(v => v.Raiz.Name.LocalName is "Page" or "PaginaDeCaja" or "Window" or "FluentWindow")
             .ToList();
         vistas.ShouldNotBeEmpty();
 
