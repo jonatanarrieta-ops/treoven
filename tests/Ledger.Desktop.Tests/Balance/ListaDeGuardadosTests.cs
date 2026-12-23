@@ -196,7 +196,6 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
     private static void Pulsar()
     {
         Teclado.Presionar(Key.Space);
-        Teclado.Soltar(Key.Space);
         AplicacionDePrueba.Esperar();
     }
 }

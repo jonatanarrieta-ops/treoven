@@ -95,8 +95,6 @@ internal sealed class VentanaDeCompraAbierta
 
     public static void Presionar(Key tecla)
     {
-        // Se suelta primero: la que cerró la ventana de la prueba anterior contaría como dejada presionada.
-        Teclado.Soltar(tecla);
         Teclado.Presionar(tecla);
         AplicacionDePrueba.Esperar();
     }

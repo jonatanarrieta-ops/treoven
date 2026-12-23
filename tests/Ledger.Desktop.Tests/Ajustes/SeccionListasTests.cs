@@ -20,7 +20,6 @@ public sealed class SeccionListasTests(AplicacionDePrueba aplicacion)
         antes.Focus();
 
         Teclado.Presionar(Key.Space);
-        Teclado.Soltar(Key.Space);
         AplicacionDePrueba.Esperar();
 
         servicio.MarcasCambiadas.ShouldBe([(vm.Tipo, id, true)]);
@@ -40,7 +39,6 @@ public sealed class SeccionListasTests(AplicacionDePrueba aplicacion)
         antes.Focus();
 
         Teclado.Presionar(Key.Space);
-        Teclado.Soltar(Key.Space);
         AplicacionDePrueba.Esperar();
 
         servicio.Lecturas.ShouldBe(2);

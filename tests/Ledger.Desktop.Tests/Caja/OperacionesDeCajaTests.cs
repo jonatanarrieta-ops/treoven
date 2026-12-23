@@ -27,7 +27,9 @@ public sealed class OperacionesDeCajaTests
         caja.Servicio.AlHacer = _ => Abierta();
 
         var primera = caja.ViewModel.AbrirCommand.ExecuteAsync(null);
-        await caja.ViewModel.AbrirCommand.ExecuteAsync(null);
+        // Con límite: sin la guarda, esperaría para siempre a la primera.
+        await caja.ViewModel.AbrirCommand.ExecuteAsync(null)
+            .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         espera.SetResult();
         await primera;
         await caja.ViewModel.AbrirCommand.ExecuteAsync(null);
@@ -44,7 +46,9 @@ public sealed class OperacionesDeCajaTests
         caja.Ventanas.Ventana = ventana.Task;
 
         var primera = caja.ViewModel.MoverPlataCommand.ExecuteAsync(null);
-        await caja.ViewModel.MoverPlataCommand.ExecuteAsync(null);
+        // Con límite: sin la guarda, esperaría para siempre a la primera.
+        await caja.ViewModel.MoverPlataCommand.ExecuteAsync(null)
+            .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         caja.Servicio.Lecturas.ShouldBe(1);
         ventana.SetResult(true);
         await primera;

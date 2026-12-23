@@ -78,6 +78,25 @@ public sealed class VentanaAbrirAntesDeCobrarTests(AplicacionDePrueba aplicacion
         }
     });
 
+    // El Enter con el que se cobró todavía está abajo cuando aparece la pregunta.
+    [Fact]
+    public void ElEnterQueSigueSostenido_NoResponde() => ConLaVentana((ventana, pregunta, servicio) =>
+    {
+        Con<Button>(ventana, "Abrir").Focus().ShouldBeTrue();
+        KeyEventHandler deLaOtraVentana = (_, e) => e.Handled = true;
+        ventana.PreviewKeyDown += deLaOtraVentana;
+        Teclado.Sostener(Key.Enter);
+        ventana.PreviewKeyDown -= deLaOtraVentana;
+
+        Teclado.Sostener(Key.Enter);
+        Teclado.Soltar(Key.Enter);
+        AplicacionDePrueba.Esperar();
+        (ventana.IsVisible, servicio.Abiertas.Count).ShouldBe((true, 0));
+
+        Presionar(Key.Enter);
+        (ventana.IsVisible, pregunta.Decision).ShouldBe((false, AntesDeCobrar.Cobrar));
+    });
+
     [Fact]
     public void LaX_CancelaElCobro() => ConLaVentana((ventana, pregunta, _) =>
     {

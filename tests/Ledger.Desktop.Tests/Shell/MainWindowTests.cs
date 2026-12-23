@@ -65,7 +65,6 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         {
             Opcion(ventana, "Productos").Focus().ShouldBeTrue();
             Teclado.Presionar(como == "intro" ? Key.Enter : Key.Space);
-            Teclado.Soltar(como == "intro" ? Key.Enter : Key.Space);
             AplicacionDePrueba.Esperar();
         }
 

@@ -11,27 +11,37 @@ internal static class Teclado
     private const int Mayus = 0xA0;
     private const byte Presionada = 0x80;
 
+    // La presiona y la suelta. WPF recuerda la última que quedó presionada, y la prueba siguiente la recibiría repetida.
     public static void Presionar(Key tecla, bool mayus = false)
     {
+        var origen = DondeEstaElFoco().ShouldNotBeNull("Ninguna ventana de la prueba tiene el foco.");
         var estado = new byte[256];
         estado[Mayus] = mayus ? Presionada : (byte)0;
         SetKeyboardState(estado).ShouldBeTrue();
         try
         {
-            Mandar(tecla, Keyboard.PreviewKeyDownEvent);
+            Mandar(tecla, Keyboard.PreviewKeyDownEvent, origen);
         }
         finally
         {
             SetKeyboardState(new byte[256]);
+
+            // La tecla pudo cerrar la ventana y dejar el foco en ninguna parte.
+            Mandar(tecla, Keyboard.PreviewKeyUpEvent, DondeEstaElFoco() ?? origen);
         }
     }
 
-    // Un botón responde a la barra espaciadora cuando se suelta.
-    public static void Soltar(Key tecla) => Mandar(tecla, Keyboard.PreviewKeyUpEvent);
+    // Queda presionada hasta Soltar: para WPF, sostenerla otra vez es una repetición.
+    public static void Sostener(Key tecla) =>
+        Mandar(tecla, Keyboard.PreviewKeyDownEvent, DondeEstaElFoco());
 
-    private static void Mandar(Key tecla, RoutedEvent evento)
+    public static void Soltar(Key tecla) => Mandar(tecla, Keyboard.PreviewKeyUpEvent, DondeEstaElFoco());
+
+    private static PresentationSource? DondeEstaElFoco() =>
+        Keyboard.FocusedElement is DependencyObject conElFoco ? PresentationSource.FromDependencyObject(conElFoco) : null;
+
+    private static void Mandar(Key tecla, RoutedEvent evento, PresentationSource? origen)
     {
-        var origen = PresentationSource.FromDependencyObject((DependencyObject)Keyboard.FocusedElement);
         InputManager.Current.ProcessInput(
             new KeyEventArgs(Keyboard.PrimaryDevice, origen, Environment.TickCount, tecla) { RoutedEvent = evento });
     }

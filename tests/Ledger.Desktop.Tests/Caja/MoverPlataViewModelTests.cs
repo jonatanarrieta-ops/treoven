@@ -79,7 +79,9 @@ public sealed class MoverPlataViewModelTests
         _servicio.Espera = espera.Task;
 
         var primera = RegistrarAsync("50.000", "Otra cosa");
-        await _mover.RegistrarCommand.ExecuteAsync(null);
+        // Con límite: sin la guarda, esperaría para siempre a la primera.
+        await _mover.RegistrarCommand.ExecuteAsync(null)
+            .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         _mover.Registrando.ShouldBeTrue();
         espera.SetResult();
         await primera;

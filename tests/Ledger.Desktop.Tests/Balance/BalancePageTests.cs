@@ -173,7 +173,6 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
         balance.Con<Button>("Guardar").Focus().ShouldBeTrue();
 
         Teclado.Presionar(Key.Space);
-        Teclado.Soltar(Key.Space);
         AplicacionDePrueba.Esperar();
 
         balance.ViewModel.YaGuardado.ShouldBeTrue();

@@ -39,7 +39,6 @@ internal static class PantallaDeCaja
 
     public static void Presionar(Key tecla)
     {
-        Teclado.Soltar(tecla);
         Teclado.Presionar(tecla);
         AplicacionDePrueba.Esperar();
     }
