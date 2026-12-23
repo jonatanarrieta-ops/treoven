@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Ledger.Application.Caja;
 using Ledger.Desktop.Caja;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;

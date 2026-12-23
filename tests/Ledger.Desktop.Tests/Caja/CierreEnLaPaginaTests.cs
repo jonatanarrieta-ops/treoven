@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using Ledger.Desktop.Caja;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 using static Ledger.Desktop.Tests.Caja.PantallaDeCaja;

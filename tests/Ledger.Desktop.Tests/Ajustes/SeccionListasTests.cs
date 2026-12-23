@@ -3,8 +3,8 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Tests.Dobles;
-using ToggleSwitch = Wpf.Ui.Controls.ToggleSwitch;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using ToggleSwitch = Wpf.Ui.Controls.ToggleSwitch;
 
 namespace Ledger.Desktop.Tests.Ajustes;
 

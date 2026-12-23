@@ -1,7 +1,6 @@
 using Ledger.Application.Caja;
 using Ledger.Application.Tests.Dobles;
 using Ledger.Domain.Caja;
-using Ledger.Domain.Common;
 
 namespace Ledger.Application.Tests.Caja;
 

@@ -1,7 +1,6 @@
 using Ledger.Application.Caja;
 using Ledger.Desktop.Caja;
 using Ledger.Desktop.Common;
-using Ledger.Domain.Caja;
 using Ledger.Domain.Common;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 using static Ledger.Desktop.Tests.Caja.DiasDePrueba;
