@@ -108,14 +108,10 @@
       <StackPanel>
         <ui:HyperlinkButton
           x:Name="Volver"
-          Margin="-6,0,0,0"
-          Padding="6,3"
           AutomationProperties.Name="Volver a la caja de hoy"
           Command="{Binding VolverCommand}"
           Content="‹ Volver a la caja de hoy"
-          FontSize="12.5"
-          FontWeight="Medium"
-          Foreground="{DynamicResource BrochaMarcaOscuro}" />
+          Style="{StaticResource EnlaceParaVolver}" />
         <comun:EncabezadoDePagina Titulo="Días anteriores" />
       </StackPanel>
       <comun:SelectorDePeriodo Grid.Column="1" Margin="16,4,0,0" DataContext="{Binding Fechas}" />

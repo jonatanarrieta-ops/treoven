@@ -36,14 +36,10 @@
       <comun:SelectorDePeriodo Margin="16,4,0,0" DataContext="{Binding Fechas}" DockPanel.Dock="Right" />
       <StackPanel>
         <ui:HyperlinkButton
-          Margin="-6,0,0,0"
-          Padding="6,3"
           AutomationProperties.Name="Volver a Productos"
           Command="{Binding VolverCommand}"
           Content="‹ Volver a Productos"
-          FontSize="12.5"
-          FontWeight="Medium"
-          Foreground="{DynamicResource BrochaMarcaOscuro}" />
+          Style="{StaticResource EnlaceParaVolver}" />
         <comun:EncabezadoDePagina Titulo="{Binding Titulo}" />
       </StackPanel>
     </DockPanel>
