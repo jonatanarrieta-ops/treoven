@@ -9,6 +9,8 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
 {
     private const decimal Billones = 999_999_999_999m;
 
+    private static readonly string[] Cuentas = ["Total$", "Abonóenefectivo", "Eseabono", "Quedadebiendo", "Parapagarel"];
+
     [Theory]
     [InlineData(Tirilla, false)]
     [InlineData(Tirilla, true)]
@@ -102,6 +104,70 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
         ((izquierda + derecha) / 2).ShouldBe(hoja.Ancho / 2, tolerance: 1);
     }
 
+    [Theory]
+    [InlineData(400, 100, 120, 30)]
+    [InlineData(400, 50, 120, 15)]
+    [InlineData(200, 100, 80, 40)]
+    [InlineData(100, 100, 40, 40)]
+    [InlineData(100, 400, 10, 40)]
+    public async Task Tirilla_CentraElLogoSinDejarHueco(int ancho, int alto, double anchoDibujado, double altoDibujado)
+    {
+        Logo = CrearLogo(ancho, alto);
+
+        var hoja = (await GuardarAsync(Contado, Tirilla)).Hojas[0];
+
+        var logo = hoja.Dibujadas.ShouldHaveSingleItem();
+        logo.Ancho.ShouldBe(anchoDibujado, tolerance: 0.1);
+        logo.Alto.ShouldBe(altoDibujado, tolerance: 0.1);
+        (logo.X + (logo.Ancho / 2)).ShouldBe(hoja.Ancho / 2, tolerance: 0.5);
+        (logo.Y + logo.Alto).ShouldBe(hoja.Alto - 16, tolerance: 0.5);
+
+        // Seis puntos y el alto de las letras.
+        (logo.Y - hoja.Textos.First(t => t.Texto == "Moda").Y).ShouldBeInRange(16, 22);
+    }
+
+    [Theory]
+    [InlineData(400, 100, 40, 10)]
+    [InlineData(100, 400, 10, 40)]
+    public async Task MediaCarta_ElLogoVaEnSuCuadroDe40(int ancho, int alto, double anchoDibujado, double altoDibujado)
+    {
+        Logo = CrearLogo(ancho, alto);
+
+        var hoja = (await GuardarAsync(Contado, MediaCarta)).Hojas[0];
+
+        var logo = hoja.Dibujadas.ShouldHaveSingleItem();
+        logo.Ancho.ShouldBe(anchoDibujado, tolerance: 0.1);
+        logo.Alto.ShouldBe(altoDibujado, tolerance: 0.1);
+        double margen = 14 * 72 / 25.4;
+        (logo.X + (logo.Ancho / 2)).ShouldBe(margen + 20, tolerance: 0.5);
+        (logo.Y + (logo.Alto / 2)).ShouldBe(hoja.Alto - margen - 20, tolerance: 0.5);
+    }
+
+    // Con cada cantidad, las cuentas caen en otro sitio de la hoja: en alguna quedaban partidas.
+    [Fact]
+    public async Task MediaCarta_LasCuentasVanEnUnaSolaHoja()
+    {
+        for (int cuantos = 1; cuantos <= 20; cuantos++)
+        {
+            LasCuentasVanJuntas(await GuardarAsync(ACredito(cuantos), MediaCarta), $"{cuantos} productos");
+        }
+    }
+
+    [Fact]
+    public async Task Tirilla_EnElTope_LasCuentasVanEnUnaSolaHoja()
+    {
+        int partidas = 0;
+        for (int cuantos = 396; cuantos <= 401; cuantos++)
+        {
+            var pdf = await GuardarAsync(ACredito(cuantos), Tirilla);
+            LasCuentasVanJuntas(pdf, $"{cuantos} productos");
+            pdf.Hojas.ShouldAllBe(h => h.Alto <= 14_000 && FueraDelMargen(h, Tirilla).Count == 0);
+            partidas += pdf.Paginas > 1 ? 1 : 0;
+        }
+
+        partidas.ShouldBeInRange(1, 5, "Estas cantidades deben pasar por el tope");
+    }
+
     [Fact]
     public async Task MediaCarta_CabeEnUnaHoja()
     {
@@ -138,6 +204,17 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
         Total = cuantos * 5_000m,
         Pagado = cuantos * 5_000m,
     };
+
+    private static Recibo ACredito(int cuantos) => ConProductos(cuantos) with
+    {
+        Pagado = 1_000m,
+        Saldo = (cuantos * 5_000m) - 1_000m,
+        FechaAcordada = Credito.FechaAcordada,
+        PagoAnulado = Credito.Fecha,
+    };
+
+    private static void LasCuentasVanJuntas(PdfLeido pdf, string caso) =>
+        pdf.Hojas.Count(h => Cuentas.Any(t => h.EnOrdenDeLectura.Contains(t, StringComparison.Ordinal))).ShouldBe(1, caso);
 
     // Con medio punto de más: es lo que puede redondear el dibujante.
     private static List<string> FueraDelMargen(HojaLeida hoja, FormatoDeRecibo formato)

@@ -6,6 +6,9 @@ namespace Ledger.Infrastructure.Documentos;
 // Lo que comparten todos los documentos: la tipografía del programa, la media carta y cómo se escriben.
 public static class HojaDelPdf
 {
+    // El gris de los datos que acompañan: más oscuro que el de las cuentas de un recibo anulado.
+    public static readonly Color GrisSecundario = new(68, 68, 68);
+
     public static Document CrearDocumento(string titulo, double tamanoDeLetra)
     {
         TipografiaDelPdf.Registrar();

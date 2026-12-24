@@ -66,10 +66,11 @@ public abstract class PruebasDeRecibo : IDisposable
             new ServicioDeConfiguracion(guardado, guardado), guardado, new RutasDeDatos(Carpeta), NullLogger<DocumentoDeRecibo>.Instance);
     }
 
-    protected string CrearLogo()
+    protected string CrearLogo(int ancho = 2, int alto = 1)
     {
         string ruta = Path.Combine(Carpeta, "logo.png");
-        var imagen = BitmapSource.Create(2, 1, 96, 96, PixelFormats.Bgra32, null, new byte[] { 40, 90, 200, 255, 200, 90, 40, 255 }, 8);
+        var imagen = BitmapSource.Create(
+            ancho, alto, 96, 96, PixelFormats.Bgr24, null, new byte[ancho * alto * 3], ancho * 3);
         using var archivo = File.Create(ruta);
         new PngBitmapEncoder { Frames = { BitmapFrame.Create(imagen) } }.Save(archivo);
         return ruta;

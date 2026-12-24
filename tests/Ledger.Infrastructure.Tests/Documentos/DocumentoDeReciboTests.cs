@@ -179,6 +179,24 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
         textos.First(t => t.Texto == "ANULADO").X.ShouldBe(textos.First(t => t.Texto == "Recibo").X + 10.5, tolerance: 0.5);
     }
 
+    // El gris de lo secundario es más oscuro que el de las cuentas anuladas: si fueran iguales no se distinguirían.
+    [Theory]
+    [InlineData(Tirilla)]
+    [InlineData(MediaCarta)]
+    public async Task Guardar_Anulado_TieneDosGrises(FormatoDeRecibo formato)
+    {
+        const string Secundario = "0.267 0.267 0.267 rg";
+        const string CuentaAnulada = "0.412 0.412 0.412 rg";
+
+        string anulado = (await GuardarAsync(Anulado, formato)).Dibujo;
+        string contado = (await GuardarAsync(Contado, formato)).Dibujo;
+
+        anulado.ShouldContain(Secundario);
+        anulado.ShouldContain(CuentaAnulada);
+        contado.ShouldContain(Secundario);
+        contado.ShouldNotContain(CuentaAnulada);
+    }
+
     [Theory]
     [InlineData(Tirilla)]
     [InlineData(MediaCarta)]

@@ -11,12 +11,13 @@ internal sealed class PdfLeido
     {
         Hojas = [.. pdf.Pages.Cast<PdfPage>().Select(p => new HojaLeida(p))];
         PartesCortadas = pdf.Internals.GetAllObjects().OfType<PdfDictionary>()
-            .Where(o => o.Stream is not null && o.Elements.GetName("/Filter") == "/FlateDecode").Count(o => !TieneCierre(o.Stream!));
+            .Where(o => o.Stream is not null && o.Elements.ContainsKey("/Filter"))
+            .Count(o => o.Elements["/Filter"] is not PdfName { Value: "/FlateDecode" } || !TieneCierre(o.Stream!));
     }
 
     public IReadOnlyList<HojaLeida> Hojas { get; }
 
-    // Las páginas, tipografías e imágenes comprimidas a las que les falta el final.
+    // Las páginas, tipografías e imágenes comprimidas a las que les falta el final, o que no se sabe revisar.
     public int PartesCortadas { get; }
 
     public int Paginas => Hojas.Count;

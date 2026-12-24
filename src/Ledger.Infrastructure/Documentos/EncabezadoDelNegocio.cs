@@ -12,7 +12,10 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
 {
     private const double Lado = 40;
     private const double AnchoDelEmblema = Lado + 12;
-    private const double AltoDelEmblema = Lado + 6;
+    private const double BajoElEmblema = 6;
+
+    // Centrado, un logo ancho tiene sitio a los lados: en el cuadro saldría diminuto.
+    private const double AnchoMaximoCentrado = 120;
     private const double TamanoDelNombre = 13;
     private const double TamanoDeLosDatos = 8.5;
 
@@ -53,7 +56,7 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
         tabla.AddColumn(AnchoUtil(seccion)).Format.Alignment = ParagraphAlignment.Center;
         var sitioDelEmblema = tabla.AddRow();
         sitioDelEmblema.HeightRule = RowHeightRule.Exactly;
-        sitioDelEmblema.Height = Unit.FromPoint(AltoDelEmblema);
+        sitioDelEmblema.Height = Unit.FromPoint(MedirEmblema().Height + BajoElEmblema);
         AgregarNombreYDatos(tabla.AddRow()[0], AnchoUtil(seccion));
     }
 
@@ -67,7 +70,7 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
         {
             var renglon = celda.AddParagraph();
             renglon.Format.Font.Size = TamanoDeLosDatos;
-            renglon.Format.Font.Color = Colors.DimGray;
+            renglon.Format.Font.Color = HojaDelPdf.GrisSecundario;
             renglon.AgregarTexto(dato, new XFont(TipografiaDelPdf.Normal, TamanoDeLosDatos), ancho);
         }
     }
@@ -77,8 +80,15 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
         ArgumentNullException.ThrowIfNull(pagina);
         ArgumentNullException.ThrowIfNull(seccion);
         using var lienzo = XGraphics.FromPdfPage(pagina, XGraphicsPdfPageOptions.Append);
-        double izquierda = Centrado ? (pagina.Width.Point - Lado) / 2 : seccion.PageSetup.LeftMargin.Point;
-        var cuadro = new XRect(izquierda, seccion.PageSetup.TopMargin.Point, Lado, Lado);
+        var emblema = MedirEmblema();
+        double arriba = seccion.PageSetup.TopMargin.Point;
+        var cuadro = Centrado
+            ? new XRect((pagina.Width.Point - emblema.Width) / 2, arriba, emblema.Width, emblema.Height)
+            : new XRect(
+                seccion.PageSetup.LeftMargin.Point + ((Lado - emblema.Width) / 2),
+                arriba + ((Lado - emblema.Height) / 2),
+                emblema.Width,
+                emblema.Height);
         if (identidad.Logo is null)
         {
             lienzo.DrawRoundedRectangle(new XSolidBrush(identidad.Color), cuadro, new XSize(Redondeo, Redondeo));
@@ -91,10 +101,19 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
             return;
         }
 
-        using var imagen = XImage.FromStream(identidad.Logo);
-        double escala = Lado / Math.Max(imagen.PixelWidth, imagen.PixelHeight);
-        var (ancho, alto) = (imagen.PixelWidth * escala, imagen.PixelHeight * escala);
-        lienzo.DrawImage(imagen, cuadro.X + ((Lado - ancho) / 2), cuadro.Y + ((Lado - alto) / 2), ancho, alto);
+        lienzo.DrawImage(identidad.Logo, cuadro);
+    }
+
+    // Un logo conserva sus proporciones; las iniciales van en el cuadro.
+    private XSize MedirEmblema()
+    {
+        if (identidad.Logo is not { } logo)
+        {
+            return new XSize(Lado, Lado);
+        }
+
+        double escala = Math.Min((Centrado ? AnchoMaximoCentrado : Lado) / logo.PixelWidth, Lado / logo.PixelHeight);
+        return new XSize(logo.PixelWidth * escala, logo.PixelHeight * escala);
     }
 
     public static Unit AnchoUtil(Section seccion)

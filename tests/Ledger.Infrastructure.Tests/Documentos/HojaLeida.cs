@@ -17,6 +17,9 @@ internal sealed record TextoEscrito(string Texto, double X, double Y, double Anc
         X < otro.Derecha - 0.5 && otro.X < Derecha - 0.5 && Y < otro.Arriba && otro.Y < Arriba;
 }
 
+// Desde abajo a la izquierda, en puntos.
+internal sealed record ImagenDibujada(double X, double Y, double Ancho, double Alto);
+
 // Lo que dice de verdad una hoja de un PDF ya escrito.
 internal sealed partial class HojaLeida
 {
@@ -38,6 +41,12 @@ internal sealed partial class HojaLeida
     public double Alto { get; }
 
     public int Imagenes { get; }
+
+    public IReadOnlyList<ImagenDibujada> Dibujadas =>
+    [
+        .. Imagen().Matches(Dibujo).Select(m => new ImagenDibujada(
+            Numero(m.Groups["x"]), Numero(m.Groups["y"]), Numero(m.Groups["ancho"]), Numero(m.Groups["alto"]))),
+    ];
 
     public IReadOnlyList<FuenteLeida> Fuentes { get; }
 
@@ -83,6 +92,9 @@ internal sealed partial class HojaLeida
     [GeneratedRegex(@"(?<empieza>\bBT\b)|(?<fuente>/\S+) (?<tamano>\S+) Tf|(?<dx>\S+) (?<dy>\S+) Td"
         + @"|<(?<dibujos>[0-9A-Fa-f]+)>\s*Tj|\((?<letras>(?:\\.|[^\\)])*)\)\s*Tj")]
     private static partial Regex Paso();
+
+    [GeneratedRegex(@"(?<ancho>\S+) 0 0 (?<alto>\S+) (?<x>\S+) (?<y>\S+) cm /\S+ Do")]
+    private static partial Regex Imagen();
 
     [GeneratedRegex(@"\\(.)")]
     private static partial Regex Escape();

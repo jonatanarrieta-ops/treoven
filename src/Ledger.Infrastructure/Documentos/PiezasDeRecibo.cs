@@ -12,11 +12,9 @@ internal sealed record TamanosDeRecibo(double Normal, double Pequeno, double Pri
 // Lo que se dibuja igual en los dos formatos, a todo el ancho de la hoja. En un recibo anulado las cuentas van en gris.
 internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, TamanosDeRecibo tamanos, bool anulado = false)
 {
-    private const double EntreNombreYValor = 9;
+    public const double EntreNombreYValor = 9;
 
-    public static readonly Color Secundario = Colors.DimGray;
-
-    public Color Tinta => anulado ? Secundario : Colors.Black;
+    public Color Tinta => anulado ? Colors.DimGray : Colors.Black;
 
     // Hasta dónde llega lo dibujado en la primera página, desde el borde de arriba.
     public static double MedirAlto(Document documento)
@@ -62,50 +60,36 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
         Escribir(celda.AddParagraph(), ReciboEnTexto.Anulacion(anulacion), Letra(tamanos.Normal), libre);
     }
 
-    // Pegadas a la derecha, en un bloque de este ancho.
+    // Pegadas a la derecha, en un bloque de este ancho y siempre en una sola hoja: MigraDoc solo mantiene juntas las filas de una
+    // misma tabla. Las columnas son los cortes de todos los renglones, para que cada nombre use lo que su cifra le deja.
     public void AgregarCuentas(Recibo recibo, double anchoDelBloque)
     {
-        foreach (var cuenta in ReciboEnTexto.Cuentas(recibo))
-        {
-            AgregarCuenta(cuenta, anchoDelBloque);
-            if (cuenta.Nota is { } nota)
-            {
-                var parrafo = Escribir(elementos.AddParagraph(), nota, Letra(tamanos.Pequeno), anchoDelBloque);
-                parrafo.Format.LeftIndent = ancho - anchoDelBloque;
-                parrafo.Format.Font.Color = Secundario;
-            }
-        }
-    }
+        var cuentas = ReciboEnTexto.Cuentas(recibo)
+            .Select(c => (Cuenta: c, Estilo: EstiloDe(c.Tipo), Corte: anchoDelBloque - MedirValor(c)))
+            .ToList();
+        double[] cortes = [.. cuentas.Select(c => c.Corte).Append(anchoDelBloque).Distinct().Order()];
 
-    // Cada renglón es su propia tabla: así el nombre usa todo lo que su cifra le deja.
-    public Row AgregarRenglon(
-        string nombre, string valor, XFont letraDelNombre, XFont letraDelValor, double anchoDelBloque, string? detalle = null)
-    {
-        double anchoDelValor = valor.Length == 0 ? 0 : TextoDelPdf.Medir(valor, letraDelValor) + EntreNombreYValor;
-        double anchoDelNombre = anchoDelBloque - anchoDelValor;
         var tabla = elementos.AddTable();
         tabla.LeftPadding = tabla.RightPadding = 0;
         tabla.Rows.LeftIndent = ancho - anchoDelBloque;
-        tabla.AddColumn(anchoDelNombre);
-        if (valor.Length > 0)
+        double anterior = 0;
+        foreach (double corte in cortes)
         {
-            tabla.AddColumn(anchoDelValor).Format.Alignment = ParagraphAlignment.Right;
+            tabla.AddColumn(corte - anterior);
+            anterior = corte;
         }
 
-        var fila = tabla.AddRow();
-        fila.Format.Font.Color = Tinta;
-        Escribir(fila[0].AddParagraph(), nombre, letraDelNombre, anchoDelNombre);
-        if (detalle is not null)
+        foreach (var (cuenta, estilo, corte) in cuentas)
         {
-            Escribir(fila[0].AddParagraph(), detalle, Letra(tamanos.Pequeno), anchoDelNombre).Format.Font.Color = Secundario;
+            AgregarCuenta(tabla, cuenta, estilo, corte, Array.IndexOf(cortes, corte));
+            if (cuenta.Nota is { } nota)
+            {
+                Escribir(Unir(tabla.AddRow(), 0).AddParagraph(), nota, Letra(tamanos.Pequeno), anchoDelBloque)
+                    .Format.Font.Color = HojaDelPdf.GrisSecundario;
+            }
         }
 
-        if (valor.Length > 0)
-        {
-            Escribir(fila[1].AddParagraph(), valor, letraDelValor, anchoDelValor);
-        }
-
-        return fila;
+        tabla.Rows[0].KeepWith = tabla.Rows.Count - 1;
     }
 
     public void AgregarPie(string? mensaje, ParagraphAlignment alineacion)
@@ -119,26 +103,47 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
 
         var aviso = Escribir(elementos.AddParagraph(), ReciboEnTexto.NoEsFactura, Letra(tamanos.Pequeno), ancho);
         aviso.Format.Alignment = alineacion;
-        aviso.Format.Font.Color = Secundario;
+        aviso.Format.Font.Color = HojaDelPdf.GrisSecundario;
     }
 
-    private void AgregarCuenta(CuentaDelRecibo cuenta, double anchoDelBloque)
+    private double MedirValor(CuentaDelRecibo cuenta) => cuenta.Valor.Length == 0
+        ? 0
+        : TextoDelPdf.Medir(cuenta.Valor, Letra(EstiloDe(cuenta.Tipo).Tamano, negrilla: true)) + EntreNombreYValor;
+
+    private (double Tamano, bool Resaltada, double Arriba, double Abajo) EstiloDe(TipoDeCuenta tipo) => tipo switch
+    {
+        TipoDeCuenta.Principal => (tamanos.Principal, true, 8, 3.5),
+        TipoDeCuenta.Pago => (tamanos.Normal, false, 2.25, 2.25),
+        TipoDeCuenta.Deuda => (tamanos.Deuda, true, 6.5, 3),
+        _ => (tamanos.Normal, false, 5.25, 5.25),
+    };
+
+    private void AgregarCuenta(
+        Table tabla,
+        CuentaDelRecibo cuenta,
+        (double Tamano, bool Resaltada, double Arriba, double Abajo) estilo,
+        double anchoDelNombre,
+        int columnaDelCorte)
     {
         if (cuenta.Tipo == TipoDeCuenta.Deuda)
         {
-            AgregarEspacio(5);
+            var espacio = tabla.AddRow();
+            espacio.HeightRule = RowHeightRule.Exactly;
+            espacio.Height = 5;
         }
 
-        var (tamano, resaltada, arriba, abajo) = cuenta.Tipo switch
+        var fila = tabla.AddRow();
+        fila.Format.Font.Color = Tinta;
+        (fila.TopPadding, fila.BottomPadding) = (estilo.Arriba, estilo.Abajo);
+        fila[0].MergeRight = columnaDelCorte;
+        Escribir(fila[0].AddParagraph(), cuenta.Nombre, Letra(estilo.Tamano, estilo.Resaltada), anchoDelNombre);
+        if (cuenta.Valor.Length > 0)
         {
-            TipoDeCuenta.Principal => (tamanos.Principal, true, 8, 3.5),
-            TipoDeCuenta.Pago => (tamanos.Normal, false, 2.25, 2.25),
-            TipoDeCuenta.Deuda => (tamanos.Deuda, true, 6.5, 3),
-            _ => (tamanos.Normal, false, 5.25, 5.25),
-        };
-        var fila = AgregarRenglon(
-            cuenta.Nombre, cuenta.Valor, Letra(tamano, resaltada), Letra(tamano, negrilla: true), anchoDelBloque);
-        (fila.TopPadding, fila.BottomPadding) = (arriba, abajo);
+            var valor = Unir(fila, columnaDelCorte + 1).AddParagraph();
+            valor.Format.Alignment = ParagraphAlignment.Right;
+            Escribir(valor, cuenta.Valor, Letra(estilo.Tamano, negrilla: true), MedirValor(cuenta));
+        }
+
         if (cuenta.Tipo == TipoDeCuenta.Deuda)
         {
             fila.Borders.Top.Width = 0.75;
@@ -147,6 +152,14 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
         {
             Separar(fila);
         }
+    }
+
+    // Una sola celda desde esa columna hasta el final.
+    private static Cell Unir(Row fila, int desde)
+    {
+        var celda = fila[desde];
+        celda.MergeRight = fila.Table!.Columns.Count - 1 - desde;
+        return celda;
     }
 
     public static void Separar(Row fila)

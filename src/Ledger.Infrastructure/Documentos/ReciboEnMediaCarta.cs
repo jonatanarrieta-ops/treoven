@@ -85,11 +85,11 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
         fila.Borders.Top.Width = 0.75;
         PiezasDeRecibo.Escribir(fila[0].AddParagraph(), recibo.Titulo, grande, ancho - derecha);
         PiezasDeRecibo.Escribir(fila[1].AddParagraph(), numero, grande, derecha);
-        PiezasDeRecibo.Escribir(fila[1].AddParagraph(), fecha, pequena, derecha).Format.Font.Color = PiezasDeRecibo.Secundario;
+        PiezasDeRecibo.Escribir(fila[1].AddParagraph(), fecha, pequena, derecha).Format.Font.Color = HojaDelPdf.GrisSecundario;
         if (recibo.Cliente is { } cliente)
         {
             var parrafo = PiezasDeRecibo.Escribir(fila[0].AddParagraph(), $"Cliente: {cliente}", pequena, ancho - derecha);
-            parrafo.Format.Font.Color = PiezasDeRecibo.Secundario;
+            parrafo.Format.Font.Color = HojaDelPdf.GrisSecundario;
         }
     }
 
@@ -121,7 +121,7 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
 
         var encabezado = tabla.AddRow();
         encabezado.HeadingFormat = true;
-        encabezado.Format.Font.Color = PiezasDeRecibo.Secundario;
+        encabezado.Format.Font.Color = HojaDelPdf.GrisSecundario;
         encabezado.TopPadding = encabezado.BottomPadding = 3.5;
         encabezado.Borders.Bottom.Width = 0.75;
         Llenar(encabezado, titulos, letraDelTitulo, anchos);
