@@ -66,8 +66,11 @@ public sealed class ReciboViewModelTests
         await _vm.CopiarCommand.ExecuteAsync(null);
 
         _recibos.Sistema.Copiados.ShouldBeEmpty();
-        _vm.Mensaje.ShouldBe("No se pudo guardar el PDF. Si lo tiene abierto en otro programa, ciérrelo e intente otra vez.");
+        _vm.Mensaje.ShouldBe(
+            "No se pudo guardar el PDF. Si lo tiene abierto en otro programa, ciérrelo e intente otra vez. "
+            + "Si no, revise que haya espacio en el disco.");
         _vm.Fallo.ShouldBeTrue();
+        _recibos.Registro.Errores.ShouldBe([error]);
 
         _recibos.Error = null;
         await _vm.CopiarCommand.ExecuteAsync(null);

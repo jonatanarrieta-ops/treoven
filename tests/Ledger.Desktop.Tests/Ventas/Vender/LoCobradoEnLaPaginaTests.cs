@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -94,6 +95,28 @@ public sealed class LoCobradoEnLaPaginaTests(AplicacionDePrueba aplicacion)
             },
             ancho,
             alto);
+    }
+
+    [Fact]
+    public void SinPoderGuardarElPdf_SeLeeEnteroPorQueYSinDeslizar()
+    {
+        _productos.Todos[0] = _productos.Todos[0] with { PrecioVenta = 12_500_000m };
+        _ventas.Opciones = _ventas.Opciones with { MetodosPago = [new OpcionDeLista(VentasFalsas.Efectivo, MetodoDeSesenta)] };
+        _recibos.Error = new IOException();
+        ConLaPagina(
+            (marco, vm) =>
+            {
+                Vender(marco, "LIB-01");
+                vm.Recibo.AbrirCommand.Execute(null);
+                AplicacionDePrueba.Esperar();
+
+                var panel = Panel(marco);
+                SeLeeEntero(panel, Texto(panel, vm.Recibo.Mensaje));
+                EstanCompletos(panel, "Copiar para WhatsApp", "Abrir", "Ver en la carpeta");
+                Descendientes<ScrollViewer>(panel).First().ScrollableHeight.ShouldBe(0);
+            },
+            AnchoChico,
+            AltoChico);
     }
 
     [Fact]

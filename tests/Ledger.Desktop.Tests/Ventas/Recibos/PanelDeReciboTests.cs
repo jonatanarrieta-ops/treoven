@@ -176,6 +176,27 @@ public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
             alto: 364);
     }
 
+    // El mensaje más largo, con un aviso de dos líneas encima.
+    [Fact]
+    public void SinPoderGuardarElPdf_SeLeeEnteroPorQueYElPieCabe()
+    {
+        _recibos.Error = new IOException();
+        ConElDetalle(
+            (panel, detalle) =>
+            {
+                detalle.VerReciboCommand.Execute(Segundo);
+                detalle.Formularios.Recibo.AbrirCommand.Execute(null);
+                AplicacionDePrueba.Esperar();
+
+                var recibo = Descendientes<PanelDeRecibo>(panel).Single();
+                SeLeeEntero(recibo, Texto(recibo, detalle.Formularios.Recibo.Mensaje));
+                EstanCompletos(recibo, "Copiar para WhatsApp", "Abrir", "En la carpeta");
+                var anular = Descendientes<Button>(panel).Single(b => b.IsVisible && Equals(b.Content, "Anular"));
+                anular.TranslatePoint(new Point(0, anular.ActualHeight), panel).Y.ShouldBeLessThanOrEqualTo(panel.ActualHeight);
+            },
+            alto: 364);
+    }
+
     [Fact]
     public void Formatos_LosLectoresDePantallaDicenDeQueSon() => ConElDetalle((panel, detalle) =>
     {

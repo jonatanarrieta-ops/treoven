@@ -157,8 +157,10 @@ public sealed partial class ReciboViewModel(
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            LogSinPdf(logger, ex);
             return Resultado.Fallo<string>(
-                "No se pudo guardar el PDF. Si lo tiene abierto en otro programa, ciérrelo e intente otra vez.");
+                "No se pudo guardar el PDF. Si lo tiene abierto en otro programa, ciérrelo e intente otra vez. "
+                + "Si no, revise que haya espacio en el disco.");
         }
     }
 
@@ -203,4 +205,7 @@ public sealed partial class ReciboViewModel(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo leer el formato del recibo; se ofreció en tirilla")]
     private static partial void LogSinFormato(ILogger logger, Exception excepcion);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo guardar el PDF del recibo")]
+    private static partial void LogSinPdf(ILogger logger, Exception excepcion);
 }
