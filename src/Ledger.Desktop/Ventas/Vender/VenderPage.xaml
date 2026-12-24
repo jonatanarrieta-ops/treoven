@@ -236,7 +236,7 @@
       Background="{StaticResource BrochaSuperficie}"
       BorderBrush="{StaticResource BrochaBordeSuave}"
       BorderThickness="1,0,0,0">
-      <Grid>
+      <Grid Visibility="{Binding HayCobrada, Converter={StaticResource BoolAVisibilidadInverso}}">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />
           <RowDefinition Height="*" />
@@ -350,5 +350,11 @@
         </StackPanel>
       </Grid>
     </Border>
+
+    <!-- En el mismo sitio, después de cobrar -->
+    <vender:PanelDeVentaCobrada
+      Grid.Column="1"
+      Margin="19,16,18,16"
+      Visibility="{Binding HayCobrada, Converter={StaticResource BoolAVisibilidad}}" />
   </Grid>
 </Page>

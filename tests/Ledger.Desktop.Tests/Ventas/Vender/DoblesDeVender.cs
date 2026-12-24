@@ -19,6 +19,7 @@ internal static class EnVitrina
 
 internal sealed class VentasFalsas : IServicioDeVentas
 {
+    public static readonly Guid VentaSiete = Guid.CreateVersion7();
     public static readonly Guid Efectivo = Guid.CreateVersion7();
     public static readonly Guid Transferencia = Guid.CreateVersion7();
     public static readonly CanalResumen Tienda = new(Guid.CreateVersion7(), "Tienda física", false);
@@ -70,7 +71,7 @@ internal sealed class VentasFalsas : IServicioDeVentas
 
         Registrada = datos;
         AlRegistrar(datos);
-        return Resultado.Exito(new VentaRegistrada(Guid.CreateVersion7(), 7));
+        return Resultado.Exito(new VentaRegistrada(VentaSiete, 7));
     }
 
     public Task<Resultado> AnularAsync(Guid id, string? motivo, CancellationToken cancellationToken = default) =>

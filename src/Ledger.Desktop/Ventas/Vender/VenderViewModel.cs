@@ -5,7 +5,8 @@ using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Caja;
 using Ledger.Desktop.Common;
-using Wpf.Ui.Controls;
+using Ledger.Desktop.Ventas.Recibos;
+using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Ventas.Vender;
 
@@ -17,18 +18,27 @@ public sealed partial class VenderViewModel : ObservableObject
     private readonly IServicioDeProductos _productos;
     private readonly IAlmacenDeImagenes _imagenes;
     private readonly IVentanasDeCaja _caja;
+    private readonly ILogger<VenderViewModel> _logger;
     private readonly TurnoDeConsulta _turno = new();
     private IReadOnlyList<ProductoEnVitrina> _todos = [];
     private OpcionDeFiltro<Guid?>? _categoria;
     private bool _leidos;
     private bool _cobrando;
 
-    public VenderViewModel(IServicioDeVentas ventas, IServicioDeProductos productos, IAlmacenDeImagenes imagenes, IVentanasDeCaja caja)
+    public VenderViewModel(
+        IServicioDeVentas ventas,
+        IServicioDeProductos productos,
+        IAlmacenDeImagenes imagenes,
+        IVentanasDeCaja caja,
+        ReciboViewModel recibo,
+        ILogger<VenderViewModel> logger)
     {
         _ventas = ventas;
         _productos = productos;
         _imagenes = imagenes;
         _caja = caja;
+        Recibo = recibo;
+        _logger = logger;
         Carrito.Cambio += (_, _) => AlCambiarElCarrito();
     }
 
@@ -40,11 +50,18 @@ public sealed partial class VenderViewModel : ObservableObject
 
     public CobroViewModel Cobro { get; } = new();
 
+    public ReciboViewModel Recibo { get; }
+
     public ObservableCollection<OpcionDeFiltro<Guid?>> Categorias { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SinProductos), nameof(MensajeSinProductos))]
     public partial IReadOnlyList<ProductoEnVitrina> Productos { get; private set; } = [];
+
+    // La última venta, en el sitio de la venta en curso hasta que empiece otra o se salga de la pantalla.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HayCobrada))]
+    public partial VentaCobrada? Cobrada { get; private set; }
 
     [ObservableProperty]
     public partial string Texto { get; set; } = string.Empty;
@@ -56,6 +73,8 @@ public sealed partial class VenderViewModel : ObservableObject
         : Texto.Trim().Length == 0 ? "No hay productos en esta categoría."
         : "Ningún producto disponible con esa búsqueda.";
 
+    public bool HayCobrada => Cobrada is not null;
+
     public bool SinLineas => Carrito.Lineas.Count == 0;
 
     public string? AdvertenciaAlCerrar =>
@@ -66,7 +85,14 @@ public sealed partial class VenderViewModel : ObservableObject
     {
         Aviso.Ocultar();
         Texto = string.Empty;
-        await RefrescarAsync();
+        await RefrescarAsync(_turno.Pedir());
+    }
+
+    // Al salir de la pantalla, y no al volver: si se salió antes de que terminara de guardar, nadie la ha visto todavía.
+    public void OlvidarLoCobrado()
+    {
+        Cobrada = null;
+        Recibo.Olvidar();
     }
 
     partial void OnTextoChanged(string value) => Filtrar();
@@ -119,8 +145,8 @@ public sealed partial class VenderViewModel : ObservableObject
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task CobrarAsync()
     {
-        // F12 otra vez tras vender: pedir productos taparía el aviso y parecería que la venta falló.
-        if (_cobrando || (SinLineas && Aviso is { EstaVisible: true, Severidad: InfoBarSeverity.Success }))
+        // F12 otra vez tras vender: pedir productos haría creer que la venta falló.
+        if (_cobrando || HayCobrada)
         {
             return;
         }
@@ -175,6 +201,7 @@ public sealed partial class VenderViewModel : ObservableObject
 
     private async Task RegistrarAsync(NuevaVenta venta)
     {
+        string? metodo = Cobro.MetodosPago.FirstOrDefault(m => m.Id == venta.MetodoPagoId)?.Nombre;
         var resultado = await _ventas.RegistrarAsync(venta);
         if (!resultado.EsExitoso)
         {
@@ -183,16 +210,38 @@ public sealed partial class VenderViewModel : ObservableObject
         }
 
         // La venta ya está guardada: se limpia antes de releer, para que un error al leer no deje cobrarla dos veces.
+        var (id, numero) = resultado.Valor;
+        var cobrada = VentaCobrada.De(numero, venta, metodo);
         Vaciar();
         Texto = string.Empty;
-        Aviso.MostrarExito($"Venta N° {resultado.Valor.Numero} registrada.");
+        Cobrada = cobrada;
+        var recibo = Recibo.MostrarAsync(id, pagoId: null, $"Recibo N° {numero}", "Si el cliente lo pide");
         VentaRegistrada?.Invoke(this, EventArgs.Empty);
-        await RefrescarAsync();
+        await Task.WhenAll(recibo, ReleerAsync());
     }
 
-    private async Task RefrescarAsync()
+    // El error general, justo después de cobrar, haría creer que la venta no se guardó.
+    private async Task ReleerAsync()
     {
         int turno = _turno.Pedir();
+        try
+        {
+            await RefrescarAsync(turno);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            LogSinReleer(_logger, ex);
+            if (_turno.EsVigente(turno))
+            {
+                Aviso.MostrarAdvertencia(
+                    "La venta sí quedó guardada, pero no se pudieron volver a leer los productos. "
+                    + "Para ver cuántos quedan, salga de Vender y vuelva a entrar.");
+            }
+        }
+    }
+
+    private async Task RefrescarAsync(int turno)
+    {
         var opciones = await _ventas.ObtenerOpcionesAsync();
         var categorias = await _productos.ListarCategoriasAsync();
         var vigentes = await _productos.ListarActivosAsync();
@@ -244,5 +293,12 @@ public sealed partial class VenderViewModel : ObservableObject
         Cobro.MostrarTotal(Carrito.Total);
         OnPropertyChanged(nameof(SinLineas));
         Aviso.Ocultar();
+        if (HayCobrada && !SinLineas)
+        {
+            OlvidarLoCobrado();
+        }
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "La venta se guardó, pero no se pudieron volver a leer los productos")]
+    private static partial void LogSinReleer(ILogger logger, Exception excepcion);
 }

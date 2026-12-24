@@ -3,7 +3,6 @@ using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
-using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
@@ -16,7 +15,9 @@ public sealed class VenderViewModelTests
     public VenderViewModelTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        _vm = new VenderViewModel(_ventas, _productos, new ImagenesFalsas(), new VentanasDeCajaFalsas());
+        _vm = new VenderViewModel(
+            _ventas, _productos, new ImagenesFalsas(), new VentanasDeCajaFalsas(),
+            new RecibosFalsos().ViewModel(), new RegistroFalso<VenderViewModel>());
     }
 
     private async Task<LineaEnVenta> ConUnaLineaAsync(int indice = 0)
@@ -262,9 +263,8 @@ public sealed class VenderViewModelTests
 
         await _vm.CobrarCommand.ExecuteAsync(null);
 
-        _vm.Aviso.Mensaje.ShouldBe("Venta N° 7 registrada.");
-        _vm.Aviso.Severidad.ShouldBe(InfoBarSeverity.Success);
-        _vm.Aviso.EstaVisible.ShouldBeTrue();
+        _vm.Cobrada!.Titulo.ShouldBe("Venta N° 7 cobrada");
+        _vm.Aviso.EstaVisible.ShouldBeFalse();
         _vm.SinLineas.ShouldBeTrue();
         _vm.Texto.ShouldBeEmpty();
         _vm.Cobro.Total.ShouldBe("$ 0");

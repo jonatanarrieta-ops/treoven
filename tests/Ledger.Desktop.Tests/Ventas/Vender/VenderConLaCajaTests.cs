@@ -20,7 +20,9 @@ public sealed class VenderConLaCajaTests
     public VenderConLaCajaTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        _vm = new VenderViewModel(_ventas, new ProductosFalsos(), new ImagenesFalsas(), _ventanas);
+        _vm = new VenderViewModel(
+            _ventas, new ProductosFalsos(), new ImagenesFalsas(), _ventanas,
+            new RecibosFalsos().ViewModel(), new RegistroFalso<VenderViewModel>());
         _ventanas.AlPreguntar = revisar =>
         {
             var pregunta = new AbrirAntesDeCobrarViewModel(_caja, NullLogger<AbrirAntesDeCobrarViewModel>.Instance);
@@ -58,7 +60,7 @@ public sealed class VenderConLaCajaTests
 
         (_ventas.Llamadas, _mostrada is not null).ShouldBe((1, true));
         _caja.Abiertas.ShouldBeEmpty();
-        _vm.Aviso.Mensaje.ShouldBe("Venta N° 7 registrada.");
+        _vm.Cobrada!.Titulo.ShouldBe("Venta N° 7 cobrada");
     }
 
     [Fact]

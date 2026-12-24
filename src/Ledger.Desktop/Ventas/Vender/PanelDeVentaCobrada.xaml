@@ -1,0 +1,57 @@
+<UserControl
+  x:Class="Ledger.Desktop.Ventas.Vender.PanelDeVentaCobrada"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:recibos="clr-namespace:Ledger.Desktop.Ventas.Recibos"
+  xmlns:vender="clr-namespace:Ledger.Desktop.Ventas.Vender"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=vender:VenderViewModel}">
+
+  <UserControl.Resources>
+    <Style x:Key="TextoDeLoCobrado" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource TonoExitoIcono}" />
+      <Setter Property="FontSize" Value="12.5" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- El margen deja sitio al marco de foco y a la barra de desplazamiento. -->
+    <ScrollViewer Margin="-6,0,-15,0" Focusable="False" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="6,0,15,6">
+        <Border Padding="15,13" Background="{StaticResource TonoExitoFondo}" CornerRadius="10">
+          <StackPanel>
+            <TextBlock Style="{StaticResource TextoDeLoCobrado}" Text="{Binding Cobrada.Titulo}" />
+            <!-- Un total enorme se ve más pequeño, nunca cortado. -->
+            <Viewbox Height="34" HorizontalAlignment="Left" StretchDirection="DownOnly">
+              <TextBlock
+                FontFamily="{StaticResource FuenteVitrina}"
+                FontSize="26"
+                FontWeight="ExtraBold"
+                Foreground="{StaticResource TonoExitoIcono}"
+                Text="{Binding Cobrada.Total}" />
+            </Viewbox>
+            <TextBlock Style="{StaticResource TextoDeLoCobrado}" Text="{Binding Cobrada.ComoPago}" />
+          </StackPanel>
+        </Border>
+        <recibos:PanelDeRecibo Margin="0,16,0,0" CopiarAparte="True" DataContext="{Binding Recibo}" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <TextBlock
+      Grid.Row="1"
+      Margin="0,8,0,0"
+      FontSize="12"
+      Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+      Text="Toque un producto para empezar otra venta."
+      TextAlignment="Center"
+      TextWrapping="Wrap" />
+  </Grid>
+</UserControl>

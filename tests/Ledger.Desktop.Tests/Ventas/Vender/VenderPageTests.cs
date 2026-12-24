@@ -136,11 +136,11 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
 
         _ventas.Llamadas.ShouldBe(1);
         vm.Carrito.Lineas.ShouldBeEmpty();
-        vm.Aviso.Mensaje.ShouldBe("Venta N° 7 registrada.");
+        vm.Cobrada!.Titulo.ShouldBe("Venta N° 7 cobrada");
     });
 
     [Fact]
-    public void F12_MientrasSeVuelveALeer_NoRepiteLaVentaNiTapaElAviso() => ConLaPagina((marco, vm) =>
+    public void F12_MientrasSeVuelveALeer_NoRepiteLaVentaNiTapaLoCobrado() => ConLaPagina((marco, vm) =>
     {
         var lectura = new TaskCompletionSource();
         vm.AgregarCommand.Execute(vm.Productos[0]);
@@ -153,8 +153,8 @@ public sealed class VenderPageTests(AplicacionDePrueba aplicacion)
         Presionar(marco, Key.F12);
 
         _ventas.Llamadas.ShouldBe(1);
-        vm.Aviso.EstaVisible.ShouldBeTrue();
-        vm.Aviso.Mensaje.ShouldBe("Venta N° 7 registrada.");
+        vm.Aviso.EstaVisible.ShouldBeFalse();
+        vm.Cobrada!.Titulo.ShouldBe("Venta N° 7 cobrada");
     });
 
     [Fact]

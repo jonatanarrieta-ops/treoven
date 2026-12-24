@@ -15,6 +15,39 @@
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="FontSize" Value="12" />
     </Style>
+    <Style x:Key="BotonDeCopiar" BasedOn="{StaticResource BotonDelRecibo}" TargetType="ui:Button">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding CopiarAparte, RelativeSource={RelativeSource AncestorType=recibos:PanelDeRecibo}}" Value="True">
+          <Setter Property="Grid.ColumnSpan" Value="3" />
+          <Setter Property="Padding" Value="8,9" />
+          <Setter Property="FontSize" Value="14" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="BotonDeAbrir" BasedOn="{StaticResource BotonDelRecibo}" TargetType="ui:Button">
+      <Setter Property="Grid.Column" Value="1" />
+      <Setter Property="Margin" Value="7,0" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding CopiarAparte, RelativeSource={RelativeSource AncestorType=recibos:PanelDeRecibo}}" Value="True">
+          <Setter Property="Grid.Row" Value="1" />
+          <Setter Property="Grid.Column" Value="0" />
+          <Setter Property="Margin" Value="0,7,7,0" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="BotonDeLaCarpeta" BasedOn="{StaticResource BotonDelRecibo}" TargetType="ui:Button">
+      <Setter Property="Grid.Column" Value="2" />
+      <Setter Property="Content" Value="En la carpeta" />
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding CopiarAparte, RelativeSource={RelativeSource AncestorType=recibos:PanelDeRecibo}}" Value="True">
+          <Setter Property="Grid.Row" Value="1" />
+          <Setter Property="Grid.Column" Value="1" />
+          <Setter Property="Grid.ColumnSpan" Value="2" />
+          <Setter Property="Margin" Value="0,7,0,0" />
+          <Setter Property="Content" Value="Ver en la carpeta" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
   </UserControl.Resources>
 
   <StackPanel>
@@ -48,24 +81,24 @@
         <ColumnDefinition Width="Auto" />
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
       <ui:Button
         Appearance="Primary"
         Command="{Binding CopiarCommand}"
         Content="Copiar para WhatsApp"
-        Style="{StaticResource BotonDelRecibo}" />
+        Style="{StaticResource BotonDeCopiar}" />
       <ui:Button
-        Grid.Column="1"
-        Margin="7,0"
         AutomationProperties.Name="Abrir el recibo"
         Command="{Binding AbrirCommand}"
         Content="Abrir"
-        Style="{StaticResource BotonDelRecibo}" />
+        Style="{StaticResource BotonDeAbrir}" />
       <ui:Button
-        Grid.Column="2"
         AutomationProperties.Name="Mostrar el recibo en la carpeta"
         Command="{Binding MostrarEnLaCarpetaCommand}"
-        Content="En la carpeta"
-        Style="{StaticResource BotonDelRecibo}" />
+        Style="{StaticResource BotonDeLaCarpeta}" />
     </Grid>
 
     <TextBlock

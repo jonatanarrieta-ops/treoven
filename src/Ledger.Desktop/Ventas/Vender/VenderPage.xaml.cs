@@ -25,7 +25,11 @@ public partial class VenderPage
             Buscador.Focus();
             await viewModel.CargarAsync();
         };
-        Unloaded += (_, _) => Desconectar();
+        Unloaded += (_, _) =>
+        {
+            Desconectar();
+            viewModel.OlvidarLoCobrado();
+        };
     }
 
     // El ViewModel y la ventana viven más que la página: lo que se les suscribe hay que soltarlo. Loaded puede repetirse
@@ -66,7 +70,7 @@ public partial class VenderPage
         {
             e.Handled = true;
 
-            // Dejarla presionada intentaría cobrar otra vez, ya sin productos, y el error taparía el aviso de la venta.
+            // Dejarla presionada intentaría cobrar otra vez, ya sin productos, y el error haría creer que la venta falló.
             if (!e.IsRepeat)
             {
                 await CobrarAsync();

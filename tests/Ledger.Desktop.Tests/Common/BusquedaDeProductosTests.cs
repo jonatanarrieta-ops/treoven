@@ -23,7 +23,9 @@ public sealed class BusquedaDeProductosTests
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(new DateTimeOffset(ComprasDePrueba.Ahora, TimeSpan.FromHours(-5)));
         _compra = new NuevaCompraViewModel(new ComprasFalsas(), _productos, new ImagenesFalsas(), reloj);
-        _vender = new VenderViewModel(new VentasFalsas(), _productos, new ImagenesFalsas(), new VentanasDeCajaFalsas());
+        _vender = new VenderViewModel(
+            new VentasFalsas(), _productos, new ImagenesFalsas(), new VentanasDeCajaFalsas(),
+            new RecibosFalsos().ViewModel(), new RegistroFalso<VenderViewModel>());
         _productos.Todos.Clear();
     }
 

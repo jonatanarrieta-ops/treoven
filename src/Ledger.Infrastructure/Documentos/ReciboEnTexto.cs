@@ -21,8 +21,6 @@ internal static class ReciboEnTexto
 {
     public const string NoEsFactura = "Este documento no es una factura electrónica.";
 
-    private const string Efectivo = "Efectivo";
-
     private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
 
     public static string Numero(Recibo recibo) => $"N°\u00A0{recibo.Numero}";
@@ -49,7 +47,7 @@ internal static class ReciboEnTexto
         {
             yield return new(TipoDeCuenta.Corriente, Compra(abono, recibo.Fecha), Pesos(recibo.Total));
             yield return new(TipoDeCuenta.Corriente, "Había pagado", Pesos(abono.YaPagado));
-            yield return new(TipoDeCuenta.Principal, $"Abono {ConQue(recibo.Metodo!)}", Pesos(recibo.Pagado));
+            yield return new(TipoDeCuenta.Principal, $"Abono {FormaDePagoEnTexto.ConQue(recibo.Metodo!)}", Pesos(recibo.Pagado));
         }
         else
         {
@@ -57,8 +55,8 @@ internal static class ReciboEnTexto
             if (recibo.Metodo is { } metodo)
             {
                 string? anulado = recibo.PagoAnulado is { } cuando ? $"Ese abono se anuló el {Dia(cuando)}." : null;
-                yield return new(
-                    TipoDeCuenta.Pago, $"{(recibo.Saldo > 0m ? "Abonó" : "Pagó")} {ConQue(metodo)}", Pesos(recibo.Pagado), anulado);
+                string pago = $"{(recibo.Saldo > 0m ? "Abonó" : "Pagó")} {FormaDePagoEnTexto.ConQue(metodo)}";
+                yield return new(TipoDeCuenta.Pago, pago, Pesos(recibo.Pagado), anulado);
             }
         }
 
@@ -81,9 +79,6 @@ internal static class ReciboEnTexto
             : Dia(abono.FechaDeLaVenta);
         return $"Compra del {dia} (venta N°\u00A0{abono.NumeroDeVenta})";
     }
-
-    private static string ConQue(string metodo) =>
-        metodo.Equals(Efectivo, StringComparison.OrdinalIgnoreCase) ? "en efectivo" : $"con {metodo}";
 
     private static string Dia(DateTime fecha) => fecha.ToString("d 'de' MMMM 'de' yyyy", Colombia);
 
