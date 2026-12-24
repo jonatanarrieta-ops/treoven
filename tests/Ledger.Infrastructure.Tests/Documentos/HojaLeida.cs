@@ -6,7 +6,7 @@ using PdfSharp.Pdf;
 namespace Ledger.Infrastructure.Tests.Documentos;
 
 // Un texto y su sitio en la hoja, en puntos y desde abajo a la izquierda. Y es la línea sobre la que se apoyan las letras.
-internal sealed record TextoEscrito(string Texto, double X, double Y, double Ancho, double Tamano)
+internal sealed record TextoEscrito(string Texto, double X, double Y, double Ancho, double Tamano, string Color)
 {
     public double Derecha => X + Ancho;
 
@@ -63,6 +63,7 @@ internal sealed partial class HojaLeida
     {
         FuenteLeida? fuente = null;
         var (x, y, tamano) = (0d, 0d, 0d);
+        string color = string.Empty;
         foreach (Match paso in Paso().Matches(dibujo))
         {
             if (paso.Groups["empieza"].Success)
@@ -73,6 +74,10 @@ internal sealed partial class HojaLeida
             {
                 (fuente, tamano) = (fuentes[paso.Groups["fuente"].Value], Numero(paso.Groups["tamano"]));
             }
+            else if (paso.Groups["color"].Success)
+            {
+                color = paso.Groups["color"].Value;
+            }
             else if (paso.Groups["dx"].Success)
             {
                 (x, y) = (x + Numero(paso.Groups["dx"]), y + Numero(paso.Groups["dy"]));
@@ -82,14 +87,14 @@ internal sealed partial class HojaLeida
                 var (texto, ancho) = paso.Groups["dibujos"].Success
                     ? fuente!.LeerDibujos(paso.Groups["dibujos"].Value)
                     : fuente!.LeerLetras(Escape().Replace(paso.Groups["letras"].Value, "$1"));
-                yield return new TextoEscrito(texto, x, y, ancho * tamano / 1000, tamano);
+                yield return new TextoEscrito(texto, x, y, ancho * tamano / 1000, tamano, color);
             }
         }
     }
 
     private static double Numero(Group grupo) => double.Parse(grupo.Value, CultureInfo.InvariantCulture);
 
-    [GeneratedRegex(@"(?<empieza>\bBT\b)|(?<fuente>/\S+) (?<tamano>\S+) Tf|(?<dx>\S+) (?<dy>\S+) Td"
+    [GeneratedRegex(@"(?<empieza>\bBT\b)|(?<fuente>/\S+) (?<tamano>\S+) Tf|(?<dx>\S+) (?<dy>\S+) Td|(?<color>\S+ \S+ \S+) rg\b"
         + @"|<(?<dibujos>[0-9A-Fa-f]+)>\s*Tj|\((?<letras>(?:\\.|[^\\)])*)\)\s*Tj")]
     private static partial Regex Paso();
 

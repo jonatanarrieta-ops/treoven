@@ -28,18 +28,18 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
 
     public bool Centrado { get; init; }
 
-    public void Agregar(Section seccion)
+    public void Agregar(DocumentElements elementos, Unit ancho)
     {
-        ArgumentNullException.ThrowIfNull(seccion);
+        ArgumentNullException.ThrowIfNull(elementos);
+        var tabla = elementos.AddTable();
+        tabla.LeftPadding = tabla.RightPadding = 0;
         if (Centrado)
         {
-            AgregarCentrado(seccion);
+            LlenarCentrado(tabla, ancho);
             return;
         }
 
-        var tabla = seccion.AddTable();
-        tabla.LeftPadding = tabla.RightPadding = 0;
-        var anchoDelNombre = AnchoUtil(seccion) - Unit.FromPoint(AnchoDelEmblema);
+        var anchoDelNombre = ancho - Unit.FromPoint(AnchoDelEmblema);
         tabla.AddColumn(Unit.FromPoint(AnchoDelEmblema));
         tabla.AddColumn(anchoDelNombre);
         var fila = tabla.AddRow();
@@ -49,15 +49,13 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
         AgregarNombreYDatos(fila[1], anchoDelNombre);
     }
 
-    private void AgregarCentrado(Section seccion)
+    private void LlenarCentrado(Table tabla, Unit ancho)
     {
-        var tabla = seccion.AddTable();
-        tabla.LeftPadding = tabla.RightPadding = 0;
-        tabla.AddColumn(AnchoUtil(seccion)).Format.Alignment = ParagraphAlignment.Center;
+        tabla.AddColumn(ancho).Format.Alignment = ParagraphAlignment.Center;
         var sitioDelEmblema = tabla.AddRow();
         sitioDelEmblema.HeightRule = RowHeightRule.Exactly;
         sitioDelEmblema.Height = Unit.FromPoint(MedirEmblema().Height + BajoElEmblema);
-        AgregarNombreYDatos(tabla.AddRow()[0], AnchoUtil(seccion));
+        AgregarNombreYDatos(tabla.AddRow()[0], ancho);
     }
 
     private void AgregarNombreYDatos(Cell celda, Unit ancho)
@@ -81,11 +79,14 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
         ArgumentNullException.ThrowIfNull(seccion);
         using var lienzo = XGraphics.FromPdfPage(pagina, XGraphicsPdfPageOptions.Append);
         var emblema = MedirEmblema();
-        double arriba = seccion.PageSetup.TopMargin.Point;
+
+        // Con un encabezado propio, la primera hoja lo lleva ahí y no en el cuerpo.
+        var hoja = seccion.PageSetup;
+        double arriba = (hoja.DifferentFirstPageHeaderFooter ? hoja.HeaderDistance : hoja.TopMargin).Point;
         var cuadro = Centrado
             ? new XRect((pagina.Width.Point - emblema.Width) / 2, arriba, emblema.Width, emblema.Height)
             : new XRect(
-                seccion.PageSetup.LeftMargin.Point + ((Lado - emblema.Width) / 2),
+                hoja.LeftMargin.Point + ((Lado - emblema.Width) / 2),
                 arriba + ((Lado - emblema.Height) / 2),
                 emblema.Width,
                 emblema.Height);

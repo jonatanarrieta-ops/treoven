@@ -197,6 +197,24 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
         contado.ShouldNotContain(CuentaAnulada);
     }
 
+    // Más oscura que las cuentas parecería lo único que todavía vale.
+    [Theory]
+    [InlineData(Tirilla)]
+    [InlineData(MediaCarta)]
+    public async Task Guardar_LaNotaDeUnaCuenta_EnUnAnuladoVaDelGrisDeLasCuentas(FormatoDeRecibo formato)
+    {
+        var recibo = Credito with { PagoAnulado = new DateTime(2026, 12, 23, 9, 0, 0) };
+
+        var anulado = (await GuardarAsync(recibo with { Anulacion = Anulado.Anulacion }, formato)).Hojas[0].Textos;
+        var vigente = (await GuardarAsync(recibo, formato)).Hojas[0].Textos;
+
+        foreach (string palabra in new[] { "Ese", "Para" })
+        {
+            anulado.Single(t => t.Texto == palabra).Color.ShouldBe("0.412 0.412 0.412");
+            vigente.Single(t => t.Texto == palabra).Color.ShouldBe("0.267 0.267 0.267");
+        }
+    }
+
     [Theory]
     [InlineData(Tirilla)]
     [InlineData(MediaCarta)]
@@ -222,6 +240,18 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
         (await Documento().GuardarAsync(Credito with { Cliente = "Segunda" }, formato, Cancelacion)).ShouldBe(ruta);
 
         PdfLeido.Abrir(ruta).Texto.ShouldContain("Segunda");
+        Directory.GetFiles(Path.GetDirectoryName(ruta)!).ShouldBe([ruta]);
+    }
+
+    [Theory]
+    [InlineData(Tirilla)]
+    [InlineData(MediaCarta)]
+    public async Task Guardar_ElMismoMuchasVecesALaVez_NingunaFalla(FormatoDeRecibo formato)
+    {
+        string[] rutas = await Task.WhenAll(Enumerable.Range(0, 24).Select(_ => Documento().GuardarAsync(Contado, formato, Cancelacion)));
+
+        string ruta = rutas.Distinct().ShouldHaveSingleItem();
+        PdfLeido.Abrir(ruta).Texto.ShouldContain("Camisetabásicablanca");
         Directory.GetFiles(Path.GetDirectoryName(ruta)!).ShouldBe([ruta]);
     }
 

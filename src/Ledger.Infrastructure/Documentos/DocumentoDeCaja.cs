@@ -42,7 +42,7 @@ public sealed class DocumentoDeCaja(
         HojaDelPdf.PrepararMediaCarta(seccion.PageSetup);
         using var enPdf = IdentidadEnPdf.Leer(identidad, colores, logger);
         var encabezado = new EncabezadoDelNegocio(enPdf);
-        encabezado.Agregar(seccion);
+        encabezado.Agregar(seccion.Elements, EncabezadoDelNegocio.AnchoUtil(seccion));
         AgregarTitulo(seccion, caja.Dia);
         AgregarCuenta(seccion, caja, contado, diferencia);
         AgregarNotas(seccion, caja);

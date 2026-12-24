@@ -34,7 +34,7 @@ internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, Ide
 
         string?[] datos = [ReciboEnTexto.Documento(negocio), negocio.Direccion, ReciboEnTexto.Telefono(negocio)];
         var encabezado = new EncabezadoDelNegocio(identidad) { Datos = [.. datos.OfType<string>()], Centrado = true };
-        encabezado.Agregar(seccion);
+        encabezado.Agregar(seccion.Elements, ancho);
         if (recibo.Anulacion is { } anulacion)
         {
             piezas.AgregarAnulacion(anulacion);

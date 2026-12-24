@@ -9,7 +9,7 @@ namespace Ledger.Infrastructure.Documentos;
 // Los tamaños de letra de un formato, en puntos.
 internal sealed record TamanosDeRecibo(double Normal, double Pequeno, double Principal, double Deuda);
 
-// Lo que se dibuja igual en los dos formatos, a todo el ancho de la hoja. En un recibo anulado las cuentas van en gris.
+// Lo que se dibuja igual en los dos formatos, a todo el ancho de la hoja. En un recibo anulado las cuentas y sus notas van en gris.
 internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, TamanosDeRecibo tamanos, bool anulado = false)
 {
     public const double EntreNombreYValor = 9;
@@ -85,7 +85,7 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
             if (cuenta.Nota is { } nota)
             {
                 Escribir(Unir(tabla.AddRow(), 0).AddParagraph(), nota, Letra(tamanos.Pequeno), anchoDelBloque)
-                    .Format.Font.Color = HojaDelPdf.GrisSecundario;
+                    .Format.Font.Color = anulado ? Tinta : HojaDelPdf.GrisSecundario;
             }
         }
 

@@ -198,6 +198,32 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
         Enumerable.Range(1, 60).ShouldAllBe(i => texto.Contains($"Libreta{i:0000}", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(false, "Recibo de venta N° 13")]
+    [InlineData(true, "Recibo de abono N° 9-1")]
+    public async Task MediaCarta_DesdeLaSegundaHoja_DiceDeQueReciboEs(bool abono, string titulo)
+    {
+        var recibo = abono
+            ? Abono with { Cliente = new string('W', 120), Metodo = new string('W', 60), Anulacion = new(Abono.Fecha, new string('W', 200)) }
+            : ConProductos(60);
+        Negocio = Negocio with { Recibo = Negocio.Recibo with { Direccion = new string('W', 200) } };
+        string esperado = PdfLeido.SinEspacios($"Moda Urbana · {titulo}");
+
+        var pdf = await GuardarAsync(recibo, MediaCarta);
+
+        pdf.Paginas.ShouldBeGreaterThan(1);
+        pdf.Hojas[0].EnOrdenDeLectura.ShouldNotContain("·");
+        foreach (var hoja in pdf.Hojas.Skip(1))
+        {
+            hoja.EnOrdenDeLectura.ShouldStartWith(esperado);
+            var moda = hoja.Textos.Single(t => t.Texto == "Moda");
+            (moda.Tamano, moda.Color).ShouldBe((8.25, "0.267 0.267 0.267"));
+        }
+
+        pdf.Hojas.ShouldAllBe(h => h.EnOrdenDeLectura.EndsWith(PdfLeido.SinEspacios(NoEsFactura), StringComparison.Ordinal));
+        pdf.Hojas.ShouldAllBe(h => FueraDelMargen(h, MediaCarta).Count == 0 && Tapados(h).Count == 0);
+    }
+
     private static Recibo ConProductos(int cuantos) => Contado with
     {
         Lineas = [.. Enumerable.Range(1, cuantos).Select(i => new LineaDeRecibo($"Libreta {i:0000}", 1, 5_000m, 5_000m))],

@@ -11,6 +11,9 @@ public sealed class DocumentoDeRecibo(
     IServicioDeConfiguracion configuracion, IColorDeLaPaleta colores, RutasDeDatos rutas, ILogger<DocumentoDeRecibo> logger)
     : IDocumentoDeRecibo
 {
+    // Windows no deja reemplazar un archivo que otro está reemplazando: dos a la vez dirían que está abierto en otro programa.
+    private static readonly Lock Escritura = new();
+
     public async Task<string> GuardarAsync(Recibo recibo, FormatoDeRecibo formato, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(recibo);
@@ -23,7 +26,11 @@ public sealed class DocumentoDeRecibo(
             () =>
             {
                 Directory.CreateDirectory(rutas.CarpetaRecibos);
-                ArchivoCompleto.Escribir(ruta, archivo => Dibujar(recibo, formato, negocio.Recibo, identidad, archivo), cancellationToken);
+                lock (Escritura)
+                {
+                    ArchivoCompleto.Escribir(
+                        ruta, archivo => Dibujar(recibo, formato, negocio.Recibo, identidad, archivo), cancellationToken);
+                }
             },
             cancellationToken);
         return ruta;

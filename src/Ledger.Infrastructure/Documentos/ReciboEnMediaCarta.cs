@@ -6,7 +6,7 @@ using PdfSharp.Drawing;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// Para imprimir. Si no cabe sigue en otra hoja, con el encabezado de la tabla y el pie repetidos.
+// Para imprimir. Si no cabe sigue en otra hoja, que dice de qué recibo es y repite el encabezado de la tabla y el pie.
 internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, IdentidadEnPdf identidad)
 {
     private const double AnchoDeLasCuentas = 191;
@@ -20,11 +20,11 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
         var seccion = documento.AddSection();
         HojaDelPdf.PrepararMediaCarta(seccion.PageSetup);
         double ancho = EncabezadoDelNegocio.AnchoUtil(seccion).Point;
+        var encabezado = new EncabezadoDelNegocio(identidad) { Datos = Datos() };
+        ReservarEncabezado(seccion, encabezado, ancho);
         ReservarPie(seccion, ancho);
         var piezas = new PiezasDeRecibo(seccion.Elements, ancho, Tamanos, anulado: recibo.Anulacion is not null);
 
-        var encabezado = new EncabezadoDelNegocio(identidad) { Datos = Datos() };
-        encabezado.Agregar(seccion);
         if (recibo.Anulacion is { } anulacion)
         {
             piezas.AgregarAnulacion(anulacion);
@@ -48,19 +48,40 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
         return [.. datos.OfType<string>().Where(d => d.Length > 0)];
     }
 
-    // Abajo en cada hoja. MigraDoc no le aparta el sitio: se mide solo, y el margen crece con el largo del mensaje.
+    // El del negocio en la primera hoja; en las demás, de qué recibo son. MigraDoc deja el mismo margen en todas: el del más alto.
+    private void ReservarEncabezado(Section seccion, EncabezadoDelNegocio encabezado, double ancho)
+    {
+        encabezado.Agregar(seccion.Headers.FirstPage.Elements, ancho);
+        PiezasDeRecibo.Escribir(
+            seccion.Headers.Primary.AddParagraph(),
+            $"{identidad.Nombre} · {ReciboEnTexto.Titulo(recibo)}",
+            PiezasDeRecibo.Letra(Tamanos.Pequeno),
+            ancho).Format.Font.Color = HojaDelPdf.GrisSecundario;
+        var hoja = seccion.PageSetup;
+        hoja.DifferentFirstPageHeaderFooter = true;
+        hoja.HeaderDistance = hoja.TopMargin;
+        hoja.TopMargin = hoja.TopMargin.Point + Medir(elementos => encabezado.Agregar(elementos, ancho));
+    }
+
+    // Abajo en cada hoja: el margen crece con el largo del mensaje.
     private void ReservarPie(Section seccion, double ancho)
     {
-        var prueba = HojaDelPdf.CrearDocumento(string.Empty, Tamanos.Normal);
-        var sola = prueba.AddSection();
-        HojaDelPdf.PrepararMediaCarta(sola.PageSetup);
-        AgregarPie(sola.Elements, ancho);
-        double alto = PiezasDeRecibo.MedirAlto(prueba) - sola.PageSetup.TopMargin.Point;
-
+        double alto = Medir(elementos => AgregarPie(elementos, ancho));
+        AgregarPie(seccion.Footers.FirstPage.Elements, ancho);
         AgregarPie(seccion.Footers.Primary.Elements, ancho);
         var hoja = seccion.PageSetup;
         hoja.FooterDistance = hoja.BottomMargin;
         hoja.BottomMargin = hoja.BottomMargin.Point + alto + 14;
+    }
+
+    // MigraDoc no le aparta el sitio a un encabezado ni a un pie: se mide en una hoja sola.
+    private static double Medir(Action<DocumentElements> agregar)
+    {
+        var prueba = HojaDelPdf.CrearDocumento(string.Empty, Tamanos.Normal);
+        var sola = prueba.AddSection();
+        HojaDelPdf.PrepararMediaCarta(sola.PageSetup);
+        agregar(sola.Elements);
+        return PiezasDeRecibo.MedirAlto(prueba) - sola.PageSetup.TopMargin.Point;
     }
 
     private void AgregarPie(DocumentElements elementos, double ancho) =>
