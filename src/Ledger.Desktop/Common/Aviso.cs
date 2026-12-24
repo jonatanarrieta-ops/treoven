@@ -14,6 +14,8 @@ public sealed partial class Aviso : ObservableObject
     [ObservableProperty]
     public partial InfoBarSeverity Severidad { get; set; }
 
+    public bool HayError => EstaVisible && Severidad == InfoBarSeverity.Error;
+
     public void MostrarError(string mensaje) => Mostrar(mensaje, InfoBarSeverity.Error);
 
     public void MostrarExito(string mensaje) => Mostrar(mensaje, InfoBarSeverity.Success);

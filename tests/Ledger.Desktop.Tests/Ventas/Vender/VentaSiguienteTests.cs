@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
+using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
@@ -114,6 +115,36 @@ public sealed class VentaSiguienteTests
         _vm.Aviso.Mensaje.ShouldStartWith("La venta N° 7 sí quedó guardada, pero");
         _vm.Carrito.Lineas.ShouldHaveSingleItem();
         _ventas.Llamadas.ShouldBe(1);
+    }
+
+    // Lo que termina de fondo no quita un error que todavía no se ha leído, termine bien o mal.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LaLecturaQueLlegaTarde_NoQuitaElErrorDeLaVentaNueva(bool falla)
+    {
+        const string Error = "No hay suficiente stock.";
+        var primera = await CobrarConLecturaLentaAsync(productos: true);
+        _vm.AgregarCommand.Execute(_vm.Productos[1]);
+        _ventas.Error = Error;
+        await _vm.CobrarCommand.ExecuteAsync(null);
+        _vm.Aviso.Mensaje.ShouldBe(Error);
+        _productos.CambiarStock(ProductosFalsos.Termo, 2);
+
+        if (falla)
+        {
+            _lenta.SetException(new InvalidOperationException());
+        }
+        else
+        {
+            _lenta.SetResult();
+        }
+
+        await primera;
+
+        (_vm.Aviso.EstaVisible, _vm.Aviso.Severidad, _vm.Aviso.Mensaje).ShouldBe((true, InfoBarSeverity.Error, Error));
+        _vm.AgregarCommand.Execute(_vm.Productos[1]);
+        _vm.Aviso.EstaVisible.ShouldBeFalse("Al cambiar la venta sí se va");
     }
 
     // Cobra la primera y deja pendiente solo su lectura: la siguiente lee sin demora.

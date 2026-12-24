@@ -25,6 +25,9 @@ public sealed partial class VenderViewModel : ObservableObject
     private bool _leidos;
     private bool _cobrando;
 
+    // Lo que se lee de fondo cambia las líneas, pero no quita un error que todavía no se ha leído.
+    private bool _releyendo;
+
     public VenderViewModel(
         IServicioDeVentas ventas,
         IServicioDeProductos productos,
@@ -238,7 +241,7 @@ public sealed partial class VenderViewModel : ObservableObject
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             LogSinReleer(_logger, ex);
-            if (_turno.EsVigente(turno))
+            if (_turno.EsVigente(turno) && !Aviso.HayError)
             {
                 Aviso.MostrarAdvertencia(
                     $"La venta N° {numero} sí quedó guardada, pero no se pudieron volver a leer los productos. "
@@ -260,7 +263,16 @@ public sealed partial class VenderViewModel : ObservableObject
         _todos = [.. vigentes.Select(p => new ProductoEnVitrina(p, p.ImagenId is null ? null : _imagenes.RutaDetalle(p.ImagenId)))];
         _leidos = true;
         Cobro.MostrarOpciones(opciones);
-        Carrito.ActualizarProductos(_todos);
+        _releyendo = true;
+        try
+        {
+            Carrito.ActualizarProductos(_todos);
+        }
+        finally
+        {
+            _releyendo = false;
+        }
+
         MostrarCategorias(categorias);
         Filtrar();
     }
@@ -299,7 +311,11 @@ public sealed partial class VenderViewModel : ObservableObject
     {
         Cobro.MostrarTotal(Carrito.Total);
         OnPropertyChanged(nameof(SinLineas));
-        Aviso.Ocultar();
+        if (!_releyendo)
+        {
+            Aviso.Ocultar();
+        }
+
         if (HayCobrada && !SinLineas)
         {
             OlvidarLoCobrado();
