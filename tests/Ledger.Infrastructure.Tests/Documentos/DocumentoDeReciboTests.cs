@@ -215,6 +215,13 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
         }
     }
 
+    [Fact]
+    public async Task Tirilla_LaCantidadDeUnProducto_EnUnAnuladoVaDelGrisDeLasCuentas()
+    {
+        (await GuardarAsync(Anulado, Tirilla)).Hojas[0].Textos.Single(t => t.Texto.EndsWith('×')).Color.ShouldBe("0.412 0.412 0.412");
+        (await GuardarAsync(Credito, Tirilla)).Hojas[0].Textos.Single(t => t.Texto.EndsWith('×')).Color.ShouldBe("0.267 0.267 0.267");
+    }
+
     [Theory]
     [InlineData(Tirilla)]
     [InlineData(MediaCarta)]

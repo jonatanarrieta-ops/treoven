@@ -16,6 +16,9 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
 
     public Color Tinta => anulado ? Colors.DimGray : Colors.Black;
 
+    // Lo que aclara un renglón: nunca más oscuro que él.
+    public Color TintaDeLaNota => anulado ? Tinta : HojaDelPdf.GrisSecundario;
+
     // Hasta dónde llega lo dibujado en la primera página, desde el borde de arriba.
     public static double MedirAlto(Document documento)
     {
@@ -85,7 +88,7 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
             if (cuenta.Nota is { } nota)
             {
                 Escribir(Unir(tabla.AddRow(), 0).AddParagraph(), nota, Letra(tamanos.Pequeno), anchoDelBloque)
-                    .Format.Font.Color = anulado ? Tinta : HojaDelPdf.GrisSecundario;
+                    .Format.Font.Color = TintaDeLaNota;
             }
         }
 

@@ -41,7 +41,7 @@ internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, Ide
         }
 
         AgregarTitulo(seccion, ancho);
-        AgregarProductos(seccion.Elements, ancho, piezas.Tinta);
+        AgregarProductos(seccion.Elements, ancho, piezas);
         piezas.AgregarCuentas(recibo, ancho);
         piezas.AgregarEspacio(12);
         piezas.AgregarPie(negocio.Mensaje, ParagraphAlignment.Center);
@@ -69,7 +69,7 @@ internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, Ide
     }
 
     // Cada producto es su propia tabla: así el nombre usa todo lo que su cifra le deja.
-    private void AgregarProductos(DocumentElements elementos, double ancho, Color tinta)
+    private void AgregarProductos(DocumentElements elementos, double ancho, PiezasDeRecibo piezas)
     {
         var letra = PiezasDeRecibo.Letra(Tamanos.Normal);
         var letraDelValor = PiezasDeRecibo.Letra(Tamanos.Normal, negrilla: true);
@@ -86,12 +86,12 @@ internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, Ide
             tabla.AddColumn(anchoDelNombre);
             tabla.AddColumn(anchoDelValor).Format.Alignment = ParagraphAlignment.Right;
             var fila = tabla.AddRow();
-            fila.Format.Font.Color = tinta;
+            fila.Format.Font.Color = piezas.Tinta;
             fila.TopPadding = fila.BottomPadding = 5.25;
             PiezasDeRecibo.Separar(fila);
             PiezasDeRecibo.Escribir(fila[0].AddParagraph(), linea.Producto, letra, anchoDelNombre);
             PiezasDeRecibo.Escribir(fila[0].AddParagraph(), detalle, letraDelDetalle, anchoDelNombre)
-                .Format.Font.Color = HojaDelPdf.GrisSecundario;
+                .Format.Font.Color = piezas.TintaDeLaNota;
             PiezasDeRecibo.Escribir(fila[1].AddParagraph(), subtotal, letraDelValor, anchoDelValor);
         }
     }
