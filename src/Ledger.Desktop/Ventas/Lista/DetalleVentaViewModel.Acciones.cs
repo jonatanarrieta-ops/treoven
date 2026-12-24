@@ -12,13 +12,15 @@ public sealed partial class DetalleVentaViewModel
     private Task RegistrarAbonoAsync() => GuardarAsync(
         Formularios.Abono.Armar,
         (venta, abono) => _cobros.RegistrarAbonoAsync(venta, abono.Monto, abono.Pago.Metodo, abono.Pago.Fecha),
-        "Abono registrado.");
+        "Abono registrado.",
+        alReleer: Formularios.MostrarElUltimoAbonoAsync);
 
     [RelayCommand(CanExecute = nameof(PuedeAbonar))]
     private Task SaldarAsync() => GuardarAsync(
         Formularios.Abono.ArmarPago,
         (venta, pago) => _cobros.SaldarAsync(venta, pago.Metodo, pago.Fecha),
-        "Venta saldada: ya no debe nada.");
+        "Venta saldada: ya no debe nada.",
+        alReleer: Formularios.MostrarElUltimoAbonoAsync);
 
     [RelayCommand(CanExecute = nameof(PuedeActuar))]
     private async Task AnularAbonoAsync(PagoRegistrado? pago)
@@ -82,7 +84,11 @@ public sealed partial class DetalleVentaViewModel
     }
 
     private async Task GuardarAsync<T>(
-        Func<Resultado<T>> armar, Func<Guid, T, Task<Resultado>> enviar, string exito, Action<T>? alGuardar = null)
+        Func<Resultado<T>> armar,
+        Func<Guid, T, Task<Resultado>> enviar,
+        string exito,
+        Action<T>? alGuardar = null,
+        Func<VentaDetalle, Task>? alReleer = null)
     {
         if (Venta is not { } venta)
         {
@@ -96,10 +102,15 @@ public sealed partial class DetalleVentaViewModel
             return;
         }
 
-        await AplicarAsync(venta, () => enviar(venta.Id, escrito.Valor), exito, () => alGuardar?.Invoke(escrito.Valor));
+        await AplicarAsync(venta, () => enviar(venta.Id, escrito.Valor), exito, () => alGuardar?.Invoke(escrito.Valor), alReleer);
     }
 
-    private async Task AplicarAsync(VentaDetalle venta, Func<Task<Resultado>> accion, string exito, Action? alGuardar = null)
+    private async Task AplicarAsync(
+        VentaDetalle venta,
+        Func<Task<Resultado>> accion,
+        string exito,
+        Action? alGuardar = null,
+        Func<VentaDetalle, Task>? alReleer = null)
     {
         if (!PuedeActuar)
         {
@@ -124,6 +135,12 @@ public sealed partial class DetalleVentaViewModel
             if (VentaPedida == venta.Id)
             {
                 await CargarAsync(venta.Id);
+
+                // Mientras se leía se pudo elegir otra: entonces la que se ve no es esta, o es la de antes de guardar.
+                if (alReleer is not null && !Desactualizada && Venta is { } leida && leida.Id == venta.Id)
+                {
+                    await alReleer(leida);
+                }
             }
         }
         finally

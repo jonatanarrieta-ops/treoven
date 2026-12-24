@@ -139,7 +139,7 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
             _cobros.Llamadas.ShouldBe(1);
             var despues = LectorDePantalla.Leer(ventana, "Desplazamiento");
             despues.Where(e => e.EsBoton && e.SeVe).Select(e => e.Nombre)
-                .ShouldBe(["Ver la foto de Libreta larga", "Anular este abono"]);
+                .ShouldBe(["Ver la foto de Libreta larga", "Anular el abono de $ 26.000"]);
             despues.ShouldBe(antes);
             despues.ShouldAllBe(e => !e.Nombre.Contains('{'));
         });
@@ -197,7 +197,7 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
 
         panel.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
         var recorrido = new List<string>();
-        for (int i = 0; i < 7; i++)
+        for (int i = 0; i < 8; i++)
         {
             var elemento = (FrameworkElement)Keyboard.FocusedElement;
             string nombre = AutomationProperties.GetName(elemento);
@@ -207,8 +207,8 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
 
         recorrido.ShouldBe(
         [
-            "Ver la foto de Libreta larga", "Anular este abono", "Motivo de la anulación", "Anular venta",
-            "Registrar abono", "Corregir", "Anular",
+            "Ver la foto de Libreta larga", "Anular el abono de $ 26.000", "Motivo de la anulación", "Anular venta",
+            "Registrar abono", "Recibo", "Corregir", "Anular",
         ]);
     });
 
@@ -235,7 +235,7 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
     }
 
     [Fact]
-    public void VentaAnulada_NoOfreceAccionesNiDiceQueFalta()
+    public void VentaAnulada_SoloOfreceSuReciboYNoDiceQueFalta()
     {
         _consulta.AlLeer = v => v with
         {
@@ -248,7 +248,7 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
             textos.ShouldContain("Anulada · Hoy, 9:30 a.\u00a0m.");
             textos.ShouldContain("Devolvió el producto");
             textos.ShouldNotContain("Saldo pendiente");
-            Descendientes<Button>(panel).Where(b => b.IsVisible && b.Content is string).ShouldBeEmpty();
+            Descendientes<Button>(panel).Where(b => b.IsVisible && b.Content is string).Select(b => b.Content).ShouldBe(["Recibo"]);
         });
     }
 
@@ -256,7 +256,7 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var detalle = new DetalleVentaViewModel(
-            _consulta, new VentasFalsas(), _cobros, new ImagenesFalsas(), new DialogosFalsos(), new RelojFijo(Ahora));
+            _consulta, new VentasFalsas(), _cobros, new ImagenesFalsas(), new DialogosFalsos(), new RecibosFalsos().ViewModel(), new RelojFijo(Ahora));
         var panel = new PanelDetalleDeVenta { DataContext = detalle, Width = AnchoEn900 };
         panel.SetResourceReference(Control.FontFamilyProperty, "FuenteInterfaz");
         var ventana = new Window { Content = panel, Width = 500, Height = alto };

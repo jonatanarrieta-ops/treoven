@@ -16,6 +16,7 @@ using Ledger.Desktop.Tema;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Clientes;
 using Ledger.Desktop.Ventas.Lista;
+using Ledger.Desktop.Ventas.Recibos;
 using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -103,6 +104,7 @@ public static class DesktopServiceCollectionExtensions
         // Uno solo mientras el programa esté abierto: guarda la venta a medias al ir a otra pantalla.
         services.AddSingleton<VenderViewModel>();
         services.AddTransient<VenderPage>();
+        services.AddTransient<ReciboViewModel>();
         services.AddTransient<DetalleVentaViewModel>();
         services.AddTransient<VentasViewModel>();
         services.AddTransient<VentasPage>();

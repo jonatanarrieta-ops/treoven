@@ -30,6 +30,16 @@ public partial class PanelDetalleDeVenta
         VentanaImagen.Mostrar(linea.RutaImagen, linea.Linea.Producto);
     }
 
+    // WPF solo acerca el botón, y el borde le cortaría el marco del foco: se acerca el pago entero, con ese margen.
+    private void AlLlegarAUnPago(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        const double Marco = 8;
+        var pago = (FrameworkElement)sender;
+        var conMarco = new Rect(pago.RenderSize);
+        conMarco.Inflate(0, Marco);
+        pago.BringIntoView(conMarco);
+    }
+
     // Al abrirse queda listo para escribir; al cerrarse solo, el foco no se pierde. Se espera a que tenga su tamaño.
     private void AlMostrarFormulario(object sender, DependencyPropertyChangedEventArgs e)
     {

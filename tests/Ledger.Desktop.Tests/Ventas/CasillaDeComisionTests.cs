@@ -32,7 +32,7 @@ public sealed class CasillaDeComisionTests(AplicacionDePrueba aplicacion)
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var detalle = new DetalleVentaViewModel(
             new ConsultaFalsa(), new Lista.VentasFalsas(), new CobrosFalsos(), new Lista.ImagenesFalsas(), new DialogosFalsos(),
-            new RelojFijo(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5))));
+            new RecibosFalsos().ViewModel(), new RelojFijo(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5))));
         var panel = new PanelDetalleDeVenta { DataContext = detalle, Width = 382 };
         var ventana = new Window { Content = panel, Width = 500, Height = 600 };
         AplicacionDePrueba.Mostrar(ventana);

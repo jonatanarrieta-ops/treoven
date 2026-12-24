@@ -22,7 +22,7 @@ public sealed class HitoDePagoTests
         HitoDePago.De(Credito([inicial, abono], new DateOnly(2027, 1, 2)), Hoy).ShouldBe(
         [
             new HitoDePago(TipoDeHito.Pago, "Abono inicial · Efectivo", "Ayer, 3:10 p.\u00a0m.", 52_000m, inicial),
-            new HitoDePago(TipoDeHito.Pago, "Abono · Nequi", "Hoy, 9:05 a.\u00a0m.", 20_000m, abono),
+            new HitoDePago(TipoDeHito.Pago, "Abono · Nequi", "Hoy, 9:05 a.\u00a0m.", 20_000m, abono, TieneRecibo: true),
             new HitoDePago(TipoDeHito.Falta, "Saldo pendiente", "Acordó pagar el 2 ene.", 40_000m, null),
         ]);
     }
@@ -82,6 +82,21 @@ public sealed class HitoDePagoTests
 
         HitoDePago.De(Credito([inicial, abono], null) with { Fecha = medianoche, Saldo = 0m }, Hoy).Select(h => h.Titulo)
             .ShouldBe(["Abono inicial · Efectivo", "Abono · Nequi"]);
+    }
+
+    // El pago hecho al vender va en el recibo de la venta. Los demás tienen el suyo, también los anulados.
+    [Fact]
+    public void Hitos_ElAbonoTieneReciboYElInicialNo()
+    {
+        var inicial = Pago(Vendida, 52_000m, "Efectivo");
+        var abono = Pago(new DateTime(2027, 1, 1, 9, 5, 0), 20_000m, "Nequi");
+        var anulado = abono with { Id = Guid.CreateVersion7(), Anulado = true, MotivoAnulacion = "Se registró dos veces" };
+
+        var hitos = HitoDePago.De(Credito([inicial, abono, anulado], null), Hoy);
+
+        hitos.Select(h => h.TieneRecibo).ShouldBe([false, true, true, false]);
+        hitos[1].NombreDelRecibo.ShouldBe("Recibo del abono de $ 20.000");
+        hitos[1].NombreAlAnular.ShouldBe("Anular el abono de $ 20.000");
     }
 
     private static PagoRegistrado Pago(DateTime fecha, decimal monto, string metodo) =>

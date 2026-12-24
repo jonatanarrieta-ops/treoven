@@ -22,7 +22,8 @@ public sealed class DetalleVentaFormulariosTests
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(Ahora);
-        var detalle = new DetalleVentaViewModel(_consulta, _ventas, _cobros, new ImagenesFalsas(), _dialogos, reloj);
+        var detalle = new DetalleVentaViewModel(
+            _consulta, _ventas, _cobros, new ImagenesFalsas(), _dialogos, new RecibosFalsos().ViewModel(), reloj);
         _vm = new VentasViewModel(_consulta, detalle, new VentaPorAbrir(), new ImagenesFalsas(), reloj);
     }
 

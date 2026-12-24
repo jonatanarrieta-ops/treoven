@@ -1,0 +1,29 @@
+<UserControl
+  x:Class="Ledger.Desktop.Ventas.Lista.FormularioDeAnulacion"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:lista="clr-namespace:Ledger.Desktop.Ventas.Lista"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=lista:DetalleVentaViewModel}">
+
+  <StackPanel>
+    <TextBlock
+      Style="{StaticResource NotaDelDetalle}"
+      Text="Los productos vuelven al inventario y la venta deja de contar. Queda en el historial como anulada." />
+    <TextBlock Margin="0,8,0,3" Style="{StaticResource Etiqueta}" Text="Motivo" />
+    <ui:TextBox
+      AutomationProperties.Name="Motivo de la anulación"
+      FontSize="12.5"
+      PlaceholderText="Por ejemplo: devolvió el producto"
+      Text="{Binding Formularios.MotivoAnulacion, UpdateSourceTrigger=PropertyChanged}" />
+    <ui:Button
+      Margin="0,12,0,0"
+      Appearance="Danger"
+      Command="{Binding AnularCommand}"
+      Content="Anular venta"
+      FontSize="13" />
+  </StackPanel>
+</UserControl>

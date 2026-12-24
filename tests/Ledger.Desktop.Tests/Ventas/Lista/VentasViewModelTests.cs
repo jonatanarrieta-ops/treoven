@@ -23,7 +23,8 @@ public sealed class VentasViewModelTests
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(Ahora);
-        var detalle = new DetalleVentaViewModel(_consulta, _ventas, _cobros, new ImagenesFalsas(), _dialogos, reloj);
+        var detalle = new DetalleVentaViewModel(
+            _consulta, _ventas, _cobros, new ImagenesFalsas(), _dialogos, new RecibosFalsos().ViewModel(), reloj);
         _vm = new VentasViewModel(_consulta, detalle, _ventaPorAbrir, new ImagenesFalsas(), reloj);
     }
 
@@ -258,6 +259,25 @@ public sealed class VentasViewModelTests
         await Task.Yield();
 
         _vm.Detalle.Venta.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(1, 0, "Venta saldada: ya no debe nada. El recibo está en Todas.")]
+    [InlineData(0, 0, "Venta saldada: ya no debe nada.")]
+    [InlineData(1, 50_000, "Venta saldada: ya no debe nada.")]
+    public async Task Saldar_ConElFiltroDeben_DiceDondeEstaElRecibo(int filtro, int saldo, string aviso)
+    {
+        TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
+        await ElegirLaPrimeraAsync();
+        _vm.EstadoSeleccionado = _vm.Estados[filtro];
+        _consulta.AlLeer = v => v with { Saldo = saldo };
+        _consulta.SinResultados = saldo == 0;
+
+        await _vm.Detalle.SaldarCommand.ExecuteAsync(null);
+
+        _vm.Detalle.HayVenta.ShouldBe(saldo > 0);
+        _vm.Detalle.Aviso.EstaVisible.ShouldBeTrue();
+        _vm.Detalle.Aviso.Mensaje.ShouldBe(aviso);
     }
 
     private async Task ElegirLaPrimeraAsync()

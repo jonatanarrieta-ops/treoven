@@ -12,8 +12,14 @@ public enum TipoDeHito
 }
 
 // Un punto de la línea de tiempo de una venta: lo que se pagó, lo que se anuló o lo que falta. Pago nulo: es lo que falta.
-public sealed record HitoDePago(TipoDeHito Tipo, string Titulo, string Cuando, decimal Monto, PagoRegistrado? Pago)
+// El pago hecho al vender no tiene recibo propio: va en el de la venta.
+public sealed record HitoDePago(
+    TipoDeHito Tipo, string Titulo, string Cuando, decimal Monto, PagoRegistrado? Pago, bool TieneRecibo = false)
 {
+    public string NombreDelRecibo => $"Recibo del abono de {FormatoMoneda.Formatear(Monto)}";
+
+    public string NombreAlAnular => $"Anular el abono de {FormatoMoneda.Formatear(Monto)}";
+
     public static IReadOnlyList<HitoDePago> De(VentaDetalle venta, DateOnly hoy)
     {
         ArgumentNullException.ThrowIfNull(venta);
@@ -26,9 +32,10 @@ public sealed record HitoDePago(TipoDeHito Tipo, string Titulo, string Cuando, d
     {
         string titulo = $"{Nombre(venta, pago)} · {pago.Metodo}";
         string cuando = Momento(pago.Fecha, hoy);
+        bool tieneRecibo = !pago.EsDeLaVenta(venta);
         return pago.Anulado
-            ? new(TipoDeHito.Anulado, titulo, $"{cuando} · Anulado: {pago.MotivoAnulacion}", pago.Monto, pago)
-            : new(TipoDeHito.Pago, titulo, cuando, pago.Monto, pago);
+            ? new(TipoDeHito.Anulado, titulo, $"{cuando} · Anulado: {pago.MotivoAnulacion}", pago.Monto, pago, tieneRecibo)
+            : new(TipoDeHito.Pago, titulo, cuando, pago.Monto, pago, tieneRecibo);
     }
 
     private static string Nombre(VentaDetalle venta, PagoRegistrado pago) =>

@@ -7,4 +7,5 @@ public enum FormularioDeVenta
     Abono,
     Correccion,
     Anulacion,
+    Recibo,
 }

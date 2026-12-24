@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Ventas.Recibos;
 using Ledger.Domain.Ventas;
 using Wpf.Ui.Controls;
 
@@ -29,6 +30,7 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         IServicioDeCobros cobros,
         IAlmacenDeImagenes imagenes,
         IDialogos dialogos,
+        ReciboViewModel recibo,
         TimeProvider reloj)
     {
         _consulta = consulta;
@@ -37,7 +39,7 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         _imagenes = imagenes;
         _dialogos = dialogos;
         _reloj = reloj;
-        Formularios = new FormulariosDeVentaViewModel(reloj);
+        Formularios = new FormulariosDeVentaViewModel(recibo, reloj);
         Formularios.PropertyChanged += AlCambiarLosFormularios;
     }
 
@@ -70,7 +72,7 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
     // Ya se guardó algo de la venta que se ve y falta volver a leerla: sus cifras son las de antes.
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(
-        nameof(AbrirCommand), nameof(RegistrarAbonoCommand), nameof(SaldarCommand), nameof(AnularAbonoCommand),
+        nameof(AbrirCommand), nameof(VerReciboCommand), nameof(RegistrarAbonoCommand), nameof(SaldarCommand), nameof(AnularAbonoCommand),
         nameof(GuardarComisionCommand), nameof(GuardarDatosCommand), nameof(AnularCommand))]
     private partial bool Desactualizada { get; set; }
 
@@ -139,13 +141,30 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
             return;
         }
 
-        // Un error era del formulario anterior. Lo que ya se guardó se sigue diciendo.
+        OcultarElError();
+        Formularios.Alternar(formulario, venta);
+    }
+
+    // Sin pago, el de la venta.
+    [RelayCommand(CanExecute = nameof(PuedeAbrir), AllowConcurrentExecutions = true)]
+    private Task VerReciboAsync(PagoRegistrado? pago)
+    {
+        if (Venta is not { } venta)
+        {
+            return Task.CompletedTask;
+        }
+
+        OcultarElError();
+        return Formularios.AlternarReciboAsync(venta, pago?.Id);
+    }
+
+    // Un error era del formulario anterior. Lo que ya se guardó se sigue diciendo.
+    private void OcultarElError()
+    {
         if (Aviso.Severidad == InfoBarSeverity.Error)
         {
             Aviso.Ocultar();
         }
-
-        Formularios.Alternar(formulario, venta);
     }
 
     private async Task CargarOpcionesAsync(int turno)

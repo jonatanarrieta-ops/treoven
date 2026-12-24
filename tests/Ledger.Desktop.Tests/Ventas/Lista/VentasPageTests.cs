@@ -273,7 +273,7 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(Ahora);
         var detalle = new DetalleVentaViewModel(
-            _consulta, new VentasFalsas(), _cobros, new ImagenesFalsas(), new DialogosFalsos(), reloj);
+            _consulta, new VentasFalsas(), _cobros, new ImagenesFalsas(), new DialogosFalsos(), new RecibosFalsos().ViewModel(), reloj);
         var vm = new VentasViewModel(_consulta, detalle, _ventaPorAbrir, new ImagenesFalsas(), reloj);
         var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden, Width = ancho };
         var ventana = new Window { Content = marco, Width = ancho + 40, Height = 600 };

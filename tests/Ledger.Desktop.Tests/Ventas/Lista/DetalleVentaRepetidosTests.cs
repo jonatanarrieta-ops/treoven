@@ -22,7 +22,8 @@ public sealed class DetalleVentaRepetidosTests
     public DetalleVentaRepetidosTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        _detalle = new DetalleVentaViewModel(_consulta, _ventas, _cobros, new ImagenesFalsas(), _dialogos, _reloj);
+        _detalle = new DetalleVentaViewModel(
+            _consulta, _ventas, _cobros, new ImagenesFalsas(), _dialogos, new RecibosFalsos().ViewModel(), _reloj);
     }
 
     public static TheoryData<string, FormularioDeVenta> Acciones => new()

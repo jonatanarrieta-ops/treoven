@@ -10,6 +10,12 @@ internal sealed class SistemaFalso : IAccionesDelSistema
 
     public Exception? ErrorAlAbrir { get; set; }
 
+    public List<string> Mostrados { get; } = [];
+
+    public List<string> Copiados { get; } = [];
+
+    public Exception? ErrorAlCopiar { get; set; }
+
     public void AbrirCarpeta(string carpeta)
     {
     }
@@ -22,6 +28,18 @@ internal sealed class SistemaFalso : IAccionesDelSistema
         }
 
         Abiertos.Add(ruta);
+    }
+
+    public void MostrarEnLaCarpeta(string ruta) => Mostrados.Add(ruta);
+
+    public void CopiarArchivo(string ruta)
+    {
+        if (ErrorAlCopiar is not null)
+        {
+            throw ErrorAlCopiar;
+        }
+
+        Copiados.Add(ruta);
     }
 
     public void Reiniciar() => Reiniciado = true;

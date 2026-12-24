@@ -1,0 +1,197 @@
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using Ledger.Application.Ventas;
+using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Tests.Ventas.Lista;
+using Ledger.Desktop.Ventas.Lista;
+using Ledger.Desktop.Ventas.Recibos;
+using Ledger.Domain.Configuracion;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
+using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
+
+namespace Ledger.Desktop.Tests.Ventas.Recibos;
+
+// El panel del recibo dentro del detalle de una venta, con el sitio que le queda en una ventana de 900 x 600.
+[Collection(nameof(AplicacionDePrueba))]
+public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
+{
+    private const decimal Millones = 12_500_000m;
+
+    private static readonly PagoRegistrado Primero = Abono(new DateTime(2026, 12, 14, 17, 0, 0), "Transferencia");
+    private static readonly PagoRegistrado Segundo = Abono(new DateTime(2026, 12, 15, 8, 0, 0), "Nequi");
+    private static readonly string[] DelPie = ["Registrar abono", "Recibo", "Corregir", "Anular"];
+
+    private readonly ConsultaFalsa _consulta = new()
+    {
+        Pagos = [PagoVigente(PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), Millones, "Efectivo", Efectivo), Primero, Segundo],
+        AlLeer = v => v with { Bruto = 4 * Millones, Saldo = Millones, Comision = 5_000_000m },
+    };
+
+    private readonly RecibosFalsos _recibos = new();
+
+    // 434 es el alto del panel en esa ventana, y 364 el que le queda con un aviso de dos líneas.
+    [Theory]
+    [InlineData(434)]
+    [InlineData(364)]
+    public void ConMillonesYTresPagos_SeVeTodoYElPieCabeEnUnRenglon(double alto) => ConElDetalle((panel, detalle) =>
+    {
+        detalle.VerReciboCommand.Execute(Segundo);
+        AplicacionDePrueba.Esperar();
+
+        var recibo = Descendientes<PanelDeRecibo>(panel).Single();
+        EstanCompletos(recibo, "Recibo de abono N° 2-2", "Tirilla", "Media carta", "Copiar para WhatsApp", "Abrir", "En la carpeta");
+        SeLeeEntero(recibo, Texto(recibo, "El abono de hoy: pagó $\u00a012.500.000 y debe $\u00a012.500.000"));
+
+        var pie = DelPie.Select(nombre => Descendientes<Button>(panel).Single(b =>
+            b.IsVisible && Equals(b.Content, nombre) && AutomationProperties.GetName(b).Length == 0)).ToList();
+        pie.Select(b => b.TranslatePoint(default, panel).Y).Distinct().ShouldHaveSingleItem();
+        foreach (var boton in pie)
+        {
+            EstaCompleto(panel, Descendientes<TextBlock>(boton).Single());
+            boton.TranslatePoint(new Point(boton.ActualWidth, boton.ActualHeight), panel).ShouldSatisfyAllConditions(
+                p => p.X.ShouldBeLessThanOrEqualTo(panel.ActualWidth), p => p.Y.ShouldBeLessThanOrEqualTo(panel.ActualHeight));
+        }
+    }, alto);
+
+    [Fact]
+    public void CadaAbono_LlevaSuEnlaceEnteroYConNombrePropio() => ConElDetalle((panel, detalle) =>
+    {
+        var enlaces = Enlaces(panel);
+        enlaces.Select(b => b.CommandParameter).ShouldBe([Primero, Segundo]);
+        foreach (var enlace in enlaces)
+        {
+            AutomationProperties.GetName(enlace).ShouldBe("Recibo del abono de $ 12.500.000");
+            EstaCompleto(panel, Descendientes<TextBlock>(enlace).Single());
+            enlace.BringIntoView();
+            AplicacionDePrueba.Esperar();
+            MarcoDeFoco.EstaCompleto(enlace, panel);
+        }
+
+        enlaces[0].Focus();
+        Teclado.Presionar(Key.Enter);
+        detalle.Formularios.Recibo.Titulo.ShouldBe("Recibo de abono N° 2-1");
+    });
+
+    // Con el recibo abierto los pagos se deslizan: al llegar a uno, el marco no queda debajo del borde.
+    [Fact]
+    public void ConElReciboAbierto_ElMarcoDeFocoDeCadaPagoSaleEntero() => ConElDetalle((panel, detalle) =>
+    {
+        detalle.VerReciboCommand.Execute(null);
+        AplicacionDePrueba.Esperar();
+        Descendientes<ScrollViewer>(panel).Single(s => s.Name == "Desplazamiento").ScrollableHeight.ShouldBeGreaterThan(0);
+
+        var enlaces = Enlaces(panel);
+        foreach (var enlace in enlaces.Concat(enlaces.AsEnumerable().Reverse()))
+        {
+            enlace.Focus().ShouldBeTrue();
+            AplicacionDePrueba.Esperar();
+            MarcoDeFoco.EstaCompleto(enlace, panel);
+        }
+    });
+
+    [Fact]
+    public void AlAbrirse_RecibeElFoco_YSeUsaConElTecladoSinPerderlo()
+    {
+        var demora = new TaskCompletionSource();
+        _recibos.Demora = demora.Task;
+        ConElDetalle((panel, detalle) =>
+        {
+            detalle.VerReciboCommand.Execute(null);
+            AplicacionDePrueba.Esperar();
+            var recibo = Descendientes<PanelDeRecibo>(panel).Single();
+            recibo.IsKeyboardFocusWithin.ShouldBeTrue();
+
+            Teclado.Presionar(Key.Right);
+            detalle.Formularios.Recibo.EsMediaCarta.ShouldBeTrue();
+            MarcoDeFoco.EstaCompleto((FrameworkElement)Keyboard.FocusedElement, panel);
+
+            Teclado.Presionar(Key.Tab);
+            var copiar = Descendientes<Button>(recibo).First();
+            copiar.IsKeyboardFocused.ShouldBeTrue();
+            MarcoDeFoco.EstaCompleto(copiar, panel);
+            Teclado.Presionar(Key.Enter);
+            Teclado.Presionar(Key.Enter);
+            demora.SetResult();
+            AplicacionDePrueba.Esperar();
+
+            copiar.IsKeyboardFocused.ShouldBeTrue();
+            _recibos.Pedidos.ShouldBe([(VentaDos, null, FormatoDeRecibo.MediaCarta)]);
+            Texto(recibo, "Copiado. Péguelo en el chat con Ctrl + V.").IsVisible.ShouldBeTrue();
+        });
+    }
+
+    [Fact]
+    public void SiFalla_ElMensajeSeLeeEnteroYConOtroColor() => ConElDetalle((panel, detalle) =>
+    {
+        detalle.VerReciboCommand.Execute(null);
+        detalle.Formularios.Recibo.CopiarCommand.Execute(null);
+        AplicacionDePrueba.Esperar();
+        var recibo = Descendientes<PanelDeRecibo>(panel).Single();
+        var bien = Texto(recibo, detalle.Formularios.Recibo.Mensaje).Foreground;
+
+        _recibos.Error = new IOException();
+        detalle.Formularios.Recibo.CopiarCommand.Execute(null);
+        AplicacionDePrueba.Esperar();
+
+        var mensaje = Texto(recibo, detalle.Formularios.Recibo.Mensaje);
+        SeLeeEntero(recibo, mensaje);
+        mensaje.Foreground.ShouldNotBe(bien);
+    });
+
+    [Fact]
+    public void Botones_LosLectoresDePantallaDicenQueHacen() => ConElDetalle((panel, detalle) =>
+    {
+        detalle.VerReciboCommand.Execute(null);
+        AplicacionDePrueba.Esperar();
+
+        var nombres = new List<string>();
+        foreach (var boton in Descendientes<Button>(Descendientes<PanelDeRecibo>(panel).Single()))
+        {
+            boton.Focus();
+            nombres.Add(LectorDePantalla.NombreDelEnfocado());
+        }
+
+        nombres.ShouldBe(["Copiar para WhatsApp", "Abrir el recibo", "Mostrar el recibo en la carpeta"]);
+    });
+
+    private static List<Button> Enlaces(DependencyObject panel) =>
+        [.. Descendientes<Button>(panel).Where(b => b.IsVisible && Equals(b.Content, "Recibo") && b.CommandParameter is PagoRegistrado)];
+
+    private static TextBlock Texto(DependencyObject panel, string texto) =>
+        Descendientes<TextBlock>(panel).Single(t => t.IsVisible && t.Text == texto);
+
+    private static PagoRegistrado Abono(DateTime fecha, string metodo) =>
+        PagoVigente(Guid.CreateVersion7(), fecha, Millones, metodo, Transferencia);
+
+    private void ConElDetalle(Action<PanelDetalleDeVenta, DetalleVentaViewModel> prueba, double alto = 434) => aplicacion.Ejecutar(() =>
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
+        var detalle = new DetalleVentaViewModel(
+            _consulta,
+            new Lista.VentasFalsas(),
+            new CobrosFalsos(),
+            new Lista.ImagenesFalsas(),
+            new DialogosFalsos(),
+            _recibos.ViewModel(),
+            new RelojFijo(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5))));
+        var panel = new PanelDetalleDeVenta { DataContext = detalle, Width = 382, Height = alto };
+        panel.SetResourceReference(Control.FontFamilyProperty, "FuenteInterfaz");
+        var ventana = new Window { Content = panel, Width = 500, Height = 600 };
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            detalle.CargarAsync(VentaDos).IsCompleted.ShouldBeTrue();
+            AplicacionDePrueba.Esperar();
+            prueba(panel, detalle);
+        }
+        finally
+        {
+            ventana.Close();
+        }
+    });
+}

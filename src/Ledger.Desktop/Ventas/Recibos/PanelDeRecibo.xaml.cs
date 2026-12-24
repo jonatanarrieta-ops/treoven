@@ -1,0 +1,14 @@
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Data;
+
+namespace Ledger.Desktop.Ventas.Recibos;
+
+public partial class PanelDeRecibo
+{
+    public PanelDeRecibo() => InitializeComponent();
+
+    // El foco sigue en el botón: sin este aviso, un lector de pantalla no diría en qué terminó.
+    private void AlCambiarElMensaje(object? sender, DataTransferEventArgs e) =>
+        UIElementAutomationPeer.FromElement((UIElement)e.TargetObject)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+}

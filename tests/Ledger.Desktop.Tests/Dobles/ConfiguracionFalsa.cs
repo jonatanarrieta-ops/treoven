@@ -8,6 +8,8 @@ internal sealed class ConfiguracionFalsa : IServicioDeConfiguracion
 {
     public IdentidadDelNegocio Identidad { get; set; } = new(NombreNegocio: null, RutaDelLogo: null, Paleta.Petroleo);
 
+    public FormatoDeRecibo Formato { get; set; } = FormatoDeRecibo.Tirilla;
+
     public string? ErrorAlCambiarPaleta { get; set; }
 
     public string? ErrorAlCambiarLogo { get; set; }
@@ -31,7 +33,7 @@ internal sealed class ConfiguracionFalsa : IServicioDeConfiguracion
 
     public Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default) =>
         Task.FromResult(new DatosNegocio(
-            Identidad.NombreNegocio ?? string.Empty, new DatosDelRecibo(null, null, null, null, default)));
+            Identidad.NombreNegocio ?? string.Empty, new DatosDelRecibo(null, null, null, null, Formato)));
 
     public Task<Resultado> GuardarAsync(DatosNegocio datos, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();

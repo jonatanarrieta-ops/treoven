@@ -1,0 +1,85 @@
+<UserControl
+  x:Class="Ledger.Desktop.Ventas.Recibos.PanelDeRecibo"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:recibos="clr-namespace:Ledger.Desktop.Ventas.Recibos"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=recibos:ReciboViewModel}">
+
+  <UserControl.Resources>
+    <Style x:Key="BotonDelRecibo" BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+  </UserControl.Resources>
+
+  <StackPanel>
+    <TextBlock
+      FontSize="14"
+      FontWeight="SemiBold"
+      Foreground="{StaticResource BrochaTextoTitulo}"
+      Text="{Binding Titulo}"
+      TextWrapping="Wrap" />
+    <TextBlock Margin="0,1,0,0" Style="{StaticResource NotaDelDetalle}" Text="{Binding Detalle}" />
+
+    <!-- Más oscura que en otros sitios: este panel puede ir sobre gris. -->
+    <Border Margin="0,9,0,9" Background="{StaticResource BrochaBordeSuave}" Style="{StaticResource PistaDeSegmentos}">
+      <UniformGrid Columns="2">
+        <RadioButton Content="Tirilla" IsChecked="{Binding EsTirilla}" Style="{StaticResource Segmento}" />
+        <RadioButton Content="Media carta" IsChecked="{Binding EsMediaCarta}" Style="{StaticResource Segmento}" />
+      </UniformGrid>
+    </Border>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <ui:Button
+        Appearance="Primary"
+        Command="{Binding CopiarCommand}"
+        Content="Copiar para WhatsApp"
+        Style="{StaticResource BotonDelRecibo}" />
+      <ui:Button
+        Grid.Column="1"
+        Margin="7,0"
+        AutomationProperties.Name="Abrir el recibo"
+        Command="{Binding AbrirCommand}"
+        Content="Abrir"
+        Style="{StaticResource BotonDelRecibo}" />
+      <ui:Button
+        Grid.Column="2"
+        AutomationProperties.Name="Mostrar el recibo en la carpeta"
+        Command="{Binding MostrarEnLaCarpetaCommand}"
+        Content="En la carpeta"
+        Style="{StaticResource BotonDelRecibo}" />
+    </Grid>
+
+    <TextBlock
+      Margin="0,8,0,0"
+      AutomationProperties.LiveSetting="Polite"
+      FontSize="12"
+      TargetUpdated="AlCambiarElMensaje"
+      Text="{Binding Mensaje, NotifyOnTargetUpdated=True}"
+      TextWrapping="Wrap">
+      <TextBlock.Style>
+        <Style TargetType="TextBlock">
+          <Setter Property="Foreground" Value="{StaticResource TonoExitoIcono}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Fallo}" Value="True">
+              <Setter Property="Foreground" Value="{StaticResource TonoPeligroIcono}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Mensaje}" Value="">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </TextBlock.Style>
+    </TextBlock>
+  </StackPanel>
+</UserControl>

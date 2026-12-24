@@ -1,6 +1,7 @@
 using System.Globalization;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
+using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Lista;
 using Ledger.Domain.Ventas;
 using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
@@ -14,7 +15,7 @@ public sealed class FormulariosDeVentaViewModelTests
         96_000m, 10m, 9_600m, 70_000m, false, null, null, [], [], FechaAcordada);
 
     private readonly FormulariosDeVentaViewModel _formularios =
-        new(new RelojFijo(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5))));
+        new(new RecibosFalsos().ViewModel(), new RelojFijo(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5))));
 
     public FormulariosDeVentaViewModelTests()
     {
