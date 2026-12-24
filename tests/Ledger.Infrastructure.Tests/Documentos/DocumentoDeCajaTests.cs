@@ -187,6 +187,15 @@ public sealed class DocumentoDeCajaTests : IDisposable
         fuentes.ShouldAllBe(f => f.Incrustada && f.Nombre.Contains("IBM Plex Sans", StringComparison.Ordinal));
     }
 
+    // Con una parte cortada, el lector de PDF de Windows deja la hoja en blanco o sin algunos textos.
+    [Fact]
+    public async Task Guardar_NoDejaPartesCortadas()
+    {
+        _identidad = _identidad with { RutaDelLogo = CrearLogo(50, 50) };
+
+        (await GuardarAsync(Caja())).PartesCortadas.ShouldBe(0);
+    }
+
     [Fact]
     public async Task Guardar_SobreUnArchivoAbierto_FallaSinDejarNadaAMedias()
     {

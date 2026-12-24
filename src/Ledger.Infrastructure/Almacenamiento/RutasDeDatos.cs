@@ -29,6 +29,9 @@ public sealed class RutasDeDatos
 
     public string CarpetaRespaldos => Path.Combine(CarpetaRaiz, "respaldos");
 
+    // No entra al respaldo: cada recibo se vuelve a crear desde su venta (ADR-0014).
+    public string CarpetaRecibos => Path.Combine(CarpetaRaiz, "recibos");
+
     public string ArchivoBaseDeDatos => Path.Combine(CarpetaRaiz, "ledger.db");
 
     public string CarpetaImagenesProductos => Path.Combine(CarpetaRaiz, "imagenes", "productos");

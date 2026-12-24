@@ -7,13 +7,12 @@ using Ledger.Domain.Configuracion;
 using Microsoft.Extensions.Logging;
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;
-using MigraDoc.Rendering;
 using PdfSharp.Drawing;
 
 namespace Ledger.Infrastructure.Documentos;
 
 // El cierre de un día en media carta vertical, con los mismos nombres y cifras de la pantalla.
-public sealed partial class DocumentoDeCaja(
+public sealed class DocumentoDeCaja(
     IServicioDeConfiguracion configuracion, IColorDeLaPaleta colores, ILogger<DocumentoDeCaja> logger) : IDocumentoDeCaja
 {
     private const double TamanoNormal = 10;
@@ -38,53 +37,17 @@ public sealed partial class DocumentoDeCaja(
 
     private void Dibujar(DiaDeCaja caja, decimal contado, decimal diferencia, IdentidadDelNegocio identidad, Stream destino)
     {
-        TipografiaDelPdf.Registrar();
-        var documento = new Document { Info = { Title = $"Cierre de caja {caja.Dia:yyyy-MM-dd}" } };
-        documento.Styles[StyleNames.Normal]!.Font.Name = TipografiaDelPdf.Normal;
-        documento.Styles[StyleNames.Normal]!.Font.Size = TamanoNormal;
-
+        var documento = HojaDelPdf.CrearDocumento($"Cierre de caja {caja.Dia:yyyy-MM-dd}", TamanoNormal);
         var seccion = documento.AddSection();
-        PrepararMediaCarta(seccion.PageSetup);
-        using var logo = LeerLogo(identidad.RutaDelLogo);
-        var encabezado = CrearEncabezado(identidad, logo);
+        HojaDelPdf.PrepararMediaCarta(seccion.PageSetup);
+        using var enPdf = IdentidadEnPdf.Leer(identidad, colores, logger);
+        var encabezado = new EncabezadoDelNegocio(enPdf);
         encabezado.Agregar(seccion);
         AgregarTitulo(seccion, caja.Dia);
         AgregarCuenta(seccion, caja, contado, diferencia);
         AgregarNotas(seccion, caja);
 
-        var dibujante = new PdfDocumentRenderer { Document = documento };
-        dibujante.RenderDocument();
-        using var pdf = dibujante.PdfDocument;
-        encabezado.DibujarEmblema(pdf.Pages[0], seccion);
-        pdf.Save(destino);
-    }
-
-    private static void PrepararMediaCarta(PageSetup hoja)
-    {
-        hoja.PageWidth = Unit.FromInch(5.5);
-        hoja.PageHeight = Unit.FromInch(8.5);
-        hoja.LeftMargin = hoja.RightMargin = hoja.TopMargin = hoja.BottomMargin = Unit.FromMillimeter(14);
-    }
-
-    private EncabezadoDelNegocio CrearEncabezado(IdentidadDelNegocio identidad, Stream? logo)
-    {
-        string nombre = identidad.NombreNegocio ?? string.Empty;
-        var color = colores.De(identidad.Paleta);
-        return new(nombre, Iniciales.De(nombre), XColor.FromArgb(color.Rojo, color.Verde, color.Azul), logo);
-    }
-
-    // Uno dañado no impide guardar el cierre: van las iniciales, como en el programa.
-    private MemoryStream? LeerLogo(string? ruta)
-    {
-        try
-        {
-            return ruta is null ? null : LogoDelPdf.Leer(ruta);
-        }
-        catch (Exception ex) when (LogoDelPdf.EsIlegible(ex))
-        {
-            LogLogoIlegible(logger, ex);
-            return null;
-        }
+        HojaDelPdf.Escribir(documento, encabezado, destino);
     }
 
     private static void AgregarTitulo(Section seccion, DateOnly dia)
@@ -153,7 +116,4 @@ public sealed partial class DocumentoDeCaja(
             seccion.AddParagraph(cambio).Format.SpaceBefore = 14;
         }
     }
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo leer el logo para el PDF; se pusieron las iniciales")]
-    private static partial void LogLogoIlegible(ILogger logger, Exception excepcion);
 }

@@ -52,6 +52,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton<IAlmacenDeRespaldos, AlmacenDeRespaldos>();
         services.AddSingleton<IAlmacenDeLogo, AlmacenDeLogo>();
         services.AddTransient<IDocumentoDeCaja, DocumentoDeCaja>();
+        services.AddTransient<IDocumentoDeRecibo, DocumentoDeRecibo>();
 
         return services;
     }

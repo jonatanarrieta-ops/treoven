@@ -28,6 +28,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddTransient<IServicioDeVentas, ServicioDeVentas>();
         services.AddTransient<IServicioDeCobros, ServicioDeCobros>();
         services.AddTransient<IServicioDeConsultaDeVentas, ServicioDeConsultaDeVentas>();
+        services.AddTransient<IServicioDeRecibos, ServicioDeRecibos>();
         services.AddTransient<IServicioDeClientes, ServicioDeClientes>();
         services.AddTransient<IServicioDeGastos, ServicioDeGastos>();
         services.AddTransient<IServicioDeCaja, ServicioDeCaja>();
