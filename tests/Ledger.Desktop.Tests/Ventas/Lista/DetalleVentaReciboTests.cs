@@ -93,6 +93,42 @@ public sealed class DetalleVentaReciboTests
     }
 
     [Fact]
+    public async Task RegistrarAbono_SinPoderLeerAjustes_AbreSuReciboYSePuedeCopiar()
+    {
+        await ElegirAsync(VentaDos);
+        _recibos.Configuracion.Lectura = Task.FromException(new InvalidOperationException());
+
+        await CobrarAsync(saldar: false, Abono);
+
+        _detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
+        _detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Recibo);
+        await Recibo.CopiarCommand.ExecuteAsync(null);
+        _recibos.Sistema.Copiados.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task ConElDeOtraVentaCreandose_SeCopiaElQueSeVe()
+    {
+        await ElegirConUnAbonoAsync();
+        await _detalle.VerReciboCommand.ExecuteAsync(Abono);
+        var demora = new TaskCompletionSource();
+        _recibos.Demora = demora.Task;
+        var vieja = Recibo.CopiarCommand.ExecuteAsync(null);
+
+        Elegir(VentaUno);
+        await _detalle.VerReciboCommand.ExecuteAsync(null);
+        _recibos.Demora = Task.CompletedTask;
+        await Recibo.CopiarCommand.ExecuteAsync(null);
+
+        _recibos.Pedidos[^1].Venta.ShouldBe(VentaUno);
+        _recibos.Sistema.Copiados.Count.ShouldBe(1);
+        demora.SetResult();
+        await vieja;
+        _recibos.Sistema.Copiados.Count.ShouldBe(1);
+        Recibo.Mensaje.ShouldBe("Copiado. Péguelo en el chat con Ctrl + V.");
+    }
+
+    [Fact]
     public async Task RegistrarAbono_SinPoderReleerLaVenta_NoAbreNingunRecibo()
     {
         await ElegirAsync(VentaDos);

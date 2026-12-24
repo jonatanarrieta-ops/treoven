@@ -10,6 +10,9 @@ internal sealed class ConfiguracionFalsa : IServicioDeConfiguracion
 
     public FormatoDeRecibo Formato { get; set; } = FormatoDeRecibo.Tirilla;
 
+    // Lo que demora en leerse, o el error con que termina.
+    public Task Lectura { get; set; } = Task.CompletedTask;
+
     public string? ErrorAlCambiarPaleta { get; set; }
 
     public string? ErrorAlCambiarLogo { get; set; }
@@ -31,9 +34,11 @@ internal sealed class ConfiguracionFalsa : IServicioDeConfiguracion
         return Task.FromResult(Resultado.Exito());
     }
 
-    public Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult(new DatosNegocio(
-            Identidad.NombreNegocio ?? string.Empty, new DatosDelRecibo(null, null, null, null, Formato)));
+    public async Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default)
+    {
+        await Lectura;
+        return new DatosNegocio(Identidad.NombreNegocio ?? string.Empty, new DatosDelRecibo(null, null, null, null, Formato));
+    }
 
     public Task<Resultado> GuardarAsync(DatosNegocio datos, CancellationToken cancellationToken = default) =>
         throw new NotSupportedException();

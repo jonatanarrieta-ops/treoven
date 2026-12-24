@@ -29,8 +29,16 @@
     <!-- Más oscura que en otros sitios: este panel puede ir sobre gris. -->
     <Border Margin="0,9,0,9" Background="{StaticResource BrochaBordeSuave}" Style="{StaticResource PistaDeSegmentos}">
       <UniformGrid Columns="2">
-        <RadioButton Content="Tirilla" IsChecked="{Binding EsTirilla}" Style="{StaticResource Segmento}" />
-        <RadioButton Content="Media carta" IsChecked="{Binding EsMediaCarta}" Style="{StaticResource Segmento}" />
+        <RadioButton
+          AutomationProperties.Name="Formato del recibo: tirilla"
+          Content="Tirilla"
+          IsChecked="{Binding EsTirilla}"
+          Style="{StaticResource Segmento}" />
+        <RadioButton
+          AutomationProperties.Name="Formato del recibo: media carta"
+          Content="Media carta"
+          IsChecked="{Binding EsMediaCarta}"
+          Style="{StaticResource Segmento}" />
       </UniformGrid>
     </Border>
 
@@ -71,6 +79,9 @@
         <Style TargetType="TextBlock">
           <Setter Property="Foreground" Value="{StaticResource TonoExitoIcono}" />
           <Style.Triggers>
+            <DataTrigger Binding="{Binding Creando}" Value="True">
+              <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+            </DataTrigger>
             <DataTrigger Binding="{Binding Fallo}" Value="True">
               <Setter Property="Foreground" Value="{StaticResource TonoPeligroIcono}" />
             </DataTrigger>

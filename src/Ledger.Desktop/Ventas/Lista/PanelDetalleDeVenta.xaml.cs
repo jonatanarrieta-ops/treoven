@@ -10,7 +10,15 @@ public partial class PanelDetalleDeVenta
 {
     private Guid? _ventaMostrada;
 
-    public PanelDetalleDeVenta() => InitializeComponent();
+    // Mientras se presiona el botón del ratón, que es cuando lo presionado recibe el foco.
+    private bool _presionando;
+
+    public PanelDetalleDeVenta()
+    {
+        InitializeComponent();
+        Desplazamiento.PreviewMouseDown += (_, _) => _presionando = true;
+        Desplazamiento.AddHandler(MouseDownEvent, new MouseButtonEventHandler((_, _) => _presionando = false), handledEventsToo: true);
+    }
 
     // Otra venta se empieza a leer por arriba, no por donde se dejó la anterior. Si es la misma, no se mueve: puede tener
     // un formulario a medias.
@@ -30,14 +38,24 @@ public partial class PanelDetalleDeVenta
         VentanaImagen.Mostrar(linea.RutaImagen, linea.Linea.Producto);
     }
 
-    // WPF solo acerca el botón, y el borde le cortaría el marco del foco: se acerca el pago entero, con ese margen.
-    private void AlLlegarAUnPago(object sender, KeyboardFocusChangedEventArgs e)
+    // Al recibir el foco, WPF acerca solo el botón, y el borde le cortaría el marco: se acerca el pago entero, con ese margen.
+    // Con el ratón no se mueve nada: el botón ya no estaría debajo del puntero al soltarlo y el clic se perdería.
+    private void AlAcercarUnPago(object sender, RequestBringIntoViewEventArgs e)
     {
         const double Marco = 8;
         var pago = (FrameworkElement)sender;
-        var conMarco = new Rect(pago.RenderSize);
-        conMarco.Inflate(0, Marco);
-        pago.BringIntoView(conMarco);
+        if (e.TargetObject == pago)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        if (!_presionando)
+        {
+            var conMarco = new Rect(pago.RenderSize);
+            conMarco.Inflate(0, Marco);
+            pago.BringIntoView(conMarco);
+        }
     }
 
     // Al abrirse queda listo para escribir; al cerrarse solo, el foco no se pierde. Se espera a que tenga su tamaño.

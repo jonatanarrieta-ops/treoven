@@ -63,7 +63,7 @@
     </DataTemplate>
 
     <DataTemplate x:Key="PlantillaDeHito" DataType="{x:Type lista:HitoDePago}">
-      <Grid Margin="0,0,0,10" GotKeyboardFocus="AlLlegarAUnPago">
+      <Grid Margin="0,0,0,10" RequestBringIntoView="AlAcercarUnPago">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" />
           <ColumnDefinition Width="*" />

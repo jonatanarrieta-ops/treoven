@@ -94,6 +94,104 @@ public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
         }
     });
 
+    // Si el pago se moviera debajo del puntero, al soltar el botón ya no estaría ahí y el clic se perdería.
+    [Fact]
+    public void ConElReciboAbierto_ElClicEnUnPagoNoLoMueve() => ConElDetalle((panel, detalle) =>
+    {
+        detalle.VerReciboCommand.Execute(null);
+        AplicacionDePrueba.Esperar();
+        var zona = Descendientes<ScrollViewer>(panel).Single(s => s.Name == "Desplazamiento");
+        var enlaces = Enlaces(panel);
+        var anular = Descendientes<Button>(panel).First(b => b.IsVisible && AutomationProperties.GetName(b) == "Anular el abono de $ 12.500.000");
+
+        foreach (var boton in enlaces.Append(anular))
+        {
+            zona.ScrollToTop();
+            AplicacionDePrueba.Esperar();
+            var arriba = boton.TranslatePoint(default, zona).Y;
+
+            // A medio ver en el borde de abajo, donde acercarlo lo movería.
+            zona.ScrollToVerticalOffset(arriba + (boton.ActualHeight / 2) - zona.ViewportHeight);
+            AplicacionDePrueba.Esperar();
+            double antes = zona.VerticalOffset;
+
+            Raton.Presionar(boton);
+            AplicacionDePrueba.Esperar();
+
+            boton.IsKeyboardFocused.ShouldBeTrue();
+            zona.VerticalOffset.ShouldBe(antes);
+        }
+
+        // Después del clic, el teclado vuelve a acercarlo.
+        enlaces[0].Focus();
+        AplicacionDePrueba.Esperar();
+        MarcoDeFoco.EstaCompleto(enlaces[0], panel);
+    });
+
+    [Fact]
+    public void MientrasSeCrea_LoDiceSinQuitarElFocoNiMoverElPanelAlTerminar()
+    {
+        var demora = new TaskCompletionSource();
+        _recibos.Demora = demora.Task;
+        ConElDetalle((panel, detalle) =>
+        {
+            detalle.VerReciboCommand.Execute(null);
+            AplicacionDePrueba.Esperar();
+            var recibo = Descendientes<PanelDeRecibo>(panel).Single();
+            var copiar = Descendientes<Button>(recibo).First();
+            copiar.Focus();
+            Teclado.Presionar(Key.Enter);
+            AplicacionDePrueba.Esperar();
+
+            var creando = Texto(recibo, "Creando el recibo…");
+            SeLeeEntero(recibo, creando);
+            copiar.IsKeyboardFocused.ShouldBeTrue();
+            var (alto, color) = (recibo.ActualHeight, creando.Foreground);
+
+            demora.SetResult();
+            AplicacionDePrueba.Esperar();
+            var copiado = Texto(recibo, "Copiado. Péguelo en el chat con Ctrl + V.");
+            copiado.Foreground.ShouldNotBe(color);
+            recibo.ActualHeight.ShouldBe(alto);
+            copiar.IsKeyboardFocused.ShouldBeTrue();
+        });
+    }
+
+    // Con un aviso de dos líneas encima, que es cuando menos sitio queda.
+    [Fact]
+    public void SinPoderLeerAjustes_SeLeeEnteroPorQueYElPieCabe()
+    {
+        _recibos.Configuracion.Lectura = Task.FromException(new InvalidOperationException());
+        ConElDetalle(
+            (panel, detalle) =>
+            {
+                detalle.VerReciboCommand.Execute(Segundo);
+                AplicacionDePrueba.Esperar();
+
+                var recibo = Descendientes<PanelDeRecibo>(panel).Single();
+                SeLeeEntero(recibo, Texto(recibo, detalle.Formularios.Recibo.Mensaje));
+                var anular = Descendientes<Button>(panel).Single(b => b.IsVisible && Equals(b.Content, "Anular"));
+                anular.TranslatePoint(new Point(0, anular.ActualHeight), panel).Y.ShouldBeLessThanOrEqualTo(panel.ActualHeight);
+            },
+            alto: 364);
+    }
+
+    [Fact]
+    public void Formatos_LosLectoresDePantallaDicenDeQueSon() => ConElDetalle((panel, detalle) =>
+    {
+        detalle.VerReciboCommand.Execute(null);
+        AplicacionDePrueba.Esperar();
+
+        var nombres = new List<string>();
+        foreach (var formato in Descendientes<RadioButton>(Descendientes<PanelDeRecibo>(panel).Single()))
+        {
+            formato.Focus();
+            nombres.Add(LectorDePantalla.NombreDelEnfocado());
+        }
+
+        nombres.ShouldBe(["Formato del recibo: tirilla", "Formato del recibo: media carta"]);
+    });
+
     [Fact]
     public void AlAbrirse_RecibeElFoco_YSeUsaConElTecladoSinPerderlo()
     {

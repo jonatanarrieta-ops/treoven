@@ -15,6 +15,8 @@ internal sealed class RecibosFalsos : IServicioDeRecibos
 
     public ConfiguracionFalsa Configuracion { get; } = new();
 
+    public RegistroFalso<ReciboViewModel> Registro { get; } = new();
+
     public Exception? Error { get; set; }
 
     public Resultado<string> Respuesta { get; set; } = Resultado.Exito(Ruta);
@@ -22,13 +24,15 @@ internal sealed class RecibosFalsos : IServicioDeRecibos
     // Lo que demora en crearse.
     public Task Demora { get; set; } = Task.CompletedTask;
 
-    public ReciboViewModel ViewModel() => new(this, Configuracion, Sistema);
+    public ReciboViewModel ViewModel() => new(this, Configuracion, Sistema, Registro);
 
     public async Task<Resultado<string>> CrearAsync(
         Guid ventaId, Guid? pagoId, FormatoDeRecibo formato, CancellationToken cancellationToken = default)
     {
+        // Como estaban al pedirlo: cada PDF puede demorar y terminar distinto.
+        var (demora, error, respuesta) = (Demora, Error, Respuesta);
         Pedidos.Add((ventaId, pagoId, formato));
-        await Demora;
-        return Error is null ? Respuesta : throw Error;
+        await demora;
+        return error is null ? respuesta : throw error;
     }
 }
