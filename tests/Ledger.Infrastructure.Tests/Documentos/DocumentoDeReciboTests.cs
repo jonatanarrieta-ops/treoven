@@ -1,4 +1,3 @@
-using Ledger.Application.Configuracion;
 using Ledger.Application.Ventas;
 using Ledger.Domain.Configuracion;
 using Ledger.Domain.Ventas;

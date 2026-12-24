@@ -1,5 +1,4 @@
 using Ledger.Application.Configuracion;
-using Ledger.Domain.Configuracion;
 using Microsoft.Extensions.Logging;
 using PdfSharp.Drawing;
 

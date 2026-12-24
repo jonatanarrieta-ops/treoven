@@ -1,5 +1,4 @@
 using System.Globalization;
-using Ledger.Application.Ventas;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Lista;

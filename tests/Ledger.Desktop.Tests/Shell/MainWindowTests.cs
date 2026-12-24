@@ -11,7 +11,6 @@ using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Vender;
-using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.Logging.Abstractions;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;

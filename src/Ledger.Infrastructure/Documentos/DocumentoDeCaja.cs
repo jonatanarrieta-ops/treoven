@@ -3,7 +3,6 @@ using Ledger.Application.Caja;
 using Ledger.Application.Common;
 using Ledger.Application.Configuracion;
 using Ledger.Domain.Common;
-using Ledger.Domain.Configuracion;
 using Microsoft.Extensions.Logging;
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;

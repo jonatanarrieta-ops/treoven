@@ -3,7 +3,6 @@ using System.Windows;
 using System.Windows.Controls;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
-using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
