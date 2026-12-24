@@ -115,9 +115,9 @@ public sealed class DetalleVentaRepetidosTests
 
     private void QuedoCerradoYSinAcciones()
     {
-        _detalle.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
-        _detalle.Abono.Monto.ShouldBeEmpty();
-        _detalle.MotivoAnulacion.ShouldBeEmpty();
+        _detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
+        _detalle.Formularios.Abono.Monto.ShouldBeEmpty();
+        _detalle.Formularios.MotivoAnulacion.ShouldBeEmpty();
         new[]
         {
             _detalle.AbrirCommand.CanExecute(FormularioDeVenta.Abono),
@@ -133,8 +133,8 @@ public sealed class DetalleVentaRepetidosTests
     // Como si el segundo clic se adelantara a que el botón se apague: la orden no mira CanExecute.
     private Task HacerAsync(string accion)
     {
-        _detalle.Abono.Monto = "20.000";
-        _detalle.MotivoAnulacion = "Se registró dos veces";
+        _detalle.Formularios.Abono.Monto = "20.000";
+        _detalle.Formularios.MotivoAnulacion = "Se registró dos veces";
         return accion switch
         {
             "abono" => _detalle.RegistrarAbonoCommand.ExecuteAsync(null),

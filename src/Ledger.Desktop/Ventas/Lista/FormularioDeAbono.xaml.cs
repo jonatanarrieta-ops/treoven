@@ -7,5 +7,5 @@ public partial class FormularioDeAbono
     public FormularioDeAbono() => InitializeComponent();
 
     private void AlNoEntenderLaFecha(object? sender, DatePickerDateValidationErrorEventArgs e) =>
-        ((DetalleVentaViewModel)DataContext).Abono.AvisarFechaNoEntendida();
+        ((DetalleVentaViewModel)DataContext).Formularios.Abono.AvisarFechaNoEntendida();
 }

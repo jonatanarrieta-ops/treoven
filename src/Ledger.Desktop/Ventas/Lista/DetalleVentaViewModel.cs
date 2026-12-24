@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
-using Ledger.Domain.Common;
 using Ledger.Domain.Ventas;
 using Wpf.Ui.Controls;
 
@@ -12,16 +12,34 @@ namespace Ledger.Desktop.Ventas.Lista;
 
 // Panel derecho de "Ventas": la venta elegida. Cada acción toma la venta que se ve al empezar y la conserva hasta el
 // final, aunque mientras tanto se elija otra.
-public sealed partial class DetalleVentaViewModel(
-    IServicioDeConsultaDeVentas consulta,
-    IServicioDeVentas ventas,
-    IServicioDeCobros cobros,
-    IAlmacenDeImagenes imagenes,
-    IDialogos dialogos,
-    TimeProvider reloj) : ObservableObject
+public sealed partial class DetalleVentaViewModel : ObservableObject
 {
+    private readonly IServicioDeConsultaDeVentas _consulta;
+    private readonly IServicioDeVentas _ventas;
+    private readonly IServicioDeCobros _cobros;
+    private readonly IAlmacenDeImagenes _imagenes;
+    private readonly IDialogos _dialogos;
+    private readonly TimeProvider _reloj;
     private readonly TurnoDeConsulta _turnos = new();
     private bool _opcionesCargadas;
+
+    public DetalleVentaViewModel(
+        IServicioDeConsultaDeVentas consulta,
+        IServicioDeVentas ventas,
+        IServicioDeCobros cobros,
+        IAlmacenDeImagenes imagenes,
+        IDialogos dialogos,
+        TimeProvider reloj)
+    {
+        _consulta = consulta;
+        _ventas = ventas;
+        _cobros = cobros;
+        _imagenes = imagenes;
+        _dialogos = dialogos;
+        _reloj = reloj;
+        Formularios = new FormulariosDeVentaViewModel(reloj);
+        Formularios.PropertyChanged += AlCambiarLosFormularios;
+    }
 
     // Algo cambió en la venta: la lista y los totales deben refrescarse.
     public event EventHandler? Cambio;
@@ -31,9 +49,7 @@ public sealed partial class DetalleVentaViewModel(
 
     public Aviso Aviso { get; } = new();
 
-    public AbonoViewModel Abono { get; } = new(reloj);
-
-    public CorreccionDeVentaViewModel Correccion { get; } = new();
+    public FormulariosDeVentaViewModel Formularios { get; }
 
     public ObservableCollection<LineaConImagen> Lineas { get; } = [];
 
@@ -43,15 +59,6 @@ public sealed partial class DetalleVentaViewModel(
     [NotifyPropertyChangedFor(
         nameof(HayVenta), nameof(Textos), nameof(PuedeCobrar), nameof(PuedeModificar), nameof(EsCreditoModificable))]
     public partial VentaDetalle? Venta { get; private set; }
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(
-        nameof(RegistrarAbonoCommand), nameof(SaldarCommand), nameof(GuardarComisionCommand), nameof(GuardarDatosCommand),
-        nameof(AnularCommand))]
-    public partial FormularioDeVenta Abierto { get; private set; }
-
-    [ObservableProperty]
-    public partial string MotivoAnulacion { get; set; } = string.Empty;
 
     // Una acción a la vez: abonar y saldar juntas cobrarían dos veces.
     [ObservableProperty]
@@ -72,11 +79,11 @@ public sealed partial class DetalleVentaViewModel(
     private bool PuedeAbrir => !Desactualizada;
 
     // El botón de un formulario ya cerrado conserva el foco un instante: un segundo Intro no debe volver a usarlo.
-    private bool PuedeAbonar => PuedeActuar && Abierto == FormularioDeVenta.Abono;
+    private bool PuedeAbonar => PuedeActuar && Formularios.Abierto == FormularioDeVenta.Abono;
 
-    private bool PuedeCorregir => PuedeActuar && Abierto == FormularioDeVenta.Correccion;
+    private bool PuedeCorregir => PuedeActuar && Formularios.Abierto == FormularioDeVenta.Correccion;
 
-    private bool PuedeAnular => PuedeActuar && Abierto == FormularioDeVenta.Anulacion;
+    private bool PuedeAnular => PuedeActuar && Formularios.Abierto == FormularioDeVenta.Anulacion;
 
     public bool HayVenta => Venta is not null;
 
@@ -88,10 +95,7 @@ public sealed partial class DetalleVentaViewModel(
 
     public bool EsCreditoModificable => PuedeModificar && Venta!.Condicion == CondicionDePago.Credito;
 
-    // Guardar la comisión no borra lo que se estaba cambiando en los datos, ni al revés.
-    private bool QuedaPorGuardar => Abierto == FormularioDeVenta.Correccion && Correccion.TieneCambios;
-
-    private DateOnly Hoy => DateOnly.FromDateTime(reloj.GetLocalNow().Date);
+    private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
 
     public async Task CargarAsync(Guid? ventaId)
     {
@@ -113,7 +117,7 @@ public sealed partial class DetalleVentaViewModel(
         try
         {
             await CargarOpcionesAsync(turno);
-            var venta = await consulta.ObtenerDetalleAsync(id);
+            var venta = await _consulta.ObtenerDetalleAsync(id);
             if (_turnos.EsVigente(turno))
             {
                 Mostrar(venta);
@@ -127,7 +131,6 @@ public sealed partial class DetalleVentaViewModel(
         }
     }
 
-    // Cerrar un formulario, o abrir otro, descarta lo que tenía escrito.
     [RelayCommand(CanExecute = nameof(PuedeAbrir))]
     private void Abrir(FormularioDeVenta formulario)
     {
@@ -142,164 +145,8 @@ public sealed partial class DetalleVentaViewModel(
             Aviso.Ocultar();
         }
 
-        VaciarFormularios(venta);
-        Abierto = Abierto == formulario ? FormularioDeVenta.Ninguno : formulario;
+        Formularios.Alternar(formulario, venta);
     }
-
-    [RelayCommand(CanExecute = nameof(PuedeAbonar))]
-    private Task RegistrarAbonoAsync() => GuardarAsync(
-        Abono.Armar,
-        (venta, abono) => cobros.RegistrarAbonoAsync(venta, abono.Monto, abono.Pago.Metodo, abono.Pago.Fecha),
-        "Abono registrado.");
-
-    [RelayCommand(CanExecute = nameof(PuedeAbonar))]
-    private Task SaldarAsync() => GuardarAsync(
-        Abono.ArmarPago,
-        (venta, pago) => cobros.SaldarAsync(venta, pago.Metodo, pago.Fecha),
-        "Venta saldada: ya no debe nada.");
-
-    [RelayCommand(CanExecute = nameof(PuedeActuar))]
-    private async Task AnularAbonoAsync(PagoRegistrado? pago)
-    {
-        if (Venta is not { } venta || pago is null)
-        {
-            return;
-        }
-
-        string? motivo = await dialogos.PedirTextoAsync(
-            "Anular abono",
-            $"El abono de {FormatoMoneda.Formatear(pago.Monto)} del {pago.Fecha:d} dejará de contar y el saldo volverá a subir. ¿Por qué se anula?",
-            "Anular abono");
-        if (motivo is null)
-        {
-            return;
-        }
-
-        await AplicarAsync(venta, () => cobros.AnularAbonoAsync(venta.Id, pago.Id, motivo), "Abono anulado.");
-    }
-
-    [RelayCommand(CanExecute = nameof(PuedeCorregir))]
-    private Task GuardarComisionAsync()
-    {
-        var enviada = Correccion.ComisionEnPantalla;
-        return GuardarAsync(
-            Correccion.ArmarComision,
-            (venta, porcentaje) => ventas.CorregirComisionAsync(venta, porcentaje),
-            "Comisión corregida.",
-            _ => Correccion.AnotarComisionGuardada(enviada));
-    }
-
-    [RelayCommand(CanExecute = nameof(PuedeCorregir))]
-    private Task GuardarDatosAsync() => GuardarAsync(
-        Correccion.ArmarDatos,
-        (venta, datos) => ventas.EditarAsync(venta, datos),
-        "Datos de la venta guardados.",
-        Correccion.AnotarDatosGuardados);
-
-    [RelayCommand(CanExecute = nameof(PuedeAnular))]
-    private async Task AnularAsync()
-    {
-        if (Venta is not { } venta)
-        {
-            return;
-        }
-
-        string motivo = MotivoAnulacion;
-        if (string.IsNullOrWhiteSpace(motivo))
-        {
-            Aviso.MostrarError("Escriba el motivo de la anulación.");
-            return;
-        }
-
-        if (!await dialogos.ConfirmarAsync("Anular venta", TextosDeVenta.PreguntaAlAnular(venta), "Anular venta"))
-        {
-            return;
-        }
-
-        await AplicarAsync(venta, () => ventas.AnularAsync(venta.Id, motivo), "Venta anulada. El stock volvió al inventario.");
-    }
-
-    private async Task GuardarAsync<T>(
-        Func<Resultado<T>> armar, Func<Guid, T, Task<Resultado>> enviar, string exito, Action<T>? alGuardar = null)
-    {
-        if (Venta is not { } venta)
-        {
-            return;
-        }
-
-        var escrito = armar();
-        if (!escrito.EsExitoso)
-        {
-            Aviso.MostrarError(escrito.Error!);
-            return;
-        }
-
-        await AplicarAsync(venta, () => enviar(venta.Id, escrito.Valor), exito, () => alGuardar?.Invoke(escrito.Valor));
-    }
-
-    private async Task AplicarAsync(VentaDetalle venta, Func<Task<Resultado>> accion, string exito, Action? alGuardar = null)
-    {
-        if (!PuedeActuar)
-        {
-            return;
-        }
-
-        bool guardado = false;
-        Aviso.Ocultar();
-        Ocupado = true;
-        try
-        {
-            var resultado = await accion();
-            if (!resultado.EsExitoso)
-            {
-                Aviso.MostrarError(ConSuVenta(venta, resultado.Error!));
-                return;
-            }
-
-            // Antes de volver a leer: si la lectura falla o se está leyendo otra venta, lo guardado no se puede repetir.
-            guardado = true;
-            TerminarLoGuardado(venta, exito, alGuardar);
-            if (VentaPedida == venta.Id)
-            {
-                await CargarAsync(venta.Id);
-            }
-        }
-        finally
-        {
-            Ocupado = false;
-            if (guardado)
-            {
-                Cambio?.Invoke(this, EventArgs.Empty);
-            }
-        }
-    }
-
-    private void TerminarLoGuardado(VentaDetalle venta, string exito, Action? alGuardar)
-    {
-        // Pudo crearse un cliente o cambiar su contacto.
-        _opcionesCargadas = false;
-        string pendiente = string.Empty;
-        if (Venta?.Id == venta.Id)
-        {
-            Desactualizada = true;
-            alGuardar?.Invoke();
-            if (QuedaPorGuardar)
-            {
-                pendiente = " Lo demás que cambió sigue sin guardar.";
-            }
-            else
-            {
-                CerrarFormulario();
-            }
-        }
-
-        // Si se está leyendo otra venta, lo que quedaba a medias se descarta al mostrarla.
-        Aviso.MostrarExito(ConSuVenta(venta, VentaPedida == venta.Id ? exito + pendiente : exito));
-    }
-
-    // Si ya se eligió otra venta, el aviso dice de cuál habla.
-    private string ConSuVenta(VentaDetalle venta, string mensaje) =>
-        VentaPedida == venta.Id ? mensaje : $"Venta N° {venta.Numero}: {mensaje}";
 
     private async Task CargarOpcionesAsync(int turno)
     {
@@ -308,43 +155,38 @@ public sealed partial class DetalleVentaViewModel(
             return;
         }
 
-        var opciones = await ventas.ObtenerOpcionesAsync();
+        var opciones = await _ventas.ObtenerOpcionesAsync();
         if (!_turnos.EsVigente(turno))
         {
             return;
         }
 
-        Abono.MetodosPago.Reemplazar(opciones.MetodosPago);
-        Correccion.MostrarOpciones(opciones);
+        Formularios.MostrarOpciones(opciones);
         _opcionesCargadas = true;
     }
 
     private void Mostrar(VentaDetalle? venta)
     {
-        bool sigueCorrigiendo = venta is { Anulada: false } && venta.Id == Venta?.Id && QuedaPorGuardar;
+        bool sigueCorrigiendo = venta is { Anulada: false } && venta.Id == Venta?.Id && Formularios.QuedaPorGuardar;
         Venta = venta;
         Desactualizada = false;
-        Lineas.Reemplazar(venta?.Lineas.Select(l => LineaConImagen.De(l, imagenes)) ?? []);
+        Lineas.Reemplazar(venta?.Lineas.Select(l => LineaConImagen.De(l, _imagenes)) ?? []);
         Hitos.Reemplazar(venta is null ? [] : HitoDePago.De(venta, Hoy));
         if (!sigueCorrigiendo)
         {
-            CerrarFormulario();
+            Formularios.Cerrar(Venta);
         }
     }
 
-    private void CerrarFormulario()
+    private void AlCambiarLosFormularios(object? sender, PropertyChangedEventArgs e)
     {
-        Abierto = FormularioDeVenta.Ninguno;
-        if (Venta is not null)
+        if (e.PropertyName == nameof(FormulariosDeVentaViewModel.Abierto))
         {
-            VaciarFormularios(Venta);
+            RegistrarAbonoCommand.NotifyCanExecuteChanged();
+            SaldarCommand.NotifyCanExecuteChanged();
+            GuardarComisionCommand.NotifyCanExecuteChanged();
+            GuardarDatosCommand.NotifyCanExecuteChanged();
+            AnularCommand.NotifyCanExecuteChanged();
         }
-    }
-
-    private void VaciarFormularios(VentaDetalle venta)
-    {
-        Abono.Vaciar();
-        MotivoAnulacion = string.Empty;
-        Correccion.Empezar(venta);
     }
 }

@@ -7,5 +7,5 @@ public partial class FormularioDeCorreccion
     public FormularioDeCorreccion() => InitializeComponent();
 
     private void AlNoEntenderLaFecha(object? sender, DatePickerDateValidationErrorEventArgs e) =>
-        ((DetalleVentaViewModel)DataContext).Correccion.AvisarFechaNoEntendida();
+        ((DetalleVentaViewModel)DataContext).Formularios.Correccion.AvisarFechaNoEntendida();
 }

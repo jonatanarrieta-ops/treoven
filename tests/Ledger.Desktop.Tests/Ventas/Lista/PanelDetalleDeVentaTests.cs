@@ -88,7 +88,7 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
     public void GuardarDosVecesSeguidas_NoRepiteElAbonoNiTapaElAviso() => ConElPanel((panel, detalle) =>
     {
         detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-        detalle.Abono.Monto = "20.000";
+        detalle.Formularios.Abono.Monto = "20.000";
         AplicacionDePrueba.Esperar();
         var guardar = Descendientes<Button>(panel).Single(b => Equals(b.Content, "Guardar abono"));
         guardar.Focus();
@@ -110,13 +110,13 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
     public void CerrarseUnFormularioConOtraVentanaEncima_NoIntentaQuitarleElFoco() => ConElPanel((panel, detalle) =>
     {
         detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-        detalle.Abono.Monto = "20.000";
+        detalle.Formularios.Abono.Monto = "20.000";
         AplicacionDePrueba.Esperar();
 
         var corregir = Descendientes<Button>(panel).Single(b => b.Content is "Corregir");
         AplicacionDePrueba.ConOtraVentanaEncima(corregir, () => detalle.RegistrarAbonoCommand.Execute(null));
 
-        detalle.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
+        detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
     });
 
     // Al volver a leer la venta, sus líneas y pagos son iguales a los de antes, pero los controles son otros.
@@ -132,7 +132,7 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
             var antes = LectorDePantalla.Leer(ventana, "Desplazamiento");
 
             detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-            detalle.Abono.Monto = "20.000";
+            detalle.Formularios.Abono.Monto = "20.000";
             detalle.RegistrarAbonoCommand.Execute(null);
             AplicacionDePrueba.Esperar();
 
@@ -219,8 +219,8 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
         detalle.AbrirCommand.Execute(FormularioDeVenta.Correccion);
         AplicacionDePrueba.Esperar();
 
-        detalle.Correccion.TieneCambios.ShouldBeFalse();
-        detalle.Correccion.Cliente.ShouldBe("Laura");
+        detalle.Formularios.Correccion.TieneCambios.ShouldBeFalse();
+        detalle.Formularios.Correccion.Cliente.ShouldBe("Laura");
     });
 
     [Fact]

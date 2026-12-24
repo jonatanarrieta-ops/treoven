@@ -78,7 +78,7 @@ public sealed class DetalleVentaCrucesTests
         Elegir(VentaDos);
         _consulta.RetenerDetalles = true;
         Elegir(VentaUno);
-        _vm.Detalle.Abono.Monto = "20.000";
+        _vm.Detalle.Formularios.Abono.Monto = "20.000";
 
         await _vm.Detalle.RegistrarAbonoCommand.ExecuteAsync(null).WaitAsync(Limite, TestContext.Current.CancellationToken);
 
@@ -150,8 +150,8 @@ public sealed class DetalleVentaCrucesTests
     private Task Hacer(string accion)
     {
         var detalle = _vm.Detalle;
-        detalle.Abono.Monto = "20.000";
-        detalle.MotivoAnulacion = "Se registró dos veces";
+        detalle.Formularios.Abono.Monto = "20.000";
+        detalle.Formularios.MotivoAnulacion = "Se registró dos veces";
         return accion switch
         {
             "abono" => detalle.RegistrarAbonoCommand.ExecuteAsync(null),

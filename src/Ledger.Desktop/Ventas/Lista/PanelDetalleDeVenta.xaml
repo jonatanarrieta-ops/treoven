@@ -162,7 +162,7 @@
                     <Setter Property="Appearance" Value="Secondary" />
                     <!-- Con un formulario abierto, el botón principal es el que guarda. -->
                     <Style.Triggers>
-                      <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Ninguno}">
+                      <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Ninguno}">
                         <Setter Property="Appearance" Value="Primary" />
                       </DataTrigger>
                     </Style.Triggers>
@@ -192,7 +192,7 @@
                   <Border.Style>
                     <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Abono}">
+                        <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Abono}">
                           <Setter Property="Visibility" Value="Visible" />
                         </DataTrigger>
                       </Style.Triggers>
@@ -205,7 +205,7 @@
                   <Border.Style>
                     <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Correccion}">
+                        <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Correccion}">
                           <Setter Property="Visibility" Value="Visible" />
                         </DataTrigger>
                       </Style.Triggers>
@@ -218,7 +218,7 @@
                   <Border.Style>
                     <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
                       <Style.Triggers>
-                        <DataTrigger Binding="{Binding Abierto}" Value="{x:Static lista:FormularioDeVenta.Anulacion}">
+                        <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Anulacion}">
                           <Setter Property="Visibility" Value="Visible" />
                         </DataTrigger>
                       </Style.Triggers>
@@ -233,7 +233,7 @@
                       AutomationProperties.Name="Motivo de la anulación"
                       FontSize="12.5"
                       PlaceholderText="Por ejemplo: devolvió el producto"
-                      Text="{Binding MotivoAnulacion, UpdateSourceTrigger=PropertyChanged}" />
+                      Text="{Binding Formularios.MotivoAnulacion, UpdateSourceTrigger=PropertyChanged}" />
                     <ui:Button
                       Margin="0,12,0,0"
                       Appearance="Danger"

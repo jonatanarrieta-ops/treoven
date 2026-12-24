@@ -172,7 +172,7 @@ public sealed class VentasViewModelTests
     {
         TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
         await ElegirLaPrimeraAsync();
-        _vm.Detalle.Abono.Monto = "20.000";
+        _vm.Detalle.Formularios.Abono.Monto = "20.000";
         int detalles = _consulta.Detalles;
 
         await _vm.Detalle.RegistrarAbonoCommand.ExecuteAsync(null);

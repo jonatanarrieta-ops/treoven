@@ -29,8 +29,8 @@
           FontSize="12.5"
           IsEditable="True"
           IsTextSearchEnabled="True"
-          ItemsSource="{Binding Correccion.Clientes}"
-          Text="{Binding Correccion.Cliente, UpdateSourceTrigger=PropertyChanged}" />
+          ItemsSource="{Binding Formularios.Correccion.Clientes}"
+          Text="{Binding Formularios.Correccion.Cliente, UpdateSourceTrigger=PropertyChanged}" />
       </StackPanel>
       <StackPanel Grid.Column="2">
         <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Contacto (opcional)" />
@@ -38,7 +38,7 @@
           AutomationProperties.Name="Contacto"
           ClearButtonEnabled="False"
           FontSize="12.5"
-          Text="{Binding Correccion.Contacto, UpdateSourceTrigger=PropertyChanged}" />
+          Text="{Binding Formularios.Correccion.Contacto, UpdateSourceTrigger=PropertyChanged}" />
       </StackPanel>
       <StackPanel Grid.Row="1" Margin="0,8,0,0">
         <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Canal de venta" />
@@ -47,34 +47,34 @@
           AutomationProperties.Name="Canal de venta"
           DisplayMemberPath="Nombre"
           FontSize="12.5"
-          ItemsSource="{Binding Correccion.Canales}"
-          SelectedItem="{Binding Correccion.Canal}" />
+          ItemsSource="{Binding Formularios.Correccion.Canales}"
+          SelectedItem="{Binding Formularios.Correccion.Canal}" />
       </StackPanel>
       <StackPanel
         Grid.Row="1"
         Grid.Column="2"
         Margin="0,8,0,0"
-        Visibility="{Binding Correccion.EsCredito, Converter={StaticResource BoolAVisibilidadInverso}}">
+        Visibility="{Binding Formularios.Correccion.EsCredito, Converter={StaticResource BoolAVisibilidadInverso}}">
         <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Método de pago" />
         <ComboBox
           HorizontalAlignment="Stretch"
           AutomationProperties.Name="Método de pago"
           DisplayMemberPath="Nombre"
           FontSize="12.5"
-          ItemsSource="{Binding Correccion.MetodosPago}"
-          SelectedItem="{Binding Correccion.MetodoContado}" />
+          ItemsSource="{Binding Formularios.Correccion.MetodosPago}"
+          SelectedItem="{Binding Formularios.Correccion.MetodoContado}" />
       </StackPanel>
       <StackPanel
         Grid.Row="1"
         Grid.Column="2"
         Margin="0,8,0,0"
-        Visibility="{Binding Correccion.EsCredito, Converter={StaticResource BoolAVisibilidad}}">
+        Visibility="{Binding Formularios.Correccion.EsCredito, Converter={StaticResource BoolAVisibilidad}}">
         <TextBlock Margin="0,0,0,3" Style="{StaticResource Etiqueta}" Text="Queda de pagar el" />
         <DatePicker
           AutomationProperties.Name="Fecha en que queda de pagar"
           DateValidationError="AlNoEntenderLaFecha"
           FontSize="12.5"
-          SelectedDate="{Binding Correccion.FechaAcordada}"
+          SelectedDate="{Binding Formularios.Correccion.FechaAcordada}"
           SelectedDateFormat="Short" />
       </StackPanel>
     </Grid>
@@ -100,13 +100,13 @@
             ClearButtonEnabled="False"
             DockPanel.Dock="Right"
             FontSize="12.5"
-            IsEnabled="{Binding Correccion.AplicarComision}"
+            IsEnabled="{Binding Formularios.Correccion.AplicarComision}"
             MaxLength="6"
-            Text="{Binding Correccion.Comision, UpdateSourceTrigger=PropertyChanged}" />
+            Text="{Binding Formularios.Correccion.Comision, UpdateSourceTrigger=PropertyChanged}" />
           <CheckBox
             VerticalAlignment="Center"
             Content="Comisión (%)"
-            IsChecked="{Binding Correccion.AplicarComision}"
+            IsChecked="{Binding Formularios.Correccion.AplicarComision}"
             Style="{StaticResource CasillaDeFormulario}" />
         </DockPanel>
         <TextBlock

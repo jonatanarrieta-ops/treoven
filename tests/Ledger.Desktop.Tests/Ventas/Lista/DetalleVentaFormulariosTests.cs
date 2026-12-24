@@ -33,16 +33,16 @@ public sealed class DetalleVentaFormulariosTests
         var detalle = _vm.Detalle;
 
         detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-        detalle.Abierto.ShouldBe(FormularioDeVenta.Abono);
-        detalle.Abono.Monto = "20.000";
+        detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Abono);
+        detalle.Formularios.Abono.Monto = "20.000";
 
         detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-        detalle.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
-        detalle.Abono.Monto.ShouldBeEmpty();
+        detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
+        detalle.Formularios.Abono.Monto.ShouldBeEmpty();
 
         detalle.AbrirCommand.Execute(FormularioDeVenta.Correccion);
         detalle.AbrirCommand.Execute(FormularioDeVenta.Anulacion);
-        detalle.Abierto.ShouldBe(FormularioDeVenta.Anulacion);
+        detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Anulacion);
     }
 
     [Fact]
@@ -50,12 +50,12 @@ public sealed class DetalleVentaFormulariosTests
     {
         await ElegirLaPrimeraAsync();
         _vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-        _vm.Detalle.Abono.Monto = "20.000";
+        _vm.Detalle.Formularios.Abono.Monto = "20.000";
 
         _vm.VentaSeleccionada = _vm.Ventas[1];
 
-        _vm.Detalle.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
-        _vm.Detalle.Abono.Monto.ShouldBeEmpty();
+        _vm.Detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
+        _vm.Detalle.Formularios.Abono.Monto.ShouldBeEmpty();
     }
 
     // Lo que cambió en los datos no se guarda con la otra venta, aunque estuviera a medias.
@@ -64,12 +64,12 @@ public sealed class DetalleVentaFormulariosTests
     {
         await ElegirLaPrimeraAsync();
         _vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Correccion);
-        _vm.Detalle.Correccion.Cliente = "Pedro";
+        _vm.Detalle.Formularios.Correccion.Cliente = "Pedro";
 
         _vm.VentaSeleccionada = _vm.Ventas[1];
 
-        _vm.Detalle.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
-        _vm.Detalle.Correccion.Cliente.ShouldBe("Laura");
+        _vm.Detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
+        _vm.Detalle.Formularios.Correccion.Cliente.ShouldBe("Laura");
     }
 
     [Fact]
@@ -77,11 +77,11 @@ public sealed class DetalleVentaFormulariosTests
     {
         await ElegirLaPrimeraAsync();
         _vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-        _vm.Detalle.Abono.Monto = "20.000";
+        _vm.Detalle.Formularios.Abono.Monto = "20.000";
 
         await _vm.Detalle.RegistrarAbonoCommand.ExecuteAsync(null);
 
-        _vm.Detalle.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
+        _vm.Detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
         _vm.Detalle.Aviso.EstaVisible.ShouldBeTrue();
         _vm.Detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
     }
@@ -92,14 +92,14 @@ public sealed class DetalleVentaFormulariosTests
         await ElegirLaPrimeraAsync();
         _cobros.Error = "El abono no puede ser mayor que lo que se debe.";
         _vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-        _vm.Detalle.Abono.Monto = "999.000";
-        _vm.Detalle.Abono.Metodo = _vm.Detalle.Abono.MetodosPago[1];
+        _vm.Detalle.Formularios.Abono.Monto = "999.000";
+        _vm.Detalle.Formularios.Abono.Metodo = _vm.Detalle.Formularios.Abono.MetodosPago[1];
 
         await _vm.Detalle.RegistrarAbonoCommand.ExecuteAsync(null);
 
-        _vm.Detalle.Abierto.ShouldBe(FormularioDeVenta.Abono);
-        _vm.Detalle.Abono.Monto.ShouldBe("999.000");
-        _vm.Detalle.Abono.Metodo!.Nombre.ShouldBe("Transferencia");
+        _vm.Detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Abono);
+        _vm.Detalle.Formularios.Abono.Monto.ShouldBe("999.000");
+        _vm.Detalle.Formularios.Abono.Metodo!.Nombre.ShouldBe("Transferencia");
     }
 
     // El campo vuelve solo a la fecha anterior cuando no entiende la escrita.
@@ -107,7 +107,7 @@ public sealed class DetalleVentaFormulariosTests
     public async Task Abono_ConUnaFechaQueNoSeEntendio_AvisaUnaVezYNoCobra()
     {
         await ElegirLaPrimeraAsync();
-        _vm.Detalle.Abono.AvisarFechaNoEntendida();
+        _vm.Detalle.Formularios.Abono.AvisarFechaNoEntendida();
 
         await _vm.Detalle.SaldarCommand.ExecuteAsync(null);
 
@@ -124,7 +124,7 @@ public sealed class DetalleVentaFormulariosTests
         await ElegirLaPrimeraAsync();
         _cobros.Pendiente = new TaskCompletionSource<Resultado>();
         _vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-        _vm.Detalle.Abono.Monto = "20.000";
+        _vm.Detalle.Formularios.Abono.Monto = "20.000";
 
         var abono = _vm.Detalle.RegistrarAbonoCommand.ExecuteAsync(null);
 
@@ -155,8 +155,8 @@ public sealed class DetalleVentaFormulariosTests
     public async Task Corregir_LaFechaAcordada_LaEnvia()
     {
         await ElegirLaPrimeraAsync();
-        _vm.Detalle.Correccion.FechaAcordada.ShouldBe(new DateTime(2026, 12, 24));
-        _vm.Detalle.Correccion.FechaAcordada = new DateTime(2027, 1, 15);
+        _vm.Detalle.Formularios.Correccion.FechaAcordada.ShouldBe(new DateTime(2026, 12, 24));
+        _vm.Detalle.Formularios.Correccion.FechaAcordada = new DateTime(2027, 1, 15);
 
         await _vm.Detalle.GuardarDatosCommand.ExecuteAsync(null);
 
@@ -167,7 +167,7 @@ public sealed class DetalleVentaFormulariosTests
     public async Task GuardarLaComision_ConOtroCambioAMedias_LoConservaYLoDice()
     {
         await ElegirLaPrimeraAsync();
-        var correccion = _vm.Detalle.Correccion;
+        var correccion = _vm.Detalle.Formularios.Correccion;
         TablaSimulada.Conectar(correccion.Clientes, () => correccion.Cliente = string.Empty);
         TablaSimulada.Conectar(correccion.Canales, () => correccion.Canal = null);
         _vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Correccion);
@@ -177,13 +177,13 @@ public sealed class DetalleVentaFormulariosTests
 
         await _vm.Detalle.GuardarComisionCommand.ExecuteAsync(null);
 
-        _vm.Detalle.Abierto.ShouldBe(FormularioDeVenta.Correccion);
+        _vm.Detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Correccion);
         _vm.Detalle.Aviso.Mensaje.ShouldBe("Comisión corregida. Lo demás que cambió sigue sin guardar.");
         (correccion.Cliente, correccion.Contacto, correccion.Canal!.Id).ShouldBe(("Pedro", "3110000000", Tienda));
 
         await _vm.Detalle.GuardarDatosCommand.ExecuteAsync(null);
 
-        _vm.Detalle.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
+        _vm.Detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
         _vm.Detalle.Aviso.Mensaje.ShouldBe("Datos de la venta guardados.");
         _ventas.Editada!.Cliente.ShouldBe("Pedro");
     }
@@ -196,7 +196,7 @@ public sealed class DetalleVentaFormulariosTests
         _ventas.Clientes = [_ventas.Clientes[0] with { Contacto = contacto }];
         await ElegirLaPrimeraAsync();
         _vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Correccion);
-        _vm.Detalle.Correccion.Contacto = string.Empty;
+        _vm.Detalle.Formularios.Correccion.Contacto = string.Empty;
         _ventas.Pendiente = new TaskCompletionSource<Resultado>();
 
         var guardar = _vm.Detalle.GuardarDatosCommand.ExecuteAsync(null);
@@ -206,8 +206,8 @@ public sealed class DetalleVentaFormulariosTests
         await guardar;
 
         _ventas.Editada!.BorrarContacto.ShouldBeTrue();
-        _vm.Detalle.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
-        _vm.Detalle.Correccion.Contacto.ShouldBeEmpty();
+        _vm.Detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
+        _vm.Detalle.Formularios.Correccion.Contacto.ShouldBeEmpty();
         _vm.Detalle.Aviso.Mensaje.ShouldBe("Datos de la venta guardados.");
     }
 
@@ -217,7 +217,7 @@ public sealed class DetalleVentaFormulariosTests
     public async Task LoQueSeCambiaMientrasSeGuardaLaCorreccion_SigueSinGuardar(bool comision, string aviso)
     {
         await ElegirLaPrimeraAsync();
-        var correccion = _vm.Detalle.Correccion;
+        var correccion = _vm.Detalle.Formularios.Correccion;
         _vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Correccion);
         (correccion.Cliente, correccion.Comision) = comision ? ("Laura", "5") : ("Pedro", "10");
         _ventas.Pendiente = new TaskCompletionSource<Resultado>();
@@ -227,7 +227,7 @@ public sealed class DetalleVentaFormulariosTests
         _ventas.Pendiente.SetResult(Resultado.Exito());
         await guardar;
 
-        _vm.Detalle.Abierto.ShouldBe(FormularioDeVenta.Correccion);
+        _vm.Detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Correccion);
         (correccion.Cliente, correccion.Comision).ShouldBe(comision ? ("Laura", "7") : ("Pedro Pérez", "10"));
         _vm.Detalle.Aviso.Mensaje.ShouldBe(aviso);
     }

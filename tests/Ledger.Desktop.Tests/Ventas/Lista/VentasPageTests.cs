@@ -244,7 +244,7 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         _cobros.Error = "El abono no puede ser mayor que lo que se debe.";
         Lista(marco).SelectedIndex = 0;
         vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
-        vm.Detalle.Abono.Monto = "999.000";
+        vm.Detalle.Formularios.Abono.Monto = "999.000";
         AplicacionDePrueba.Esperar();
 
         vm.Detalle.RegistrarAbonoCommand.Execute(null);
