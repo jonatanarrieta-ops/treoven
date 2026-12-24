@@ -156,7 +156,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 ## 13. Funciones nuevas de la 1.0
 
 Estas funciones completan la primera versión pública, además de los requisitos marcados "1.0" en las secciones
-anteriores. Donde la tabla no trae la columna Estado, todavía no existen.
+anteriores.
 
 ### 13.1 Interfaz y estilo (RF-UI)
 
