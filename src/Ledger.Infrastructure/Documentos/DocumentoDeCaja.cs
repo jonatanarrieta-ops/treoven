@@ -102,7 +102,7 @@ public sealed class DocumentoDeCaja(
 
     private static void AgregarNotas(Section seccion, DiaDeCaja caja)
     {
-        if (caja.Nota is { } nota)
+        if (TextoDelPdf.Dibujable(caja.Nota) is { } nota)
         {
             var parrafo = seccion.AddParagraph();
             parrafo.Format.SpaceBefore = 14;

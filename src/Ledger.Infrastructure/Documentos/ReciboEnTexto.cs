@@ -31,13 +31,22 @@ internal static class ReciboEnTexto
         ? $"{Dia(recibo.Fecha)}, {recibo.Fecha.ToString("h:mm tt", Colombia)}"
         : Dia(recibo.Fecha);
 
-    public static string Anulacion(AnulacionDeRecibo anulacion) =>
-        $"El {Dia(anulacion.Fecha)}. Motivo: {anulacion.Motivo.TrimEnd('.')}.";
+    public static string Anulacion(AnulacionDeRecibo anulacion)
+    {
+        string dia = $"El {Dia(anulacion.Fecha)}.";
+        return TextoDelPdf.Dibujable(anulacion.Motivo)?.TrimEnd('.') is { Length: > 0 } motivo
+            ? $"{dia} Motivo: {motivo}{(motivo[^1] is '?' or '!' or '…' ? string.Empty : ".")}"
+            : dia;
+    }
+
+    public static string? Cliente(Recibo recibo) => TextoDelPdf.Dibujable(recibo.Cliente) is { } cliente ? $"Cliente: {cliente}" : null;
 
     // Los montos exactos, y el signo siempre junto a su cifra.
     public static string Pesos(decimal valor) => PesosEnTexto.SinPartir(PesosEnTexto.Formatear(valor));
 
     public static string? Documento(DatosDelRecibo negocio) => ConRotulo("NIT o cédula", negocio.Documento);
+
+    public static string? Direccion(DatosDelRecibo negocio) => TextoDelPdf.Dibujable(negocio.Direccion);
 
     public static string? Telefono(DatosDelRecibo negocio) => ConRotulo("Tel.", negocio.Telefono);
 
@@ -47,7 +56,7 @@ internal static class ReciboEnTexto
         {
             yield return new(TipoDeCuenta.Corriente, Compra(abono, recibo.Fecha), Pesos(recibo.Total));
             yield return new(TipoDeCuenta.Corriente, "Había pagado", Pesos(abono.YaPagado));
-            yield return new(TipoDeCuenta.Principal, $"Abono {FormaDePagoEnTexto.ConQue(recibo.Metodo!)}", Pesos(recibo.Pagado));
+            yield return new(TipoDeCuenta.Principal, ConMetodo("Abono", recibo.Metodo!), Pesos(recibo.Pagado));
         }
         else
         {
@@ -55,7 +64,7 @@ internal static class ReciboEnTexto
             if (recibo.Metodo is { } metodo)
             {
                 string? anulado = recibo.PagoAnulado is { } cuando ? $"Ese abono se anuló el {Dia(cuando)}." : null;
-                string pago = $"{(recibo.Saldo > 0m ? "Abonó" : "Pagó")} {FormaDePagoEnTexto.ConQue(metodo)}";
+                string pago = ConMetodo(recibo.Saldo > 0m ? "Abonó" : "Pagó", metodo);
                 yield return new(TipoDeCuenta.Pago, pago, Pesos(recibo.Pagado), anulado);
             }
         }
@@ -71,6 +80,9 @@ internal static class ReciboEnTexto
         }
     }
 
+    private static string ConMetodo(string pago, string metodo) =>
+        TextoDelPdf.Dibujable(metodo) is { } nombre ? $"{pago} {FormaDePagoEnTexto.ConQue(nombre)}" : pago;
+
     // Con el año solo si no es el del abono, que ya está escrito arriba.
     private static string Compra(AbonoDelRecibo abono, DateTime fecha)
     {
@@ -84,5 +96,5 @@ internal static class ReciboEnTexto
 
     // En Ajustes se escribe libre: si ya empieza con letras ("NIT 900...", "WhatsApp 300..."), trae su propio rótulo.
     private static string? ConRotulo(string rotulo, string? dato) =>
-        dato is null || char.IsLetter(dato[0]) ? dato : $"{rotulo} {dato}";
+        TextoDelPdf.Dibujable(dato) is not { } texto ? null : char.IsLetter(texto[0]) ? texto : $"{rotulo} {texto}";
 }

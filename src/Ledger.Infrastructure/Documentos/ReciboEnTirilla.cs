@@ -32,7 +32,7 @@ internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, Ide
         double ancho = EncabezadoDelNegocio.AnchoUtil(seccion).Point;
         var piezas = new PiezasDeRecibo(seccion.Elements, ancho, Tamanos, anulado: recibo.Anulacion is not null);
 
-        string?[] datos = [ReciboEnTexto.Documento(negocio), negocio.Direccion, ReciboEnTexto.Telefono(negocio)];
+        string?[] datos = [ReciboEnTexto.Documento(negocio), ReciboEnTexto.Direccion(negocio), ReciboEnTexto.Telefono(negocio)];
         var encabezado = new EncabezadoDelNegocio(identidad) { Datos = [.. datos.OfType<string>()], Centrado = true };
         encabezado.Agregar(seccion.Elements, ancho);
         if (recibo.Anulacion is { } anulacion)
@@ -59,9 +59,9 @@ internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, Ide
         var letra = PiezasDeRecibo.Letra(9);
         var ultimo = PiezasDeRecibo.Escribir(seccion.AddParagraph(), ReciboEnTexto.Fecha(recibo), letra, ancho);
         ultimo.Format.Font.Color = HojaDelPdf.GrisSecundario;
-        if (recibo.Cliente is { } cliente)
+        if (ReciboEnTexto.Cliente(recibo) is { } cliente)
         {
-            ultimo = PiezasDeRecibo.Escribir(seccion.AddParagraph(), $"Cliente: {cliente}", letra, ancho);
+            ultimo = PiezasDeRecibo.Escribir(seccion.AddParagraph(), cliente, letra, ancho);
             ultimo.Format.Font.Color = HojaDelPdf.GrisSecundario;
         }
 
@@ -89,7 +89,11 @@ internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, Ide
             fila.Format.Font.Color = piezas.Tinta;
             fila.TopPadding = fila.BottomPadding = 5.25;
             PiezasDeRecibo.Separar(fila);
-            PiezasDeRecibo.Escribir(fila[0].AddParagraph(), linea.Producto, letra, anchoDelNombre);
+            if (TextoDelPdf.Dibujable(linea.Producto) is { } producto)
+            {
+                PiezasDeRecibo.Escribir(fila[0].AddParagraph(), producto, letra, anchoDelNombre);
+            }
+
             PiezasDeRecibo.Escribir(fila[0].AddParagraph(), detalle, letraDelDetalle, anchoDelNombre)
                 .Format.Font.Color = piezas.TintaDeLaNota;
             PiezasDeRecibo.Escribir(fila[1].AddParagraph(), subtotal, letraDelValor, anchoDelValor);

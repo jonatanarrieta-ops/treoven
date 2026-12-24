@@ -43,7 +43,7 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
 
     private string[] Datos()
     {
-        string?[] contacto = [negocio.Direccion, ReciboEnTexto.Telefono(negocio)];
+        string?[] contacto = [ReciboEnTexto.Direccion(negocio), ReciboEnTexto.Telefono(negocio)];
         string?[] datos = [ReciboEnTexto.Documento(negocio), string.Join(", ", contacto.OfType<string>())];
         return [.. datos.OfType<string>().Where(d => d.Length > 0)];
     }
@@ -52,9 +52,10 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
     private void ReservarEncabezado(Section seccion, EncabezadoDelNegocio encabezado, double ancho)
     {
         encabezado.Agregar(seccion.Headers.FirstPage.Elements, ancho);
+        string?[] cualEs = [identidad.Nombre, ReciboEnTexto.Titulo(recibo), recibo.Anulacion is null ? null : "ANULADO"];
         PiezasDeRecibo.Escribir(
             seccion.Headers.Primary.AddParagraph(),
-            $"{identidad.Nombre} · {ReciboEnTexto.Titulo(recibo)}",
+            string.Join(" · ", cualEs.Where(t => t is { Length: > 0 })),
             PiezasDeRecibo.Letra(Tamanos.Pequeno),
             ancho).Format.Font.Color = HojaDelPdf.GrisSecundario;
         var hoja = seccion.PageSetup;
@@ -107,9 +108,9 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
         PiezasDeRecibo.Escribir(fila[0].AddParagraph(), recibo.Titulo, grande, ancho - derecha);
         PiezasDeRecibo.Escribir(fila[1].AddParagraph(), numero, grande, derecha);
         PiezasDeRecibo.Escribir(fila[1].AddParagraph(), fecha, pequena, derecha).Format.Font.Color = HojaDelPdf.GrisSecundario;
-        if (recibo.Cliente is { } cliente)
+        if (ReciboEnTexto.Cliente(recibo) is { } cliente)
         {
-            var parrafo = PiezasDeRecibo.Escribir(fila[0].AddParagraph(), $"Cliente: {cliente}", pequena, ancho - derecha);
+            var parrafo = PiezasDeRecibo.Escribir(fila[0].AddParagraph(), cliente, pequena, ancho - derecha);
             parrafo.Format.Font.Color = HojaDelPdf.GrisSecundario;
         }
     }

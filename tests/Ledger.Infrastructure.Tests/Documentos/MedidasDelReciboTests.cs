@@ -223,6 +223,24 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
         pdf.Hojas.ShouldAllBe(h => FueraDelMargen(h, MediaCarta).Count == 0 && Tapados(h).Count == 0);
     }
 
+    [Fact]
+    public async Task MediaCarta_ConElNombreMasLargo_LaSegundaHojaNoSeTapaYDiceSiEstaAnulado()
+    {
+        Negocio = Negocio with { NombreNegocio = new string('W', 120) };
+
+        foreach (var recibo in new[] { ConProductos(60), ConProductos(60) with { Anulacion = Anulado.Anulacion } })
+        {
+            var pdf = await GuardarAsync(recibo, MediaCarta);
+
+            pdf.Paginas.ShouldBeGreaterThan(1);
+            string titulo = PdfLeido.SinEspacios(
+                $"{Negocio.NombreNegocio} · Recibo de venta N° 13{(recibo.Anulacion is null ? string.Empty : " · ANULADO")}");
+            pdf.Hojas.Skip(1).ShouldAllBe(h => h.EnOrdenDeLectura.StartsWith(titulo + "Producto", StringComparison.Ordinal)
+                || h.EnOrdenDeLectura.StartsWith(titulo + "Total", StringComparison.Ordinal));
+            pdf.Hojas.ShouldAllBe(h => FueraDelMargen(h, MediaCarta).Count == 0 && Tapados(h).Count == 0);
+        }
+    }
+
     private static Recibo ConProductos(int cuantos) => Contado with
     {
         Lineas = [.. Enumerable.Range(1, cuantos).Select(i => new LineaDeRecibo($"Libreta {i:0000}", 1, 5_000m, 5_000m))],

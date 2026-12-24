@@ -97,9 +97,9 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
 
     public void AgregarPie(string? mensaje, ParagraphAlignment alineacion)
     {
-        if (mensaje is not null)
+        if (TextoDelPdf.Dibujable(mensaje) is { } texto)
         {
-            var gracias = Escribir(elementos.AddParagraph(), mensaje, LetraMedia(tamanos.Normal), ancho);
+            var gracias = Escribir(elementos.AddParagraph(), texto, LetraMedia(tamanos.Normal), ancho);
             gracias.Format.Alignment = alineacion;
             gracias.Format.SpaceAfter = 4;
         }

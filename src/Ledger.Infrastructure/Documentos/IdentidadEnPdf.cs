@@ -24,7 +24,7 @@ public sealed partial class IdentidadEnPdf : IDisposable
         ArgumentNullException.ThrowIfNull(colores);
         var color = colores.De(identidad.Paleta);
         return new(
-            identidad.NombreNegocio ?? string.Empty,
+            TextoDelPdf.Dibujable(identidad.NombreNegocio) ?? string.Empty,
             XColor.FromArgb(color.Rojo, color.Verde, color.Azul),
             LeerLogo(identidad.RutaDelLogo, logger));
     }

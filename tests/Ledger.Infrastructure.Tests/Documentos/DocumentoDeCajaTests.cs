@@ -49,6 +49,13 @@ public sealed class DocumentoDeCajaTests : IDisposable
             + "Nota: Di vueltas de más a un cliente ME"));
     }
 
+    // Un emoji saldría como un cuadro vacío.
+    [Theory]
+    [InlineData("Todo \U0001F389 bien \u2764\uFE0F", "Faltaron$5.000Nota:TodobienME")]
+    [InlineData("\U0001F389", "Faltaron$5.000ME")]
+    public async Task Guardar_ConEmojisEnLaNota_LosDejaPorFuera(string nota, string final) =>
+        (await GuardarAsync(Caja(nota: nota))).Texto.ShouldEndWith(final);
+
     [Theory]
     [InlineData(543_000, "Cuadró$0")]
     [InlineData(545_000, "Sobraron$2.000")]
