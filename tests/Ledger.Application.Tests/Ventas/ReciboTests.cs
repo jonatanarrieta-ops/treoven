@@ -123,6 +123,15 @@ public sealed class ReciboTests
     }
 
     [Fact]
+    public void YaPagado_NoCuentaLoAnuladoEnEseMismoInstante()
+    {
+        var anulado = Anular(Pago(Dia22, 20_000m), Dia24, "Error");
+        var abono = Pago(Dia24, 80_000m);
+
+        Cuentas(Venta(Inicial, anulado, abono), abono).ShouldBe(("9-2", 50_000m, 100_000m));
+    }
+
+    [Fact]
     public void AbonoQueSalda_DejaSaldoCero()
     {
         var abono = Pago(Dia24, 180_000m);
@@ -156,6 +165,47 @@ public sealed class ReciboTests
         (recibo.Pagado, recibo.Metodo, recibo.Saldo).ShouldBe((50_000m, "Efectivo", 180_000m));
         recibo.PagoAnulado.ShouldBe(Dia23);
         recibo.Anulacion.ShouldBeNull();
+    }
+
+    [Fact]
+    public void AbonoInicialAnulado_NoCuentaEnElSiguienteNiSeDiceAhi()
+    {
+        var abono = Pago(Dia24, 80_000m);
+
+        var recibo = Recibo.DelAbono(Venta(Anular(Inicial, Dia23, "Error"), abono), abono.Id);
+
+        (recibo.Abono!.YaPagado, recibo.Saldo).ShouldBe((0m, 150_000m));
+        recibo.PagoAnulado.ShouldBeNull();
+    }
+
+    [Fact]
+    public void VentaAnulada_ConSuAbonoInicialYaAnulado_DiceLasDosCosas()
+    {
+        var recibo = Recibo.DeLaVenta(Venta(Anular(Inicial, Dia23, "Error")) with
+        {
+            Anulada = true,
+            FechaAnulacion = Dia24,
+            MotivoAnulacion = "Devolvió el producto",
+        });
+
+        recibo.PagoAnulado.ShouldBe(Dia23);
+        recibo.Anulacion.ShouldBe(new AnulacionDeRecibo(Dia24, "Devolvió el producto"));
+    }
+
+    [Fact]
+    public void Contado_QuedaPagadaYSinFechaAcordada()
+    {
+        var venta = Venta(Pago(Vendida, 230_000m, "Efectivo")) with
+        {
+            Condicion = CondicionDePago.Contado,
+            FechaAcordada = null,
+        };
+
+        var recibo = Recibo.DeLaVenta(venta);
+
+        (recibo.Total, recibo.Pagado, recibo.Saldo).ShouldBe((230_000m, 230_000m, 0m));
+        recibo.Metodo.ShouldBe("Efectivo");
+        recibo.FechaAcordada.ShouldBeNull();
     }
 
     [Fact]
