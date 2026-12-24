@@ -31,10 +31,9 @@ public sealed record HitoDePago(TipoDeHito Tipo, string Titulo, string Cuando, d
             : new(TipoDeHito.Pago, titulo, cuando, pago.Monto, pago);
     }
 
-    // El inicial se guarda con la misma hora de la venta.
     private static string Nombre(VentaDetalle venta, PagoRegistrado pago) =>
         venta.Condicion == CondicionDePago.Contado ? "Pago"
-        : pago.Fecha == venta.Fecha ? "Abono inicial"
+        : pago.EsDeLaVenta(venta) ? "Abono inicial"
         : "Abono";
 
     // Un abono de otro día se guarda sin hora: decir "12:00 a. m." sería inventarla.

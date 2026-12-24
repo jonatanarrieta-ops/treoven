@@ -72,8 +72,20 @@ public sealed class HitoDePagoTests
     public void De_AbonoSinHora_SoloDiceElDia(int anio, int mes, int dia, string esperado) =>
         HitoDePago.De(Credito([Pago(new DateTime(anio, mes, dia), 20_000m, "Nequi")], null), Hoy)[0].Cuando.ShouldBe(esperado);
 
+    // Vendida justo a medianoche: un abono anotado después para ese día queda con la misma fecha.
+    [Fact]
+    public void De_AbonoConLaFechaDeLaVentaAnotadoDespues_NoEsElInicial()
+    {
+        var medianoche = new DateTime(2026, 12, 31);
+        var inicial = Pago(medianoche, 52_000m, "Efectivo");
+        var abono = Pago(medianoche, 20_000m, "Nequi") with { Registrado = new DateTime(2027, 1, 1, 9, 5, 0) };
+
+        HitoDePago.De(Credito([inicial, abono], null) with { Fecha = medianoche, Saldo = 0m }, Hoy).Select(h => h.Titulo)
+            .ShouldBe(["Abono inicial · Efectivo", "Abono · Nequi"]);
+    }
+
     private static PagoRegistrado Pago(DateTime fecha, decimal monto, string metodo) =>
-        new(Guid.CreateVersion7(), fecha, monto, metodo, Efectivo, false, null);
+        PagoVigente(Guid.CreateVersion7(), fecha, monto, metodo, Efectivo);
 
     private static VentaDetalle Credito(IReadOnlyList<PagoRegistrado> pagos, DateOnly? acordada) => new(
         VentaDos, 2, Vendida, "Laura", null, "Tienda", Tienda, CondicionDePago.Credito, 112_000m, 0m, 0m, 40_000m, false, null, null,

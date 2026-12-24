@@ -43,8 +43,25 @@ public sealed record LineaVendida(Guid ProductoId, string Producto, int Cantidad
     public decimal Subtotal => PrecioUnitario * Cantidad;
 }
 
+// Registrado: el momento real en que se anotó, aunque Fecha sea de otro día.
 public sealed record PagoRegistrado(
-    Guid Id, DateTime Fecha, decimal Monto, string Metodo, Guid MetodoId, bool Anulado, string? MotivoAnulacion);
+    Guid Id,
+    DateTime Fecha,
+    DateTime Registrado,
+    decimal Monto,
+    string Metodo,
+    Guid MetodoId,
+    bool Anulado,
+    DateTime? FechaAnulacion,
+    string? MotivoAnulacion)
+{
+    // El pago hecho al vender se registra con la misma hora de la venta.
+    public bool EsDeLaVenta(VentaDetalle venta)
+    {
+        ArgumentNullException.ThrowIfNull(venta);
+        return Registrado == venta.Fecha;
+    }
+}
 
 public sealed record VentaDetalle(
     Guid Id,

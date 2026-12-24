@@ -166,10 +166,13 @@ public sealed class DetalleVentaViewModelTests
     {
         _consulta.Pagos =
         [
-            new PagoRegistrado(
-                PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), 96_000m, "Efectivo", Efectivo, true, "Se registró mal"),
-            new PagoRegistrado(
-                Guid.CreateVersion7(), new DateTime(2026, 12, 14, 9, 5, 0), 96_000m, "Transferencia", Transferencia, false, null),
+            PagoVigente(PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), 96_000m, "Efectivo", Efectivo) with
+            {
+                Anulado = true,
+                FechaAnulacion = new DateTime(2026, 12, 14, 9, 5, 0),
+                MotivoAnulacion = "Se registró mal",
+            },
+            PagoVigente(Guid.CreateVersion7(), new DateTime(2026, 12, 14, 9, 5, 0), 96_000m, "Transferencia", Transferencia),
         ];
 
         await ElegirLaPrimeraAsync();

@@ -147,6 +147,25 @@ public sealed class ConsultaDeVentasTests : IAsyncLifetime
         (await _consulta.BuscarAsync(new FiltroVentas(Estado: EstadoVenta.Anulada), Cancelacion)).Ventas.Count.ShouldBe(1);
     }
 
+    [Fact]
+    public async Task ObtenerDetalle_TraeCuandoSeRegistroYSeAnuloCadaPago()
+    {
+        var vendida = new DateTime(2026, 12, 1, 10, 0, 0);
+        var registrado = new DateTime(2026, 12, 3, 9, 0, 0);
+        var anulado = new DateTime(2026, 12, 4, 8, 30, 0);
+        Guid id = await VenderAsync("Laura", vendida, credito: true, abono: 6_000m);
+        var venta = (await _ventas.ObtenerAsync(id, Cancelacion))!;
+        var abono = venta.RegistrarAbono(Money.De(20_000m), Nequi, new DateOnly(2026, 12, 2), registrado).Valor;
+        venta.AnularAbono(abono.Id, "Error al digitar", anulado).EsExitoso.ShouldBeTrue();
+        await _ventas.GuardarCambiosAsync(venta, [], [], Cancelacion);
+
+        var detalle = (await _consulta.ObtenerDetalleAsync(id, Cancelacion))!;
+
+        detalle.Pagos.Select(p => (p.Fecha, p.Registrado, p.FechaAnulacion)).ShouldBe(
+            [(vendida, vendida, null), (new DateTime(2026, 12, 2), registrado, anulado)]);
+        detalle.Pagos.Select(p => p.EsDeLaVenta(detalle)).ShouldBe([true, false]);
+    }
+
     private static async Task<Guid> CrearProductoAsync(ProductoRepository repositorio, string nombre, string? imagenId = null)
     {
         var producto = Producto.Crear(

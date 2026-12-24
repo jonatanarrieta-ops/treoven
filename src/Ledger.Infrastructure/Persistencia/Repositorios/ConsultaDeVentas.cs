@@ -108,8 +108,8 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
                 productos[l.PresentacionId].ProductoId, l.NombreProducto, l.Cantidad, l.PrecioUnitario.Valor,
                 productos[l.PresentacionId].ImagenId))],
             [.. venta.Pagos.OrderBy(p => p.Fecha).ThenBy(p => p.Id).Select(p => new PagoRegistrado(
-                p.Id, p.Fecha, p.Monto.Valor, metodos.GetValueOrDefault(p.MetodoPagoId, string.Empty), p.MetodoPagoId,
-                p.Anulado, p.MotivoAnulacion))],
+                p.Id, p.Fecha, p.Registrado, p.Monto.Valor, metodos.GetValueOrDefault(p.MetodoPagoId, string.Empty),
+                p.MetodoPagoId, p.Anulado, p.FechaAnulacion, p.MotivoAnulacion))],
             venta.FechaAcordada);
     }
 

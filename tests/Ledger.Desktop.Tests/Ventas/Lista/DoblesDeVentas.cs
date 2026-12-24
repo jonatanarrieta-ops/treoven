@@ -19,6 +19,10 @@ internal static class DatosDeVentas
     public static VentaResumen Venta(DateTime fecha, decimal bruto, bool anulada = false, int numero = 1) =>
         new(Guid.CreateVersion7(), numero, fecha, null, "Tienda física", CondicionDePago.Contado, "Termo", bruto, 0m, 0m, anulada,
             [new ProductoDeMuestra("Termo", null)]);
+
+    // Anotado el mismo día de su fecha.
+    public static PagoRegistrado PagoVigente(Guid id, DateTime fecha, decimal monto, string metodo, Guid metodoId) =>
+        new(id, fecha, fecha, monto, metodo, metodoId, false, null, null);
 }
 
 internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
@@ -61,7 +65,7 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
     ];
 
     public IReadOnlyList<PagoRegistrado> Pagos { get; set; } =
-        [new PagoRegistrado(PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), 26_000m, "Efectivo", Efectivo, false, null)];
+        [PagoVigente(PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), 26_000m, "Efectivo", Efectivo)];
 
     public Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken = default)
     {

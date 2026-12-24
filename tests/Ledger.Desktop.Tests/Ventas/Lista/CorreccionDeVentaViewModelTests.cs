@@ -269,5 +269,5 @@ public sealed class CorreccionDeVentaViewModelTests
     }
 
     private static PagoRegistrado Pago(Guid metodo) =>
-        new(PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), 26_000m, "Efectivo", metodo, false, null);
+        PagoVigente(PagoCinco, new DateTime(2026, 12, 14, 9, 0, 0), 26_000m, "Efectivo", metodo);
 }
