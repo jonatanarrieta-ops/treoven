@@ -172,6 +172,28 @@ public sealed class LoCobradoEnLaPaginaTests(AplicacionDePrueba aplicacion)
         ancho,
         alto);
 
+    // El foco se queda en el buscador: sin este aviso, quien usa un lector de pantalla no sabría que quedó cobrada.
+    [Fact]
+    public void TrasCobrar_ElLectorDePantallaDiceQueSeCobroCuantoYComo() => ConLaPagina((marco, _) =>
+    {
+        const string Frase = "Venta N° 7 cobrada: $ 48.000. De contado, en efectivo.";
+
+        LectorDePantalla.LoQueAvisa(Window.GetWindow(marco), Frase, () => Vender(marco, "LIB-01")).ShouldContain(Frase);
+    });
+
+    [Fact]
+    public void AbrirYVerEnLaCarpeta_MidenLoMismo() => ConLaPagina((marco, _) =>
+    {
+        Vender(marco, "LIB-01");
+
+        var botones = Descendientes<Button>(Panel(marco)).ToList();
+        var (copiar, abrir, carpeta) = (botones[0], botones[1], botones[2]);
+        abrir.ActualWidth.ShouldBe(carpeta.ActualWidth, 0.5);
+        double Derecha(Button b) => b.TranslatePoint(new Point(b.ActualWidth, 0), marco).X;
+        Derecha(carpeta).ShouldBe(Derecha(copiar), 0.5);
+        (carpeta.TranslatePoint(default, marco).X - Derecha(abrir)).ShouldBe(7, 0.5);
+    });
+
     // Un recibo que todavía se está creando no puede reemplazar lo copiado cuando ya se está en otra pantalla.
     [Fact]
     public void AlSalirDeVender_SeOlvidaYNoSeCopiaNada() => ConLaPagina((marco, vm) =>

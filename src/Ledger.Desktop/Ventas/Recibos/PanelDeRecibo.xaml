@@ -31,7 +31,7 @@
         <DataTrigger Binding="{Binding CopiarAparte, RelativeSource={RelativeSource AncestorType=recibos:PanelDeRecibo}}" Value="True">
           <Setter Property="Grid.Row" Value="1" />
           <Setter Property="Grid.Column" Value="0" />
-          <Setter Property="Margin" Value="0,7,7,0" />
+          <Setter Property="Margin" Value="0,7,3.5,0" />
         </DataTrigger>
       </Style.Triggers>
     </Style>
@@ -43,7 +43,7 @@
           <Setter Property="Grid.Row" Value="1" />
           <Setter Property="Grid.Column" Value="1" />
           <Setter Property="Grid.ColumnSpan" Value="2" />
-          <Setter Property="Margin" Value="0,7,0,0" />
+          <Setter Property="Margin" Value="3.5,7,0,0" />
           <Setter Property="Content" Value="Ver en la carpeta" />
         </DataTrigger>
       </Style.Triggers>
@@ -78,7 +78,18 @@
     <Grid>
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition>
+          <ColumnDefinition.Style>
+            <Style TargetType="ColumnDefinition">
+              <Setter Property="Width" Value="Auto" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding CopiarAparte, RelativeSource={RelativeSource AncestorType=recibos:PanelDeRecibo}}" Value="True">
+                  <Setter Property="Width" Value="*" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </ColumnDefinition.Style>
+        </ColumnDefinition>
         <ColumnDefinition Width="Auto" />
       </Grid.ColumnDefinitions>
       <Grid.RowDefinitions>

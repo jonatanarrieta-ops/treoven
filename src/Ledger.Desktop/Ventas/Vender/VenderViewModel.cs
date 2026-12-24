@@ -151,17 +151,25 @@ public sealed partial class VenderViewModel : ObservableObject
             return;
         }
 
+        VentaRegistrada? guardada = null;
         _cobrando = true;
         try
         {
             if (Armar() is { } venta && await _caja.PreguntarPorLaCajaAsync(() => RevisarAsync(venta)) == AntesDeCobrar.Cobrar)
             {
-                await RegistrarAsync(venta);
+                guardada = await RegistrarAsync(venta);
             }
         }
         finally
         {
             _cobrando = false;
+        }
+
+        // Ya sin impedir otro cobro: la venta siguiente no espera a estas lecturas.
+        if (guardada is not null)
+        {
+            var recibo = Recibo.MostrarAsync(guardada.Id, pagoId: null, $"Recibo N° {guardada.Numero}", "Si el cliente lo pide");
+            await Task.WhenAll(recibo, ReleerAsync(guardada.Numero));
         }
     }
 
@@ -199,29 +207,28 @@ public sealed partial class VenderViewModel : ObservableObject
         return revision.EsExitoso;
     }
 
-    private async Task RegistrarAsync(NuevaVenta venta)
+    // Nula si no se pudo guardar, y lo dice.
+    private async Task<VentaRegistrada?> RegistrarAsync(NuevaVenta venta)
     {
         string? metodo = Cobro.MetodosPago.FirstOrDefault(m => m.Id == venta.MetodoPagoId)?.Nombre;
         var resultado = await _ventas.RegistrarAsync(venta);
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarError(resultado.Error!);
-            return;
+            return null;
         }
 
         // La venta ya está guardada: se limpia antes de releer, para que un error al leer no deje cobrarla dos veces.
-        var (id, numero) = resultado.Valor;
-        var cobrada = VentaCobrada.De(numero, venta, metodo);
+        var cobrada = VentaCobrada.De(resultado.Valor.Numero, venta, metodo);
         Vaciar();
         Texto = string.Empty;
         Cobrada = cobrada;
-        var recibo = Recibo.MostrarAsync(id, pagoId: null, $"Recibo N° {numero}", "Si el cliente lo pide");
         VentaRegistrada?.Invoke(this, EventArgs.Empty);
-        await Task.WhenAll(recibo, ReleerAsync());
+        return resultado.Valor;
     }
 
-    // El error general, justo después de cobrar, haría creer que la venta no se guardó.
-    private async Task ReleerAsync()
+    // El error general, justo después de cobrar, haría creer que la venta no se guardó. Dice cuál: la siguiente ya pudo empezar.
+    private async Task ReleerAsync(int numero)
     {
         int turno = _turno.Pedir();
         try
@@ -234,7 +241,7 @@ public sealed partial class VenderViewModel : ObservableObject
             if (_turno.EsVigente(turno))
             {
                 Aviso.MostrarAdvertencia(
-                    "La venta sí quedó guardada, pero no se pudieron volver a leer los productos. "
+                    $"La venta N° {numero} sí quedó guardada, pero no se pudieron volver a leer los productos. "
                     + "Para ver cuántos quedan, salga de Vender y vuelva a entrar.");
             }
         }

@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
@@ -23,17 +24,47 @@ internal static class LectorDePantalla
             .FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, nombre))
             .ShouldNotBeNull($"El lector no encuentra {nombre}.")).ToList());
 
-        // Quien responde al lector es este mismo hilo: tiene que seguir atendiendo mientras espera.
-        var espera = new DispatcherFrame();
-        lectura.WaitAsync(Limite).ContinueWith(_ => espera.Continue = false, TaskScheduler.Default);
-        Dispatcher.PushFrame(espera);
-        lectura.IsCompleted.ShouldBeTrue("El lector no terminó.");
+        Atender(lectura);
         return lectura.GetAwaiter().GetResult();
     }
 
     // Lo que diría al llegar a donde está el teclado. Para uno solo basta con el suyo, que se crea al pedirlo.
     public static string NombreDelEnfocado() =>
         UIElementAutomationPeer.CreatePeerForElement((UIElement)Keyboard.FocusedElement).GetName();
+
+    // Lo que diría sin que el teclado llegue ahí, mientras pasa algo: los avisos de las regiones vivas, hasta oír el esperado.
+    public static IReadOnlyList<string> LoQueAvisa(Window ventana, string esperado, Action accion)
+    {
+        var identificador = new WindowInteropHelper(ventana).Handle;
+        var dichos = new ConcurrentQueue<string>();
+        AutomationEventHandler anotar = (origen, _) => dichos.Enqueue(((AutomationElement)origen).Current.Name);
+        Atender(Task.Run(() => Automation.AddAutomationEventHandler(
+            AutomationElementIdentifiers.LiveRegionChangedEvent, AutomationElement.FromHandle(identificador), TreeScope.Subtree, anotar)));
+        try
+        {
+            accion();
+
+            // El aviso llega por otro hilo, y al preguntar el nombre responde este.
+            Atender(Task.Run(() => SpinWait.SpinUntil(() => dichos.Contains(esperado), TimeSpan.FromSeconds(5))));
+        }
+        finally
+        {
+            Atender(Task.Run(() => Automation.RemoveAutomationEventHandler(
+                AutomationElementIdentifiers.LiveRegionChangedEvent, AutomationElement.FromHandle(identificador), anotar)));
+        }
+
+        return [.. dichos];
+    }
+
+    // Quien responde al lector es este mismo hilo: tiene que seguir atendiendo mientras espera.
+    private static void Atender(Task tarea)
+    {
+        var espera = new DispatcherFrame();
+        tarea.WaitAsync(Limite).ContinueWith(_ => espera.Continue = false, TaskScheduler.Default);
+        Dispatcher.PushFrame(espera);
+        tarea.IsCompleted.ShouldBeTrue("El lector no terminó.");
+        tarea.GetAwaiter().GetResult();
+    }
 
     private static IEnumerable<ElementoLeido> Recorrer(AutomationElement raiz)
     {

@@ -28,7 +28,12 @@
       <StackPanel Margin="6,0,15,6">
         <Border Padding="15,13" Background="{StaticResource TonoExitoFondo}" CornerRadius="10">
           <StackPanel>
-            <TextBlock Style="{StaticResource TextoDeLoCobrado}" Text="{Binding Cobrada.Titulo}" />
+            <TextBlock
+              AutomationProperties.LiveSetting="Polite"
+              AutomationProperties.Name="{Binding Cobrada.Anuncio}"
+              IsVisibleChanged="AlMostrarLoCobrado"
+              Style="{StaticResource TextoDeLoCobrado}"
+              Text="{Binding Cobrada.Titulo}" />
             <!-- Un total enorme se ve más pequeño, nunca cortado. -->
             <Viewbox Height="34" HorizontalAlignment="Left" StretchDirection="DownOnly">
               <TextBlock

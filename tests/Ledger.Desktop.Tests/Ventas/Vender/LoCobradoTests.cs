@@ -96,7 +96,7 @@ public sealed class LoCobradoTests
 
         (_vm.HayCobrada, _vm.SinLineas, _vm.Recibo.Titulo).ShouldBe((true, true, "Recibo N° 7"));
         (_vm.Aviso.EstaVisible, _vm.Aviso.Severidad).ShouldBe((true, InfoBarSeverity.Warning));
-        _vm.Aviso.Mensaje.ShouldStartWith("La venta sí quedó guardada");
+        _vm.Aviso.Mensaje.ShouldStartWith("La venta N° 7 sí quedó guardada, pero");
         _registro.Errores.ShouldBe([falla]);
 
         await _vm.CobrarCommand.ExecuteAsync(null);
