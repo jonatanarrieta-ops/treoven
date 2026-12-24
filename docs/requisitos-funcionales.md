@@ -174,22 +174,22 @@ anteriores. Donde la tabla no trae la columna Estado, todavía no existen.
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-IDE-01 | El nombre del negocio aparece en la barra de título, el menú, los recibos y el saludo. | Hecho, salvo recibos |
+| RF-IDE-01 | El nombre del negocio aparece en la barra de título, el menú, los recibos y el saludo. | Hecho |
 | RF-IDE-02 | Logo opcional (PNG, hasta 800 px); sin logo se muestran las iniciales del negocio sobre el color de la paleta. | Hecho |
 
 ### 13.3 Recibo de venta en PDF (RF-REC)
 
-| Id | Requisito |
-|---|---|
-| RF-REC-01 | Al cobrar una venta y al registrar un abono se genera un recibo en PDF; también se puede volver a generar desde el detalle de la venta. |
-| RF-REC-02 | El recibo **no es una factura**: se titula "Recibo de venta" o "Recibo de abono" y lleva al pie "Este documento no es una factura electrónica." |
-| RF-REC-03 | Contenido: logo y nombre del negocio; NIT o cédula, dirección y teléfono si se configuraron; número consecutivo propio; fecha y hora; cliente; líneas (producto, cantidad, precio, subtotal); total; forma de pago; si es a crédito, lo abonado y lo que falta; mensaje del pie. |
-| RF-REC-04 | El número se asigna y se guarda al registrar la venta o el abono; generar el PDF otra vez reutiliza ese número. |
-| RF-REC-05 | El recibo muestra la situación de ese momento: el saldo se calcula con los pagos registrados hasta el recibo. |
-| RF-REC-06 | El abono inicial de una venta a crédito va dentro del recibo de la venta, sin recibo aparte. |
-| RF-REC-07 | El recibo de una venta o abono anulado se puede volver a generar y sale marcado "ANULADO" con la fecha y el motivo. |
-| RF-REC-08 | Dos formatos: tirilla (angosto, para enviar por mensaje; por defecto) y media carta (para imprimir). El formato por defecto se elige en Ajustes y se puede cambiar al generar. |
-| RF-REC-09 | El PDF se guarda en una carpeta del negocio y se ofrece abrirlo o mostrarlo en su carpeta. |
+| Id | Requisito | Estado |
+|---|---|---|
+| RF-REC-01 | Toda venta y todo abono tienen su recibo en PDF, que se crea al pedirlo: al cobrar, al registrar un abono o desde el detalle de la venta. Se puede volver a sacar cuando se quiera; cobrar no crea ningún archivo. | Hecho |
+| RF-REC-02 | El recibo **no es una factura**: se titula "Recibo de venta" o "Recibo de abono" y lleva al pie "Este documento no es una factura electrónica." | Hecho |
+| RF-REC-03 | Contenido: logo y nombre del negocio; NIT o cédula, dirección y teléfono si se configuraron; número; fecha y hora (sin hora en un abono de otro día); cliente, si no es de mostrador; líneas (producto, cantidad, precio, subtotal); total; forma de pago; si es a crédito, lo abonado, lo que falta y la fecha acordada; mensaje del pie. El de un abono dice de qué venta es y cuánto se había pagado. Nunca muestra comisión, canal ni costo. | Hecho |
+| RF-REC-04 | El recibo de una venta lleva el número de la venta; el de un abono, ese número y su orden de registro (9-1, 9-2). Los abonos anulados cuentan, así que un número nunca cambia ni se repite. No hay numeración aparte. | Hecho |
+| RF-REC-05 | El recibo muestra la situación de ese momento: el saldo se calcula con los pagos registrados hasta el recibo. Lo que se corrige después (el nombre del cliente, el método de pago, los datos del negocio) sale corregido. | Hecho |
+| RF-REC-06 | El abono inicial de una venta a crédito va dentro del recibo de la venta, sin recibo aparte. | Hecho |
+| RF-REC-07 | El recibo de una venta o abono anulado se puede volver a sacar y sale marcado "ANULADO" con la fecha y el motivo. | Hecho |
+| RF-REC-08 | Dos formatos: tirilla (angosto, para enviar por mensaje; por defecto) y media carta (para imprimir). El formato por defecto se elige en Ajustes y se puede cambiar en cada recibo. Si la media carta sigue en otra hoja, cada una dice de qué recibo es. | Hecho |
+| RF-REC-09 | El PDF se guarda en la carpeta `recibos` de los datos del programa y se ofrece copiarlo para pegarlo en un chat, abrirlo o mostrarlo en su carpeta. No entra al respaldo: se vuelve a sacar desde la venta. | Hecho |
 
 ### 13.4 Caja diaria (RF-CAJ)
 

@@ -5,9 +5,9 @@ necesita servidores ni conexión a internet.
 
 ## Qué hace
 
-Ventas, inventario con kardex, compras, gastos, cartera de clientes, caja diaria con cierre en PDF, balance, respaldos y
-acceso con contraseña. Cada negocio le pone su nombre, su logo (o sus iniciales) y una de seis paletas de color; un
-asistente guía el primer uso. El detalle, con lo que ya hace y lo planeado para la 1.0, está en
+Ventas con recibo en PDF, inventario con kardex, compras, gastos, cartera de clientes, caja diaria con cierre en PDF,
+balance, respaldos y acceso con contraseña. Cada negocio le pone su nombre, su logo (o sus iniciales) y una de seis
+paletas de color; un asistente guía el primer uso. El detalle, con lo que ya hace y lo planeado para la 1.0, está en
 [docs/requisitos-funcionales.md](docs/requisitos-funcionales.md).
 
 ## Tecnologías
@@ -45,7 +45,7 @@ se cambia en `Directory.Build.props`.
 ## Datos
 
 Los datos se guardan en `%LOCALAPPDATA%\Ledger`, fuera de la carpeta del programa, para que reinstalar o actualizar no
-los toque: la base `ledger.db`, las imágenes, los respaldos y los registros.
+los toque: la base `ledger.db`, las imágenes, los recibos, los respaldos y los registros.
 
 Para probar sin tocar los datos reales, se abre el programa con otra carpeta mediante la variable
 `LEDGER_CARPETA_DATOS`:
