@@ -70,7 +70,15 @@ public sealed class HitoDePagoTests
     [InlineData(2026, 12, 31, "Ayer")]
     [InlineData(2026, 12, 20, "20 dic. 2026")]
     public void De_AbonoSinHora_SoloDiceElDia(int anio, int mes, int dia, string esperado) =>
-        HitoDePago.De(Credito([Pago(new DateTime(anio, mes, dia), 20_000m, "Nequi")], null), Hoy)[0].Cuando.ShouldBe(esperado);
+        HitoDePago.De(
+            Credito([Pago(new DateTime(anio, mes, dia), 20_000m, "Nequi") with { Registrado = new DateTime(2027, 1, 1, 9, 5, 0) }], null),
+            Hoy)[0].Cuando.ShouldBe(esperado);
+
+    // Igual que en su recibo: esa sí es la hora en que se pagó.
+    [Fact]
+    public void De_AbonoAnotadoJustoAMedianoche_DiceLaHora() =>
+        HitoDePago.De(Credito([Pago(new DateTime(2027, 1, 1), 20_000m, "Nequi")], null), Hoy)[0].Cuando
+            .ShouldBe("Hoy, 12:00 a.\u00a0m.");
 
     // Vendida justo a medianoche: un abono anotado después para ese día queda con la misma fecha.
     [Fact]

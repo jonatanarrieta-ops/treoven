@@ -1,4 +1,5 @@
 using Ledger.Application.Caja;
+using Ledger.Application.Ventas;
 using Ledger.Domain.Caja;
 using Ledger.Domain.Common;
 using Microsoft.EntityFrameworkCore;
@@ -93,9 +94,8 @@ public sealed class ConsultaDeCaja(IDbContextFactory<LedgerDbContext> fabrica) :
         pago.NumeroDeVenta,
         pago.Cliente);
 
-    // El pago hecho al vender tiene el mismo momento que la venta.
     private static RubroDeCaja Rubro(PagoLeido pago) =>
-        pago.Registrado == pago.FechaDeVenta ? RubroDeCaja.Ventas : RubroDeCaja.Abonos;
+        PagoRegistrado.SeHizoAlVender(pago.Registrado, pago.FechaDeVenta) ? RubroDeCaja.Ventas : RubroDeCaja.Abonos;
 
     private sealed record PagoLeido
     {

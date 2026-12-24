@@ -53,15 +53,14 @@ public sealed record Recibo(
             ?? throw new ArgumentException("El pago hecho al vender va en el recibo de la venta.", nameof(pagoId));
 
         var abono = venta.Pagos.First(p => p.Id == pagoId);
-        decimal yaPagado = EnOrdenDeRegistro(venta.Pagos)
+        decimal yaPagado = EnOrden(venta, venta.Pagos)
             .TakeWhile(p => p.Id != pagoId)
             .Where(p => p.FechaAnulacion is null || p.FechaAnulacion > abono.Registrado)
             .Sum(p => p.Monto);
         return new Recibo(
             numero,
             abono.Fecha,
-            // El de otro día guarda el inicio de ese día, no la hora en que se pagó.
-            ConHora: abono.Fecha == abono.Registrado,
+            abono.ConHora,
             venta.Cliente,
             Lineas: [],
             new AbonoDelRecibo(venta.Fecha, venta.Numero, yaPagado),
@@ -86,12 +85,13 @@ public sealed record Recibo(
             return null;
         }
 
-        int anteriores = EnOrdenDeRegistro(venta.Pagos.Where(p => !p.EsDeLaVenta(venta))).TakeWhile(p => p.Id != pagoId).Count();
+        int anteriores = EnOrden(venta, venta.Pagos.Where(p => !p.EsDeLaVenta(venta))).TakeWhile(p => p.Id != pagoId).Count();
         return $"{venta.Numero}-{anteriores + 1}";
     }
 
-    private static IEnumerable<PagoRegistrado> EnOrdenDeRegistro(IEnumerable<PagoRegistrado> pagos) =>
-        pagos.OrderBy(p => p.Registrado).ThenBy(p => p.Id);
+    // El hecho al vender siempre va primero, aunque después le hayan atrasado la hora al computador.
+    private static IEnumerable<PagoRegistrado> EnOrden(VentaDetalle venta, IEnumerable<PagoRegistrado> pagos) =>
+        pagos.OrderByDescending(p => p.EsDeLaVenta(venta)).ThenBy(p => p.Registrado).ThenBy(p => p.Id);
 
     private static AnulacionDeRecibo? AnulacionDe(VentaDetalle venta) =>
         venta.Anulada ? new AnulacionDeRecibo(venta.FechaAnulacion!.Value, venta.MotivoAnulacion!) : null;

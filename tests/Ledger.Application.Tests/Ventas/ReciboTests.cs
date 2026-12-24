@@ -76,6 +76,18 @@ public sealed class ReciboTests
         Cuentas(venta, segundo).ShouldBe(("9-2", 130_000m, 70_000m));
     }
 
+    // Al computador le atrasaron la hora entre la venta y los abonos.
+    [Fact]
+    public void ConLaHoraAtrasada_ElPagoHechoAlVenderSigueSiendoElPrimero()
+    {
+        var primero = Pago(Vendida.AddHours(-2), 80_000m);
+        var segundo = Pago(Vendida.AddHours(-1), 30_000m);
+        var venta = Venta(primero, segundo, Inicial);
+
+        Cuentas(venta, primero).ShouldBe(("9-1", 50_000m, 100_000m));
+        Cuentas(venta, segundo).ShouldBe(("9-2", 130_000m, 70_000m));
+    }
+
     // Se anotó de segundo, aunque su fecha sea la de la venta.
     [Fact]
     public void AbonoConFechaAnterior_SeNumeraPorCuandoSeRegistro()

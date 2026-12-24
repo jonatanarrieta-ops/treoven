@@ -31,7 +31,7 @@ public sealed record HitoDePago(
     private static HitoDePago DelPago(VentaDetalle venta, PagoRegistrado pago, DateOnly hoy)
     {
         string titulo = $"{Nombre(venta, pago)} · {pago.Metodo}";
-        string cuando = Momento(pago.Fecha, hoy);
+        string cuando = Momento(pago, hoy);
         bool tieneRecibo = !pago.EsDeLaVenta(venta);
         return pago.Anulado
             ? new(TipoDeHito.Anulado, titulo, $"{cuando} · Anulado: {pago.MotivoAnulacion}", pago.Monto, pago, tieneRecibo)
@@ -44,10 +44,9 @@ public sealed record HitoDePago(
         : "Abono";
 
     // Un abono de otro día se guarda sin hora: decir "12:00 a. m." sería inventarla.
-    private static string Momento(DateTime fecha, DateOnly hoy) =>
-        fecha.TimeOfDay == TimeSpan.Zero
-            ? FechasEnTexto.DiaBreve(DateOnly.FromDateTime(fecha), hoy)
-            : FechasEnTexto.Momento(fecha, hoy);
+    private static string Momento(PagoRegistrado pago, DateOnly hoy) => pago.ConHora
+        ? FechasEnTexto.Momento(pago.Fecha, hoy)
+        : FechasEnTexto.DiaBreve(DateOnly.FromDateTime(pago.Fecha), hoy);
 
     private static HitoDePago LoQueFalta(VentaDetalle venta, DateOnly hoy) => new(
         TipoDeHito.Falta,

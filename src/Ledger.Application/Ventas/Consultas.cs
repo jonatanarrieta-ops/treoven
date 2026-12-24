@@ -55,12 +55,17 @@ public sealed record PagoRegistrado(
     DateTime? FechaAnulacion,
     string? MotivoAnulacion)
 {
-    // El pago hecho al vender se registra con la misma hora de la venta.
+    // El de otro día guarda el inicio de ese día, no la hora en que se pagó.
+    public bool ConHora => Fecha == Registrado;
+
     public bool EsDeLaVenta(VentaDetalle venta)
     {
         ArgumentNullException.ThrowIfNull(venta);
-        return Registrado == venta.Fecha;
+        return SeHizoAlVender(Registrado, venta.Fecha);
     }
+
+    // El pago hecho al vender se registra con la misma hora de la venta.
+    public static bool SeHizoAlVender(DateTime registrado, DateTime fechaDeLaVenta) => registrado == fechaDeLaVenta;
 }
 
 public sealed record VentaDetalle(
