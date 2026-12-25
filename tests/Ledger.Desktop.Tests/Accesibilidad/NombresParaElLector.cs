@@ -139,7 +139,7 @@ internal static partial class NombresParaElLector
     }
 
     // "Ledger.Desktop.Ajustes.NegocioViewModel", el texto de un record ("Opcion { Id = , Nombre = Todos }") o el inglés
-    // que WPF pone en las flechas del calendario.
-    [GeneratedRegex(@"^(Ledger|System|Wpf|MS)\.|^\w+ \{ |^(Previous|Next)$")]
+    // que WPF pone en las flechas del calendario. Con ":" al principio, el control que da el nombre no tiene uno.
+    [GeneratedRegex(@"^(Ledger|System|Wpf|MS)\.|^\w+ \{ |^(Previous|Next)$|^:")]
     private static partial Regex NombreQueNoSirve();
 }
