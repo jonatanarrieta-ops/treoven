@@ -54,7 +54,10 @@ internal sealed class ListasFalsas : IServicioDeListas
         return Task.FromResult(Resultado.Exito());
     }
 
-    public Task<Resultado> MoverAsync(TipoDeLista tipo, Guid id, int direccion, CancellationToken cancellationToken = default) =>
+    public Task<Resultado> SubirAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Resultado.Exito());
+
+    public Task<Resultado> BajarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default) =>
         Task.FromResult(Resultado.Exito());
 
     public Task<Resultado> EliminarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default) =>

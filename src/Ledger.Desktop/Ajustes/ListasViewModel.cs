@@ -135,11 +135,11 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
 
     [RelayCommand]
     private Task SubirAsync(FilaDeLista? fila) =>
-        fila is null ? Task.CompletedTask : HacerAsync(() => listas.MoverAsync(Tipo, fila.Id, -1));
+        fila is null ? Task.CompletedTask : HacerAsync(() => listas.SubirAsync(Tipo, fila.Id));
 
     [RelayCommand]
     private Task BajarAsync(FilaDeLista? fila) =>
-        fila is null ? Task.CompletedTask : HacerAsync(() => listas.MoverAsync(Tipo, fila.Id, 1));
+        fila is null ? Task.CompletedTask : HacerAsync(() => listas.BajarAsync(Tipo, fila.Id));
 
     [RelayCommand]
     private async Task EliminarAsync(FilaDeLista? fila)

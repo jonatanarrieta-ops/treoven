@@ -128,12 +128,12 @@ public sealed class ListasTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Mover_CambiaElOrden()
+    public async Task Subir_CambiaElOrden()
     {
         await CrearCategoriasAsync("Libretas", "Termos", "Vasos");
         var termos = await BuscarAsync(TipoDeLista.Categorias, "Termos");
 
-        await _listas.MoverAsync(TipoDeLista.Categorias, termos.Id, -1, Cancelacion);
+        await _listas.SubirAsync(TipoDeLista.Categorias, termos.Id, Cancelacion);
 
         (await _listas.ListarAsync(TipoDeLista.Categorias, Cancelacion)).Select(c => c.Nombre).ShouldBe(["Termos", "Libretas", "Vasos"]);
     }

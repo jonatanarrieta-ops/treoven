@@ -38,8 +38,9 @@ public interface IServicioDeListas
 
     Task<Resultado> CambiarMarcaAsync(TipoDeLista tipo, Guid id, bool marcado, CancellationToken cancellationToken = default);
 
-    // -1 sube, +1 baja.
-    Task<Resultado> MoverAsync(TipoDeLista tipo, Guid id, int direccion, CancellationToken cancellationToken = default);
+    Task<Resultado> SubirAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default);
+
+    Task<Resultado> BajarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default);
 
     Task<Resultado> EliminarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default);
 }
@@ -147,12 +148,17 @@ public sealed class ServicioDeListas(IListasRepository repositorio) : IServicioD
         return Resultado.Exito();
     }
 
-    public async Task<Resultado> MoverAsync(
-        TipoDeLista tipo, Guid id, int direccion, CancellationToken cancellationToken = default)
+    public Task<Resultado> SubirAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default) =>
+        MoverAsync(tipo, id, desplazamiento: -1, cancellationToken);
+
+    public Task<Resultado> BajarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default) =>
+        MoverAsync(tipo, id, desplazamiento: 1, cancellationToken);
+
+    private async Task<Resultado> MoverAsync(TipoDeLista tipo, Guid id, int desplazamiento, CancellationToken cancellationToken)
     {
         var ordenados = (await repositorio.ListarAsync(tipo, cancellationToken)).OrderBy(e => e.Orden).ThenBy(e => e.Id).ToList();
         int posicion = ordenados.FindIndex(e => e.Id == id);
-        int destino = posicion + Math.Sign(direccion);
+        int destino = posicion + desplazamiento;
         if (posicion < 0 || destino < 0 || destino >= ordenados.Count)
         {
             return Resultado.Exito();
