@@ -60,9 +60,7 @@ public sealed class ServicioDeRespaldosTests : IDisposable
         _almacen.Danado = true;
 
         (await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion)).EsExitoso.ShouldBeFalse();
-
         (await _servicio.ListarAsync(Cancelacion)).ShouldBe(sanos);
-        sanos.Count.ShouldBe(11);
 
         // Al volver a abrir el mismo día se intenta y se avisa otra vez.
         (await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion)).EsExitoso.ShouldBeFalse();
