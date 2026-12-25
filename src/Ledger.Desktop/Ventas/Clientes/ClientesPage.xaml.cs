@@ -110,7 +110,12 @@ public partial class ClientesPage
         return -1;
     }
 
-    // El clic llega antes que la orden, así que se espera a que el panel esté abierto.
-    private void AlCrearUnCliente(object sender, RoutedEventArgs e) =>
-        Dispatcher.InvokeAsync(Panel.EscribirElNombre, DispatcherPriority.Loaded);
+    // El clic llega antes que la orden, y la orden puede preguntar: se espera a que el panel esté abierto.
+    private void AlCrearUnCliente(object sender, RoutedEventArgs e) => Dispatcher.InvokeAsync(
+        async () =>
+        {
+            await (_viewModel.Editor.NuevoClienteCommand.ExecutionTask ?? Task.CompletedTask);
+            Panel.EscribirElNombre();
+        },
+        DispatcherPriority.Loaded);
 }

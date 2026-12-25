@@ -6,7 +6,7 @@ using Ledger.Domain.Ventas;
 
 namespace Ledger.Desktop.Ventas.Clientes;
 
-public sealed partial class ClientesViewModel : ObservableObject
+public sealed partial class ClientesViewModel : ObservableObject, IAvisaAlSalir
 {
     private readonly IServicioDeClientes _clientes;
     private readonly TimeProvider _reloj;
@@ -58,6 +58,8 @@ public sealed partial class ClientesViewModel : ObservableObject
 
     public string NombreDeVencidos { get; } = $"Más de {Cartera.DiasDeVencimiento} días";
 
+    public string? AdvertenciaAlSalir => Editor.AdvertenciaAlSalir;
+
     public bool HayVencidos => ClientesVencidos > 0;
 
     public Task CargarAsync() => BuscarAsync();
@@ -65,7 +67,8 @@ public sealed partial class ClientesViewModel : ObservableObject
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task ElegirAsync(TarjetaDeCliente? cliente)
     {
-        if (cliente is not null)
+        bool esOtro = cliente?.Cliente.Id != Editor.Cliente?.Cliente.Id;
+        if (cliente is not null && (!esOtro || await Editor.PuedeReemplazarseAsync()))
         {
             Editor.Aviso.Ocultar();
             await Editor.MostrarAsync(cliente);

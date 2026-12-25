@@ -67,6 +67,11 @@ public sealed partial class EditorDeClienteViewModel(
         var c => $"{c.Compras} compras por {FormatoMoneda.Formatear(c.TotalComprado)}",
     };
 
+    public string? AdvertenciaAlSalir =>
+        !TieneCambios ? null
+        : CreandoCliente ? "El cliente nuevo no se ha guardado. Si sigue, se pierde."
+        : $"Los cambios de \"{Titulo}\" no se han guardado. Si sigue, se pierden.";
+
     private bool TieneCambios => (Nombre, Contacto) != _sinCambios;
 
     public async Task MostrarAsync(TarjetaDeCliente cliente)
@@ -108,15 +113,30 @@ public sealed partial class EditorDeClienteViewModel(
         }
     }
 
+    // Lo que se está guardando no se pierde.
+    public async Task<bool> PuedeReemplazarseAsync() =>
+        Ocupado
+        || AdvertenciaAlSalir is not { } advertencia
+        || await dialogos.ConfirmarAsync("Descartar cambios", advertencia, "Descartar");
+
     [RelayCommand]
-    private void NuevoCliente()
+    private async Task NuevoClienteAsync()
     {
-        Aviso.Ocultar();
-        Abrir(null, creando: true);
+        if (await PuedeReemplazarseAsync())
+        {
+            Aviso.Ocultar();
+            Abrir(null, creando: true);
+        }
     }
 
     [RelayCommand]
-    private void Cerrar() => Abrir(null, creando: false);
+    private async Task CerrarAsync()
+    {
+        if (await PuedeReemplazarseAsync())
+        {
+            Cerrar();
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(PuedeActuar))]
     private Task GuardarAsync()
@@ -160,9 +180,9 @@ public sealed partial class EditorDeClienteViewModel(
     }
 
     [RelayCommand]
-    private void AbrirVenta(CompraDelCliente? compra)
+    private async Task AbrirVentaAsync(CompraDelCliente? compra)
     {
-        if (compra is null)
+        if (compra is null || !await PuedeReemplazarseAsync())
         {
             return;
         }
@@ -234,6 +254,8 @@ public sealed partial class EditorDeClienteViewModel(
 
         Cambio?.Invoke(this, porMostrar);
     }
+
+    private void Cerrar() => Abrir(null, creando: false);
 
     private void Abrir(TarjetaDeCliente? cliente, bool creando)
     {
