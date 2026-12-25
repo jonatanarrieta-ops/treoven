@@ -120,6 +120,17 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         }
     });
 
+    // La respuesta al lector de pantalla no puede esperar a la persona, o no alcanzaría a leerle la pregunta.
+    [Fact]
+    public void ElegirConElLectorDePantalla_RespondeAntesDePreguntar() => ConLaVentanaAbierta((ventana, menu, _) =>
+    {
+        Seleccion(ventana, "Vender").Select();
+
+        menu.PaginaActual.ShouldBe(typeof(InicioPage));
+        AplicacionDePrueba.Esperar();
+        menu.PaginaActual.ShouldBe(typeof(VenderPage));
+    });
+
     [Fact]
     public void PaginaConAlgoSinGuardar_PreguntaAlSalirYAlCerrar() => aplicacion.Ejecutar(() =>
     {
@@ -249,10 +260,13 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
 
     private static void Elegir(MainWindow ventana, string texto)
     {
-        var automatizacion = UIElementAutomationPeer.CreatePeerForElement(Opcion(ventana, texto));
-        ((ISelectionItemProvider)automatizacion.GetPattern(PatternInterface.SelectionItem)).Select();
+        Seleccion(ventana, texto).Select();
         AplicacionDePrueba.Esperar();
     }
+
+    private static ISelectionItemProvider Seleccion(MainWindow ventana, string texto) =>
+        (ISelectionItemProvider)UIElementAutomationPeer.CreatePeerForElement(Opcion(ventana, texto))
+            .GetPattern(PatternInterface.SelectionItem);
 
     private static RadioButton Opcion(MainWindow ventana, string texto) =>
         Descendientes<RadioButton>(ventana).Single(o => ((OpcionDeMenu)o.DataContext).Texto == texto);

@@ -2,6 +2,7 @@ using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
+using System.Windows.Threading;
 
 namespace Ledger.Desktop.Shell;
 
@@ -10,7 +11,7 @@ public sealed class BotonDelRiel : RadioButton
 {
     protected override AutomationPeer OnCreateAutomationPeer() => new Automatizacion(this);
 
-    private sealed class Automatizacion(BotonDelRiel boton) : RadioButtonAutomationPeer(boton), ISelectionItemProvider
+    private sealed class Automatizacion(BotonDelRiel opcion) : RadioButtonAutomationPeer(opcion), ISelectionItemProvider
     {
         void ISelectionItemProvider.Select()
         {
@@ -19,7 +20,9 @@ public sealed class BotonDelRiel : RadioButton
                 throw new ElementNotEnabledException();
             }
 
-            ((BotonDelRiel)Owner).OnClick();
+            // Como en los botones de WPF: salir de la página puede preguntar, y esta llamada tiene que terminar antes.
+            var boton = (BotonDelRiel)Owner;
+            boton.Dispatcher.InvokeAsync(boton.OnClick, DispatcherPriority.Input);
         }
     }
 }
