@@ -22,6 +22,7 @@ public sealed partial class VenderViewModel : ObservableObject
     private OpcionDeFiltro<Guid?>? _categoria;
     private bool _leidos;
     private bool _cobrando;
+    private bool _buscoMientrasCobraba;
 
     // Lo que se lee de fondo cambia las líneas, pero no debe quitar un error que todavía no se ha leído.
     private bool _releyendo;
@@ -95,12 +96,17 @@ public sealed partial class VenderViewModel : ObservableObject
         Recibo.Olvidar();
     }
 
-    partial void OnTextoChanged(string value) => Filtrar();
+    partial void OnTextoChanged(string value)
+    {
+        _buscoMientrasCobraba = _cobrando;
+        Filtrar();
+    }
 
+    // La venta que se está cobrando ya se armó, y lo que se agregara se borraría con ella sin haberse vendido.
     [RelayCommand]
     private void Agregar(ProductoEnVitrina? producto)
     {
-        if (producto is null)
+        if (producto is null || _cobrando)
         {
             return;
         }
@@ -118,6 +124,12 @@ public sealed partial class VenderViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(Texto))
         {
+            return;
+        }
+
+        if (_cobrando)
+        {
+            _buscoMientrasCobraba = true;
             return;
         }
 
@@ -149,7 +161,7 @@ public sealed partial class VenderViewModel : ObservableObject
         }
 
         VentaRegistrada? guardada = null;
-        _cobrando = true;
+        (_cobrando, _buscoMientrasCobraba) = (true, false);
         try
         {
             if (Armar() is { } venta && await _caja.PreguntarPorLaCajaAsync(() => RevisarAsync(venta)) == AntesDeCobrar.Cobrar)
@@ -216,7 +228,11 @@ public sealed partial class VenderViewModel : ObservableObject
         // La venta ya está guardada. Se limpia antes de releer para que un error al leer no deje cobrarla dos veces.
         var cobrada = VentaCobrada.De(resultado.Valor.Numero, venta, metodo);
         Vaciar();
-        Texto = string.Empty;
+        if (!_buscoMientrasCobraba)
+        {
+            Texto = string.Empty;
+        }
+
         Cobrada = cobrada;
         VentaRegistrada?.Invoke(this, EventArgs.Empty);
         return resultado.Valor;

@@ -63,6 +63,34 @@ public sealed class VentaSiguienteTests
         _ventas.Llamadas.ShouldBe(2);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Cobrar_SiSeAgregaOtroProductoMientrasSeGuarda_NoSePierde(bool escritoAntesDeCobrar)
+    {
+        await _vm.CargarAsync();
+        _vm.AgregarCommand.Execute(_vm.Productos[0]);
+        var guardado = new TaskCompletionSource();
+        _ventas.Registro = guardado.Task;
+        _vm.Texto = escritoAntesDeCobrar ? "TER-01" : string.Empty;
+        var cobro = _vm.CobrarCommand.ExecuteAsync(null);
+
+        _vm.Texto = "TER-01";
+        _vm.AgregarBuscadoCommand.Execute(null);
+        _vm.AgregarCommand.Execute(_vm.Productos[0]);
+
+        _vm.Carrito.Lineas.ShouldHaveSingleItem().Producto.Producto.Id.ShouldBe(ProductosFalsos.Libreta);
+        _vm.Texto.ShouldBe("TER-01");
+        guardado.SetResult();
+        await cobro;
+        _ventas.Registrada!.Lineas.ShouldHaveSingleItem().ProductoId.ShouldBe(ProductosFalsos.Libreta);
+        (_vm.HayCobrada, _vm.SinLineas, _vm.Texto).ShouldBe((true, true, "TER-01"));
+
+        _vm.AgregarBuscadoCommand.Execute(null);
+        _vm.Carrito.Lineas.ShouldHaveSingleItem().Producto.Producto.Id.ShouldBe(ProductosFalsos.Termo);
+        _vm.Texto.ShouldBeEmpty();
+    }
+
     [Fact]
     public async Task LaLecturaQueLlegaTarde_NoVaciaLaVentaNueva()
     {
