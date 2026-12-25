@@ -3,6 +3,7 @@ using Ledger.Domain.Configuracion;
 using Ledger.Infrastructure.Almacenamiento;
 using Ledger.Infrastructure.Persistencia;
 using Ledger.Infrastructure.Respaldos;
+using Ledger.Infrastructure.Tests.Persistencia;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -190,14 +191,13 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     {
         var rutas = new RutasDeDatos(Path.Combine(_rutas.CarpetaRaiz, "vieja"));
         Directory.CreateDirectory(rutas.CarpetaRaiz);
-        var fabrica = new FabricaDeContextos(rutas.ArchivoBaseDeDatos);
+        var fabrica = new FabricaDeContextos(rutas.ArchivoBaseDeDatos, conUnaMigracionAnterior: true);
         await using (var contexto = fabrica.CreateDbContext())
         {
-            // Con una sola migración no hay una base vieja de verdad: se simula una que ya aplicó otra migración.
             var historial = contexto.GetService<IHistoryRepository>();
             await contexto.Database.ExecuteSqlRawAsync(historial.GetCreateScript(), Cancelacion);
             await contexto.Database.ExecuteSqlRawAsync(
-                historial.GetInsertScript(new HistoryRow("20000101000000_Anterior", "10.0.0")), Cancelacion);
+                historial.GetInsertScript(new HistoryRow(ConUnaMigracionAnterior.Anterior, "10.0.0")), Cancelacion);
         }
 
         var almacen = new AlmacenDeRespaldos(rutas, fabrica, NullLogger<AlmacenDeRespaldos>.Instance);
@@ -258,9 +258,18 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
         }
     }
 
-    private sealed class FabricaDeContextos(string archivo) : IDbContextFactory<LedgerDbContext>
+    private sealed class FabricaDeContextos(string archivo, bool conUnaMigracionAnterior = false)
+        : IDbContextFactory<LedgerDbContext>
     {
-        public LedgerDbContext CreateDbContext() =>
-            new(new DbContextOptionsBuilder<LedgerDbContext>().UseSqlite(ConexionSqlite.CadenaPara(archivo)).Options);
+        public LedgerDbContext CreateDbContext()
+        {
+            var opciones = new DbContextOptionsBuilder<LedgerDbContext>().UseSqlite(ConexionSqlite.CadenaPara(archivo));
+            if (conUnaMigracionAnterior)
+            {
+                opciones.ReplaceService<IMigrationsAssembly, ConUnaMigracionAnterior>();
+            }
+
+            return new LedgerDbContext(opciones.Options);
+        }
     }
 }

@@ -1,7 +1,9 @@
 using Ledger.Infrastructure.Almacenamiento;
 using Ledger.Infrastructure.Persistencia;
+using Ledger.Infrastructure.Respaldos;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
 
@@ -39,11 +41,59 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
         (await contexto.MetodosPago.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(5);
     }
 
+    [Fact]
+    public async Task Inicializar_SiElArranqueAnteriorSeCorto_NoSeQuedaEsperando()
+    {
+        var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
+        var inicializador = new InicializadorBaseDeDatos(fabrica, _rutas);
+        await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
+        await EjecutarAsync(
+            "INSERT INTO __EFMigrationsLock (Id, Timestamp) VALUES (1, '2026-12-24 08:00:00')");
+
+        using var limite = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        limite.CancelAfter(TimeSpan.FromSeconds(10));
+        await inicializador.InicializarAsync(limite.Token);
+
+        await using var contexto = fabrica.CreateDbContext();
+        (await contexto.MetodosPago.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(5);
+    }
+
+    [Fact]
+    public async Task Inicializar_ConUnaBaseDeUnaVersionMasNueva_NoLaAbreNiLaToca()
+    {
+        var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
+        var respaldos = new AlmacenDeRespaldos(_rutas, fabrica, NullLogger<AlmacenDeRespaldos>.Instance);
+        var inicializador = new InicializadorBaseDeDatos(fabrica, _rutas, respaldos);
+        await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
+        await EjecutarAsync(
+            "DELETE FROM __EFMigrationsHistory; " +
+            "INSERT INTO __EFMigrationsHistory (MigrationId, ProductVersion) VALUES ('29991231000000_Futura', '10.0.0')");
+        byte[] antes = await File.ReadAllBytesAsync(_rutas.ArchivoBaseDeDatos, TestContext.Current.CancellationToken);
+
+        var error = await Should.ThrowAsync<DatosQueNoSeAbrenException>(
+            () => inicializador.InicializarAsync(TestContext.Current.CancellationToken));
+
+        error.Message.ShouldBe("Estos datos son de una versión más nueva de Ledger. Instale la versión más reciente.");
+        SqliteConnection.ClearAllPools();
+        (await File.ReadAllBytesAsync(_rutas.ArchivoBaseDeDatos, TestContext.Current.CancellationToken)).ShouldBe(antes);
+        Directory.Exists(_rutas.CarpetaRespaldos).ShouldBeFalse();
+    }
+
     public void Dispose()
     {
         // SQLite mantiene conexiones en caché que bloquean el archivo; se liberan antes de borrar.
         SqliteConnection.ClearAllPools();
         Directory.Delete(_rutas.CarpetaRaiz, recursive: true);
+    }
+
+    private async Task EjecutarAsync(string sql)
+    {
+        SqliteConnection.ClearAllPools();
+        await using var conexion = new SqliteConnection($"Data Source={_rutas.ArchivoBaseDeDatos};Pooling=False");
+        await conexion.OpenAsync(TestContext.Current.CancellationToken);
+        await using var comando = conexion.CreateCommand();
+        comando.CommandText = sql;
+        await comando.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
     private sealed class FabricaDeContextos(string archivo) : IDbContextFactory<LedgerDbContext>

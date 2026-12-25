@@ -245,6 +245,12 @@ public partial class App : System.Windows.Application
             await Servicios.GetRequiredService<InicializadorBaseDeDatos>().InicializarAsync();
             return true;
         }
+        catch (DatosQueNoSeAbrenException ex)
+        {
+            LogErrorBaseDeDatos(_logger, ex);
+            MessageBox.Show(ex.Message, "Ledger", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return false;
+        }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             LogErrorBaseDeDatos(_logger, ex);
