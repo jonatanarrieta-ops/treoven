@@ -17,8 +17,8 @@ Necesita Windows 10 (versión 1607 o posterior) o Windows 11, y el archivo `Ledg
 Si Windows 11 lo bloquea y no ofrece **Ejecutar de todas formas**, puede ser el Control inteligente de aplicaciones. No
 desactive ninguna protección: avísele a quien le entregó el programa.
 
-Microsoft ya no da soporte a Windows 10 Home y Pro. Ledger funciona ahí, pero si el computador lo permite, conviene pasar a
-Windows 11.
+Microsoft ya no da soporte a Windows 10 Home y Pro. Ledger está hecho para funcionar ahí, pero todavía no se ha probado en
+un computador real con Windows 10. Si el suyo lo permite, conviene pasar a Windows 11.
 
 ## La primera vez
 
@@ -52,8 +52,7 @@ archivos: quien use su cuenta de Windows o tenga la USB puede leerlos.
 
 ## Restaurar un respaldo
 
-Sirve para volver a un día anterior o para pasar Ledger a otro computador. En un computador nuevo, instale Ledger y
-complete primero el asistente.
+Sirve para volver a un día anterior o para pasar Ledger a otro computador.
 
 1. Vaya a **Ajustes**, **Respaldos**.
 2. Toque **Restaurar** al lado del respaldo que quiere o, si está en una USB, **Restaurar desde un archivo...**
@@ -64,16 +63,24 @@ Todo lo de ahora se cambia por lo del respaldo. También vuelven **la contraseñ
 entre con esa contraseña. Antes de restaurar, Ledger guarda una copia de lo que había, que aparece en la lista como "Antes
 de restaurar".
 
+**En un computador nuevo,** instale Ledger, complete el asistente y use **Restaurar desde un archivo...** con el respaldo de
+la USB. No use los de la lista: Ledger acaba de guardar ahí uno de hoy, vacío. La contraseña que pide para restaurar es la
+que creó en el asistente. Al terminar, revise **Ventas** y guarde un respaldo nuevo en la USB.
+
 ## Actualizar o desinstalar
 
 Para actualizar, guarde un respaldo en la USB, cierre Ledger y abra el instalador nuevo. Se instala encima y sus datos
 siguen ahí. Ledger no busca versiones nuevas por su cuenta.
 
 Para desinstalar, use la configuración de Windows, en **Aplicaciones**. Los datos y los respaldos **no se borran**: si
-vuelve a instalar Ledger en la misma cuenta de Windows, aparecen otra vez. Si va a vender o regalar el computador,
-bórrelos aparte.
+vuelve a instalar Ledger en la misma cuenta de Windows, aparecen otra vez.
 
-Si Ledger está abierto, el instalador y el desinstalador piden cerrarlo.
+Si va a vender o regalar el computador, los datos se borran aparte. Primero guarde un respaldo en la USB y compruebe que el
+archivo quedó ahí. Después desinstale Ledger, presione la tecla Windows + R, escriba `%LOCALAPPDATA%`, presione Entrar,
+borre la carpeta `Ledger` y vacíe la papelera. Hágalo en cada cuenta de Windows que haya usado Ledger.
+
+Si Ledger está abierto, el instalador y el desinstalador piden cerrarlo. También cuenta si está abierto en otra cuenta de
+Windows del mismo computador: entre a esa cuenta y ciérrelo ahí.
 
 ## Si algo falla
 
@@ -94,13 +101,24 @@ Si pide ayuda técnica, diga qué estaba haciendo y qué decía el mensaje, y en
 
 No borre nada. Si puede, pida ayuda técnica antes de seguir. Si necesita volver a vender ya:
 
-1. Copie toda la carpeta `Ledger` a una USB. Si algo sale mal, ahí queda todo.
-2. En la carpeta `Ledger`, cree una carpeta llamada `apartado` y mueva a ella `ledger.db` y, si están, `ledger.db-wal` y
-   `ledger.db-shm`. Mueva los tres juntos. Si Windows no muestra las extensiones, el primero aparece como `ledger`.
-3. Abra Ledger. Empieza como nuevo: complete el asistente.
-4. Vaya a **Ajustes**, **Respaldos**, **Restaurar desde un archivo...** y elija en la carpeta `respaldos` el más reciente de
-   antes del daño. Si Ledger no lo acepta, pruebe con el anterior.
-5. Al reiniciarse, entre con la contraseña del día de ese respaldo y revise las últimas ventas: lo registrado después de
-   ese respaldo no estará.
+1. **Copie todo.** Abra la carpeta de Ledger, como se explica arriba, y cópiela completa a una USB.
+2. **Anote el respaldo bueno antes de volver a abrir Ledger.** Entre a la carpeta `respaldos` y ordénela por fecha de
+   modificación. Anote en papel el nombre completo de los tres más recientes. Se llaman, por ejemplo,
+   `respaldo-automatico-2026-12-25` o `Ledger-respaldo-2026-12-25_0339`. Si no hay ninguno, use el que guardó en su USB.
+3. **Aparte los datos dañados.** Vuelva a la carpeta de Ledger, cree ahí una carpeta llamada `apartado` y mueva a ella
+   `ledger.db` y, si están, `ledger.db-wal` y `ledger.db-shm`. Si Windows no muestra las extensiones, el primero aparece
+   como `ledger`.
+4. **Abra Ledger.** Empieza vacío, como nuevo. Complete el asistente y anote la contraseña que cree.
+5. **Restaure el que anotó.** Vaya a **Ajustes**, **Respaldos**, **Restaurar desde un archivo...** Entre a la carpeta
+   `respaldos` y elija el más reciente de los que anotó. No elija uno que no esté en su papel: al abrirse vacío, Ledger
+   pudo guardar ahí un respaldo de hoy, también vacío.
+6. Toque **Continuar**, escriba la contraseña que acaba de crear en el asistente y toque **Restaurar**. Si Ledger dice que
+   el archivo está dañado, pruebe con el siguiente de su papel.
+7. Ledger se reinicia. Entre con la contraseña que usaba el día de ese respaldo y revise **Ventas**. Lo registrado después
+   de ese respaldo no estará.
+8. **Si la tienda aparece vacía,** ese no era el respaldo bueno. Repita los pasos 5 a 7 con el siguiente de su papel.
+   Cuando le pida la contraseña para restaurar, escriba la última con la que entró.
+9. **Cuando todo esté bien, guarde un respaldo en la USB,** como se explica en "Copiar un respaldo a una USB". Ese día
+   Ledger puede no hacer otro por su cuenta.
 
 Guarde la carpeta `apartado` y la copia de la USB: con ellas, la ayuda técnica puede intentar recuperar lo que falta.
