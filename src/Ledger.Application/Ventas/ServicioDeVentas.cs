@@ -68,7 +68,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             return Resultado.Fallo(anulacion.Error!);
         }
 
-        await repositorio.GuardarCambiosAsync(venta, [.. productos.Values.Distinct()], anulacion.Valor, cancellationToken);
+        await repositorio.GuardarCambiosAsync(venta, [.. productos.Values], anulacion.Valor, cancellationToken);
         return Resultado.Exito();
     }
 

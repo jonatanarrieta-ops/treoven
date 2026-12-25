@@ -88,7 +88,7 @@ public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvide
             return Resultado.Fallo(anulacion.Error!);
         }
 
-        await repositorio.AnularAsync(compra, [.. productos.Values.Distinct()], anulacion.Valor, cancellationToken);
+        await repositorio.AnularAsync(compra, [.. productos.Values], anulacion.Valor, cancellationToken);
         return Resultado.Exito();
     }
 
