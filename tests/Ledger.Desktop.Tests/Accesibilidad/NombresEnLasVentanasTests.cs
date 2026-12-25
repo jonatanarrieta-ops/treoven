@@ -17,6 +17,8 @@ using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
 using Ledger.Domain.Common;
 using Microsoft.Extensions.Logging.Abstractions;
+using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using Button = System.Windows.Controls.Button;
 using EnVender = Ledger.Desktop.Tests.Ventas.Vender;
 using PasswordBox = Wpf.Ui.Controls.PasswordBox;
 using TextBox = Wpf.Ui.Controls.TextBox;
@@ -53,9 +55,25 @@ public sealed class NombresEnLasVentanasTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void LosDialogosConUnCampo_DicenQueSePide() => aplicacion.Ejecutar(() =>
     {
-        Revisar(Dialogos.CrearConCampo("Nueva categoría", "Escriba el nombre de la categoría.", "Crear", new TextBox()));
-        Revisar(Dialogos.CrearConCampo("Confirme con su contraseña", "Por seguridad, escríbala.", "Restaurar", new PasswordBox()));
+        var texto = new TextBox();
+        Revisar(
+            Dialogos.CrearConCampo("Nueva categoría", "Escriba el nombre de la categoría.", "Crear", texto),
+            () => Escribir(texto, () => texto.Text = "Bebidas"));
+
+        var contrasena = new PasswordBox();
+        Revisar(
+            Dialogos.CrearConCampo("Confirme con su contraseña", "Por seguridad, escríbala.", "Restaurar", contrasena),
+            () => Escribir(contrasena, () => contrasena.Password = "Nueva-1234"));
     });
+
+    // El botón de borrar solo aparece con el foco en el campo y algo escrito.
+    private static void Escribir(TextBox campo, Action escribir)
+    {
+        campo.Focus().ShouldBeTrue();
+        escribir();
+        AplicacionDePrueba.Esperar();
+        Descendientes<Button>(campo).Single(b => b.Name == "ClearButton").IsVisible.ShouldBeTrue();
+    }
 
     private static void Revisar(Window ventana, params Action[] cambios)
     {

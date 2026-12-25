@@ -65,6 +65,7 @@ public static class NombresInternos
                 break;
             case PasswordBox:
                 Nombrar(control, "RevealButton", "{0}: mostrar lo escrito");
+                Nombrar(control, "ClearButton", "{0}: borrar lo escrito");
                 break;
             case TextBox:
                 Nombrar(control, "ClearButton", "{0}: borrar lo escrito");
