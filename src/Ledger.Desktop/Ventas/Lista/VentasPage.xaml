@@ -108,7 +108,7 @@
         Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
         ToolTip="Buscar (F2)" />
       <comun:SelectorDePeriodo Margin="0,0,0,8" DataContext="{Binding Fechas}">
-        <comun:SelectorDePeriodo.Antes>
+        <comun:SelectorDePeriodo.ALaIzquierda>
           <comun:ListaSinEnvoltorio
             Margin="0,0,8,8"
             VerticalAlignment="Center"
@@ -132,7 +132,7 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </comun:ListaSinEnvoltorio>
-        </comun:SelectorDePeriodo.Antes>
+        </comun:SelectorDePeriodo.ALaIzquierda>
       </comun:SelectorDePeriodo>
     </DockPanel>
 

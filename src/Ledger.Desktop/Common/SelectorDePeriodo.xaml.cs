@@ -4,14 +4,14 @@ namespace Ledger.Desktop.Common;
 
 public partial class SelectorDePeriodo
 {
-    public static readonly DependencyProperty AntesProperty =
-        DependencyProperty.Register(nameof(Antes), typeof(UIElement), typeof(SelectorDePeriodo));
+    public static readonly DependencyProperty ALaIzquierdaProperty =
+        DependencyProperty.Register(nameof(ALaIzquierda), typeof(UIElement), typeof(SelectorDePeriodo));
 
     public SelectorDePeriodo() => InitializeComponent();
 
-    public UIElement? Antes
+    public UIElement? ALaIzquierda
     {
-        get => (UIElement?)GetValue(AntesProperty);
-        set => SetValue(AntesProperty, value);
+        get => (UIElement?)GetValue(ALaIzquierdaProperty);
+        set => SetValue(ALaIzquierdaProperty, value);
     }
 }

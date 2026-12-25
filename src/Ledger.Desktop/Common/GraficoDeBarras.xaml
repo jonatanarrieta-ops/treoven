@@ -38,7 +38,7 @@
           <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <comun:AreaDeBarra
-          MinHeight="{Binding AltoDeBarras, ElementName=Raiz}"
+          MinHeight="{Binding AltoMinimoDeBarras, ElementName=Raiz}"
           AltoMinimo="{Binding AltoMinimo}"
           Parte="{Binding Parte}">
           <Border CornerRadius="3,3,0,0" Style="{StaticResource Barra}" />

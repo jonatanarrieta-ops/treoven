@@ -106,7 +106,7 @@
           <!-- ContentControl y no ContentPresenter: este cambia su DataContext y no encontraría HayCliente. -->
           <ContentControl
             Content="{Binding Cliente}"
-            ContentTemplate="{StaticResource QuienEs}"
+            ContentTemplate="{StaticResource CabeceraDeCliente}"
             Focusable="False"
             Visibility="{Binding HayCliente, Converter={StaticResource BoolAVisibilidad}}" />
         </Grid>
@@ -169,7 +169,7 @@
               <ContentControl
                 Margin="0,0,0,12"
                 Content="{Binding Cliente}"
-                ContentTemplate="{StaticResource ComoVa}"
+                ContentTemplate="{StaticResource ResumenDeDeuda}"
                 Focusable="False"
                 Visibility="{Binding HayCliente, Converter={StaticResource BoolAVisibilidad}}" />
 

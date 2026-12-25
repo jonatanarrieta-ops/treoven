@@ -32,12 +32,12 @@
         Subtitulo="{Binding TextoPeriodo}"
         Titulo="Balance" />
       <comun:SelectorDePeriodo Grid.ColumnSpan="2" DataContext="{Binding Fechas}">
-        <comun:SelectorDePeriodo.Antes>
+        <comun:SelectorDePeriodo.ALaIzquierda>
           <Border
             Width="{Binding ActualWidth, Source={x:Reference Encabezado}}"
             Height="{Binding ActualHeight, Source={x:Reference Encabezado}}"
             Margin="0,0,12,8" />
-        </comun:SelectorDePeriodo.Antes>
+        </comun:SelectorDePeriodo.ALaIzquierda>
       </comun:SelectorDePeriodo>
       <StackPanel
         Grid.Column="2"
@@ -103,7 +103,7 @@
                 <comun:GraficoDeBarras
                   x:Name="PorDia"
                   Margin="14,12,14,10"
-                  AltoDeBarras="106"
+                  AltoMinimoDeBarras="106"
                   AutomationProperties.Name="{Binding TituloDeVentas}"
                   Barras="{Binding VentasEnElTiempo}"
                   Separacion="2,0"

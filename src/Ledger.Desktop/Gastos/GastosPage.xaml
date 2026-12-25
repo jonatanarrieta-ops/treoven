@@ -15,7 +15,7 @@
 
   <Page.Resources>
     <comun:SonIgualesConverter x:Key="SonIguales" />
-    <gastos:PartesDeLaBarra x:Key="PartesDeLaBarra" />
+    <gastos:TotalAAnchoDeColumna x:Key="TotalAAnchoDeColumna" />
 
     <Style x:Key="Renglon" BasedOn="{StaticResource FichaDeLista}" TargetType="Button">
       <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
@@ -155,12 +155,12 @@
         Subtitulo="Lo que cuesta tener la tienda abierta"
         Titulo="Gastos" />
       <comun:SelectorDePeriodo Grid.ColumnSpan="2" DataContext="{Binding Fechas}">
-        <comun:SelectorDePeriodo.Antes>
+        <comun:SelectorDePeriodo.ALaIzquierda>
           <Border
             Width="{Binding ActualWidth, Source={x:Reference Encabezado}}"
             Height="{Binding ActualHeight, Source={x:Reference Encabezado}}"
             Margin="0,0,12,8" />
-        </comun:SelectorDePeriodo.Antes>
+        </comun:SelectorDePeriodo.ALaIzquierda>
       </comun:SelectorDePeriodo>
       <Grid Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Top">
         <ui:TextBox
@@ -210,9 +210,9 @@
             Background="{StaticResource BrochaSuperficie}"
             Visibility="{Binding HayGastos, Converter={StaticResource BoolAVisibilidad}}">
             <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="{Binding TotalFijos, Converter={StaticResource PartesDeLaBarra}}" />
+              <ColumnDefinition Width="{Binding TotalFijos, Converter={StaticResource TotalAAnchoDeColumna}}" />
               <ColumnDefinition Width="2" />
-              <ColumnDefinition Width="{Binding TotalVariables, Converter={StaticResource PartesDeLaBarra}}" />
+              <ColumnDefinition Width="{Binding TotalVariables, Converter={StaticResource TotalAAnchoDeColumna}}" />
             </Grid.ColumnDefinitions>
             <Border Background="{DynamicResource BrochaMarca}" CornerRadius="3" />
             <Border Grid.Column="2" Background="{DynamicResource BrochaGraficaTenue}" CornerRadius="3" />

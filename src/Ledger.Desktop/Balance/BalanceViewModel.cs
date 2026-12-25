@@ -27,7 +27,7 @@ public sealed partial class BalanceViewModel : ObservableObject
             reloj, [.. Periodos.Opciones.Where(p => p.Periodo is not (Periodo.Todo or Periodo.UltimosTresMeses))], Periodo.EsteMes);
         Fechas.Cambio += async (_, _) => await CalcularAsync();
         guardados.Elegido += async (_, balance) => await VerAsync(balance);
-        guardados.Eliminado += (_, resultado) => AvisarDeEliminado(resultado);
+        guardados.EliminacionTerminada += (_, resultado) => AvisarDeEliminado(resultado);
     }
 
     public Aviso Aviso { get; } = new();

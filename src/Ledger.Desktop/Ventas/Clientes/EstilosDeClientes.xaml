@@ -9,7 +9,7 @@
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
 
-  <DataTemplate x:Key="QuienEs" DataType="{x:Type clientes:TarjetaDeCliente}">
+  <DataTemplate x:Key="CabeceraDeCliente" DataType="{x:Type clientes:TarjetaDeCliente}">
     <DockPanel>
       <Border
         Width="36"
@@ -38,7 +38,7 @@
     </DockPanel>
   </DataTemplate>
 
-  <DataTemplate x:Key="ComoVa" DataType="{x:Type clientes:TarjetaDeCliente}">
+  <DataTemplate x:Key="ResumenDeDeuda" DataType="{x:Type clientes:TarjetaDeCliente}">
     <StackPanel>
       <DockPanel Height="23">
         <TextBlock

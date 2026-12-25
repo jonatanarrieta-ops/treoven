@@ -4,7 +4,7 @@ using System.Windows.Data;
 
 namespace Ledger.Desktop.Gastos;
 
-public sealed class PartesDeLaBarra : IValueConverter
+public sealed class TotalAAnchoDeColumna : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         new GridLength(value is decimal total ? (double)total : 0, GridUnitType.Star);

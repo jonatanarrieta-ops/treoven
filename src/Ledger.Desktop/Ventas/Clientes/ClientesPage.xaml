@@ -61,8 +61,8 @@
           <!-- El panel mide cada tarjeta sin límite de ancho; dentro del Canvas un nombre largo no la ensancha. -->
           <Canvas x:Name="Contenido">
             <StackPanel Width="{Binding ActualWidth, ElementName=Contenido}">
-              <ContentPresenter Margin="0,0,0,8" Content="{Binding}" ContentTemplate="{StaticResource QuienEs}" />
-              <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ComoVa}" />
+              <ContentPresenter Margin="0,0,0,8" Content="{Binding}" ContentTemplate="{StaticResource CabeceraDeCliente}" />
+              <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ResumenDeDeuda}" />
             </StackPanel>
           </Canvas>
         </Button>

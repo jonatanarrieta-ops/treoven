@@ -56,7 +56,7 @@ public sealed class BalancesGuardadosViewModelTests
         bool abiertaAlPreguntar = true;
         _dialogos.AlPreguntar = () => abiertaAlPreguntar = _vm.EstaAbierta;
         Resultado? avisado = null;
-        _vm.Eliminado += (_, resultado) => avisado = resultado;
+        _vm.EliminacionTerminada += (_, resultado) => avisado = resultado;
         var octubre = _vm.Filas[1];
 
         await _vm.EliminarCommand.ExecuteAsync(octubre);

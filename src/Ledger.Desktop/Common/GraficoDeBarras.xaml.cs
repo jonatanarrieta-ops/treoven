@@ -8,8 +8,8 @@ public partial class GraficoDeBarras
     public static readonly DependencyProperty BarrasProperty = DependencyProperty.Register(
         nameof(Barras), typeof(IEnumerable<BarraVertical>), typeof(GraficoDeBarras));
 
-    public static readonly DependencyProperty AltoDeBarrasProperty = DependencyProperty.Register(
-        nameof(AltoDeBarras), typeof(double), typeof(GraficoDeBarras), new PropertyMetadata(140d));
+    public static readonly DependencyProperty AltoMinimoDeBarrasProperty = DependencyProperty.Register(
+        nameof(AltoMinimoDeBarras), typeof(double), typeof(GraficoDeBarras), new PropertyMetadata(140d));
 
     public static readonly DependencyProperty SeparacionProperty = DependencyProperty.Register(
         nameof(Separacion), typeof(Thickness), typeof(GraficoDeBarras), new PropertyMetadata(new Thickness(1, 0, 1, 0)));
@@ -22,10 +22,10 @@ public partial class GraficoDeBarras
         set => SetValue(BarrasProperty, value);
     }
 
-    public double AltoDeBarras
+    public double AltoMinimoDeBarras
     {
-        get => (double)GetValue(AltoDeBarrasProperty);
-        set => SetValue(AltoDeBarrasProperty, value);
+        get => (double)GetValue(AltoMinimoDeBarrasProperty);
+        set => SetValue(AltoMinimoDeBarrasProperty, value);
     }
 
     public Thickness Separacion

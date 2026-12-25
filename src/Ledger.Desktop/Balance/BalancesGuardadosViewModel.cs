@@ -24,7 +24,7 @@ public sealed partial class BalancesGuardadosViewModel(IServicioDeBalance servic
 {
     public event EventHandler<BalanceResumen>? Elegido;
 
-    public event EventHandler<Resultado>? Eliminado;
+    public event EventHandler<Resultado>? EliminacionTerminada;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Titulo), nameof(SinGuardados))]
@@ -68,6 +68,6 @@ public sealed partial class BalancesGuardadosViewModel(IServicioDeBalance servic
 
         var resultado = await servicio.EliminarGuardadoAsync(fila.Balance.Id);
         await CargarAsync();
-        Eliminado?.Invoke(this, resultado);
+        EliminacionTerminada?.Invoke(this, resultado);
     }
 }

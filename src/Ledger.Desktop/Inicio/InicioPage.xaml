@@ -21,7 +21,7 @@
     </Style>
 
     <!-- El fondo va por dentro, para no tapar las líneas ni las esquinas. -->
-    <Style x:Key="CeldaQueLleva" TargetType="Button">
+    <Style x:Key="CeldaConEnlace" TargetType="Button">
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
       <Setter Property="Template">
@@ -187,7 +187,7 @@
               x:Name="EnCaja"
               AutomationProperties.Name="{Binding EnCaja.Lectura}"
               Command="{Binding VerCajaCommand}"
-              Style="{StaticResource CeldaQueLleva}">
+              Style="{StaticResource CeldaConEnlace}">
               <StackPanel>
                 <TextBlock Style="{StaticResource Etiqueta}" Text="En caja ahora" />
                 <TextBlock Style="{StaticResource Cifra}" Text="{Binding EnCaja.Cifra}" />
@@ -224,7 +224,7 @@
               <comun:GraficoDeBarras
                 x:Name="VentasPorDia"
                 Margin="10,14,10,12"
-                AltoDeBarras="176"
+                AltoMinimoDeBarras="176"
                 AutomationProperties.Name="Ventas por día"
                 Barras="{Binding Barras}"
                 Separacion="3.5,0"
