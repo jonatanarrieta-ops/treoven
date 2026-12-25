@@ -29,7 +29,8 @@ Después de crear la contraseña aparece el **código de recuperación**, una so
 computador. Marque **Ya anoté el código en un lugar seguro** para continuar.
 
 **Si se pierden la contraseña y el código, no hay otra forma de entrar.** Si todavía sabe la contraseña y perdió el papel,
-saque otro código en **Ajustes**, **Seguridad**, **Generar código nuevo**.
+saque otro código en **Ajustes**, **Seguridad**, **Generar código nuevo**. La única excepción es quedarse por fuera después
+de restaurar un respaldo: vea [Si no puede entrar después de restaurar](#si-no-puede-entrar-después-de-restaurar).
 
 ## Copiar un respaldo a una USB
 
@@ -96,6 +97,22 @@ presione Entrar.
 | `logs` | Los registros de errores, un archivo por día |
 
 Si pide ayuda técnica, diga qué estaba haciendo y qué decía el mensaje, y envíe el archivo más reciente de `logs`.
+
+### Si no puede entrar después de restaurar
+
+Pasa si no recuerda la contraseña del día de ese respaldo ni tiene el código de entonces. **Sus datos no se perdieron:**
+están en la copia que Ledger guardó antes de restaurar. Se abre con la contraseña que usaba hasta ese momento.
+
+1. **Cierre Ledger** y abra su carpeta, como se explica arriba.
+2. **Busque la copia.** Abra la carpeta `respaldos`, ordénela por fecha de modificación y anote en papel la fecha y la hora
+   del archivo más reciente que empiece por `respaldo-antes-de-restaurar`. **Si no hay ninguno, no siga: pida ayuda
+   técnica.**
+3. **Aparte los datos restaurados.** Vuelva a la carpeta de Ledger, cree una carpeta llamada `apartado` y mueva a ella
+   `ledger.db` (puede aparecer como `ledger`) y, si están, `ledger.db-wal` y `ledger.db-shm`.
+4. **Abra Ledger.** Empieza vacío, como nuevo. Complete el asistente y anote la contraseña que cree.
+5. **Restaure la copia.** Vaya a **Ajustes**, **Respaldos** y busque en la lista el "Antes de restaurar" con la fecha y la
+   hora que anotó. Toque **Restaurar** a su lado, **Continuar**, escriba la contraseña del asistente y toque **Restaurar**.
+6. Ledger se reinicia. Entre con la contraseña que usaba antes de restaurar y revise **Ventas**.
 
 ### Si dice "No se pudo abrir la base de datos de Ledger"
 
