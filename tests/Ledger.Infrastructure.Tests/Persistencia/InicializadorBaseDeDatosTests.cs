@@ -79,6 +79,27 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
         Directory.Exists(_rutas.CarpetaRespaldos).ShouldBeFalse();
     }
 
+    // Con una carpeta en el lugar de la base, SQLite no la puede abrir, igual que sin permisos.
+    [Fact]
+    public async Task Inicializar_SiElDiscoNoDeja_LoDistingueDeUnaBaseDanada()
+    {
+        Directory.CreateDirectory(_rutas.ArchivoBaseDeDatos);
+        var inicializador = new InicializadorBaseDeDatos(new FabricaDeContextos(_rutas.ArchivoBaseDeDatos), _rutas, Cambio());
+
+        await Should.ThrowAsync<IOException>(() => inicializador.InicializarAsync(TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task Inicializar_ConLaBaseDanada_NoLoCuentaComoProblemaDelDisco()
+    {
+        Directory.CreateDirectory(_rutas.CarpetaRaiz);
+        await File.WriteAllTextAsync(
+            _rutas.ArchivoBaseDeDatos, new string('x', 8192), TestContext.Current.CancellationToken);
+        var inicializador = new InicializadorBaseDeDatos(new FabricaDeContextos(_rutas.ArchivoBaseDeDatos), _rutas, Cambio());
+
+        await Should.ThrowAsync<SqliteException>(() => inicializador.InicializarAsync(TestContext.Current.CancellationToken));
+    }
+
     public void Dispose()
     {
         // SQLite mantiene conexiones en caché que bloquean el archivo; se liberan antes de borrar.
