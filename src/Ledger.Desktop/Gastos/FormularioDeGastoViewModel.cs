@@ -141,7 +141,6 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         }
     }
 
-    // Pasada la medianoche, la fecha propuesta es la de ayer.
     public void ProponerLaFechaDeHoy()
     {
         if (!_fechaTocada && !Editando && !EsPropuesto && EnBlanco)
@@ -306,7 +305,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         && (!HayCambios || await _dialogos.ConfirmarAsync(
             "Descartar cambios",
             Editando
-                ? $"¿Descartar los cambios de \"{Gasto!.Concepto}\"? Lo que escribió no se guardará."
+                ? MensajesDeDescarte.CambiosDe(Gasto!.Concepto)
                 : "¿Descartar el gasto que está escribiendo? Todavía no se ha guardado.",
             "Descartar"));
 

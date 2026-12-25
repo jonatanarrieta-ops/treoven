@@ -11,7 +11,6 @@ namespace Ledger.Desktop.Productos;
 
 public sealed partial class ProductoViewModel : ObservableObject
 {
-
     private readonly IServicioDeProductos _servicio;
     private readonly IDialogos _dialogos;
     private Guid? _id;
@@ -94,7 +93,7 @@ public sealed partial class ProductoViewModel : ObservableObject
     public string? AdvertenciaAlCerrar =>
         _guardado || _sinCambios is null || (Escrito == _sinCambios && !Foto.Cambio) ? null
         : EsNuevo ? "¿Descartar este producto? Lo que escribió no se guardará."
-        : $"¿Descartar los cambios de \"{_sinCambios.Nombre}\"? Lo que escribió no se guardará.";
+        : MensajesDeDescarte.CambiosDe(_sinCambios.Nombre);
 
     private Contenido Escrito =>
         new(Codigo, Nombre, CategoriaSeleccionada?.Id, Costo, PrecioVenta, StockInicial, StockMinimo, Activo);

@@ -10,7 +10,6 @@ public sealed class CategoriasDeLaVitrina(Action alElegir)
 
     public ObservableCollection<OpcionDeFiltro<Guid?>> Opciones { get; } = [];
 
-    // Nulo es "Todo".
     public string? Elegida => _elegida?.Valor is null ? null : _elegida.Nombre;
 
     public void Mostrar(IReadOnlyList<OpcionDeLista> categorias)
