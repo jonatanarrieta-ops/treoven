@@ -70,6 +70,35 @@ public sealed class ProductoViewModelTests
     }
 
     [Fact]
+    public async Task Guardar_ConPuntoDeMilesEnElStock_LoLeeComoMil()
+    {
+        await _viewModel.CargarAsync(null);
+        Llenar(stockInicial: "1.000", minimo: "1.200");
+
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+
+        var (datos, stock) = _servicio.Creado!.Value;
+        (stock, datos.StockMinimo).ShouldBe((1_000, 1_200));
+    }
+
+    [Theory]
+    [InlineData("77012345", "", "\"Stock inicial\": la cantidad no puede pasar de 999.999.")]
+    [InlineData("1.000.000", "", "\"Stock inicial\": la cantidad no puede pasar de 999.999.")]
+    [InlineData("0", "77012345", "\"Stock mínimo\": la cantidad no puede pasar de 999.999.")]
+    [InlineData("1.00", "", "El stock inicial debe ser un número entero.")]
+    [InlineData("0", "2,5", "El stock mínimo debe ser un número entero.")]
+    public async Task Guardar_ConStockPasadoElMaximoOMalEscrito_LoDice(string inicial, string minimo, string error)
+    {
+        await _viewModel.CargarAsync(null);
+        Llenar(stockInicial: inicial, minimo: minimo);
+
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+
+        _viewModel.Aviso.Mensaje.ShouldBe(error);
+        _servicio.Creado.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Guardar_ErrorDelServicio_SeMuestraYNoCierra()
     {
         await _viewModel.CargarAsync(null);

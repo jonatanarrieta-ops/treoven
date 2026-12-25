@@ -285,27 +285,34 @@ public sealed partial class ProductoViewModel(
             return false;
         }
 
-        int? minimo = null;
-        if (!string.IsNullOrWhiteSpace(StockMinimo))
+        if (!TryLeerStock(StockMinimo, "stock mínimo", out int? minimo, out error))
         {
-            if (!int.TryParse(StockMinimo.Trim(), out int valor))
+            return false;
+        }
+
+        if (EsNuevo)
+        {
+            if (!TryLeerStock(StockInicial, "stock inicial", out int? inicial, out error))
             {
-                error = "El stock mínimo debe ser un número entero.";
                 return false;
             }
 
-            minimo = valor;
-        }
-
-        if (EsNuevo && !string.IsNullOrWhiteSpace(StockInicial) && !int.TryParse(StockInicial.Trim(), out stockInicial))
-        {
-            error = "El stock inicial debe ser un número entero.";
-            return false;
+            stockInicial = inicial ?? 0;
         }
 
         datos = new ProductoEditado(
             Codigo, Nombre, CategoriaSeleccionada?.Id, costo, precio, minimo, Activo, _imagenNueva, _quitarImagen);
         return true;
+    }
+
+    private static bool TryLeerStock(string texto, string campo, out int? unidades, out string? error)
+    {
+        unidades = TextoDeLinea.LeerEntero(texto);
+        error = unidades > TextoDeLinea.CantidadMaxima
+                ? TextoDeLinea.Senalar(FechasEnTexto.ConMayuscula(campo), TextoDeLinea.CantidadDeMas)
+            : unidades is null && !string.IsNullOrWhiteSpace(texto) ? $"El {campo} debe ser un número entero."
+            : null;
+        return error is null;
     }
 
     private bool TryPrecios(out decimal costo, out decimal precio)

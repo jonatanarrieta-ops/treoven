@@ -26,6 +26,7 @@ public sealed class LineaPorComprarTests
     [Theory]
     [InlineData("20", "52.000", 20, 52_000, 1_040_000)]
     [InlineData(" 3 ", "$ 1.500,50", 3, 1_500.5, 4_501.5)]
+    [InlineData("1.250", "52.000", 1_250, 52_000, 65_000_000)]
     [InlineData("1250", "12500000", 1_250, 12_500_000, 15_625_000_000)]
     [InlineData("999999", "52.000", 999_999, 52_000, 51_999_948_000)]
     public void Escribir_CuentaLoQueSeVe(string cantidad, string costo, int unidades, double valor, double subtotal)
@@ -42,6 +43,8 @@ public sealed class LineaPorComprarTests
     [InlineData("")]
     [InlineData("dos")]
     [InlineData("2,5")]
+    [InlineData("1.00")]
+    [InlineData("0.500")]
     [InlineData("7701234567890")]
     public void CantidadMalEscrita_NoSumaYLoDice(string cantidad)
     {
