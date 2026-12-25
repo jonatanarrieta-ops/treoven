@@ -3,7 +3,8 @@ AVISOS DE TERCEROS DE LEDGER
 Ledger usa bibliotecas y letras hechas por otras personas. Sus licencias
 permiten usarlas y repartirlas con el programa, y casi todas piden que las
 acompañe este aviso. Aquí están los nombres, las versiones, los dueños de los
-derechos y el texto de cada licencia en su idioma original.
+derechos y el texto de cada licencia en su idioma original. La excepción es la
+sección 6: ahí van la dirección de cada licencia y un resumen.
 
 No hay que hacer nada con este archivo: solo debe quedar junto al programa.
 
@@ -2219,6 +2220,10 @@ no permiten:
   ley o las licencias de sus partes abiertas lo permitan;
   quitar o cambiar sus avisos de derechos;
   usar las marcas de Microsoft como si Ledger fuera suyo o lo respaldara.
+
+Según la página nombrada al comienzo de esta sección, coreclr.dll lleva la
+licencia de la biblioteca de .NET porque .NET agrega datos suyos a los informes
+de fallas de Windows (Windows Error Reporting).
 
 Microsoft los entrega como están, sin garantía, y limita su responsabilidad.
 El texto que vale es el de cada licencia, en las direcciones de arriba.
