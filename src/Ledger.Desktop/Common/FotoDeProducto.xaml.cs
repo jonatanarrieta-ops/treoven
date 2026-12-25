@@ -15,6 +15,11 @@ public partial class FotoDeProducto
     public static readonly DependencyProperty EsquinasProperty = DependencyProperty.Register(
         nameof(Esquinas), typeof(CornerRadius), typeof(FotoDeProducto), new PropertyMetadata(new CornerRadius(8)));
 
+    public static readonly DependencyProperty AnchoDePixelesProperty = DependencyProperty.Register(
+        nameof(AnchoDePixeles), typeof(int), typeof(FotoDeProducto), new PropertyMetadata(120, AlCambiarFoto));
+
+    private bool _armandose;
+
     public FotoDeProducto()
     {
         InitializeComponent();
@@ -39,8 +44,25 @@ public partial class FotoDeProducto
         set => SetValue(EsquinasProperty, value);
     }
 
-    // Si fuera de dependencia, en una plantilla llegaría después de la ruta y cada foto se leería dos veces.
-    public int AnchoDePixeles { get; set; } = 120;
+    public int AnchoDePixeles
+    {
+        get => (int)GetValue(AnchoDePixelesProperty);
+        set => SetValue(AnchoDePixelesProperty, value);
+    }
+
+    public override void BeginInit()
+    {
+        _armandose = true;
+        base.BeginInit();
+    }
+
+    // En una plantilla, el ancho llega después de la ruta: leer antes de tener los dos sería leer dos veces.
+    public override void EndInit()
+    {
+        base.EndInit();
+        _armandose = false;
+        MostrarFoto();
+    }
 
     private static void AlCambiarFoto(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((FotoDeProducto)d).MostrarFoto();
@@ -57,6 +79,11 @@ public partial class FotoDeProducto
 
     private void MostrarFoto()
     {
+        if (_armandose)
+        {
+            return;
+        }
+
         var foto = LectorDeImagenes.Leer(Ruta, AnchoDePixeles);
         Imagen.Background = foto is null ? null : new ImageBrush(foto) { Stretch = Stretch.UniformToFill };
         Iniciales.Visibility = foto is null ? Visibility.Visible : Visibility.Collapsed;
