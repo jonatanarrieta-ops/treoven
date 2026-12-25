@@ -83,16 +83,7 @@ public partial class App : System.Windows.Application
         // Con OnExplicitShutdown, un error aquí dejaría el programa abierto sin ninguna ventana.
         try
         {
-            var marca = _host.Services.GetRequiredService<MarcaDelNegocio>();
-            await marca.CargarAsync();
-            Resources["MarcaDelNegocio"] = marca;
-            if (!await EntrarAsync())
-            {
-                Shutdown();
-                return;
-            }
-
-            AbrirVentanaPrincipal();
+            await AbrirProgramaAsync();
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -168,6 +159,20 @@ public partial class App : System.Windows.Application
         }
 
         return false;
+    }
+
+    private async Task AbrirProgramaAsync()
+    {
+        var marca = _host.Services.GetRequiredService<MarcaDelNegocio>();
+        await marca.CargarAsync();
+        Resources["MarcaDelNegocio"] = marca;
+        if (!await EntrarAsync())
+        {
+            Shutdown();
+            return;
+        }
+
+        AbrirVentanaPrincipal();
     }
 
     // Las ventanas se piden al contenedor solo cuando hacen falta: usan la marca que se acaba de publicar.
