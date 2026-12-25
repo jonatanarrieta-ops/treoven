@@ -184,10 +184,10 @@ public sealed class ServicioDeComprasTests
         public Task<Compra?> ObtenerAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult(Compras.FirstOrDefault(c => c.Id == id));
 
-        public Task<IReadOnlySet<Guid>> ObtenerPresentacionesConCompraPosteriorAsync(
+        public Task<IReadOnlySet<Guid>> ObtenerPresentacionesConCambioPosteriorAsync(
             Compra compra, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlySet<Guid>>(Compras
-                .Where(c => !c.Anulada && c.Numero > compra.Numero)
+                .Where(c => c.Numero > compra.Numero ? !c.Anulada : c.FechaAnulacion >= compra.FechaRegistro)
                 .SelectMany(c => c.Lineas)
                 .Select(l => l.PresentacionId)
                 .ToHashSet());

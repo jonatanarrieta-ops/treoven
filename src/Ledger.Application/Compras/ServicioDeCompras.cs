@@ -82,8 +82,8 @@ public sealed class ServicioDeCompras(ICompraRepository repositorio, TimeProvide
 
         var productos = await repositorio.ObtenerProductosPorPresentacionAsync(
             compra.Lineas.Select(l => l.PresentacionId), cancellationToken);
-        var conCompraPosterior = await repositorio.ObtenerPresentacionesConCompraPosteriorAsync(compra, cancellationToken);
-        var anulacion = compra.Anular(motivo, productos, conCompraPosterior, reloj.GetLocalNow().DateTime);
+        var conCambioPosterior = await repositorio.ObtenerPresentacionesConCambioPosteriorAsync(compra, cancellationToken);
+        var anulacion = compra.Anular(motivo, productos, conCambioPosterior, reloj.GetLocalNow().DateTime);
         if (!anulacion.EsExitoso)
         {
             return Resultado.Fallo(anulacion.Error!);

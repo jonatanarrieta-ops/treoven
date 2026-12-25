@@ -154,7 +154,7 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task CompraPosterior_SoloCuentaLasDelMismoProductoQueSiguenVigentes()
+    public async Task CambioPosterior_CuentaLasComprasDelMismoProductoQueSiguenVigentes()
     {
         Guid primera = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 0m, (_libreta, 10, 42_000m), (_termo, 1, 8_000m));
         // Se escribe después aunque tenga una fecha anterior.
@@ -166,6 +166,27 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
 
         await AnularAsync(segunda);
         (await PosterioresAsync(primera)).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task CambioPosterior_CuentaLasAnterioresAnuladasDespuesDeRegistrarla()
+    {
+        await RegistrarAsync("Temu", new DateOnly(2026, 12, 1), 0m, (_libreta, 10, 20_000m));
+        Guid antes = await RegistrarAsync("Temu", new DateOnly(2026, 12, 1), 0m, (_libreta, 5, 30_000m));
+        await AnularAsync(antes, cuando: Ahora.AddMinutes(-1));
+        Guid primera = await RegistrarAsync("Temu", new DateOnly(2026, 12, 1), 0m, (_libreta, 10, 24_000m), (_termo, 1, 8_000m));
+        Guid segunda = await RegistrarAsync("Temu", new DateOnly(2026, 12, 2), 0m, (_libreta, 20, 26_000m), (_termo, 1, 8_000m));
+        Guid soloTermo = await RegistrarAsync("Temu", new DateOnly(2026, 12, 2), 0m, (_termo, 1, 8_000m));
+        (await PosterioresAsync(segunda)).ShouldHaveSingleItem();
+        await AnularAsync(soloTermo, cuando: Ahora.AddMinutes(1));
+        (await PosterioresAsync(segunda)).ShouldBeEmpty();
+
+        await AnularAsync(primera, cuando: Ahora.AddMinutes(1));
+
+        (await PosterioresAsync(segunda)).Count.ShouldBe(2);
+        await AnularAsync(segunda, cuando: Ahora.AddMinutes(2));
+        var libreta = (await _productos.ObtenerAsync(_libreta, Cancelacion))!;
+        (libreta.StockActual, libreta.Costo).ShouldBe((10, Money.De(20_000m)));
     }
 
     [Fact]
@@ -212,18 +233,18 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
         return compra.Id;
     }
 
-    private async Task AnularAsync(Guid id, string motivo = "Error")
+    private async Task AnularAsync(Guid id, string motivo = "Error", DateTime? cuando = null)
     {
         var compra = (await _compras.ObtenerAsync(id, Cancelacion))!;
         var productos = await _compras.ObtenerProductosPorPresentacionAsync(
             compra.Lineas.Select(l => l.PresentacionId), Cancelacion);
-        var posteriores = await _compras.ObtenerPresentacionesConCompraPosteriorAsync(compra, Cancelacion);
+        var posteriores = await _compras.ObtenerPresentacionesConCambioPosteriorAsync(compra, Cancelacion);
         await _compras.AnularAsync(
-            compra, [.. productos.Values], compra.Anular(motivo, productos, posteriores, Ahora).Valor, Cancelacion);
+            compra, [.. productos.Values], compra.Anular(motivo, productos, posteriores, cuando ?? Ahora).Valor, Cancelacion);
     }
 
     private async Task<IReadOnlySet<Guid>> PosterioresAsync(Guid id) =>
-        await _compras.ObtenerPresentacionesConCompraPosteriorAsync((await _compras.ObtenerAsync(id, Cancelacion))!, Cancelacion);
+        await _compras.ObtenerPresentacionesConCambioPosteriorAsync((await _compras.ObtenerAsync(id, Cancelacion))!, Cancelacion);
 
     private async Task PonerFotoAsync(Guid producto, string imagen)
     {

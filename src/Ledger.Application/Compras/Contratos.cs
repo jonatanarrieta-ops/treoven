@@ -82,7 +82,7 @@ public interface ICompraRepository
     Task<Compra?> ObtenerAsync(Guid id, CancellationToken cancellationToken);
 
     // Posterior es la que se registró después, sin importar su fecha. Las anuladas no cuentan.
-    Task<IReadOnlySet<Guid>> ObtenerPresentacionesConCompraPosteriorAsync(Compra compra, CancellationToken cancellationToken);
+    Task<IReadOnlySet<Guid>> ObtenerPresentacionesConCambioPosteriorAsync(Compra compra, CancellationToken cancellationToken);
 
     Task AnularAsync(
         Compra compra,

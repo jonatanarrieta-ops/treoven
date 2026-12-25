@@ -34,12 +34,12 @@ public sealed class Presentacion : Entidad
             ? costoUnitario
             : Money.De(((StockActual * Costo.Valor) + (cantidad * costoUnitario.Valor)) / (StockActual + cantidad));
 
-    // Volver al precio anterior evita el error de redondeo. Con otra compra después no vale: pudo entrar justo al mismo
-    // precio, y sus unidades nunca costaron el anterior.
-    internal void DescontarCompraDelCosto(CompraLinea linea, bool hayCompraPosterior)
+    // Volver al precio anterior evita el error de redondeo. No vale si después entró otra compra o se anuló una de las
+    // de antes: el costo puede coincidir por casualidad, y el anterior no cuenta la nueva o todavía cuenta la anulada.
+    internal void DescontarCompraDelCosto(CompraLinea linea, bool hayCambioPosterior)
     {
         int restante = StockActual - linea.Cantidad;
-        if (!hayCompraPosterior && Costo == linea.CostoResultante)
+        if (!hayCambioPosterior && Costo == linea.CostoResultante)
         {
             Costo = linea.CostoAnterior;
         }
