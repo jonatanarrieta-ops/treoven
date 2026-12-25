@@ -31,6 +31,12 @@ El programa lleva embebidas las tipografías [IBM Plex](https://github.com/IBM/p
 están en [licencias/AVISOS-DE-TERCEROS.txt](licencias/AVISOS-DE-TERCEROS.txt) y se instalan con el programa, en la
 carpeta `licencias`.
 
+## Condiciones de uso
+
+© 2026 Jonatan David Arrieta Escobar. Todos los derechos reservados. El instalador pide aceptar las
+[condiciones de uso](licencias/CONDICIONES-DE-USO.txt), que quedan en la carpeta `licencias` del programa. Las partes de
+otros autores conservan su propia licencia.
+
 ## Compilar y probar
 
 Requisito: [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) en Windows.
@@ -44,7 +50,7 @@ dotnet run --project src/Ledger.Desktop
 
 Para crear el instalador (requiere Inno Setup 6 y no tener cambios sin confirmar en Git):
 `.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Ledger-Instalador-<versión>.exe` y muestra
-su tamaño y su SHA-256. La versión se cambia en `Directory.Build.props`.
+su tamaño y su SHA-256. La versión y el titular de los derechos se cambian en `Directory.Build.props`.
 
 ## Datos
 

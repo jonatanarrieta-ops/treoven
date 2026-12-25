@@ -150,7 +150,8 @@ Lo que queda para la segunda versión está en la sección final.
 | Id | Requisito | Estado |
 |---|---|---|
 | RF-INS-01 | Instalador de Windows (Inno Setup) que conserva los datos al reinstalar o actualizar. | Hecho |
-| RF-INS-02 | Hecho para Windows 10 (1607 o posterior) y Windows 11, de 64 o 32 bits, también ARM. Probado en Windows 11 de 64 bits, donde también se probó la versión de 32 bits del programa. Sin probar todavía: el instalador completo, un computador con Windows 10, un Windows de 32 bits y un equipo ARM. | Hecho, sin probar en todos |
+| RF-INS-02 | Hecho para Windows 10 (1607 o posterior) y Windows 11, de 64 o 32 bits, también ARM. El instalador completo se probó en Windows Sandbox, con Windows 11 de 64 bits: instalar, actualizar desde la 0.1.0 con el programa abierto, desinstalar y volver a instalar sin perder los datos, y restaurar un respaldo en un Windows limpio. También se instaló, actualizó y desinstaló para todos los usuarios. La versión de 32 bits del programa se probó en Windows 11 de 64 bits, sin el instalador. Sin probar todavía: un computador con Windows 10, un Windows de 32 bits y un equipo ARM. | Hecho, sin probar en todos |
+| RF-INS-03 | El instalador muestra las condiciones de uso y no sigue si no se aceptan, también al actualizar. Quedan en la carpeta `licencias` del programa. Ajustes y las propiedades de `Ledger.exe` dicen el titular de los derechos. | Hecho |
 
 ## 13. Funciones nuevas de la 1.0
 

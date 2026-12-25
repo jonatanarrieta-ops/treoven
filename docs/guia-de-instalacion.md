@@ -11,8 +11,11 @@ Necesita Windows 10 (versión 1607 o posterior) o Windows 11, y el archivo `Ledg
 3. El instalador no está firmado, así que Windows puede mostrar un aviso azul: "Windows protegió su PC". Si el archivo se
    lo entregó directamente quien le da Ledger, toque **Más información** y después **Ejecutar de todas formas**. Si lo
    recibió de otra parte, no lo abra.
-4. Elija **Instalar para mí solamente** y siga con **Siguiente** e **Instalar**.
-5. Al final, deje marcado **Abrir Ledger** y toque **Finalizar**.
+4. Elija **Instalar para mí solamente**.
+5. En **Acuerdo de Licencia**, lea las condiciones de uso, marque **Acepto el acuerdo** y toque **Siguiente**. Si no las
+   acepta, el instalador no sigue. Después quedan en la carpeta `licencias` del programa.
+6. Siga con **Siguiente** e **Instalar**.
+7. Al final, deje marcado **Abrir Ledger** y toque **Finalizar**.
 
 Si Windows 11 lo bloquea y no ofrece **Ejecutar de todas formas**, puede ser el Control inteligente de aplicaciones. No
 desactive ninguna protección: avísele a quien le entregó el programa.
@@ -70,8 +73,8 @@ que creó en el asistente. Al terminar, revise **Ventas** y guarde un respaldo n
 
 ## Actualizar o desinstalar
 
-Para actualizar, guarde un respaldo en la USB, cierre Ledger y abra el instalador nuevo. Se instala encima y sus datos
-siguen ahí. Ledger no busca versiones nuevas por su cuenta.
+Para actualizar, guarde un respaldo en la USB, cierre Ledger y abra el instalador nuevo. También pide aceptar las
+condiciones de uso. Se instala encima y sus datos siguen ahí. Ledger no busca versiones nuevas por su cuenta.
 
 Para desinstalar, use la configuración de Windows, en **Aplicaciones**. Los datos y los respaldos **no se borran**: si
 vuelve a instalar Ledger en la misma cuenta de Windows, aparecen otra vez.
@@ -137,4 +140,5 @@ No borre nada. Si puede, pida ayuda técnica antes de seguir. Si necesita volver
    técnica.**
 8. **Cuando todo esté bien, guarde un respaldo en la USB.** Ese día Ledger puede no hacer otro por su cuenta.
 
-Guarde la carpeta que apartó y la copia de la USB: con ellas, la ayuda técnica puede intentar recuperar lo que falta.
+Guarde la carpeta `apartado` con la fecha y la copia de la USB: con ellas, la ayuda técnica puede intentar recuperar lo
+que falta.
