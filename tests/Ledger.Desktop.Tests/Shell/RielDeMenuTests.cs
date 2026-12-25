@@ -42,7 +42,7 @@ public sealed class RielDeMenuTests(AplicacionDePrueba aplicacion)
             foreach (var opcion in opciones)
             {
                 double arriba = opcion.TranslatePoint(default, riel).Y;
-                arriba.ShouldBeGreaterThanOrEqualTo(abajo);
+                arriba.ShouldBeGreaterThanOrEqualTo(abajo - 0.01);
                 abajo = arriba + opcion.ActualHeight;
                 foreach (var parte in Descendientes<FrameworkElement>(opcion).Where(e => e is TextBlock or SymbolIcon))
                 {

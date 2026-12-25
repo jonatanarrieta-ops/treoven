@@ -16,6 +16,7 @@ public sealed class VentanaNuevaCompraVistaTests(AplicacionDePrueba aplicacion)
     private const string NombreLargo = "Chaqueta de cuero legítimo forrada en lana de oveja, producto de temporada";
 
     [Theory]
+    [InlineData(900, 566)]
     [InlineData(900, 600)]
     [InlineData(1100, 700)]
     public void ElTotalYLosBotones_NoSeMueven(double ancho, double alto) => Abrir(
@@ -43,6 +44,7 @@ public sealed class VentanaNuevaCompraVistaTests(AplicacionDePrueba aplicacion)
         productos => Llenar(productos, 30));
 
     [Theory]
+    [InlineData(900, 566)]
     [InlineData(900, 600)]
     [InlineData(1100, 700)]
     public void ConMillones_NoSeCortaNingunaCifra(double ancho, double alto) => Abrir(

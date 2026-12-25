@@ -24,6 +24,7 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
     private readonly DialogosFalsos _dialogos = new();
 
     [Theory]
+    [InlineData(1093, 566, 1010, 518)]
     [InlineData(900, 600, 876, 552)]
     [InlineData(1100, 700, 1010, 618)]
     [InlineData(1920, 1040, 1010, 618)]

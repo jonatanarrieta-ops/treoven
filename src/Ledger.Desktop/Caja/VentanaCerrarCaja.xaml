@@ -111,122 +111,128 @@
         <ColumnDefinition x:Name="Lado" Width="288" />
       </Grid.ColumnDefinitions>
 
-      <Grid Margin="18,14" IsEnabled="{Binding Cerrando, Converter={StaticResource Negacion}}">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="Auto" />
-          <RowDefinition Height="*" />
-        </Grid.RowDefinitions>
+      <ScrollViewer x:Name="ZonaDelConteo" Focusable="False" VerticalScrollBarVisibility="Auto">
+        <Grid Margin="18,14" IsEnabled="{Binding Cerrando, Converter={StaticResource Negacion}}">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
 
-        <DockPanel Margin="0,0,0,11">
-          <Border Width="236" DockPanel.Dock="Right" Style="{StaticResource PistaDeSegmentos}">
-            <UniformGrid Rows="1">
-              <RadioButton
-                x:Name="Contar"
-                Content="Contar billetes"
-                IsChecked="{Binding SoloElTotal, Converter={StaticResource Negacion}}"
-                Style="{StaticResource Segmento}" />
-              <RadioButton
-                x:Name="SoloTotal"
-                Content="Solo el total"
-                IsChecked="{Binding SoloElTotal}"
-                Style="{StaticResource Segmento}" />
-            </UniformGrid>
-          </Border>
-          <TextBlock
-            VerticalAlignment="Center"
-            FontSize="17"
-            Style="{StaticResource TituloDePagina}"
-            Text="¿Cuánto hay en el cajón?" />
-        </DockPanel>
-
-        <ui:InfoBar
-          Grid.Row="1"
-          Margin="0,0,0,11"
-          IsClosable="True"
-          IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
-          Message="{Binding Aviso.Mensaje}"
-          Severity="{Binding Aviso.Severidad}" />
-
-        <ContentControl
-          Grid.Row="2"
-          MaxWidth="Infinity"
-          Margin="0,0,0,11"
-          HorizontalAlignment="Stretch"
-          Content="{Binding EfectivoDespues}"
-          Style="{StaticResource RecuadroDeAdvertencia}" />
-
-        <caja:CajonDeEfectivo
-          x:Name="Cajon"
-          Grid.Row="3"
-          Visibility="{Binding SoloElTotal, Converter={StaticResource BoolAVisibilidadInverso}}" />
-
-        <Border
-          Grid.Row="3"
-          VerticalAlignment="Top"
-          Style="{StaticResource Panel}"
-          Visibility="{Binding SoloElTotal, Converter={StaticResource BoolAVisibilidad}}">
-          <StackPanel Margin="36,34">
-            <TextBlock FontSize="20" Style="{StaticResource TituloDePagina}" Text="Escriba el total" />
+          <DockPanel Margin="0,0,0,11">
+            <Border Width="236" DockPanel.Dock="Right" Style="{StaticResource PistaDeSegmentos}">
+              <UniformGrid Rows="1">
+                <RadioButton
+                  x:Name="Contar"
+                  Content="Contar billetes"
+                  IsChecked="{Binding SoloElTotal, Converter={StaticResource Negacion}}"
+                  Style="{StaticResource Segmento}" />
+                <RadioButton
+                  x:Name="SoloTotal"
+                  Content="Solo el total"
+                  IsChecked="{Binding SoloElTotal}"
+                  Style="{StaticResource Segmento}" />
+              </UniformGrid>
+            </Border>
             <TextBlock
-              Margin="0,4,0,18"
-              FontSize="13"
-              Style="{StaticResource Etiqueta}"
-              Text="Sume billetes y monedas, también la plata con la que empezó."
-              TextWrapping="Wrap" />
-            <TextBox
-              x:Name="Total"
-              Width="340"
-              HorizontalAlignment="Left"
-              AutomationProperties.Name="Total contado"
-              Style="{StaticResource CampoDePlata}"
-              Text="{Binding Total, UpdateSourceTrigger=PropertyChanged}" />
-          </StackPanel>
-        </Border>
-      </Grid>
+              VerticalAlignment="Center"
+              FontSize="17"
+              Style="{StaticResource TituloDePagina}"
+              Text="¿Cuánto hay en el cajón?" />
+          </DockPanel>
+
+          <ui:InfoBar
+            Grid.Row="1"
+            Margin="0,0,0,11"
+            IsClosable="True"
+            IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+            Message="{Binding Aviso.Mensaje}"
+            Severity="{Binding Aviso.Severidad}" />
+
+          <ContentControl
+            Grid.Row="2"
+            MaxWidth="Infinity"
+            Margin="0,0,0,11"
+            HorizontalAlignment="Stretch"
+            Content="{Binding EfectivoDespues}"
+            Style="{StaticResource RecuadroDeAdvertencia}" />
+
+          <caja:CajonDeEfectivo
+            x:Name="Cajon"
+            Grid.Row="3"
+            Visibility="{Binding SoloElTotal, Converter={StaticResource BoolAVisibilidadInverso}}" />
+
+          <Border
+            Grid.Row="3"
+            VerticalAlignment="Top"
+            Style="{StaticResource Panel}"
+            Visibility="{Binding SoloElTotal, Converter={StaticResource BoolAVisibilidad}}">
+            <StackPanel Margin="36,34">
+              <TextBlock FontSize="20" Style="{StaticResource TituloDePagina}" Text="Escriba el total" />
+              <TextBlock
+                Margin="0,4,0,18"
+                FontSize="13"
+                Style="{StaticResource Etiqueta}"
+                Text="Sume billetes y monedas, también la plata con la que empezó."
+                TextWrapping="Wrap" />
+              <TextBox
+                x:Name="Total"
+                Width="340"
+                HorizontalAlignment="Left"
+                AutomationProperties.Name="Total contado"
+                Style="{StaticResource CampoDePlata}"
+                Text="{Binding Total, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </ScrollViewer>
 
       <Border
         Grid.Column="1"
         Background="{StaticResource BrochaSuperficie}"
         BorderBrush="{StaticResource BrochaBordeSuave}"
         BorderThickness="1,0,0,0">
-        <DockPanel
-          x:Name="Cuenta"
-          Margin="18,14"
-          LastChildFill="False">
-          <StackPanel DockPanel.Dock="Top" IsEnabled="{Binding Cerrando, Converter={StaticResource Negacion}}">
-            <TextBlock FontSize="14" Style="{StaticResource TituloDePanel}" Text="{Binding Dia}" />
-            <DockPanel Margin="0,12,0,6">
-              <TextBlock Style="{StaticResource CifraDeCuenta}" Text="{Binding Debe}" />
-              <TextBlock Style="{StaticResource RotuloDelLado}" Text="Debe haber" />
-            </DockPanel>
-            <Border
-              Padding="0,6"
-              BorderBrush="{DynamicResource ControlFillColorTertiaryBrush}"
-              BorderThickness="0,1,0,0">
-              <DockPanel>
-                <TextBlock Style="{StaticResource CifraDeCuenta}" Text="{Binding Contado, Mode=OneWay}" />
-                <TextBlock Style="{StaticResource RotuloDelLado}" Text="Usted contó" />
-              </DockPanel>
-            </Border>
-            <ContentControl Style="{StaticResource PanelDelResultado}" />
-            <StackPanel Visibility="{Binding PideNota, Converter={StaticResource BoolAVisibilidad}}">
-              <TextBlock Style="{StaticResource EtiquetaDeCampo}" Text="¿Qué pasó?" />
-              <TextBox
-                x:Name="Nota"
-                Height="62"
-                VerticalContentAlignment="Top"
-                AutomationProperties.Name="¿Qué pasó?"
-                FontSize="12.5"
-                MaxLength="{x:Static dominio:CajaDiaria.LongitudMaximaNota}"
-                Text="{Binding Nota, UpdateSourceTrigger=PropertyChanged}"
-                TextWrapping="Wrap"
-                VerticalScrollBarVisibility="Auto" />
-            </StackPanel>
-          </StackPanel>
+        <Grid x:Name="Cuenta" Margin="18,14">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
 
-          <StackPanel DockPanel.Dock="Bottom">
+          <ScrollViewer Margin="0,0,-15,0" Focusable="False" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,15,0" IsEnabled="{Binding Cerrando, Converter={StaticResource Negacion}}">
+              <TextBlock FontSize="14" Style="{StaticResource TituloDePanel}" Text="{Binding Dia}" />
+              <DockPanel Margin="0,12,0,6">
+                <TextBlock Style="{StaticResource CifraDeCuenta}" Text="{Binding Debe}" />
+                <TextBlock Style="{StaticResource RotuloDelLado}" Text="Debe haber" />
+              </DockPanel>
+              <Border
+                Padding="0,6"
+                BorderBrush="{DynamicResource ControlFillColorTertiaryBrush}"
+                BorderThickness="0,1,0,0">
+                <DockPanel>
+                  <TextBlock Style="{StaticResource CifraDeCuenta}" Text="{Binding Contado, Mode=OneWay}" />
+                  <TextBlock Style="{StaticResource RotuloDelLado}" Text="Usted contó" />
+                </DockPanel>
+              </Border>
+              <ContentControl Style="{StaticResource PanelDelResultado}" />
+              <StackPanel Visibility="{Binding PideNota, Converter={StaticResource BoolAVisibilidad}}">
+                <TextBlock Style="{StaticResource EtiquetaDeCampo}" Text="¿Qué pasó?" />
+                <TextBox
+                  x:Name="Nota"
+                  Height="62"
+                  VerticalContentAlignment="Top"
+                  AutomationProperties.Name="¿Qué pasó?"
+                  FontSize="12.5"
+                  MaxLength="{x:Static dominio:CajaDiaria.LongitudMaximaNota}"
+                  Text="{Binding Nota, UpdateSourceTrigger=PropertyChanged}"
+                  TextWrapping="Wrap"
+                  VerticalScrollBarVisibility="Auto" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <StackPanel Grid.Row="1">
             <TextBlock Margin="0,4,0,10" Style="{StaticResource NotaDelDetalle}" Text="{Binding Pie}" />
             <ui:Button
               x:Name="Cerrar"
@@ -246,7 +252,7 @@
               Content="Cancelar"
               FontSize="14" />
           </StackPanel>
-        </DockPanel>
+        </Grid>
       </Border>
     </Grid>
   </DockPanel>

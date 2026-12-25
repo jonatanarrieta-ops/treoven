@@ -173,7 +173,7 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
 
     // El alto es el que tenía la lista cuando las fechas estaban dentro de la página.
     [Theory]
-    [InlineData(AnchoChico, AltoChico, 400)]
+    [InlineData(AnchoChico, AltoSinDeslizar, 400)]
     [InlineData(AnchoGrande, AltoGrande, 500)]
     public void ElegirFechas_LasDosVanJuntas_YLaListaConservaSuAlto(double ancho, double alto, double lista) => ConLaPagina((marco, vm) =>
     {

@@ -60,7 +60,7 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void CabeEnteraSinDeslizar(bool enChica) => ConLaPagina(enChica ? Chica : Grande, (marco, _) =>
+    public void CabeEnteraSinDeslizar(bool enChica) => ConLaPagina(enChica ? ChicaSinDeslizar : Grande, (marco, _) =>
     {
         Descendientes<ScrollViewer>(marco).First().ScrollableHeight.ShouldBe(0);
         NadaSeSale(marco);

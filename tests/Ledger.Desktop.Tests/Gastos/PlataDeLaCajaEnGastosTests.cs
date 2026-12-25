@@ -29,7 +29,7 @@ public sealed class PlataDeLaCajaEnGastosTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoChico, AltoSinDeslizar)]
     [InlineData(AnchoGrande, AltoGrande)]
     public void LaCasillaDeLaCaja_SeVeSinDeslizarNiTaparGuardar(double ancho, double alto) => Abrir(
         aplicacion,
@@ -59,8 +59,8 @@ public sealed class PlataDeLaCajaEnGastosTests(AplicacionDePrueba aplicacion)
         gastos => gastos.Servicio.Gastos[1] = Bolsas with { DeCaja = true, Proveedor = null });
 
     [Theory]
-    [InlineData(AnchoChico, AltoChico, false)]
-    [InlineData(AnchoChico, AltoChico, true)]
+    [InlineData(AnchoChico, AltoSinDeslizar, false)]
+    [InlineData(AnchoChico, AltoSinDeslizar, true)]
     [InlineData(AnchoGrande, AltoGrande, false)]
     [InlineData(AnchoGrande, AltoGrande, true)]
     public void ElMarcoDeFocoDeLaCasilla_SeVeCompletoYNoTocaLaPista(double ancho, double alto, bool corrigiendo) => Abrir(

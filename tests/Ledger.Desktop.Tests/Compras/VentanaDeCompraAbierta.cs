@@ -25,7 +25,7 @@ internal sealed class VentanaDeCompraAbierta
         var productos = new ProductosFalsos();
         preparar?.Invoke(productos);
         Vm = new NuevaCompraViewModel(Servicio, productos, new ImagenesFalsas(), TimeProvider.System) { Proveedor = "Temu" };
-        Ventana = new VentanaNuevaCompra(Vm, Dialogos) { Width = ancho, Height = alto };
+        Ventana = new VentanaNuevaCompra(Vm, Dialogos) { Width = ancho, MinHeight = alto, Height = alto };
     }
 
     public ComprasFalsas Servicio { get; } = new();
