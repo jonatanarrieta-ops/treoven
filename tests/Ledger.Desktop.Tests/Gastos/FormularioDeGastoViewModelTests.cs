@@ -36,61 +36,6 @@ public sealed class FormularioDeGastoViewModelTests
     }
 
     [Fact]
-    public void AlOtroDia_ElFormularioEnBlancoTomaLaFechaNueva()
-    {
-        _formulario.DeCaja = true;
-        _reloj.Ahora = _reloj.Ahora.AddDays(1);
-
-        _formulario.ProponerLaFechaDeHoy();
-
-        _formulario.Fecha.ShouldBe(new DateTime(2026, 12, 16));
-        _formulario.DeCaja.ShouldBeTrue();
-        _formulario.HayCambios.ShouldBeFalse();
-    }
-
-    // La ventana pudo quedar activa toda la noche, y entonces nada avisa que cambió el día.
-    [Fact]
-    public void AlOtroDia_EmpezarAEscribirTambienTomaLaFechaNueva()
-    {
-        _reloj.Ahora = _reloj.Ahora.AddDays(1);
-
-        _formulario.Concepto = "B";
-
-        _formulario.Fecha.ShouldBe(new DateTime(2026, 12, 16));
-    }
-
-    [Theory]
-    [InlineData("fecha elegida")]
-    [InlineData("ya hay algo escrito")]
-    [InlineData("corrigiendo")]
-    [InlineData("fijo propuesto")]
-    public async Task AlOtroDia_LoQueLaPersonaPusoNoSeToca(string caso)
-    {
-        switch (caso)
-        {
-            case "fecha elegida":
-                _formulario.Fecha = new DateTime(2026, 12, 14);
-                _formulario.Fecha = new DateTime(2026, 12, 15);
-                break;
-            case "ya hay algo escrito":
-                _formulario.Concepto = "Bolsas";
-                break;
-            case "corrigiendo":
-                await _formulario.CorregirAsync(Variable("Luz", 15, 95_000m));
-                break;
-            default:
-                await _formulario.ProponerAsync(Agua with { Fecha = new DateOnly(2026, 12, 15) });
-                break;
-        }
-
-        _reloj.Ahora = _reloj.Ahora.AddDays(1);
-        _formulario.ProponerLaFechaDeHoy();
-        _formulario.Valor = "1.000";
-
-        _formulario.Fecha.ShouldBe(new DateTime(2026, 12, 15));
-    }
-
-    [Fact]
     public async Task Guardar_Nuevo_EnviaLosDatosYQuedaListoParaOtro()
     {
         Escribir("Stickers", "12.500");

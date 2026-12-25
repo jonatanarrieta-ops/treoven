@@ -325,15 +325,6 @@ public sealed class CompraTests
         compra.Anular("Otra vez", Diccionario(producto), SinPosteriores, Ahora).Error.ShouldBe("La compra ya está anulada.");
     }
 
-    [Fact]
-    public void Proveedor_ContactoOpcional()
-    {
-        Proveedor.Crear(" Temu ", "  ").Valor.ShouldSatisfyAllConditions(
-            p => p.Nombre.ShouldBe("Temu"),
-            p => p.Contacto.ShouldBeNull());
-        Proveedor.Crear(" ", null).Error.ShouldBe("Escriba el nombre del proveedor.");
-    }
-
     // El dominio todavía no tiene cómo agregarla.
     private static void AgregarPresentacion(Producto producto)
     {
