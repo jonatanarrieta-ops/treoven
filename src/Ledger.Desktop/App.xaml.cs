@@ -126,7 +126,8 @@ public partial class App : System.Windows.Application
             return true;
         }
 
-        LogYaEstabaAbierto(_logger);
+        // El archivo de hoy lo tiene ocupado el otro Ledger, y Serilog partiría el registro en dos.
+        _logger = NullLogger.Instance;
         if (!InstanciaUnica.MostrarLaQueYaEstaAbierta())
         {
             MessageBox.Show(AvisosDeArranque.YaEstaAbierto, "Ledger", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -276,9 +277,6 @@ public partial class App : System.Windows.Application
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Ledger cerrado (código {Codigo})")]
     private static partial void LogCerrado(ILogger logger, int codigo);
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "Ledger ya estaba abierto con esta carpeta de datos; se mostró esa ventana")]
-    private static partial void LogYaEstabaAbierto(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Critical, Message = "No se pudo abrir el programa")]
     private static partial void LogErrorAlIniciar(ILogger logger, Exception excepcion);

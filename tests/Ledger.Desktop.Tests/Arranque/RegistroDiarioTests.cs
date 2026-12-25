@@ -10,6 +10,26 @@ namespace Ledger.Desktop.Tests.Arranque;
 [Collection(nameof(RegistroDiarioTests))]
 public sealed class RegistroDiarioTests
 {
+    // La segunda copia del programa arma y suelta el registro sin escribir en él.
+    [Fact]
+    public void SinNadaQueEscribir_NoSeCreaElArchivo()
+    {
+        string carpeta = Directory.CreateTempSubdirectory("ledger-registro-").FullName;
+        try
+        {
+            using (var host = App.CrearConstructor(new RutasDeDatos(carpeta)).Build())
+            {
+                host.Services.GetRequiredService<ILogger<App>>().ShouldNotBeNull();
+            }
+
+            Directory.GetFiles(carpeta, "*.log", SearchOption.AllDirectories).ShouldBeEmpty();
+        }
+        finally
+        {
+            Directory.Delete(carpeta, recursive: true);
+        }
+    }
+
     [Fact]
     public async Task UnErrorInesperado_QuedaEnElArchivoDelDiaConSuDetalle()
     {
