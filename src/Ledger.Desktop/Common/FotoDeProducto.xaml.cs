@@ -15,9 +15,6 @@ public partial class FotoDeProducto
     public static readonly DependencyProperty EsquinasProperty = DependencyProperty.Register(
         nameof(Esquinas), typeof(CornerRadius), typeof(FotoDeProducto), new PropertyMetadata(new CornerRadius(8)));
 
-    public static readonly DependencyProperty AnchoDePixelesProperty = DependencyProperty.Register(
-        nameof(AnchoDePixeles), typeof(int), typeof(FotoDeProducto), new PropertyMetadata(120, AlCambiarFoto));
-
     public FotoDeProducto()
     {
         InitializeComponent();
@@ -42,11 +39,8 @@ public partial class FotoDeProducto
         set => SetValue(EsquinasProperty, value);
     }
 
-    public int AnchoDePixeles
-    {
-        get => (int)GetValue(AnchoDePixelesProperty);
-        set => SetValue(AnchoDePixelesProperty, value);
-    }
+    // Si fuera de dependencia, en una plantilla llegaría después de la ruta y cada foto se leería dos veces.
+    public int AnchoDePixeles { get; set; } = 120;
 
     private static void AlCambiarFoto(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((FotoDeProducto)d).MostrarFoto();
