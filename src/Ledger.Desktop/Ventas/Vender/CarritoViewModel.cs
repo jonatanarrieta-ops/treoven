@@ -15,22 +15,20 @@ public sealed partial class CarritoViewModel : ObservableObject
     public event EventHandler? CambioRechazado;
 
     // La venta que se cobra ya se armó: lo que se cambiara aquí se perdería con ella sin haberse vendido.
-    public bool Cobrando
-    {
-        get;
-        set
-        {
-            field = value;
-            foreach (var linea in Lineas)
-            {
-                linea.Fija = value;
-            }
-        }
-    }
+    [ObservableProperty]
+    public partial bool Cobrando { get; set; }
 
     public ObservableCollection<LineaEnVenta> Lineas { get; } = [];
 
     public decimal Total => Lineas.Sum(l => l.Subtotal);
+
+    partial void OnCobrandoChanged(bool value)
+    {
+        foreach (var linea in Lineas)
+        {
+            linea.Fija = value;
+        }
+    }
 
     public Resultado Agregar(ProductoEnVitrina producto)
     {

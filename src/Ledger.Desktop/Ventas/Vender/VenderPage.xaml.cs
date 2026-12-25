@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -39,6 +40,7 @@ public partial class VenderPage
     {
         Desconectar();
         _viewModel.VentaRegistrada += AlRegistrarVenta;
+        _viewModel.Carrito.PropertyChanged += AlTerminarDeCobrar;
         _ventana = Window.GetWindow(this);
         if (_ventana is not null)
         {
@@ -50,6 +52,7 @@ public partial class VenderPage
     private void Desconectar()
     {
         _viewModel.VentaRegistrada -= AlRegistrarVenta;
+        _viewModel.Carrito.PropertyChanged -= AlTerminarDeCobrar;
         if (_ventana is not null)
         {
             _ventana.PreviewKeyDown -= AlPresionarTecla;
@@ -60,9 +63,18 @@ public partial class VenderPage
 
     private void AlRegistrarVenta(object? sender, EventArgs e)
     {
-        _codigoEnEspera = false;
         ZonaDeCobro.ScrollToTop();
         Buscador.Focus();
+    }
+
+    // Seleccionado se sigue viendo y Enter lo agrega, pero otro código lo reemplaza en vez de pegársele.
+    private void AlTerminarDeCobrar(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_codigoEnEspera && !_viewModel.Carrito.Cobrando)
+        {
+            _codigoEnEspera = false;
+            Buscador.SelectAll();
+        }
     }
 
     private async void AlPresionarTecla(object sender, KeyEventArgs e)
@@ -130,7 +142,7 @@ public partial class VenderPage
         {
             if (!e.IsRepeat)
             {
-                _codigoEnEspera = _viewModel.Carrito.Cobrando;
+                _codigoEnEspera = _viewModel.Carrito.Cobrando && !string.IsNullOrWhiteSpace(Buscador.Text);
                 _viewModel.AgregarBuscadoCommand.Execute(null);
                 if (!_codigoEnEspera)
                 {

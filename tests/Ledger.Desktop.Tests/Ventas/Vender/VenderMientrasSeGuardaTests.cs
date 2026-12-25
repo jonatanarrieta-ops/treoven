@@ -86,8 +86,7 @@ public sealed class VenderMientrasSeGuardaTests(AplicacionDePrueba aplicacion)
             vm.Aviso.Mensaje.ShouldBe(Espere);
             _guardado.SetResult();
             AplicacionDePrueba.Esperar();
-            vm.Texto.ShouldBe("TER-01");
-            Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador").SelectionLength.ShouldBe(0);
+            Descendientes<TextBox>(marco).Single(t => t.Name == "Buscador").SelectedText.ShouldBe("TER-01");
 
             Teclado.Presionar(Key.Enter);
             AplicacionDePrueba.Esperar();
@@ -95,16 +94,55 @@ public sealed class VenderMientrasSeGuardaTests(AplicacionDePrueba aplicacion)
             vm.Texto.ShouldBeEmpty();
         });
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("No hay suficiente stock.")]
+    public void LeerOtroCodigoCuandoYaSeGuardo_NoLoPegaAlQueEsperaba(string? error) =>
+        PantallaDeVender.Abrir(aplicacion, _ventas, new ProductosFalsos(), (_, vm) =>
+        {
+            _ventas.Error = error;
+            vm.AgregarCommand.Execute(vm.Productos[0]);
+            _ventas.Registro = _guardado.Task;
+            Teclado.Presionar(Key.F12);
+            Leer("TER-01");
+            _guardado.SetResult();
+            AplicacionDePrueba.Esperar();
+
+            Escribir("NO-ESTA");
+
+            vm.Texto.ShouldBe("NO-ESTA");
+        });
+
+    [Fact]
+    public void EnterSinHaberEscrito_NoPierdeElCodigoQueSigue() =>
+        PantallaDeVender.Abrir(aplicacion, _ventas, new ProductosFalsos(), (_, vm) =>
+        {
+            vm.AgregarCommand.Execute(vm.Productos[0]);
+            _ventas.Registro = _guardado.Task;
+            Teclado.Presionar(Key.F12);
+            Leer(string.Empty);
+
+            Leer("TER-01");
+
+            vm.Texto.ShouldBe("TER-01");
+            _guardado.SetResult();
+            AplicacionDePrueba.Esperar();
+        });
+
     private static void Leer(string codigo)
+    {
+        Escribir(codigo);
+        Teclado.Presionar(Key.Enter);
+        AplicacionDePrueba.Esperar();
+    }
+
+    private static void Escribir(string codigo)
     {
         foreach (char letra in codigo)
         {
             TextCompositionManager.StartComposition(
                 new TextComposition(InputManager.Current, Keyboard.FocusedElement, letra.ToString()));
         }
-
-        Teclado.Presionar(Key.Enter);
-        AplicacionDePrueba.Esperar();
     }
 
     private static void Cambiar(VenderViewModel vm, LineaEnVenta linea, string como)
