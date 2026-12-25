@@ -1,0 +1,9 @@
+<Project>
+  <!-- PDFsharp trae ahí letras Segoe de Microsoft sin licencia para repartirlas. Ledger dibuja sus PDF con IBM Plex. -->
+  <Target Name="QuitarLetrasSinLicencia" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <RuntimeCopyLocalItems Remove="@(RuntimeCopyLocalItems)" Condition="'%(Filename)' == 'PdfSharp.WPFonts'" />
+      <ResolvedCompileFileDefinitions Remove="@(ResolvedCompileFileDefinitions)" Condition="'%(Filename)' == 'PdfSharp.WPFonts'" />
+    </ItemGroup>
+  </Target>
+</Project>

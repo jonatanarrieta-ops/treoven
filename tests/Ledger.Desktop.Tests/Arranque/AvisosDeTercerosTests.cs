@@ -19,6 +19,13 @@ public class AvisosDeTercerosTests
         faltan.ShouldBeEmpty($"Falta en licencias/AVISOS-DE-TERCEROS.txt: {string.Join(", ", faltan)}");
     }
 
+    [Fact]
+    public void LasLetrasSinLicencia_NoVanConElPrograma()
+    {
+        File.ReadAllText(EnLaSalida("Ledger.deps.json")).ShouldNotContain("PdfSharp.WPFonts");
+        File.Exists(EnLaSalida("PdfSharp.WPFonts.dll")).ShouldBeFalse();
+    }
+
     private static List<string> BibliotecasDelPrograma()
     {
         using var dependencias = JsonDocument.Parse(File.ReadAllText(EnLaSalida("Ledger.deps.json")));
