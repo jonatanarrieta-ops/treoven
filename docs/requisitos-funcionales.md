@@ -1,4 +1,4 @@
-# Ledger — Requisitos funcionales (versión 0.1)
+# Ledger — Requisitos funcionales (versión 1.0)
 
 Ledger es un programa de escritorio para Windows que lleva las ventas, el inventario, las compras, los gastos, la
 cartera y la ganancia de una tienda local. Funciona sin internet y sin servidor, en el computador del negocio.
@@ -7,18 +7,17 @@ Este documento dice **qué hace el programa**. Cada requisito tiene un identific
 también se cita en los comentarios del código cuando explican una regla de fondo.
 
 **Estado de cada requisito**
-- **Hecho:** ya está en el programa (versión 0.1). "Hecho, salvo…" dice qué parte falta para la 1.0.
-- **1.0:** planeado para la primera versión pública.
-- **2.ª versión:** fuera de alcance por ahora (ver la sección final).
+- **Hecho:** está en la versión 1.0.
+- **Hecho, sin probar en todos:** está en la versión 1.0, pero falta probarlo en algunos equipos. El requisito dice cuáles.
 
-Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes, en puntos básicos (10,5 % = 1050).
+Lo que queda para la segunda versión está en la sección final.
 
 ## 1. General
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-GEN-01 | Todo el dinero se calcula con una sola representación exacta (centavos enteros), sin errores de redondeo. | Hecho |
-| RF-GEN-02 | Cada registro tiene un identificador `Guid` versión 7, asignado por el dominio al crearlo (nunca por la base de datos), ordenado por tiempo. | Hecho |
+| RF-GEN-01 | El dinero se maneja en pesos y se calcula exacto, hasta el centavo. | Hecho |
+| RF-GEN-02 | Cada registro tiene un identificador interno único, asignado al crearlo. | Hecho |
 | RF-GEN-03 | Las ventas y las compras tienen un número consecutivo que es el que ve la persona usuaria; el identificador interno nunca se muestra. | Hecho |
 | RF-GEN-04 | Los datos viven en `%LOCALAPPDATA%\Ledger`, fuera de la carpeta del programa. La variable `LEDGER_CARPETA_DATOS` permite usar otra carpeta (por ejemplo, para pruebas). | Hecho |
 | RF-GEN-05 | Solo se puede abrir una copia del programa por carpeta de datos. | Hecho |
@@ -30,7 +29,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | Id | Requisito | Estado |
 |---|---|---|
 | RF-SEG-01 | La primera vez se crea la contraseña de acceso (mínimo 8 caracteres, máximo 128) y se entrega un código de recuperación de 20 símbolos, legible, que se muestra una sola vez. | Hecho |
-| RF-SEG-02 | Cada vez que se abre el programa se pide la contraseña. Contraseña y código se guardan con derivación PBKDF2, nunca en claro. | Hecho |
+| RF-SEG-02 | Cada vez que se abre el programa se pide la contraseña. La contraseña y el código nunca se guardan como se escribieron, así que no se pueden leer en los archivos. | Hecho |
 | RF-SEG-03 | Con el código de recuperación se puede definir una contraseña nueva. | Hecho |
 | RF-SEG-04 | Desde Ajustes se cambia la contraseña y se genera un código de recuperación nuevo. | Hecho |
 | RF-SEG-05 | Al cerrar la ventana con la X se pide confirmación; si hay una venta sin cobrar, se avisa que se perderá. | Hecho |
@@ -44,7 +43,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-PRO-02 | Un producto con stock inicial deja un movimiento de entrada en el kardex. El stock solo cambia mediante movimientos de inventario; nunca se edita directo y nunca queda negativo. | Hecho |
 | RF-PRO-03 | Cada producto puede tener una foto. Se guarda en dos tamaños (detalle y miniatura, JPEG), con la orientación corregida y la transparencia sobre fondo blanco; la original no se conserva. | Hecho |
 | RF-PRO-04 | Cambiar a mano el precio real de un producto con unidades en la tienda queda en el kardex como un movimiento sin unidades. | Hecho |
-| RF-PRO-05 | Cada producto tiene una o más presentaciones; en la 0.1 tiene exactamente una, creada con él y oculta en pantalla. Stock, precio real, kardex y líneas de venta y de compra apuntan a la presentación. | Hecho |
+| RF-PRO-05 | Cada producto tiene una o más presentaciones; en la 1.0 tiene exactamente una, creada con él y oculta en pantalla. Stock, precio real, kardex y líneas de venta y de compra apuntan a la presentación. | Hecho |
 | RF-PRO-06 | Ajuste manual de stock (daño, pérdida, conteo físico) con motivo; positivo entra, negativo sale. | Hecho |
 | RF-PRO-07 | Kardex: historial de movimientos de un producto en su propia página, del más reciente al más antiguo y agrupado por día, con lo que quedaba después de cada uno, gráfico de existencias, filtro por fechas y ajuste de stock. | Hecho |
 | RF-PRO-08 | Categorías creables desde el propio formulario del producto; una categoría repetida (sin importar tildes ni mayúsculas) se reutiliza y se reactiva si estaba desactivada. | Hecho |
@@ -55,7 +54,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-COM-01 | Registrar una compra de mercancía con proveedor, fecha, líneas (producto, cantidad, costo por unidad) y cargos adicionales (envío, impuestos). Sube el stock y deja movimientos en el kardex, todo en una sola transacción. | Hecho |
+| RF-COM-01 | Registrar una compra de mercancía con proveedor, fecha, líneas (producto, cantidad, costo por unidad) y cargos adicionales (envío, impuestos). Sube el stock y deja movimientos en el kardex; se guarda todo o nada. | Hecho |
 | RF-COM-02 | El precio real del producto pasa a ser el costo promedio ponderado: (stock × costo actual + entra × costo que entra) ÷ stock nuevo. Los cargos adicionales se reparten en proporción al valor de cada línea y la última línea recibe el sobrante del redondeo. | Hecho |
 | RF-COM-03 | Anular una compra saca del stock lo que entró y devuelve el precio real al de antes. Si alguna parte ya se vendió o se ajustó, no se anula nada. | Hecho |
 | RF-COM-04 | Los proveedores se guardan una vez (sin importar tildes ni mayúsculas) y se comparten entre compras y gastos; si se escribe un contacto nuevo, se actualiza. | Hecho |
@@ -67,7 +66,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | Id | Requisito | Estado |
 |---|---|---|
 | RF-VEN-01 | Realizar una venta con líneas (producto, cantidad y precio por línea, que por defecto es el precio de venta), de contado o a crédito. No se puede vender más que el stock. | Hecho |
-| RF-VEN-02 | Al cobrar, la venta, el cliente, el stock y los movimientos del kardex se guardan en una sola transacción. El costo de cada línea y su precio quedan tal como eran al vender. | Hecho |
+| RF-VEN-02 | Al cobrar, la venta, el cliente, el stock y los movimientos del kardex se guardan juntos: todo o nada. El costo de cada línea y su precio quedan tal como eran al vender. | Hecho |
 | RF-VEN-03 | Cada venta registra el método de pago, el canal de venta (presencial o virtual) y una comisión opcional del canal. La comisión no cambia lo que paga ni lo que debe el cliente: solo resta de la ganancia. | Hecho |
 | RF-VEN-04 | Atajos: F2 busca el producto y F12 cobra. | Hecho |
 | RF-VEN-05 | Al elegir un cliente guardado se propone su contacto; un cliente nuevo se crea al vender. | Hecho |
@@ -132,7 +131,7 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | RF-CFG-01 | Datos del negocio (nombre y contacto) y logo propio opcional; sin logo se muestran las iniciales del negocio. | Hecho |
 | RF-CFG-02 | Listas editables: métodos de pago, canales de venta (con marca de presencial o virtual) y categorías. Se pueden crear, renombrar, ordenar y desactivar; un elemento en uso no se borra, solo se desactiva. | Hecho |
 | RF-CFG-03 | Hay una sola configuración por base de datos. | Hecho |
-| RF-CFG-04 | El negocio elige entre seis paletas de color probadas (contraste AA); el cambio se ve al instante, sin reiniciar. Ninguna paleta es la de otra marca. | Hecho |
+| RF-CFG-04 | El negocio elige entre seis paletas de color probadas (con contraste suficiente para leer bien); el cambio se ve al instante, sin reiniciar. Ninguna paleta es la de otra marca. | Hecho |
 | RF-CFG-05 | Datos del recibo: NIT o cédula, dirección, teléfono, mensaje al pie y formato por defecto. | Hecho |
 | RF-CFG-06 | Los métodos de pago llevan la marca "Va al cajón" (es efectivo). Cambiarla vale para los pagos que se registren desde ese momento; los anteriores no cambian. | Hecho |
 
@@ -151,19 +150,18 @@ Convenciones: el dinero se maneja en pesos con centavos enteros; los porcentajes
 | Id | Requisito | Estado |
 |---|---|---|
 | RF-INS-01 | Instalador de Windows (Inno Setup) que conserva los datos al reinstalar o actualizar. | Hecho |
-| RF-INS-02 | Compatible con Windows 10 (1607 o posterior) y Windows 11, de 64 o 32 bits, también ARM. | 1.0 |
+| RF-INS-02 | Hecho para Windows 10 (1607 o posterior) y Windows 11, de 64 o 32 bits, también ARM. Probado en Windows 11 de 64 bits, donde también se probó la versión de 32 bits del programa. Sin probar todavía: el instalador completo, un computador con Windows 10, un Windows de 32 bits y un equipo ARM. | Hecho, sin probar en todos |
 
 ## 13. Funciones nuevas de la 1.0
 
-Estas funciones completan la primera versión pública, además de los requisitos marcados "1.0" en las secciones
-anteriores.
+Estas funciones completan la primera versión pública, además de los requisitos de las secciones anteriores.
 
 ### 13.1 Interfaz y estilo (RF-UI)
 
 | Id | Requisito | Estado |
 |---|---|---|
 | RF-UI-01 | Estilo "libro de caja con menú de íconos": riel vertical oscuro a la izquierda con ícono y texto corto, el elemento activo pintado con el color del negocio, y arriba el logo del negocio o sus iniciales. Orden: Inicio, Vender, Ventas, Clientes, Productos, Compras, Gastos, Caja, Balance y, abajo, Ajustes. | Hecho |
-| RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados (cifras tabulares). | Hecho |
+| RF-UI-02 | Contenido sobre un gris muy claro con paneles blancos de borde fino; los números primero y alineados. | Hecho |
 | RF-UI-03 | Ninguna tabla plana: cada lista toma la forma que mejor muestra lo que contiene. | Hecho |
 | RF-UI-04 | El detalle de un elemento se abre en un panel a la derecha; las ventanas aparte quedan para formularios y confirmaciones. | Hecho |
 | RF-UI-05 | Tipografías abiertas (OFL) embebidas en el programa: IBM Plex Sans para la interfaz, IBM Plex Mono para las cifras destacadas y los códigos, y Bricolage Grotesque para el título y el total de Vender, con su licencia junto al programa. | Hecho |

@@ -7,8 +7,10 @@ necesita servidores ni conexión a internet.
 
 Ventas con recibo en PDF, inventario con kardex, compras, gastos, cartera de clientes, caja diaria con cierre en PDF,
 balance, respaldos y acceso con contraseña. Cada negocio le pone su nombre, su logo (o sus iniciales) y una de seis
-paletas de color; un asistente guía el primer uso. El detalle, con lo que ya hace y lo planeado para la 1.0, está en
+paletas de color; un asistente guía el primer uso. El detalle está en
 [docs/requisitos-funcionales.md](docs/requisitos-funcionales.md).
+
+Para instalarlo en una tienda, siga la [guía de instalación](docs/guia-de-instalacion.md).
 
 ## Tecnologías
 
@@ -40,9 +42,9 @@ dotnet test --solution Ledger.slnx
 dotnet run --project src/Ledger.Desktop
 ```
 
-Para crear el instalador (requiere Inno Setup 6): `.\instalador\crear-instalador.ps1`. Deja en
-`artefactos\instalador\` el archivo `Ledger-Instalador-<versión>.exe` y una copia `Ledger-Instalador.exe`. La versión
-se cambia en `Directory.Build.props`.
+Para crear el instalador (requiere Inno Setup 6 y no tener cambios sin confirmar en Git):
+`.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Ledger-Instalador-<versión>.exe` y una
+copia `Ledger-Instalador.exe`, y muestra su tamaño y su SHA-256. La versión se cambia en `Directory.Build.props`.
 
 ## Datos
 
@@ -55,5 +57,3 @@ Para probar sin tocar los datos reales, se abre el programa con otra carpeta med
 ```powershell
 $env:LEDGER_CARPETA_DATOS = "C:\temp\ledger-pruebas"; dotnet run --project src/Ledger.Desktop
 ```
-
-Antes de la 1.0 el modelo de datos aún cambia: use una carpeta nueva y vacía cada vez, porque las bases de compilaciones anteriores pueden no abrir.
