@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using System.Text;
 
 namespace Ledger.Desktop.Common;
@@ -12,15 +14,20 @@ public sealed partial class InstanciaUnica : IDisposable
     // Al reiniciar después de restaurar, el programa anterior todavía se está cerrando y conserva el nombre un momento.
     public const string ArgumentoReinicio = "--reinicio";
 
+    // Es el AppMutex de Ledger.iss. Con Global se ve también desde la sesión de otra cuenta de Windows.
+    public const string NombreParaElInstalador = @"Global\Ledger-abierto";
+
     private static readonly TimeSpan EsperaAlReiniciar = TimeSpan.FromSeconds(15);
 
     private const int RestaurarVentana = 9;
 
     private readonly Mutex _mutex;
+    private readonly Mutex? _avisoAlInstalador;
 
     private InstanciaUnica(Mutex mutex)
     {
         _mutex = mutex;
+        _avisoAlInstalador = AvisarAlInstalador();
     }
 
     public static string Nombre(string carpetaDeDatos)
@@ -83,6 +90,31 @@ public sealed partial class InstanciaUnica : IDisposable
     {
         _mutex.ReleaseMutex();
         _mutex.Dispose();
+        _avisoAlInstalador?.Dispose();
+    }
+
+    // Que exista ya es el aviso: nadie lo toma, así que no impide abrir otro Ledger con otra carpeta de datos.
+    private static Mutex? AvisarAlInstalador()
+    {
+        try
+        {
+            if (MutexAcl.TryOpenExisting(NombreParaElInstalador, MutexRights.Synchronize, out var abierto))
+            {
+                return abierto;
+            }
+
+            using var cuenta = WindowsIdentity.GetCurrent();
+            var permisos = new MutexSecurity();
+            permisos.AddAccessRule(new MutexAccessRule(cuenta.User!, MutexRights.FullControl, AccessControlType.Allow));
+            permisos.AddAccessRule(new MutexAccessRule(
+                new SecurityIdentifier(WellKnownSidType.WorldSid, null), MutexRights.Synchronize, AccessControlType.Allow));
+            return MutexAcl.Create(initiallyOwned: false, NombreParaElInstalador, out _, permisos);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException or WaitHandleCannotBeOpenedException)
+        {
+            // Sin el aviso, el instalador no pide cerrar el programa, pero se puede seguir vendiendo.
+            return null;
+        }
     }
 
     [LibraryImport("user32.dll")]

@@ -6,10 +6,6 @@
 ;   - Windows de 32 bits (y Windows 10 en ARM, que solo ejecuta programas x86): versión x86.
 ; Las dos versiones son autocontenidas: traen .NET adentro y no hay que instalar nada más.
 
-#ifndef Version
-  #define Version "0.1.0"
-#endif
-
 [Setup]
 AppId={{07E09C90-5ADF-425E-A1E9-7F1E71F1B455}
 AppName=Ledger
@@ -37,7 +33,9 @@ ArchitecturesInstallIn64BitMode=x64compatible
 ; elegir "para todos los usuarios" si se quiere.
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
-; Si el programa está abierto al actualizar, el instalador pide cerrarlo.
+; Con el programa abierto, instalar y desinstalar piden cerrarlo. El nombre es el de InstanciaUnica.cs.
+AppMutex=Global\Ledger-abierto
+; La 0.1.0 no crea ese nombre: al actualizarla, el programa abierto se detecta por sus archivos en uso.
 CloseApplications=yes
 RestartApplications=no
 
@@ -46,6 +44,14 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 
 [Tasks]
 Name: "escritorio"; Description: "Crear un acceso directo en el escritorio"; GroupDescription: "Accesos directos:"
+
+; Archivos que ya no se entregan. Se nombran uno por uno: aquí no van comodines.
+[InstallDelete]
+Type: files; Name: "{app}\PdfSharp.WPFonts.dll"
+Type: files; Name: "{app}\Tema\Fuentes\LICENCIA-IBM-Plex.txt"
+Type: files; Name: "{app}\Tema\Fuentes\LICENCIA-Bricolage-Grotesque.txt"
+Type: dirifempty; Name: "{app}\Tema\Fuentes"
+Type: dirifempty; Name: "{app}\Tema"
 
 [Files]
 Source: "..\artefactos\publicado\win-x64\*"; DestDir: "{app}"; Check: Is64BitInstallMode; Flags: ignoreversion recursesubdirs createallsubdirs

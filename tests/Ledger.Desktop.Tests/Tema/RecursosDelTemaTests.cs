@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using System.Windows.Media;
 using System.Xml.Linq;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Tests.Common;
 
 namespace Ledger.Desktop.Tests.Tema;
 
@@ -61,14 +62,14 @@ public partial class RecursosDelTemaTests
 
     private static IEnumerable<(string Archivo, XElement Raiz)> Vistas()
     {
-        var raiz = Path.Combine(RaizDelRepositorio(), "src", "Ledger.Desktop");
+        var raiz = Path.Combine(Repositorio.Raiz(), "src", "Ledger.Desktop");
         return Directory.EnumerateFiles(raiz, "*.xaml", SearchOption.AllDirectories)
             .Select(a => (Archivo: Path.GetRelativePath(raiz, a), Raiz: XDocument.Load(a).Root!));
     }
 
     private static List<string> Coincidencias(Regex patron, Func<string, bool> incluir)
     {
-        var raiz = Path.Combine(RaizDelRepositorio(), "src", "Ledger.Desktop");
+        var raiz = Path.Combine(Repositorio.Raiz(), "src", "Ledger.Desktop");
         var archivos = Directory.EnumerateFiles(raiz, "*", SearchOption.AllDirectories)
             .Where(a => Path.GetExtension(a) is ".xaml" or ".cs")
             .Select(a => Path.GetRelativePath(raiz, a))
@@ -83,17 +84,6 @@ public partial class RecursosDelTemaTests
                where patron.IsMatch(linea.texto)
                select $"{archivo}:{linea.numero}: {linea.texto.Trim()}",
         ];
-    }
-
-    private static string RaizDelRepositorio()
-    {
-        var carpeta = new DirectoryInfo(AppContext.BaseDirectory);
-        while (carpeta is not null && !File.Exists(Path.Combine(carpeta.FullName, "Ledger.slnx")))
-        {
-            carpeta = carpeta.Parent;
-        }
-
-        return carpeta.ShouldNotBeNull("No se encontró Ledger.slnx.").FullName;
     }
 
     [GeneratedRegex(@"#[0-9A-Fa-f]{6,8}\b")]
