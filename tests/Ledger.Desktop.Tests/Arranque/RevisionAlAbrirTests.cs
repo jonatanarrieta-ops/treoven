@@ -11,6 +11,7 @@ public sealed class RevisionAlAbrirTests : IConsultaDelUltimoRegistro
     private readonly DialogosFalsos _dialogos = new();
     private readonly RelojFijo _reloj = new(new DateTimeOffset(2026, 12, 15, 8, 5, 0, TimeSpan.FromHours(-5)));
     private DateTime? _ultimo;
+    private long? _libres = 1024L * 1024 * 1024;
 
     public RevisionAlAbrirTests() => CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
 
@@ -51,7 +52,29 @@ public sealed class RevisionAlAbrirTests : IConsultaDelUltimoRegistro
         _dialogos.UltimoAviso!.ShouldContain("Fecha y hora");
     }
 
+    [Fact]
+    public async Task PocoEspacio_AvisaCuantoQuedaYQueHacer()
+    {
+        _libres = 820L * 1024 * 1024;
+
+        await RevisarAsync();
+
+        _dialogos.Avisos.ShouldBe(1);
+        _dialogos.UltimoAviso!.ShouldContain("820 MB");
+        _dialogos.UltimoAviso!.ShouldContain("papelera");
+    }
+
+    [Fact]
+    public async Task SinSaberElEspacio_NoAvisa()
+    {
+        _libres = null;
+
+        await RevisarAsync();
+
+        _dialogos.Avisos.ShouldBe(0);
+    }
+
     public Task<DateTime?> LeerAsync(CancellationToken cancellationToken = default) => Task.FromResult(_ultimo);
 
-    private Task RevisarAsync() => new RevisionAlAbrir(this, _dialogos, _reloj).HacerAsync();
+    private Task RevisarAsync() => new RevisionAlAbrir(this, _dialogos, _reloj).HacerAsync(_libres);
 }

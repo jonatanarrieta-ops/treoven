@@ -101,6 +101,11 @@ presione Entrar.
 
 Si pide ayuda técnica, diga qué estaba haciendo y qué decía el mensaje, y envíe el archivo más reciente de `logs`.
 
+### Si avisa que queda poco espacio
+
+Sale al abrir Ledger cuando al disco le queda menos de 1 GB. Vacíe la papelera y pase a una USB las fotos y los videos que no
+use. No borre nada de la carpeta de Ledger.
+
 ### Si dice que no se pudo guardar
 
 No cierre Ledger: lo que está en pantalla se perdería. Libere espacio en el disco, por ejemplo vaciando la papelera, y vuelva

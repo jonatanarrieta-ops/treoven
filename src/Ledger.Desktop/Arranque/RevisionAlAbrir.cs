@@ -6,13 +6,32 @@ namespace Ledger.Desktop.Arranque;
 
 public sealed class RevisionAlAbrir(IConsultaDelUltimoRegistro ultimoRegistro, IDialogos dialogos, TimeProvider reloj)
 {
+    private const long Mega = 1024 * 1024;
+    private const long EspacioMinimo = 1024 * Mega;
+
     private const string TituloDeLaFecha = "Fecha del computador";
 
     private const string ComoCorregirLaFecha =
         "Corríjalas antes de vender: si no, las ventas y la caja quedan con otra fecha.\n\n" +
         "En la Configuración de Windows, entre a Hora e idioma, Fecha y hora. Después cierre y vuelva a abrir Ledger.";
 
-    public async Task HacerAsync()
+    public async Task HacerAsync(long? bytesLibres)
+    {
+        if (bytesLibres < EspacioMinimo)
+        {
+            await AvisarDelEspacioAsync(bytesLibres.Value);
+        }
+
+        await RevisarLaFechaAsync();
+    }
+
+    private Task AvisarDelEspacioAsync(long bytesLibres) => dialogos.AvisarAsync(
+        "Queda poco espacio",
+        $"Al disco donde Ledger guarda sus datos le quedan {bytesLibres / Mega} MB. Si se llena, no se podrán guardar ventas " +
+        "ni respaldos.\n\nVacíe la papelera y pase a una memoria USB las fotos y los videos que no use. No borre nada de la " +
+        "carpeta de Ledger.");
+
+    private async Task RevisarLaFechaAsync()
     {
         var ahora = reloj.GetLocalNow().DateTime;
         if (await ultimoRegistro.LeerAsync() is not { } ultimo || !FechaDelComputador.EsDudosa(ahora, ultimo))

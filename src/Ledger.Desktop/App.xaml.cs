@@ -207,7 +207,7 @@ public partial class App : System.Windows.Application
     private async void RevisarYRespaldar()
     {
         RespaldarCadaDia();
-        await Servicios.GetRequiredService<RevisionAlAbrir>().HacerAsync();
+        await Servicios.GetRequiredService<RevisionAlAbrir>().HacerAsync(_rutas.BytesLibres());
         await Servicios.GetRequiredService<RespaldoDelDia>().HacerSiCambioElDiaAsync();
     }
 
