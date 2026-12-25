@@ -107,8 +107,9 @@ están en la copia que Ledger guardó antes de restaurar. Se abre con la contras
 2. **Busque la copia.** Abra la carpeta `respaldos`, ordénela por fecha de modificación y anote en papel la fecha y la hora
    del archivo más reciente que empiece por `respaldo-antes-de-restaurar`. **Si no hay ninguno, no siga: pida ayuda
    técnica.**
-3. **Aparte los datos restaurados.** Vuelva a la carpeta de Ledger, cree una carpeta llamada `apartado` y mueva a ella
-   `ledger.db` (puede aparecer como `ledger`) y, si están, `ledger.db-wal` y `ledger.db-shm`.
+3. **Aparte los datos restaurados.** Vuelva a la carpeta de Ledger y cree una carpeta con la fecha de hoy, por ejemplo
+   `apartado-2026-12-25`. Si ya existe, agréguele un número: `apartado-2026-12-25-2`. Mueva a ella `ledger.db` (puede
+   aparecer como `ledger`) y, si están, `ledger.db-wal` y `ledger.db-shm`.
 4. **Abra Ledger.** Empieza vacío, como nuevo. Complete el asistente y anote la contraseña que cree.
 5. **Restaure la copia.** Vaya a **Ajustes**, **Respaldos** y busque en la lista el "Antes de restaurar" con la fecha y la
    hora que anotó. Toque **Restaurar** a su lado, **Continuar**, escriba la contraseña del asistente y toque **Restaurar**.
@@ -122,8 +123,9 @@ No borre nada. Si puede, pida ayuda técnica antes de seguir. Si necesita volver
 2. **Anote los respaldos antes de volver a abrir Ledger.** Abra la carpeta `respaldos`, ordénela por fecha de modificación y
    anote en papel el nombre de los tres más recientes. Anote también el más reciente de la USB donde los guarda. Se llaman,
    por ejemplo, `respaldo-automatico-2026-12-25`. **Si no hay ninguno en ningún lado, no siga: pida ayuda técnica.**
-3. **Aparte los datos dañados.** En la carpeta de Ledger, cree una carpeta llamada `apartado` y mueva a ella `ledger.db`
-   (puede aparecer como `ledger`) y, si están, `ledger.db-wal` y `ledger.db-shm`.
+3. **Aparte los datos dañados.** En la carpeta de Ledger, cree una carpeta con la fecha de hoy, por ejemplo
+   `apartado-2026-12-25`. Si ya existe, agréguele un número: `apartado-2026-12-25-2`. Mueva a ella `ledger.db` (puede
+   aparecer como `ledger`) y, si están, `ledger.db-wal` y `ledger.db-shm`.
 4. **Abra Ledger.** Empieza vacío, como nuevo. Complete el asistente y anote la contraseña que cree.
 5. **Restaure.** Vaya a **Ajustes**, **Respaldos**, **Restaurar desde un archivo...** y elija el más reciente de su papel, en
    la carpeta `respaldos` o en la USB. No elija uno de hoy que no esté en su papel: puede ser de la tienda vacía.
@@ -135,4 +137,4 @@ No borre nada. Si puede, pida ayuda técnica antes de seguir. Si necesita volver
    técnica.**
 8. **Cuando todo esté bien, guarde un respaldo en la USB.** Ese día Ledger puede no hacer otro por su cuenta.
 
-Guarde la carpeta `apartado` y la copia de la USB: con ellas, la ayuda técnica puede intentar recuperar lo que falta.
+Guarde la carpeta que apartó y la copia de la USB: con ellas, la ayuda técnica puede intentar recuperar lo que falta.
