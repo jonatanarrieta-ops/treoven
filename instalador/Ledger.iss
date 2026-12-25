@@ -25,6 +25,8 @@ UninstallDisplayName=Ledger
 WizardStyle=modern
 ; Inno no suma los archivos que llevan Check. Los bytes los calcula crear-instalador.ps1 con lo publicado.
 ExtraDiskSpaceRequired={#Espacio}
+; Sin esto, Aplicaciones instaladas suma ese espacio a lo instalado y muestra el doble.
+UninstallDisplaySize={#Espacio}
 Compression=lzma2/max
 SolidCompression=yes
 ; Windows 10 versión 1607 o posterior, lo mínimo que pide .NET 10.
