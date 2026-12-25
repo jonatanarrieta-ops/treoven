@@ -43,8 +43,8 @@ dotnet run --project src/Ledger.Desktop
 ```
 
 Para crear el instalador (requiere Inno Setup 6 y no tener cambios sin confirmar en Git):
-`.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Ledger-Instalador-<versión>.exe` y una
-copia `Ledger-Instalador.exe`, y muestra su tamaño y su SHA-256. La versión se cambia en `Directory.Build.props`.
+`.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Ledger-Instalador-<versión>.exe` y muestra
+su tamaño y su SHA-256. La versión se cambia en `Directory.Build.props`.
 
 ## Datos
 

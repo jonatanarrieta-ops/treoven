@@ -56,10 +56,7 @@ if ((Get-CommitSinCambios) -ne $commit) { throw 'El commit cambió mientras se p
 & $iscc "/DVersion=$version" (Join-Path $PSScriptRoot 'Ledger.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Falló Inno Setup' }
 $conVersion = Join-Path $raiz "artefactos\instalador\Ledger-Instalador-$version.exe"
-# Copia con nombre fijo: es la que se sube al Release, así un mismo enlace de descarga sirve para todas las versiones.
-$fijo = Join-Path $raiz 'artefactos\instalador\Ledger-Instalador.exe'
-Copy-Item $conVersion $fijo -Force
 "Commit: $commit"
-Get-Item $conVersion, $fijo |
+Get-Item $conVersion |
     Select-Object Name, Length, @{ Name = 'SHA256'; Expression = { (Get-FileHash $_.FullName -Algorithm SHA256).Hash } } |
     Format-List
