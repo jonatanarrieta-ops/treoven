@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using Ledger.Desktop.Respaldos;
+using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Tests.Ventas.Lista;
 
@@ -14,7 +15,7 @@ public sealed class SeccionRespaldosTests(AplicacionDePrueba aplicacion)
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var vm = new RespaldosViewModel(
-            new RespaldosFalsos(), new DialogosFalsos(), new SistemaFalso(),
+            new RespaldosFalsos(), new DialogosFalsos(), new SistemaFalso(), new BloqueoDelPrograma(),
             new RelojFijo(new DateTimeOffset(2026, 12, 2, 18, 0, 0, TimeSpan.FromHours(-5))));
         var ventana = new Window { Content = new SeccionRespaldos { DataContext = vm }, Width = 1000, Height = 1000 };
         AplicacionDePrueba.Mostrar(ventana);

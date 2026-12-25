@@ -1,6 +1,9 @@
 using System.Globalization;
+using Ledger.Application.Respaldos;
 using Ledger.Desktop.Respaldos;
+using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
+using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Tests.Respaldos;
 
@@ -9,12 +12,13 @@ public sealed class RespaldosViewModelTests
     private readonly RespaldosFalsos _servicio = new();
     private readonly DialogosFalsos _dialogos = new();
     private readonly SistemaFalso _sistema = new();
+    private readonly BloqueoDelPrograma _bloqueo = new();
     private readonly RespaldosViewModel _vm;
 
     public RespaldosViewModelTests()
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        _vm = new RespaldosViewModel(_servicio, _dialogos, _sistema, new RelojFijo(new DateTime(2026, 12, 2, 18, 0, 0)));
+        _vm = new RespaldosViewModel(_servicio, _dialogos, _sistema, _bloqueo, new RelojFijo(new DateTime(2026, 12, 2, 18, 0, 0)));
     }
 
     [Fact]
@@ -62,6 +66,122 @@ public sealed class RespaldosViewModelTests
 
         _servicio.Restaurado.ShouldBe(_vm.Respaldos[0].Ruta);
         _sistema.Reiniciado.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Restaurar_DiceConQueContrasenaEntraraDespues()
+    {
+        await _vm.CargarAsync();
+        _dialogos.Confirmar = false;
+
+        await _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]);
+
+        _dialogos.UltimoMensaje!.ShouldEndWith(
+            "Después entrará con la contraseña que tenía el día de ese respaldo; el código de recuperación también será el de ese día.");
+    }
+
+    [Fact]
+    public async Task Restaurar_BloqueaElProgramaHastaQueSeReinicia()
+    {
+        var pendiente = new TaskCompletionSource<Resultado<FinDeLaRestauracion>>();
+        _servicio.Restauracion = pendiente.Task;
+        _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
+        _dialogos.AlPreguntar = () => _bloqueo.EstaActivo.ShouldBeFalse();
+        await _vm.CargarAsync();
+
+        var restauracion = _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]);
+        _bloqueo.Mensaje.ShouldBe("Restaurando el respaldo…");
+        _sistema.Reiniciado.ShouldBeFalse();
+        pendiente.SetResult(Resultado.Exito(FinDeLaRestauracion.Completa));
+        await restauracion;
+
+        _sistema.Reiniciado.ShouldBeTrue();
+        _bloqueo.EstaActivo.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Restaurar_SiFalla_DejaSeguirUsandoElPrograma()
+    {
+        _servicio.Restauracion = Task.FromResult(Resultado.Fallo<FinDeLaRestauracion>("No se pudo restaurar."));
+        _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
+        await _vm.CargarAsync();
+
+        await _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]);
+
+        _vm.Aviso.Mensaje.ShouldBe("No se pudo restaurar.");
+        _bloqueo.EstaActivo.ShouldBeFalse();
+        _sistema.Reiniciado.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Restaurar_ConUnErrorInesperado_DejaSeguirUsandoElPrograma()
+    {
+        _servicio.Restauracion = Task.FromException<Resultado<FinDeLaRestauracion>>(new InvalidOperationException());
+        _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
+        await _vm.CargarAsync();
+
+        await Should.ThrowAsync<InvalidOperationException>(() => _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]));
+
+        _bloqueo.EstaActivo.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Restaurar_SiFaltaDevolverLasFotos_LoDiceYReinicia()
+    {
+        _servicio.Restauracion = Task.FromResult(Resultado.Exito(FinDeLaRestauracion.FaltaDevolverLasFotos));
+        _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
+        await _vm.CargarAsync();
+
+        await _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]);
+
+        _dialogos.UltimoAviso!.ShouldStartWith("No se pudo restaurar el respaldo.");
+        _sistema.Reiniciado.ShouldBeTrue();
+        _bloqueo.EstaActivo.ShouldBeTrue();
+    }
+
+    // La base ya cambió: que no se pueda leer la lista de respaldos no es razón para seguir en la de antes.
+    [Fact]
+    public async Task Restaurar_SiLuegoNoSePuedeLeerLaLista_ReiniciaIgual()
+    {
+        await _vm.CargarAsync();
+        _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
+        _servicio.FallaAlListar = new System.IO.IOException();
+
+        await Should.ThrowAsync<System.IO.IOException>(() => _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]));
+
+        _sistema.Reiniciado.ShouldBeTrue();
+        _bloqueo.EstaActivo.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task RestaurarDesdeArchivo_UsaElElegidoYNadaSiNoEligio()
+    {
+        _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
+
+        await _vm.RestaurarDesdeArchivoCommand.ExecuteAsync(null);
+        _dialogos.Preguntas.ShouldBe(0);
+
+        _dialogos.Archivo = @"E:\Ledger-respaldo-2026-11-30_1800.zip";
+        await _vm.RestaurarDesdeArchivoCommand.ExecuteAsync(null);
+
+        _dialogos.UltimoMensaje!.ShouldContain("del respaldo Ledger-respaldo-2026-11-30_1800.zip.");
+        _servicio.Restaurado.ShouldBe(_dialogos.Archivo);
+        _sistema.Reiniciado.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task GuardarEnCarpeta_LoGuardaEnLaElegidaYNadaSiNoEligio()
+    {
+        await _vm.GuardarEnCarpetaCommand.ExecuteAsync(null);
+        _servicio.CarpetasPedidas.ShouldBeEmpty();
+        _vm.Aviso.EstaVisible.ShouldBeFalse();
+
+        _dialogos.Carpeta = @"E:\Respaldos";
+        await _vm.GuardarEnCarpetaCommand.ExecuteAsync(null);
+
+        _servicio.CarpetasPedidas.ShouldBe([@"E:\Respaldos"]);
+        _vm.Aviso.Mensaje.ShouldBe(
+            @"Respaldo guardado en E:\Respaldos. Guárdelo en un lugar seguro, fuera de este computador.");
     }
 
     [Fact]

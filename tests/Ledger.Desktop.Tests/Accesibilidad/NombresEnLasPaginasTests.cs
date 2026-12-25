@@ -14,6 +14,7 @@ using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Respaldos;
+using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Balance;
 using Ledger.Desktop.Tests.Caja;
 using Ledger.Desktop.Tests.Compras;
@@ -209,7 +210,7 @@ public sealed class NombresEnLasPaginasTests(AplicacionDePrueba aplicacion)
             new ColoresViewModel(marca),
             new ListasViewModel(new ListasFalsas(), dialogos),
             seguridad,
-            new RespaldosViewModel(new RespaldosFalsos(), dialogos, new SistemaFalso(), new RelojFijo(Ahora)));
+            new RespaldosViewModel(new RespaldosFalsos(), dialogos, new SistemaFalso(), new BloqueoDelPrograma(), new RelojFijo(Ahora)));
         return (new AjustesPage(vm),
         [
             .. vm.Pestanas.Select(p => (Action)(() => vm.ElegirCommand.Execute(p))),

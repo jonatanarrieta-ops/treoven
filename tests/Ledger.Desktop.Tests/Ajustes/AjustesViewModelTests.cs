@@ -1,6 +1,7 @@
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Respaldos;
+using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
 using Microsoft.Extensions.Logging.Abstractions;
 
@@ -22,7 +23,7 @@ public sealed class AjustesViewModelTests
             new ColoresViewModel(marca),
             new ListasViewModel(_listas, dialogos),
             new SeguridadViewModel(new AccesoFalso()),
-            new RespaldosViewModel(_respaldos, dialogos, new SistemaFalso(), TimeProvider.System));
+            new RespaldosViewModel(_respaldos, dialogos, new SistemaFalso(), new BloqueoDelPrograma(), TimeProvider.System));
     }
 
     [Fact]

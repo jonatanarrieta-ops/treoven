@@ -96,7 +96,7 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
     {
         var vender = VenderDePrueba();
         var dialogos = new DialogosFalsos { Confirmar = false };
-        var ventana = new MainWindow(MenuDePrueba(), new PaginasFalsas(), dialogos, vender);
+        var ventana = new MainWindow(MenuDePrueba(), new PaginasFalsas(), dialogos, vender, new BloqueoDelPrograma());
         AplicacionDePrueba.Mostrar(ventana);
         try
         {
@@ -120,6 +120,75 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         }
     });
 
+    [Fact]
+    public void Bloqueado_NiTeclasNiMenuNiLaXSirven_YAlQuitarloSeSigue() => aplicacion.Ejecutar(() =>
+    {
+        var menu = MenuDePrueba();
+        var bloqueo = new BloqueoDelPrograma();
+        var dialogos = new DialogosFalsos();
+        var ventana = new MainWindow(menu, new PaginasFalsas(), dialogos, VenderDePrueba(), bloqueo);
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            // Las páginas se suscriben así para atender F12 y el lector de códigos.
+            var teclas = new List<Key>();
+            ventana.PreviewKeyDown += (_, e) => teclas.Add(e.Key);
+            var inicio = Opcion(ventana, "Inicio");
+            inicio.Focus().ShouldBeTrue();
+
+            bloqueo.Activar("Restaurando el respaldo…");
+            AplicacionDePrueba.Esperar();
+
+            LectorDePantalla.NombreDelEnfocado().ShouldBe("Restaurando el respaldo…");
+            Teclado.Presionar(Key.F12);
+            Teclado.Presionar(Key.Escape);
+            teclas.ShouldBeEmpty();
+            Should.Throw<System.Windows.Automation.ElementNotEnabledException>(() => Elegir(ventana, "Vender"));
+            menu.PaginaActual.ShouldBe(typeof(InicioPage));
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+            ventana.IsVisible.ShouldBeTrue();
+            dialogos.Preguntas.ShouldBe(0);
+
+            bloqueo.Quitar();
+            AplicacionDePrueba.Esperar();
+
+            Keyboard.FocusedElement.ShouldBeSameAs(inicio);
+            Teclado.Presionar(Key.F12);
+            teclas.ShouldBe([Key.F12]);
+            Elegir(ventana, "Vender");
+            menu.PaginaActual.ShouldBe(typeof(VenderPage));
+        }
+        finally
+        {
+            bloqueo.Quitar();
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+        }
+
+        ventana.IsVisible.ShouldBeFalse();
+    });
+
+    [Fact]
+    public void Bloqueado_ElLectorDePantallaLoAnuncia() => aplicacion.Ejecutar(() =>
+    {
+        var bloqueo = new BloqueoDelPrograma();
+        var ventana = new MainWindow(MenuDePrueba(), new PaginasFalsas(), new DialogosFalsos(), VenderDePrueba(), bloqueo);
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            LectorDePantalla.LoQueAvisa(
+                    ventana, "Restaurando el respaldo…", () => bloqueo.Activar("Restaurando el respaldo…"))
+                .ShouldContain("Restaurando el respaldo…");
+        }
+        finally
+        {
+            bloqueo.Quitar();
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+        }
+    });
+
     private static VenderViewModel VenderDePrueba() => new(
         new VentasFalsas(), new ProductosFalsos(), new ImagenesFalsas(), new VentanasDeCajaFalsas(),
         new RecibosFalsos().ViewModel(), new RegistroFalso<VenderViewModel>());
@@ -132,7 +201,7 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         {
             var menu = MenuDePrueba();
             var paginas = new PaginasFalsas();
-            var ventana = new MainWindow(menu, paginas, new DialogosFalsos(), VenderDePrueba());
+            var ventana = new MainWindow(menu, paginas, new DialogosFalsos(), VenderDePrueba(), new BloqueoDelPrograma());
             AplicacionDePrueba.Mostrar(ventana);
             try
             {

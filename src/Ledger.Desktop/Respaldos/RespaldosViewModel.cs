@@ -6,15 +6,21 @@ using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Respaldos;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Shell;
 
 namespace Ledger.Desktop.Respaldos;
 
 public sealed record FilaDeRespaldo(string Ruta, string Nombre, string Fecha, string Tipo, string Tamano);
 
 public sealed partial class RespaldosViewModel(
-    IServicioDeRespaldos respaldos, IDialogos dialogos, IAccionesDelSistema sistema, TimeProvider reloj)
+    IServicioDeRespaldos respaldos, IDialogos dialogos, IAccionesDelSistema sistema, BloqueoDelPrograma bloqueo,
+    TimeProvider reloj)
     : ObservableObject, ISeccionDeAjustes
 {
+    private const string FaltaDevolverLasFotos =
+        "No se pudo restaurar el respaldo. Las ventas y los demás datos siguen como estaban, pero otro programa no dejó " +
+        "devolver las fotos a su sitio.\n\nLedger se va a reiniciar para devolverlas.";
+
     public ObservableCollection<FilaDeRespaldo> Respaldos { get; } = [];
 
     public Aviso Aviso { get; } = new();
@@ -114,7 +120,9 @@ public sealed partial class RespaldosViewModel(
         if (!await dialogos.ConfirmarAsync(
                 "Restaurar respaldo",
                 $"Todos los datos de ahora se cambiarán por los del respaldo {descripcion}.\n\n" +
-                "Antes se guarda una copia de lo actual, por si se arrepiente. Al terminar, el programa se reiniciará.",
+                "Antes se guarda una copia de lo actual, por si se arrepiente. Al terminar, el programa se reiniciará.\n\n" +
+                "Después entrará con la contraseña que tenía el día de ese respaldo; el código de recuperación también será " +
+                "el de ese día.",
                 "Continuar"))
         {
             return;
@@ -127,20 +135,52 @@ public sealed partial class RespaldosViewModel(
             return;
         }
 
-        bool restaurado = false;
-        await TrabajarAsync(async () =>
+        await RestaurarSinUsarElProgramaAsync(archivo, contrasena);
+    }
+
+    private async Task RestaurarSinUsarElProgramaAsync(string archivo, string contrasena)
+    {
+        FinDeLaRestauracion? fin = null;
+        bloqueo.Activar("Restaurando el respaldo…");
+        try
         {
-            var resultado = await respaldos.RestaurarAsync(archivo, contrasena);
-            if (!resultado.EsExitoso)
+            await TrabajarAsync(async () =>
             {
-                Aviso.MostrarError(resultado.Error!);
-                return;
+                var resultado = await respaldos.RestaurarAsync(archivo, contrasena);
+                if (resultado.EsExitoso)
+                {
+                    fin = resultado.Valor;
+                }
+                else
+                {
+                    Aviso.MostrarError(resultado.Error!);
+                }
+            });
+        }
+        finally
+        {
+            if (fin is null)
+            {
+                bloqueo.Quitar();
             }
+            else
+            {
+                await ReiniciarAsync(fin.Value);
+            }
+        }
+    }
 
-            restaurado = true;
-        });
-
-        if (restaurado)
+    // El programa sigue bloqueado hasta que se cierra: lo que hay en pantalla es de la base anterior.
+    private async Task ReiniciarAsync(FinDeLaRestauracion fin)
+    {
+        try
+        {
+            if (fin == FinDeLaRestauracion.FaltaDevolverLasFotos)
+            {
+                await dialogos.AvisarAsync("Restaurar respaldo", FaltaDevolverLasFotos);
+            }
+        }
+        finally
         {
             sistema.Reiniciar();
         }

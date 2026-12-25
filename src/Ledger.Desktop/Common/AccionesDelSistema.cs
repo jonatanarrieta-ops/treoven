@@ -37,7 +37,14 @@ public sealed class AccionesDelSistema : IAccionesDelSistema
     public void Reiniciar()
     {
         ConfirmacionDeCierre.Omitir = true;
-        Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false, ArgumentList = { InstanciaUnica.ArgumentoReinicio } });
-        System.Windows.Application.Current.Shutdown();
+        try
+        {
+            Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false, ArgumentList = { InstanciaUnica.ArgumentoReinicio } });
+        }
+        finally
+        {
+            // Aunque no se pueda abrir otra vez, este no debe seguir: ya no es la base que tiene en pantalla.
+            System.Windows.Application.Current.Shutdown();
+        }
     }
 }

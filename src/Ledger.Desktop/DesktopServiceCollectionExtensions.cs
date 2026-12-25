@@ -37,6 +37,7 @@ public static class DesktopServiceCollectionExtensions
     {
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<MainWindow>();
+        services.AddSingleton<BloqueoDelPrograma>();
         services.AddSingleton<INavegador, Navegador>();
         services.AddSingleton<IDialogos, Dialogos>();
         services.AddSingleton<IAccionesDelSistema, AccionesDelSistema>();

@@ -1,3 +1,7 @@
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Input;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,12 +12,16 @@ public partial class MainWindow
 {
     private readonly MainWindowViewModel _viewModel;
     private readonly IServiceProvider _servicios;
+    private readonly BloqueoDelPrograma _bloqueo;
+    private IInputElement? _focoAntesDelBloqueo;
 
     public MainWindow(
-        MainWindowViewModel viewModel, IServiceProvider servicios, IDialogos dialogos, VenderViewModel vender)
+        MainWindowViewModel viewModel, IServiceProvider servicios, IDialogos dialogos, VenderViewModel vender,
+        BloqueoDelPrograma bloqueo)
     {
         _viewModel = viewModel;
         _servicios = servicios;
+        _bloqueo = bloqueo;
         DataContext = viewModel;
         InitializeComponent();
 
@@ -34,7 +42,50 @@ public partial class MainWindow
                 MostrarPaginaActual();
             }
         };
+        bloqueo.PropertyChanged += AlCambiarElBloqueo;
         ConfirmacionDeCierre.Activar(this, dialogos, advertencia: () => vender.AdvertenciaAlCerrar);
+    }
+
+    // Va antes que ConfirmacionDeCierre, que no pregunta si el cierre ya está cancelado.
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        e.Cancel |= _bloqueo.EstaActivo;
+        base.OnClosing(e);
+    }
+
+    // Las páginas escuchan F12 y las demás teclas en la ventana, aunque su contenido esté deshabilitado.
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        e.Handled |= _bloqueo.EstaActivo;
+        base.OnPreviewKeyDown(e);
+    }
+
+    private void AlCambiarElBloqueo(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(BloqueoDelPrograma.Mensaje))
+        {
+            return;
+        }
+
+        if (_bloqueo.EstaActivo)
+        {
+            _focoAntesDelBloqueo = FocusManager.GetFocusedElement(this);
+        }
+
+        Programa.IsEnabled = !_bloqueo.EstaActivo;
+        Cortina.Visibility = _bloqueo.EstaActivo ? Visibility.Visible : Visibility.Collapsed;
+        TextoDeLaCortina.Text = _bloqueo.Mensaje;
+        if (_bloqueo.EstaActivo)
+        {
+            // El botón que tenía el foco quedó deshabilitado: sin esto, un lector de pantalla se quedaría callado.
+            TextoDeLaCortina.Focus();
+            UIElementAutomationPeer.CreatePeerForElement(TextoDeLaCortina).RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        }
+        else
+        {
+            _focoAntesDelBloqueo?.Focus();
+            _focoAntesDelBloqueo = null;
+        }
     }
 
     private void MostrarPaginaActual() => Contenido.Navigate(_servicios.GetRequiredService(_viewModel.PaginaActual));
