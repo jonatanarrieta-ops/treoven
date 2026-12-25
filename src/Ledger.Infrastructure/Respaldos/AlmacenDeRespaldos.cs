@@ -29,10 +29,10 @@ public sealed class AlmacenDeRespaldos(
         string zipTemporal = archivoZip + ".tmp";
         try
         {
-            CopiarBase(rutas.ArchivoBaseDeDatos, temporal);
             await Task.Run(
                 () =>
                 {
+                    CopiarBase(rutas.ArchivoBaseDeDatos, temporal);
                     EscribirZip(temporal, zipTemporal, cancellationToken);
                     File.Move(zipTemporal, archivoZip, overwrite: true);
                 },
@@ -98,8 +98,13 @@ public sealed class AlmacenDeRespaldos(
                 throw new InvalidDataException(NoEsRespaldo);
             }
 
-            await Task.Run(() => ExtraerImagenes(archivoZip, imagenesNuevas), cancellationToken);
-            ReemplazarImagenesYBase(carpetaImagenes, imagenesNuevas, temporal);
+            await Task.Run(
+                () =>
+                {
+                    ExtraerImagenes(archivoZip, imagenesNuevas);
+                    ReemplazarImagenesYBase(carpetaImagenes, imagenesNuevas, temporal);
+                },
+                cancellationToken);
         }
         finally
         {

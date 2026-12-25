@@ -96,7 +96,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Crear_ConLaBaseOcupadaUnMomento_EsperaYLaCopia()
+    public async Task Crear_ConLaBaseOcupadaUnMomento_EsperaSinDetenerAQuienLlama()
     {
         SqliteConnection.ClearAllPools();
         await using var otra = new SqliteConnection($"Data Source={_rutas.ArchivoBaseDeDatos};Pooling=False");
@@ -105,7 +105,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
         comando.CommandText = "PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; UPDATE MetodoPago SET Nombre = Nombre; COMMIT;";
         await comando.ExecuteNonQueryAsync(Cancelacion);
 
-        var copia = Task.Run(() => _almacen.CrearAsync(Zip, Cancelacion), Cancelacion);
+        var copia = _almacen.CrearAsync(Zip, Cancelacion);
         await Task.Delay(300, Cancelacion);
         copia.IsCompleted.ShouldBeFalse();
         await otra.CloseAsync();
