@@ -199,7 +199,7 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
     [InlineData(MediaCarta)]
     public async Task Guardar_LaNotaDeUnaCuenta_EnUnAnuladoVaDelGrisDeLasCuentas(FormatoDeRecibo formato)
     {
-        var recibo = Credito with { PagoAnulado = new DateTime(2026, 12, 23, 9, 0, 0) };
+        var recibo = Credito with { FechaDeAnulacionDelPago = new DateTime(2026, 12, 23, 9, 0, 0) };
 
         var anulado = (await GuardarAsync(recibo with { Anulacion = Anulado.Anulacion }, formato)).Hojas[0].Textos;
         var vigente = (await GuardarAsync(recibo, formato)).Hojas[0].Textos;
@@ -223,7 +223,7 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
     [InlineData(MediaCarta)]
     public async Task Guardar_ConElAbonoInicialAnulado_LoDiceJuntoAlAbono(FormatoDeRecibo formato)
     {
-        var recibo = Credito with { PagoAnulado = new DateTime(2026, 12, 23, 9, 0, 0) };
+        var recibo = Credito with { FechaDeAnulacionDelPago = new DateTime(2026, 12, 23, 9, 0, 0) };
         const string Aviso = "Abonóenefectivo$50.000Eseabonoseanulóel23dediciembrede2026.Quedadebiendo";
 
         (await GuardarAsync(recibo, formato)).Texto.ShouldContain(Aviso);

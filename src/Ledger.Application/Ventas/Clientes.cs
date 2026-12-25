@@ -5,11 +5,10 @@ namespace Ledger.Application.Ventas;
 
 public sealed record FiltroClientes(string? Texto = null, bool SoloQueDeben = false);
 
-// TotalDeLoQueDebe es el total de las ventas que aún tienen saldo, no el saldo.
 public sealed record DeudaDeCliente(
-    decimal Saldo, decimal TotalDeLoQueDebe, int DiasSinAbonar, DateTime? UltimoAbono, DateOnly? FechaAcordada)
+    decimal Saldo, decimal TotalDeVentasConSaldo, int DiasSinAbonar, DateTime? UltimoAbono, DateOnly? FechaAcordada)
 {
-    public int PorcentajePagado => Cartera.PorcentajePagado(TotalDeLoQueDebe, Saldo);
+    public int PorcentajePagado => Cartera.PorcentajePagado(TotalDeVentasConSaldo, Saldo);
 
     public bool Vencida => Cartera.EstaVencida(DiasSinAbonar);
 }

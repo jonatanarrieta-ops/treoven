@@ -5,7 +5,7 @@ namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
 internal static class MuestraDeProductos
 {
-    public const int Maximo = 3;
+    public const int MaximoDeFotos = 3;
 
     private const int MaximoEnResumen = 2;
 

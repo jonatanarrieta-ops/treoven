@@ -60,7 +60,7 @@ internal static class ReciboEnTexto
             yield return new(TipoDeCuenta.Principal, "Total", Pesos(recibo.Total));
             if (recibo.Metodo is { } metodo)
             {
-                string? anulado = recibo.PagoAnulado is { } cuando ? $"Ese abono se anuló el {Dia(cuando)}." : null;
+                string? anulado = recibo.FechaDeAnulacionDelPago is { } cuando ? $"Ese abono se anuló el {Dia(cuando)}." : null;
                 string pago = ConMetodo(recibo.Saldo > 0m ? "Abonó" : "Pagó", metodo);
                 yield return new(TipoDeCuenta.Pago, pago, Pesos(recibo.Pagado), anulado);
             }

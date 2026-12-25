@@ -27,7 +27,7 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
 
         var canales = await contexto.CanalesVenta.AsNoTracking().ToDictionaryAsync(c => c.Id, c => c.Nombre, cancellationToken);
         var productos = await contexto.LeerProductosAsync(
-            [.. filas.SelectMany(f => f.Lineas.Take(MuestraDeProductos.Maximo)).Select(l => l.PresentacionId).Distinct()],
+            [.. filas.SelectMany(f => f.Lineas.Take(MuestraDeProductos.MaximoDeFotos)).Select(l => l.PresentacionId).Distinct()],
             cancellationToken);
         var ventas = filas.Select(f => new VentaResumen(
             f.Id,
@@ -41,19 +41,11 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             f.Comision.Valor,
             f.Saldo.Valor,
             f.Anulada,
-            [.. f.Lineas.Take(MuestraDeProductos.Maximo).Select(l => new ProductoDeMuestra(
+            [.. f.Lineas.Take(MuestraDeProductos.MaximoDeFotos).Select(l => new ProductoDeMuestra(
                 l.NombreProducto, productos.GetValueOrDefault(l.PresentacionId)?.ImagenId))])).ToList();
 
-        var cartera = await contexto.Ventas.AsNoTracking()
-            .Where(v => !v.Anulada && v.Saldo != Money.Cero)
-            .Select(v => new { v.ClienteId, v.Saldo })
-            .ToListAsync(cancellationToken);
-
-        return new ResultadoDeVentas(
-            ventas,
-            ventas.Where(v => !v.Anulada).Sum(v => v.Bruto),
-            cartera.Sum(v => v.Saldo.Valor),
-            cartera.Select(v => v.ClienteId).Distinct().Count());
+        var (porCobrar, clientesQueDeben) = await LeerCarteraAsync(contexto, cancellationToken);
+        return new ResultadoDeVentas(ventas, ventas.Where(v => !v.Anulada).Sum(v => v.Bruto), porCobrar, clientesQueDeben);
     }
 
     public async Task<bool> HayVentasAsync(CancellationToken cancellationToken)
@@ -110,6 +102,16 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
                 p.Id, p.Fecha, p.Registrado, p.Monto.Valor, metodos.GetValueOrDefault(p.MetodoPagoId, string.Empty),
                 p.MetodoPagoId, p.Anulado, p.FechaAnulacion, p.MotivoAnulacion))],
             venta.FechaAcordada);
+    }
+
+    private static async Task<(decimal PorCobrar, int ClientesQueDeben)> LeerCarteraAsync(
+        LedgerDbContext contexto, CancellationToken cancellationToken)
+    {
+        var cartera = await contexto.Ventas.AsNoTracking()
+            .Where(v => !v.Anulada && v.Saldo != Money.Cero)
+            .Select(v => new { v.ClienteId, v.Saldo })
+            .ToListAsync(cancellationToken);
+        return (cartera.Sum(v => v.Saldo.Valor), cartera.Select(v => v.ClienteId).Distinct().Count());
     }
 
     private static IQueryable<Venta> Filtrar(IQueryable<Venta> ventas, FiltroVentas filtro)

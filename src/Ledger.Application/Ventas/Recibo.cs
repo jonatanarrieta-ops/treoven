@@ -19,7 +19,7 @@ public sealed record Recibo(
     string? Metodo,
     decimal Saldo,
     DateOnly? FechaAcordada,
-    DateTime? PagoAnulado,
+    DateTime? FechaDeAnulacionDelPago,
     AnulacionDeRecibo? Anulacion)
 {
     public string Titulo => Abono is null ? "Recibo de venta" : "Recibo de abono";
@@ -68,7 +68,7 @@ public sealed record Recibo(
             abono.Metodo,
             venta.Bruto - yaPagado - abono.Monto,
             venta.FechaAcordada,
-            PagoAnulado: null,
+            FechaDeAnulacionDelPago: null,
             abono.Anulado ? new AnulacionDeRecibo(abono.FechaAnulacion!.Value, abono.MotivoAnulacion!) : AnulacionDe(venta));
     }
 

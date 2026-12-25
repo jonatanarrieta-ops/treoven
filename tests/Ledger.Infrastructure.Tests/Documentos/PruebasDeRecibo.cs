@@ -19,22 +19,22 @@ public abstract class PruebasDeRecibo : IDisposable
     protected static readonly Recibo Contado = new(
         "13", new DateTime(2026, 12, 24, 10, 42, 0), ConHora: true, Cliente: null,
         [new("Camiseta básica blanca", 2, 35_000m, 70_000m), new("Jean clásico azul", 1, 89_000m, 89_000m)],
-        Abono: null, 159_000m, 159_000m, "Efectivo", Saldo: 0m, FechaAcordada: null, PagoAnulado: null, Anulacion: null);
+        Abono: null, 159_000m, 159_000m, "Efectivo", Saldo: 0m, FechaAcordada: null, FechaDeAnulacionDelPago: null, Anulacion: null);
 
     protected static readonly Recibo Credito = new(
         "9", new DateTime(2026, 12, 21, 15, 0, 0), ConHora: true, "Carolina Ríos",
         [new("Zapato formal negro", 1, 230_000m, 230_000m)],
-        Abono: null, 230_000m, 50_000m, "Efectivo", 180_000m, new DateOnly(2027, 1, 15), PagoAnulado: null, Anulacion: null);
+        Abono: null, 230_000m, 50_000m, "Efectivo", 180_000m, new DateOnly(2027, 1, 15), FechaDeAnulacionDelPago: null, Anulacion: null);
 
     protected static readonly Recibo Abono = new(
         "9-1", new DateTime(2026, 12, 24, 11, 15, 0), ConHora: true, "Carolina Ríos", Lineas: [],
         new AbonoDelRecibo(new DateTime(2026, 12, 21, 15, 0, 0), 9, 50_000m),
-        230_000m, 80_000m, "Nequi", 100_000m, new DateOnly(2027, 1, 15), PagoAnulado: null, Anulacion: null);
+        230_000m, 80_000m, "Nequi", 100_000m, new DateOnly(2027, 1, 15), FechaDeAnulacionDelPago: null, Anulacion: null);
 
     protected static readonly Recibo Anulado = new(
         "11", new DateTime(2026, 12, 22, 16, 20, 0), ConHora: true, "Marta Ruiz",
         [new("Gorra trucker", 1, 45_000m, 45_000m)],
-        Abono: null, 45_000m, 45_000m, "Nequi", Saldo: 0m, FechaAcordada: null, PagoAnulado: null,
+        Abono: null, 45_000m, 45_000m, "Nequi", Saldo: 0m, FechaAcordada: null, FechaDeAnulacionDelPago: null,
         new AnulacionDeRecibo(new DateTime(2026, 12, 23, 9, 0, 0), "devolvió el producto"));
 
     protected string Carpeta { get; } = Directory.CreateTempSubdirectory("ledger-recibo-").FullName;

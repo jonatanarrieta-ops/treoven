@@ -28,7 +28,7 @@ public sealed class ReciboTests
             r => (r.Total, r.Pagado, r.Saldo).ShouldBe((230_000m, 50_000m, 180_000m)),
             r => r.Metodo.ShouldBe("Efectivo"),
             r => r.FechaAcordada.ShouldBe(Acordada),
-            r => r.PagoAnulado.ShouldBeNull(),
+            r => r.FechaDeAnulacionDelPago.ShouldBeNull(),
             r => r.Anulacion.ShouldBeNull());
     }
 
@@ -49,7 +49,7 @@ public sealed class ReciboTests
             r => (r.Total, r.Pagado, r.Saldo).ShouldBe((230_000m, 80_000m, 100_000m)),
             r => r.Metodo.ShouldBe("Nequi"),
             r => r.FechaAcordada.ShouldBe(Acordada),
-            r => r.PagoAnulado.ShouldBeNull(),
+            r => r.FechaDeAnulacionDelPago.ShouldBeNull(),
             r => r.Anulacion.ShouldBeNull());
     }
 
@@ -172,7 +172,7 @@ public sealed class ReciboTests
         var recibo = Recibo.DeLaVenta(Venta(Anular(Inicial, Dia23, "Error")));
 
         (recibo.Pagado, recibo.Metodo, recibo.Saldo).ShouldBe((50_000m, "Efectivo", 180_000m));
-        recibo.PagoAnulado.ShouldBe(Dia23);
+        recibo.FechaDeAnulacionDelPago.ShouldBe(Dia23);
         recibo.Anulacion.ShouldBeNull();
     }
 
@@ -184,7 +184,7 @@ public sealed class ReciboTests
         var recibo = Recibo.DelAbono(Venta(Anular(Inicial, Dia23, "Error"), abono), abono.Id);
 
         (recibo.Abono!.YaPagado, recibo.Saldo).ShouldBe((0m, 150_000m));
-        recibo.PagoAnulado.ShouldBeNull();
+        recibo.FechaDeAnulacionDelPago.ShouldBeNull();
     }
 
     [Fact]
@@ -197,7 +197,7 @@ public sealed class ReciboTests
             MotivoAnulacion = "Devolvió el producto",
         });
 
-        recibo.PagoAnulado.ShouldBe(Dia23);
+        recibo.FechaDeAnulacionDelPago.ShouldBe(Dia23);
         recibo.Anulacion.ShouldBe(new AnulacionDeRecibo(Dia24, "Devolvió el producto"));
     }
 

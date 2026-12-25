@@ -90,7 +90,7 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             f.Lineas.Sum(l => l.Cantidad),
             f.Lineas.Sum(l => l.CostoUnitario.Valor * l.Cantidad) + f.CargosAdicionales.Valor,
             f.Anulada,
-            [.. f.Lineas.Take(MuestraDeProductos.Maximo).Select(l => productos[l.PresentacionId])]))];
+            [.. f.Lineas.Take(MuestraDeProductos.MaximoDeFotos).Select(l => productos[l.PresentacionId])]))];
     }
 
     public async Task<bool> HayComprasAsync(CancellationToken cancellationToken)

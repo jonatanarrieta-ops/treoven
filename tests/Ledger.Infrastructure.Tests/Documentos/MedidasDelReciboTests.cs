@@ -29,7 +29,7 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
             Pagado = Billones,
             Metodo = Largo(60),
             Saldo = Billones,
-            PagoAnulado = Credito.Fecha,
+            FechaDeAnulacionDelPago = Credito.Fecha,
             Anulacion = new AnulacionDeRecibo(Credito.Fecha, Largo(200)),
         };
         var abono = venta with { Numero = "123456-12", Lineas = [], Abono = new(Abono.Fecha.AddYears(-1), 123_456, Billones) };
@@ -251,7 +251,7 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
         Pagado = 1_000m,
         Saldo = (cuantos * 5_000m) - 1_000m,
         FechaAcordada = Credito.FechaAcordada,
-        PagoAnulado = Credito.Fecha,
+        FechaDeAnulacionDelPago = Credito.Fecha,
     };
 
     private static void LasCuentasVanJuntas(PdfLeido pdf, string caso) =>
