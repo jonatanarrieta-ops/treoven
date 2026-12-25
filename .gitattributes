@@ -12,6 +12,7 @@
 *.ico binary
 *.webp binary
 *.pdf binary
+*.zip binary
 *.db binary
 *.sqlite binary
 *.dll binary
