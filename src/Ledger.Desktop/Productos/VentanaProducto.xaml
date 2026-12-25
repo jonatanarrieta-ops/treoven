@@ -166,14 +166,14 @@
             <Image
               Margin="6"
               RenderOptions.BitmapScalingMode="HighQuality"
-              comun:AmpliarImagen.Ruta="{Binding RutaVistaPrevia}"
+              comun:AmpliarImagen.Ruta="{Binding Foto.Ruta}"
               comun:AmpliarImagen.Titulo="{Binding Nombre}"
-              Source="{Binding RutaVistaPrevia, Converter={StaticResource ImagenDesdeArchivo}, ConverterParameter=520}"
+              Source="{Binding Foto.Ruta, Converter={StaticResource ImagenDesdeArchivo}, ConverterParameter=520}"
               Stretch="Uniform" />
             <StackPanel
               HorizontalAlignment="Center"
               VerticalAlignment="Center"
-              Visibility="{Binding TieneImagen, Converter={StaticResource BoolAVisibilidadInverso}}">
+              Visibility="{Binding Foto.TieneImagen, Converter={StaticResource BoolAVisibilidadInverso}}">
               <ui:SymbolIcon HorizontalAlignment="Center" FontSize="40" Symbol="Image24" />
               <ui:TextBlock Margin="0,6,0,0" Appearance="Secondary" Text="Sin imagen" />
             </StackPanel>
@@ -187,16 +187,16 @@
           </Grid.ColumnDefinitions>
           <ui:Button
             HorizontalAlignment="Stretch"
-            Command="{Binding ElegirImagenCommand}"
+            Command="{Binding Foto.ElegirCommand}"
             Content="Elegir imagen..."
             Icon="{ui:SymbolIcon ImageAdd24}" />
           <ui:Button
             Grid.Column="2"
-            Command="{Binding QuitarImagenCommand}"
+            Command="{Binding Foto.QuitarCommand}"
             AutomationProperties.Name="Quitar imagen"
             Icon="{ui:SymbolIcon Delete24}"
             ToolTip="Quitar imagen"
-            Visibility="{Binding TieneImagen, Converter={StaticResource BoolAVisibilidad}}" />
+            Visibility="{Binding Foto.TieneImagen, Converter={StaticResource BoolAVisibilidad}}" />
         </Grid>
         <Border
           Margin="0,10,0,0"

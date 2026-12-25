@@ -153,12 +153,12 @@ public sealed class ProductoViewModelTests
     {
         await _viewModel.CargarAsync(null);
         _dialogos.Archivo = "foto1.jpg";
-        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+        await _viewModel.Foto.ElegirCommand.ExecuteAsync(null);
         _dialogos.Archivo = "foto2.jpg";
-        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+        await _viewModel.Foto.ElegirCommand.ExecuteAsync(null);
 
         _servicio.Descartadas.ShouldBe(["img1"]);
-        _viewModel.RutaVistaPrevia.ShouldBe("detalle/img2");
+        _viewModel.Foto.Ruta.ShouldBe("detalle/img2");
     }
 
     [Fact]
@@ -166,12 +166,12 @@ public sealed class ProductoViewModelTests
     {
         await _viewModel.CargarAsync(null);
         _dialogos.Archivo = "foto1.jpg";
-        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+        await _viewModel.Foto.ElegirCommand.ExecuteAsync(null);
         _dialogos.Archivo = "notas.txt";
-        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+        await _viewModel.Foto.ElegirCommand.ExecuteAsync(null);
 
         _viewModel.Aviso.Mensaje.ShouldBe("El archivo no es una imagen válida.");
-        _viewModel.RutaVistaPrevia.ShouldBe("detalle/img1");
+        _viewModel.Foto.Ruta.ShouldBe("detalle/img1");
         _servicio.Descartadas.ShouldBeEmpty();
     }
 
@@ -180,7 +180,7 @@ public sealed class ProductoViewModelTests
     {
         await _viewModel.CargarAsync(null);
         _dialogos.Archivo = "foto1.jpg";
-        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+        await _viewModel.Foto.ElegirCommand.ExecuteAsync(null);
 
         _viewModel.CancelarCommand.Execute(null);
         _viewModel.DescartarSiNoSeGuardo();
@@ -190,12 +190,51 @@ public sealed class ProductoViewModelTests
     }
 
     [Fact]
+    public async Task Guardar_MientrasSePreparaLaFoto_LoDiceYDespuesLaIncluye()
+    {
+        await _viewModel.CargarAsync(null);
+        Llenar();
+        _servicio.PreparacionPendiente = new TaskCompletionSource();
+        _dialogos.Archivo = "foto1.jpg";
+        var preparando = _viewModel.Foto.ElegirCommand.ExecuteAsync(null);
+
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+
+        _viewModel.Aviso.Mensaje.ShouldBe("Espere a que la foto esté lista y guarde de nuevo.");
+        _servicio.Creado.ShouldBeNull();
+        _cerradoConGuardado.ShouldBeNull();
+
+        _servicio.PreparacionPendiente.SetResult();
+        await preparando;
+        _viewModel.Aviso.EstaVisible.ShouldBeFalse();
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+
+        _servicio.Creado!.Value.Datos.ImagenNueva.ShouldBe("img1");
+    }
+
+    [Fact]
+    public async Task CerrarMientrasSePreparaLaFoto_LaDescartaCuandoTermina()
+    {
+        await _viewModel.CargarAsync(null);
+        _servicio.PreparacionPendiente = new TaskCompletionSource();
+        _dialogos.Archivo = "foto1.jpg";
+        var preparando = _viewModel.Foto.ElegirCommand.ExecuteAsync(null);
+
+        _viewModel.CancelarCommand.Execute(null);
+        _viewModel.DescartarSiNoSeGuardo();
+        _servicio.PreparacionPendiente.SetResult();
+        await preparando;
+
+        _servicio.Descartadas.ShouldBe(["img1"]);
+    }
+
+    [Fact]
     public async Task GuardarConImagen_NoLaDescartaAlCerrar()
     {
         await _viewModel.CargarAsync(null);
         Llenar();
         _dialogos.Archivo = "foto1.jpg";
-        await _viewModel.ElegirImagenCommand.ExecuteAsync(null);
+        await _viewModel.Foto.ElegirCommand.ExecuteAsync(null);
 
         await _viewModel.GuardarCommand.ExecuteAsync(null);
         _viewModel.DescartarSiNoSeGuardo();
@@ -215,7 +254,7 @@ public sealed class ProductoViewModelTests
         _viewModel.PrecioVenta.ShouldBe("35.000");
         _viewModel.StockActual.ShouldBe(9);
         _viewModel.CategoriaSeleccionada!.Nombre.ShouldBe("Libretas");
-        _viewModel.RutaVistaPrevia.ShouldBe("detalle/imgExistente");
+        _viewModel.Foto.Ruta.ShouldBe("detalle/imgExistente");
     }
 
     [Fact]
@@ -303,10 +342,15 @@ public sealed class ProductoViewModelTests
                 ? Resultado.Fallo<OpcionDeLista>("Escriba el nombre de la categoría.")
                 : Resultado.Exito(new OpcionDeLista(Marcadores, nombre.Trim())));
 
-        public Task<Resultado<string>> PrepararImagenAsync(string rutaOrigen, CancellationToken cancellationToken = default) =>
-            Task.FromResult(rutaOrigen.EndsWith(".txt", StringComparison.Ordinal)
+        public TaskCompletionSource? PreparacionPendiente { get; set; }
+
+        public async Task<Resultado<string>> PrepararImagenAsync(string rutaOrigen, CancellationToken cancellationToken = default)
+        {
+            await (PreparacionPendiente?.Task ?? Task.CompletedTask);
+            return rutaOrigen.EndsWith(".txt", StringComparison.Ordinal)
                 ? Resultado.Fallo<string>("El archivo no es una imagen válida.")
-                : Resultado.Exito($"img{++_imagenes}"));
+                : Resultado.Exito($"img{++_imagenes}");
+        }
 
         public void DescartarImagen(string imagenId) => Descartadas.Add(imagenId);
     }

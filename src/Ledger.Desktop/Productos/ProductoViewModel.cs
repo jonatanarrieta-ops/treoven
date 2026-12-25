@@ -8,21 +8,27 @@ using Ledger.Domain.Productos;
 
 namespace Ledger.Desktop.Productos;
 
-public sealed partial class ProductoViewModel(
-    IServicioDeProductos servicio,
-    IAlmacenDeImagenes imagenes,
-    IDialogos dialogos) : ObservableObject
+public sealed partial class ProductoViewModel : ObservableObject
 {
     private const string ProductoNoExiste = "Ese producto ya no existe. La lista se va a actualizar.";
 
+    private readonly IServicioDeProductos _servicio;
+    private readonly IDialogos _dialogos;
     private Guid? _id;
-    private string? _imagenNueva;
-    private bool _quitarImagen;
     private bool _guardado;
+
+    public ProductoViewModel(IServicioDeProductos servicio, IAlmacenDeImagenes imagenes, IDialogos dialogos)
+    {
+        _servicio = servicio;
+        _dialogos = dialogos;
+        Foto = new FotoEnEdicion(servicio, imagenes, dialogos, Aviso);
+    }
 
     public event EventHandler<bool>? CerrarSolicitado;
 
     public Aviso Aviso { get; } = new();
+
+    public FotoEnEdicion Foto { get; }
 
     public ObservableCollection<Opcion> Categorias { get; } = [];
 
@@ -64,12 +70,6 @@ public sealed partial class ProductoViewModel(
     [ObservableProperty]
     public partial bool Activo { get; set; } = true;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TieneImagen))]
-    public partial string? RutaVistaPrevia { get; set; }
-
-    public bool TieneImagen => RutaVistaPrevia is not null;
-
     public bool PrecioPorDebajoDelCosto =>
         TryPrecios(out decimal costo, out decimal precio)
         && Producto.EsPrecioMenorQueCosto(Money.De(costo), Money.De(precio));
@@ -92,7 +92,7 @@ public sealed partial class ProductoViewModel(
 
     public async Task<bool> CargarAsync(Guid? id)
     {
-        var categorias = await servicio.ListarCategoriasAsync();
+        var categorias = await _servicio.ListarCategoriasAsync();
         Categorias.Clear();
         Categorias.Add(new Opcion(null, "Sin categoría"));
         foreach (var categoria in categorias)
@@ -104,26 +104,19 @@ public sealed partial class ProductoViewModel(
         return id is not Guid productoId || await CargarProductoAsync(productoId);
     }
 
-    public void DescartarSiNoSeGuardo()
-    {
-        if (!_guardado && _imagenNueva is not null)
-        {
-            servicio.DescartarImagen(_imagenNueva);
-            _imagenNueva = null;
-        }
-    }
+    public void DescartarSiNoSeGuardo() => Foto.Cerrar(conservar: _guardado);
 
     [RelayCommand]
     private async Task NuevaCategoriaAsync()
     {
-        string? nombre = await dialogos.PedirTextoAsync(
+        string? nombre = await _dialogos.PedirTextoAsync(
             "Nueva categoría", "Escriba el nombre de la categoría (por ejemplo: Bebidas, Aseo).", "Crear");
         if (nombre is null)
         {
             return;
         }
 
-        var creada = await servicio.CrearCategoriaAsync(nombre);
+        var creada = await _servicio.CrearCategoriaAsync(nombre);
         if (!creada.EsExitoso)
         {
             Aviso.MostrarError(creada.Error!);
@@ -142,48 +135,14 @@ public sealed partial class ProductoViewModel(
     }
 
     [RelayCommand]
-    private async Task ElegirImagenAsync()
-    {
-        string? ruta = dialogos.ElegirImagen();
-        if (ruta is null)
-        {
-            return;
-        }
-
-        var preparada = await servicio.PrepararImagenAsync(ruta);
-        if (!preparada.EsExitoso)
-        {
-            Aviso.MostrarError(preparada.Error!);
-            return;
-        }
-
-        if (_imagenNueva is not null)
-        {
-            servicio.DescartarImagen(_imagenNueva);
-        }
-
-        _imagenNueva = preparada.Valor;
-        _quitarImagen = false;
-        RutaVistaPrevia = imagenes.RutaDetalle(_imagenNueva);
-        Aviso.Ocultar();
-    }
-
-    [RelayCommand]
-    private void QuitarImagen()
-    {
-        if (_imagenNueva is not null)
-        {
-            servicio.DescartarImagen(_imagenNueva);
-            _imagenNueva = null;
-        }
-
-        _quitarImagen = true;
-        RutaVistaPrevia = null;
-    }
-
-    [RelayCommand]
     private async Task GuardarAsync()
     {
+        if (Foto.Preparando)
+        {
+            Aviso.MostrarError("Espere a que la foto esté lista y guarde de nuevo.");
+            return;
+        }
+
         if (!TryLeerFormulario(out var datos, out int stockInicial, out string? error))
         {
             Aviso.MostrarError(error!);
@@ -191,8 +150,8 @@ public sealed partial class ProductoViewModel(
         }
 
         var resultado = _id is Guid id
-            ? await servicio.EditarAsync(id, datos)
-            : await servicio.CrearAsync(datos, stockInicial);
+            ? await _servicio.EditarAsync(id, datos)
+            : await _servicio.CrearAsync(datos, stockInicial);
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarError(resultado.Error!);
@@ -207,13 +166,13 @@ public sealed partial class ProductoViewModel(
     private async Task EliminarAsync()
     {
         if (_id is not Guid id
-            || !await dialogos.ConfirmarAsync(
+            || !await _dialogos.ConfirmarAsync(
                 "Eliminar producto", $"¿Eliminar \"{Nombre}\"? Esta acción no se puede deshacer.", "Eliminar"))
         {
             return;
         }
 
-        var resultado = await servicio.EliminarAsync(id);
+        var resultado = await _servicio.EliminarAsync(id);
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarError(resultado.Error!);
@@ -230,10 +189,10 @@ public sealed partial class ProductoViewModel(
 
     private async Task<bool> CargarProductoAsync(Guid id)
     {
-        var producto = await servicio.ObtenerAsync(id);
+        var producto = await _servicio.ObtenerAsync(id);
         if (producto is null)
         {
-            await dialogos.AvisarAsync("Producto", ProductoNoExiste);
+            await _dialogos.AvisarAsync("Producto", ProductoNoExiste);
             return false;
         }
 
@@ -250,7 +209,7 @@ public sealed partial class ProductoViewModel(
         StockMinimo = producto.StockMinimo?.ToString(System.Globalization.CultureInfo.CurrentCulture) ?? string.Empty;
         Activo = producto.Activo;
         PuedeEliminarse = producto.PuedeEliminarse;
-        RutaVistaPrevia = producto.ImagenId is null ? null : imagenes.RutaDetalle(producto.ImagenId);
+        Foto.Mostrar(producto.ImagenId);
         return true;
     }
 
@@ -301,7 +260,7 @@ public sealed partial class ProductoViewModel(
         }
 
         datos = new ProductoEditado(
-            Codigo, Nombre, CategoriaSeleccionada?.Id, costo, precio, minimo, Activo, _imagenNueva, _quitarImagen);
+            Codigo, Nombre, CategoriaSeleccionada?.Id, costo, precio, minimo, Activo, Foto.Nueva, Foto.SeQuito);
         return true;
     }
 
