@@ -11,7 +11,6 @@ namespace Ledger.Desktop.Inventario;
 
 public sealed partial class KardexViewModel : ObservableObject
 {
-
     private readonly IServicioDeInventario _servicio;
     private readonly IAlmacenDeImagenes _imagenes;
     private readonly IDialogos _dialogos;

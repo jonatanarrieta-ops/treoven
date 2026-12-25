@@ -103,7 +103,6 @@ public sealed partial class VenderViewModel : ObservableObject
         Filtrar();
     }
 
-    // La venta que se está cobrando ya se armó, y lo que se agregara se borraría con ella sin haberse vendido.
     [RelayCommand]
     private void Agregar(ProductoEnVitrina? producto)
     {
