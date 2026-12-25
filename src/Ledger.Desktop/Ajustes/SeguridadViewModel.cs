@@ -8,6 +8,9 @@ namespace Ledger.Desktop.Ajustes;
 
 public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : ObservableObject, ISeccionDeAjustes, IAvisaAlSalir
 {
+    private const string GenerandoElCodigo =
+        "Se está generando el código nuevo. Si sale ahora, puede que no alcance a verlo y que el que tenía anotado ya no sirva.";
+
     public Aviso Aviso { get; } = new();
 
     [ObservableProperty]
@@ -27,17 +30,26 @@ public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : Obser
     [NotifyCanExecuteChangedFor(nameof(OcultarCodigoCommand))]
     public partial bool CodigoAnotado { get; set; }
 
+    // Corre una sola acción a la vez: las dos guardan el acceso entero, y la última desharía lo de la otra.
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CambiarContrasenaCommand), nameof(GenerarCodigoCommand))]
+    private partial bool Ocupado { get; set; }
+
+    private bool Libre => !Ocupado;
+
     public bool HayCodigoNuevo => CodigoNuevo.Length > 0;
 
     public string? AdvertenciaAlSalir =>
-        HayCodigoNuevo && !CodigoAnotado ? CodigoDeRecuperacion.AdvertenciaSinAnotar : null;
+        GenerarCodigoCommand.IsRunning ? GenerandoElCodigo
+        : HayCodigoNuevo && !CodigoAnotado ? CodigoDeRecuperacion.AdvertenciaSinAnotar
+        : null;
 
     public Task CargarAsync() => Task.CompletedTask;
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(Libre))]
     private async Task CambiarContrasenaAsync()
     {
-        var resultado = await acceso.CambiarContrasenaAsync(ContrasenaActual, ContrasenaNueva, Confirmacion);
+        var resultado = await TrabajarAsync(() => acceso.CambiarContrasenaAsync(ContrasenaActual, ContrasenaNueva, Confirmacion));
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarError(resultado.Error!);
@@ -48,10 +60,10 @@ public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : Obser
         Aviso.MostrarExito("Contraseña cambiada. Úsela la próxima vez que abra el programa.");
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(Libre))]
     private async Task GenerarCodigoAsync()
     {
-        var resultado = await acceso.GenerarNuevoCodigoAsync(ContrasenaActual);
+        var resultado = await TrabajarAsync(() => acceso.GenerarNuevoCodigoAsync(ContrasenaActual));
         if (!resultado.EsExitoso)
         {
             Aviso.MostrarError(resultado.Error!);
@@ -66,6 +78,19 @@ public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : Obser
 
     [RelayCommand(CanExecute = nameof(CodigoAnotado))]
     private void OcultarCodigo() => CodigoNuevo = string.Empty;
+
+    private async Task<T> TrabajarAsync<T>(Func<Task<T>> accion)
+    {
+        Ocupado = true;
+        try
+        {
+            return await accion();
+        }
+        finally
+        {
+            Ocupado = false;
+        }
+    }
 
     private void LimpiarContrasenas()
     {

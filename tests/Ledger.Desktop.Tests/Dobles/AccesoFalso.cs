@@ -15,6 +15,8 @@ internal sealed class AccesoFalso : IServicioDeAcceso
 
     public Func<string?, string?, string?, Task<Resultado<string>>>? AlConfigurar { get; set; }
 
+    public Task Espera { get; set; } = Task.CompletedTask;
+
     public Task<Resultado<string>> ConfigurarPrimerUsoAsync(
         string? nombreNegocio, string? contrasena, string? confirmacion, CancellationToken cancellationToken = default) =>
         AlConfigurar?.Invoke(nombreNegocio, contrasena, confirmacion) ?? throw new NotSupportedException();
@@ -22,9 +24,12 @@ internal sealed class AccesoFalso : IServicioDeAcceso
     public Task<Resultado> IniciarSesionAsync(string? contrasena, CancellationToken cancellationToken = default) =>
         Task.FromResult(contrasena == Correcta ? Resultado.Exito() : Resultado.Fallo(Error));
 
-    public Task<Resultado> CambiarContrasenaAsync(
-        string? actual, string? nueva, string? confirmacion, CancellationToken cancellationToken = default) =>
-        Task.FromResult(actual == Correcta ? Resultado.Exito() : Resultado.Fallo(Error));
+    public async Task<Resultado> CambiarContrasenaAsync(
+        string? actual, string? nueva, string? confirmacion, CancellationToken cancellationToken = default)
+    {
+        await Espera;
+        return actual == Correcta ? Resultado.Exito() : Resultado.Fallo(Error);
+    }
 
     public Task<Resultado<string>> RecuperarAccesoAsync(
         string? codigo, string? nueva, string? confirmacion, CancellationToken cancellationToken = default) =>
@@ -32,6 +37,9 @@ internal sealed class AccesoFalso : IServicioDeAcceso
             ? Resultado.Exito(CodigoGenerado)
             : Resultado.Fallo<string>("El código no es correcto."));
 
-    public Task<Resultado<string>> GenerarNuevoCodigoAsync(string? contrasena, CancellationToken cancellationToken = default) =>
-        Task.FromResult(contrasena == Correcta ? Resultado.Exito(CodigoGenerado) : Resultado.Fallo<string>(Error));
+    public async Task<Resultado<string>> GenerarNuevoCodigoAsync(string? contrasena, CancellationToken cancellationToken = default)
+    {
+        await Espera;
+        return contrasena == Correcta ? Resultado.Exito(CodigoGenerado) : Resultado.Fallo<string>(Error);
+    }
 }
