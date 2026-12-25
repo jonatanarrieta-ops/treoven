@@ -5,8 +5,6 @@ using Ledger.Infrastructure.Respaldos;
 using Ledger.Infrastructure.Tests.Persistencia;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Infrastructure.Tests.Respaldos;
@@ -28,8 +26,8 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     {
         _fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
         _cambio = new CambioDeDatos(_rutas, NullLogger<CambioDeDatos>.Instance);
-        await new InicializadorBaseDeDatos(_fabrica, _rutas, _cambio).InicializarAsync(Cancelacion);
         _almacen = new AlmacenDeRespaldos(_rutas, _fabrica, _cambio, NullLogger<AlmacenDeRespaldos>.Instance);
+        await new InicializadorBaseDeDatos(_fabrica, _rutas, _cambio, _almacen, TimeProvider.System).InicializarAsync(Cancelacion);
         Directory.CreateDirectory(_rutas.CarpetaMiniaturas);
     }
 
@@ -125,15 +123,12 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
         var fabrica = new FabricaDeContextos(rutas.ArchivoBaseDeDatos, conUnaMigracionAnterior: true);
         await using (var contexto = fabrica.CreateDbContext())
         {
-            var historial = contexto.GetService<IHistoryRepository>();
-            await contexto.Database.ExecuteSqlRawAsync(historial.GetCreateScript(), Cancelacion);
-            await contexto.Database.ExecuteSqlRawAsync(
-                historial.GetInsertScript(new HistoryRow(ConUnaMigracionAnterior.Anterior, "10.0.0")), Cancelacion);
+            await ConUnaMigracionAnterior.DejarSoloLaAnteriorAsync(contexto, Cancelacion);
         }
 
         var cambio = new CambioDeDatos(rutas, NullLogger<CambioDeDatos>.Instance);
         var almacen = new AlmacenDeRespaldos(rutas, fabrica, cambio, NullLogger<AlmacenDeRespaldos>.Instance);
-        await new InicializadorBaseDeDatos(fabrica, rutas, cambio, almacen).InicializarAsync(Cancelacion);
+        await new InicializadorBaseDeDatos(fabrica, rutas, cambio, almacen, TimeProvider.System).InicializarAsync(Cancelacion);
 
         Directory.GetFiles(rutas.CarpetaRespaldos, "respaldo-antes-de-actualizar-*.zip").Length.ShouldBe(1);
         await using var actualizada = fabrica.CreateDbContext();
@@ -310,12 +305,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
         public LedgerDbContext CreateDbContext()
         {
             var opciones = new DbContextOptionsBuilder<LedgerDbContext>().UseSqlite(ConexionSqlite.CadenaPara(archivo));
-            if (conUnaMigracionAnterior)
-            {
-                opciones.ReplaceService<IMigrationsAssembly, ConUnaMigracionAnterior>();
-            }
-
-            return new LedgerDbContext(opciones.Options);
+            return new(conUnaMigracionAnterior ? ConUnaMigracionAnterior.En(opciones).Options : opciones.Options);
         }
     }
 }

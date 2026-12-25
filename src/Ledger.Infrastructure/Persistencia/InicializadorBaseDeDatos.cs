@@ -10,8 +10,8 @@ public sealed class InicializadorBaseDeDatos(
     IDbContextFactory<LedgerDbContext> fabrica,
     RutasDeDatos rutas,
     CambioDeDatos cambio,
-    IAlmacenDeRespaldos? respaldos = null,
-    TimeProvider? reloj = null)
+    IAlmacenDeRespaldos respaldos,
+    TimeProvider reloj)
 {
     private const string DatosDeUnaVersionMasNueva =
         "Estos datos son de una versión más nueva de Ledger. Instale la versión más reciente.";
@@ -55,9 +55,9 @@ public sealed class InicializadorBaseDeDatos(
         // Aunque no haya nada que aplicar, MigrateAsync arma y compara el modelo entero, y eso demora la apertura.
         if (conocidas.Except(aplicadas).Any())
         {
-            if (yaExistia && respaldos is not null && aplicadas.Count > 0)
+            if (yaExistia && aplicadas.Count > 0)
             {
-                var ahora = (reloj ?? TimeProvider.System).GetLocalNow().DateTime;
+                var ahora = reloj.GetLocalNow().DateTime;
                 await respaldos.CrearAsync(
                     Path.Combine(respaldos.CarpetaPropia, ServicioDeRespaldos.NombreAntesDeActualizar(ahora)), cancellationToken);
             }

@@ -28,8 +28,8 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
     {
         _fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
         var cambio = new CambioDeDatos(_rutas, NullLogger<CambioDeDatos>.Instance);
-        await new InicializadorBaseDeDatos(_fabrica, _rutas, cambio).InicializarAsync(Cancelacion);
         _almacen = new AlmacenDeRespaldos(_rutas, _fabrica, cambio, _registro);
+        await new InicializadorBaseDeDatos(_fabrica, _rutas, cambio, _almacen, TimeProvider.System).InicializarAsync(Cancelacion);
         Directory.CreateDirectory(_rutas.CarpetaMiniaturas);
     }
 

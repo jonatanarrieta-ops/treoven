@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 namespace Ledger.Infrastructure.Imagenes;
 
 // Va dentro de la carpeta de imágenes para que entre en los respaldos.
-// Cada logo nuevo lleva otro nombre para que la pantalla no muestre el anterior desde su caché.
+// Cada logo nuevo lleva otro nombre para no tocar el que se está usando hasta que el cambio quede guardado.
 public sealed partial class AlmacenDeLogo(RutasDeDatos rutas, ILogger<AlmacenDeLogo> logger) : IAlmacenDeLogo
 {
     public const int LadoMaximo = 800;

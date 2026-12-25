@@ -11,6 +11,16 @@ internal sealed class ConUnaMigracionAnterior : IMigrationsAssembly
 {
     public const string Anterior = "20000101000000_Anterior";
 
+    public static DbContextOptionsBuilder<LedgerDbContext> En(DbContextOptionsBuilder<LedgerDbContext> opciones) =>
+        opciones.ReplaceService<IMigrationsAssembly, ConUnaMigracionAnterior>();
+
+    public static async Task DejarSoloLaAnteriorAsync(LedgerDbContext contexto, CancellationToken cancellationToken)
+    {
+        var historial = contexto.GetService<IHistoryRepository>();
+        await contexto.Database.ExecuteSqlRawAsync(historial.GetCreateScript(), cancellationToken);
+        await contexto.Database.ExecuteSqlRawAsync(historial.GetInsertScript(new HistoryRow(Anterior, "10.0.0")), cancellationToken);
+    }
+
     public Assembly Assembly => typeof(LedgerDbContext).Assembly;
 
     public IReadOnlyDictionary<string, TypeInfo> Migrations { get; } =

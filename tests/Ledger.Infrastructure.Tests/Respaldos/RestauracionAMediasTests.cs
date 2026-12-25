@@ -226,7 +226,8 @@ public sealed class RestauracionAMediasTests : IAsyncLifetime
     private Task AbrirElProgramaAsync()
     {
         SqliteConnection.ClearAllPools();
-        return new InicializadorBaseDeDatos(_fabrica, _rutas, _cambio).InicializarAsync(Cancelacion);
+        var almacen = new AlmacenDeRespaldos(_rutas, _fabrica, _cambio, NullLogger<AlmacenDeRespaldos>.Instance);
+        return new InicializadorBaseDeDatos(_fabrica, _rutas, _cambio, almacen, TimeProvider.System).InicializarAsync(Cancelacion);
     }
 
     private async Task DebeQuedarAsync(string esperado)

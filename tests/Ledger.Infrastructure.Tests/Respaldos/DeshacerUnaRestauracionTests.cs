@@ -28,10 +28,10 @@ public sealed class DeshacerUnaRestauracionTests : IAsyncLifetime
     {
         _fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
         var cambio = new CambioDeDatos(_rutas, NullLogger<CambioDeDatos>.Instance);
-        await new InicializadorBaseDeDatos(_fabrica, _rutas, cambio).InicializarAsync(Cancelacion);
+        var almacen = new AlmacenDeRespaldos(_rutas, _fabrica, cambio, NullLogger<AlmacenDeRespaldos>.Instance);
+        await new InicializadorBaseDeDatos(_fabrica, _rutas, cambio, almacen, TimeProvider.System).InicializarAsync(Cancelacion);
         _servicio = new ServicioDeRespaldos(
-            new AlmacenDeRespaldos(_rutas, _fabrica, cambio, NullLogger<AlmacenDeRespaldos>.Instance),
-            new AccesoAbierto(), new ConsultaDelUltimoRegistro(_fabrica), new RelojQuieto());
+            almacen, new AccesoAbierto(), new ConsultaDelUltimoRegistro(_fabrica), new RelojQuieto());
     }
 
     public ValueTask DisposeAsync()

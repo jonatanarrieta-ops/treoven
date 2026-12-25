@@ -17,7 +17,7 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
     public async Task Inicializar_CreaLaCarpetaYLaBaseEnModoWal()
     {
         var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
-        var inicializador = new InicializadorBaseDeDatos(fabrica, _rutas, Cambio());
+        var inicializador = Inicializador(fabrica);
 
         await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
 
@@ -33,7 +33,7 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
     public async Task Inicializar_DosVeces_NoFallaNiDuplicaDatos()
     {
         var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
-        var inicializador = new InicializadorBaseDeDatos(fabrica, _rutas, Cambio());
+        var inicializador = Inicializador(fabrica);
 
         await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
         await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
@@ -47,7 +47,7 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
     public async Task Inicializar_ConLaBaseAlDia_NoVuelveAMigrar()
     {
         var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
-        var inicializador = new InicializadorBaseDeDatos(fabrica, _rutas, Cambio());
+        var inicializador = Inicializador(fabrica);
 
         await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
         (await TablasDeMigracionAsync(fabrica)).ShouldBe(1);
@@ -59,15 +59,20 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
     [Fact]
     public async Task Inicializar_SiElArranqueAnteriorSeCorto_NoSeQuedaEsperando()
     {
-        var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
-        var inicializador = new InicializadorBaseDeDatos(fabrica, _rutas, Cambio());
-        await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
+        var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos, conUnaMigracionAnterior: true);
+        Directory.CreateDirectory(_rutas.CarpetaRaiz);
+        await using (var vieja = fabrica.CreateDbContext())
+        {
+            await ConUnaMigracionAnterior.DejarSoloLaAnteriorAsync(vieja, TestContext.Current.CancellationToken);
+        }
+
         await EjecutarAsync(
+            "CREATE TABLE __EFMigrationsLock (Id INTEGER NOT NULL PRIMARY KEY, Timestamp TEXT NOT NULL); " +
             "INSERT INTO __EFMigrationsLock (Id, Timestamp) VALUES (1, '2026-12-24 08:00:00')");
 
         using var limite = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         limite.CancelAfter(TimeSpan.FromSeconds(10));
-        await inicializador.InicializarAsync(limite.Token);
+        await Inicializador(fabrica).InicializarAsync(limite.Token);
 
         await using var contexto = fabrica.CreateDbContext();
         (await contexto.MetodosPago.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(5);
@@ -77,8 +82,7 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
     public async Task Inicializar_ConUnaBaseDeUnaVersionMasNueva_NoLaAbreNiLaToca()
     {
         var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
-        var respaldos = new AlmacenDeRespaldos(_rutas, fabrica, Cambio(), NullLogger<AlmacenDeRespaldos>.Instance);
-        var inicializador = new InicializadorBaseDeDatos(fabrica, _rutas, Cambio(), respaldos);
+        var inicializador = Inicializador(fabrica);
         await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
         await EjecutarAsync(
             "DELETE FROM __EFMigrationsHistory; " +
@@ -100,7 +104,7 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
     {
         var cancelacion = TestContext.Current.CancellationToken;
         var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
-        await new InicializadorBaseDeDatos(fabrica, _rutas, Cambio()).InicializarAsync(cancelacion);
+        await Inicializador(fabrica).InicializarAsync(cancelacion);
         await using var lector = new SqliteConnection(ConexionSqlite.CadenaPara(_rutas.ArchivoBaseDeDatos));
         await lector.OpenAsync(cancelacion);
         await using var lectura = lector.BeginTransaction(deferred: true);
@@ -120,7 +124,7 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
     public async Task Inicializar_SiElDiscoNoDeja_LoDistingueDeUnaBaseDanada()
     {
         Directory.CreateDirectory(_rutas.ArchivoBaseDeDatos);
-        var inicializador = new InicializadorBaseDeDatos(new FabricaDeContextos(_rutas.ArchivoBaseDeDatos), _rutas, Cambio());
+        var inicializador = Inicializador(new FabricaDeContextos(_rutas.ArchivoBaseDeDatos));
 
         await Should.ThrowAsync<IOException>(() => inicializador.InicializarAsync(TestContext.Current.CancellationToken));
     }
@@ -131,7 +135,7 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
         Directory.CreateDirectory(_rutas.CarpetaRaiz);
         await File.WriteAllTextAsync(
             _rutas.ArchivoBaseDeDatos, new string('x', 8192), TestContext.Current.CancellationToken);
-        var inicializador = new InicializadorBaseDeDatos(new FabricaDeContextos(_rutas.ArchivoBaseDeDatos), _rutas, Cambio());
+        var inicializador = Inicializador(new FabricaDeContextos(_rutas.ArchivoBaseDeDatos));
 
         await Should.ThrowAsync<SqliteException>(() => inicializador.InicializarAsync(TestContext.Current.CancellationToken));
     }
@@ -143,7 +147,12 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
         Directory.Delete(_rutas.CarpetaRaiz, recursive: true);
     }
 
-    private CambioDeDatos Cambio() => new(_rutas, NullLogger<CambioDeDatos>.Instance);
+    private InicializadorBaseDeDatos Inicializador(IDbContextFactory<LedgerDbContext> fabrica)
+    {
+        var cambio = new CambioDeDatos(_rutas, NullLogger<CambioDeDatos>.Instance);
+        var respaldos = new AlmacenDeRespaldos(_rutas, fabrica, cambio, NullLogger<AlmacenDeRespaldos>.Instance);
+        return new InicializadorBaseDeDatos(fabrica, _rutas, cambio, respaldos, TimeProvider.System);
+    }
 
     private static async Task<int> TablasDeMigracionAsync(FabricaDeContextos fabrica)
     {
@@ -163,9 +172,13 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
         await comando.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
-    private sealed class FabricaDeContextos(string archivo) : IDbContextFactory<LedgerDbContext>
+    private sealed class FabricaDeContextos(string archivo, bool conUnaMigracionAnterior = false)
+        : IDbContextFactory<LedgerDbContext>
     {
-        public LedgerDbContext CreateDbContext() =>
-            new(new DbContextOptionsBuilder<LedgerDbContext>().UseSqlite(ConexionSqlite.CadenaPara(archivo)).Options);
+        public LedgerDbContext CreateDbContext()
+        {
+            var opciones = new DbContextOptionsBuilder<LedgerDbContext>().UseSqlite(ConexionSqlite.CadenaPara(archivo));
+            return new(conUnaMigracionAnterior ? ConUnaMigracionAnterior.En(opciones).Options : opciones.Options);
+        }
     }
 }

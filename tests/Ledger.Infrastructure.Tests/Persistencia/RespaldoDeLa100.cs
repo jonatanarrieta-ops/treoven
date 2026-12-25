@@ -22,8 +22,8 @@ public sealed class RespaldoDeLa100 : IAsyncLifetime
     {
         var fabrica = new FabricaDeContextos(Rutas.ArchivoBaseDeDatos);
         var cambio = new CambioDeDatos(Rutas, NullLogger<CambioDeDatos>.Instance);
-        var inicializador = new InicializadorBaseDeDatos(fabrica, Rutas, cambio);
         var almacen = new AlmacenDeRespaldos(Rutas, fabrica, cambio, NullLogger<AlmacenDeRespaldos>.Instance);
+        var inicializador = new InicializadorBaseDeDatos(fabrica, Rutas, cambio, almacen, TimeProvider.System);
 
         await inicializador.InicializarAsync();
         Validacion = await almacen.ValidarAsync(Archivo, CancellationToken.None);
