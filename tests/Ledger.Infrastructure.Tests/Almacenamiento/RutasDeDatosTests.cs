@@ -12,8 +12,33 @@ public sealed class RutasDeDatosTests
     }
 
     [Fact]
+    public void Con_la_variable_puesta_los_datos_van_a_esa_carpeta() => ConLaVariable(@"D:\tienda de prueba", () =>
+        RutasDeDatos.PorDefecto().ArchivoBaseDeDatos.ShouldBe(@"D:\tienda de prueba\ledger.db"));
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("  ")]
+    public void Sin_la_variable_van_a_la_carpeta_por_defecto(string? valor) => ConLaVariable(valor, () =>
+        RutasDeDatos.PorDefecto().CarpetaRaiz.ShouldBe(RutasDeDatos.CarpetaPorDefecto()));
+
+    [Fact]
     public void La_variable_de_entorno_se_llama_LEDGER_CARPETA_DATOS()
     {
         RutasDeDatos.VariableCarpetaDatos.ShouldBe("LEDGER_CARPETA_DATOS");
+    }
+
+    // Ninguna otra prueba de este proyecto la lee, y las de esta clase no corren a la vez.
+    private static void ConLaVariable(string? valor, Action prueba)
+    {
+        string? antes = Environment.GetEnvironmentVariable(RutasDeDatos.VariableCarpetaDatos);
+        Environment.SetEnvironmentVariable(RutasDeDatos.VariableCarpetaDatos, valor);
+        try
+        {
+            prueba();
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(RutasDeDatos.VariableCarpetaDatos, antes);
+        }
     }
 }

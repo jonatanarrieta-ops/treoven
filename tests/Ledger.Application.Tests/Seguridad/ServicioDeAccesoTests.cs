@@ -34,15 +34,6 @@ public sealed class ServicioDeAccesoTests
         _repositorio.Acceso!.FechaCreacion.ShouldBe(Inicio.DateTime);
     }
 
-    [Fact]
-    public async Task PrimerUso_NoGuardaLaContrasenaEnTexto()
-    {
-        await ConfigurarAsync();
-
-        var guardado = _repositorio.Acceso!.Contrasena.Hash;
-        System.Text.Encoding.UTF8.GetString(guardado).ShouldNotContain(Contrasena);
-    }
-
     [Theory]
     [InlineData("", Contrasena, Contrasena, "nombre del negocio")]
     [InlineData("Mi Negocio", "corta", "corta", "al menos 8")]

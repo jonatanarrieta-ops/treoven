@@ -59,9 +59,11 @@ public sealed class ProtectorPbkdf2Tests
     }
 
     [Fact]
-    public void PorDefecto_UsaLasIteracionesRecomendadasPorOwasp()
+    public async Task PorDefecto_UsaLasIteracionesRecomendadasPorOwasp()
     {
-        ProtectorPbkdf2.IteracionesRecomendadas.ShouldBe(600_000);
+        var protegido = await new ProtectorPbkdf2().ProtegerAsync("clave2026", Cancelacion);
+
+        protegido.Iteraciones.ShouldBe(600_000);
     }
 
     [Fact]
