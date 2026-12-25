@@ -61,8 +61,7 @@ public partial class VenderPage
         }
     }
 
-    // Si la vitrina se acomoda después de darle el foco al buscador, Windows avisa ficha por ficha a los programas de
-    // accesibilidad, y con fotos la ventana se queda quieta varios segundos.
+    // Medido con fotos: sin acomodar la vitrina antes de dar el foco, la ventana se quedaba quieta varios segundos.
     private void AlRegistrarVenta(object? sender, EventArgs e)
     {
         ZonaDeCobro.ScrollToTop();
