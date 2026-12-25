@@ -73,6 +73,8 @@ public sealed class CierreEnPdfTests
         caja.Pdf.Sistema.Abiertos.ShouldBeEmpty();
         Decir(caja.ViewModel.Aviso).ShouldBe((InfoBarSeverity.Error,
             "No se pudo guardar “Caja 2026-12-22.pdf”. Si lo tiene abierto en otro programa, ciérrelo. Si no, elija otra carpeta."));
+        caja.Pdf.Registro.Errores.ShouldBe([caja.Pdf.Error]);
+        caja.Pdf.Registro.Mensajes.ShouldBe(["No se pudo guardar el PDF del cierre de caja"]);
     }
 
     [Fact]

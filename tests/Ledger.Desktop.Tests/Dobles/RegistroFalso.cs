@@ -6,6 +6,8 @@ internal sealed class RegistroFalso<T> : ILogger<T>
 {
     public List<Exception?> Errores { get; } = [];
 
+    public List<string> Mensajes { get; } = [];
+
     public IDisposable? BeginScope<TState>(TState state)
         where TState : notnull => null;
 
@@ -17,6 +19,7 @@ internal sealed class RegistroFalso<T> : ILogger<T>
         if (logLevel == LogLevel.Error)
         {
             Errores.Add(exception);
+            Mensajes.Add(formatter(state, exception));
         }
     }
 }

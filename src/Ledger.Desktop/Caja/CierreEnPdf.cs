@@ -3,10 +3,12 @@ using System.Globalization;
 using System.IO;
 using Ledger.Application.Caja;
 using Ledger.Desktop.Common;
+using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Caja;
 
-public sealed class CierreEnPdf(IDocumentoDeCaja documento, IDialogos dialogos, IAccionesDelSistema sistema)
+public sealed partial class CierreEnPdf(
+    IDocumentoDeCaja documento, IDialogos dialogos, IAccionesDelSistema sistema, ILogger<CierreEnPdf> logger)
 {
     public async Task GuardarAsync(DiaDeCaja caja, Aviso aviso)
     {
@@ -24,6 +26,7 @@ public sealed class CierreEnPdf(IDocumentoDeCaja documento, IDialogos dialogos, 
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
+            LogSinPdf(logger, ex);
             aviso.MostrarError(
                 $"No se pudo guardar “{Path.GetFileName(ruta)}”. Si lo tiene abierto en otro programa, ciérrelo. Si no, elija otra carpeta.");
             return;
@@ -38,4 +41,7 @@ public sealed class CierreEnPdf(IDocumentoDeCaja documento, IDialogos dialogos, 
             aviso.MostrarAdvertencia(MensajesDePdf.NoSePudoAbrir(ruta));
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo guardar el PDF del cierre de caja")]
+    private static partial void LogSinPdf(ILogger logger, Exception excepcion);
 }

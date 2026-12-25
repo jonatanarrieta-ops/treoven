@@ -13,7 +13,9 @@ internal sealed class PdfFalso : IDocumentoDeCaja
 
     public Task Demora { get; set; } = Task.CompletedTask;
 
-    public CierreEnPdf Cierre(DialogosFalsos dialogos) => new(this, dialogos, Sistema);
+    public RegistroFalso<CierreEnPdf> Registro { get; } = new();
+
+    public CierreEnPdf Cierre(DialogosFalsos dialogos) => new(this, dialogos, Sistema, Registro);
 
     public async Task GuardarAsync(DiaDeCaja caja, string ruta, CancellationToken cancellationToken = default)
     {
