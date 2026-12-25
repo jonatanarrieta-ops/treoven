@@ -72,17 +72,28 @@ Guarde la respuesta.
 >
 > Autorizo el uso de mis datos para esto. Nombre: ________ Fecha: ________ Firma: ________
 
+La tienda también debe tener una política de tratamiento de datos, en papel o digital: qué datos guarda, para qué y cómo
+reclamar. En el aviso, donde dice "Política completa", escriba dónde se puede leer. Si alguien pregunta por sus datos,
+respóndale en máximo 10 días hábiles; si hace un reclamo, en máximo 15.
+
 **Si alguien pide que lo borre y no debe nada:**
 
 1. En **Clientes**, ábralo. Si no tiene ventas, toque **Eliminar** y listo.
 2. Si tiene ventas, cambie el nombre por "Cliente retirado 1" (el siguiente será el 2), deje vacío el contacto y toque
    **Guardar**. Las ventas se conservan sin su nombre.
-3. Borre sus recibos en PDF de la carpeta `recibos`: vea [Si algo falla](#si-algo-falla).
+3. Borre todos los PDF de la carpeta `recibos` (vea [Si algo falla](#si-algo-falla)). No se pierde nada: puede volver a
+   sacarlos desde cada venta, ya sin ese nombre.
 
 Los respaldos de antes y los recibos que ya envió conservan sus datos. Si restaura uno de esos respaldos, repita los pasos.
 
-**Al cobrar** (Ley 2300 de 2023), escriba o llame solo de lunes a viernes de 7 a. m. a 7 p. m. y los sábados de 8 a. m. a
-3 p. m., nunca domingos ni festivos, y no más de una vez al día. No les cobre a familiares ni publique listas de deudores.
+**Al cobrar,** la Ley 2300 de 2023 pone estas reglas:
+
+- Solo de lunes a viernes de 7 a. m. a 7 p. m. y los sábados de 8 a. m. a 3 p. m. Nunca domingos ni festivos.
+- No más de una vez al día, ni por varios medios en la misma semana: si esta semana le escribió, no lo llame también.
+- No vaya a cobrar a la casa ni al trabajo. La ley trae excepciones: pregúntele a un abogado antes de hacerlo.
+- No les cobre a familiares ni a las referencias.
+
+Tampoco publique listas de deudores.
 
 **No le mande un respaldo a nadie,** tampoco para pedir ayuda, sin acordar antes por escrito para qué lo usará y cuándo lo
 borrará: adentro van los datos de todos sus clientes.
