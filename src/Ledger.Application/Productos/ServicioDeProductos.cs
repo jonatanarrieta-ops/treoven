@@ -123,8 +123,7 @@ public sealed class ServicioDeProductos(
             producto.CambiarImagen(datos.ImagenNueva, ahora);
         }
 
-        await GuardarOLimpiarImagenAsync(
-            () => repositorio.AgregarAsync(producto, movimiento, cancellationToken), datos.ImagenNueva);
+        await repositorio.AgregarAsync(producto, movimiento, cancellationToken);
         return Resultado.Exito(producto.Id);
     }
 
@@ -166,8 +165,7 @@ public sealed class ServicioDeProductos(
             producto.CambiarImagen(datos.ImagenNueva, ahora);
         }
 
-        await GuardarOLimpiarImagenAsync(
-            () => repositorio.ActualizarAsync(producto, actualizacion.Valor, cancellationToken), datos.ImagenNueva);
+        await repositorio.ActualizarAsync(producto, actualizacion.Valor, cancellationToken);
 
         // La imagen vieja se borra solo cuando el cambio ya quedó guardado.
         if (imagenAnterior is not null && imagenAnterior != producto.ImagenId)
@@ -209,23 +207,6 @@ public sealed class ServicioDeProductos(
         codigo is not null && await repositorio.ExisteCodigoAsync(codigo, exceptoId, cancellationToken)
             ? Resultado.Fallo($"Ya existe otro producto con el código {codigo}.")
             : Resultado.Exito();
-
-    private async Task GuardarOLimpiarImagenAsync(Func<Task> guardar, string? imagenNueva)
-    {
-        try
-        {
-            await guardar();
-        }
-        catch
-        {
-            if (imagenNueva is not null)
-            {
-                imagenes.Eliminar(imagenNueva);
-            }
-
-            throw;
-        }
-    }
 
     private DateTime Ahora() => reloj.GetLocalNow().DateTime;
 }

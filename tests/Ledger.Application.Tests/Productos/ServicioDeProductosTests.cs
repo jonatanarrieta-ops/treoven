@@ -98,14 +98,17 @@ public sealed class ServicioDeProductosTests
     }
 
     [Fact]
-    public async Task Crear_SiLaBaseFalla_BorraLaImagenRecienGuardada()
+    public async Task Crear_SiLaBaseFalla_ElSegundoIntentoConservaLaImagen()
     {
         _repositorio.FallarAlGuardar = true;
 
         await Should.ThrowAsync<InvalidOperationException>(
             () => _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion));
+        _repositorio.FallarAlGuardar = false;
+        await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion);
 
-        _imagenes.Eliminadas.ShouldBe(["img1"]);
+        _repositorio.Unico.ImagenId.ShouldBe("img1");
+        _imagenes.Eliminadas.ShouldBeEmpty();
     }
 
     [Fact]
@@ -186,15 +189,20 @@ public sealed class ServicioDeProductosTests
     }
 
     [Fact]
-    public async Task Editar_SiLaBaseFalla_ConservaLaImagenAnteriorYBorraLaNueva()
+    public async Task Editar_SiLaBaseFalla_NoBorraNingunaYElSegundoIntentoConservaLaNueva()
     {
         var id = (await _servicio.CrearAsync(Libreta(imagen: "img1"), 0, Cancelacion)).Valor;
         _repositorio.FallarAlGuardar = true;
 
         await Should.ThrowAsync<InvalidOperationException>(
             () => _servicio.EditarAsync(id, Libreta(imagen: "img2"), Cancelacion));
+        _imagenes.Eliminadas.ShouldBeEmpty();
 
-        _imagenes.Eliminadas.ShouldBe(["img2"]);
+        _repositorio.FallarAlGuardar = false;
+        (await _servicio.EditarAsync(id, Libreta(imagen: "img2"), Cancelacion)).EsExitoso.ShouldBeTrue();
+
+        _repositorio.Unico.ImagenId.ShouldBe("img2");
+        _imagenes.Eliminadas.ShouldNotContain("img2");
     }
 
     [Fact]
