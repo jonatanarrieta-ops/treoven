@@ -5,13 +5,15 @@ using Ledger.Infrastructure.Almacenamiento;
 using Ledger.Infrastructure.Persistencia;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace Ledger.Infrastructure.Respaldos;
 
 // La API de respaldo de SQLite da una copia consistente aunque el programa esté abierto.
-public sealed class AlmacenDeRespaldos(
+public sealed partial class AlmacenDeRespaldos(
     RutasDeDatos rutas,
     IDbContextFactory<LedgerDbContext> fabrica,
+    ILogger<AlmacenDeRespaldos> logger,
     string? carpetaTemporal = null) : IAlmacenDeRespaldos
 {
     private readonly string _carpetaTemporal = carpetaTemporal ?? Path.GetTempPath();
@@ -103,6 +105,7 @@ public sealed class AlmacenDeRespaldos(
                 {
                     ExtraerImagenes(archivoZip, imagenesNuevas);
                     ReemplazarImagenesYBase(carpetaImagenes, imagenesNuevas, temporal);
+                    BorrarRecibos();
                 },
                 cancellationToken);
         }
@@ -162,6 +165,28 @@ public sealed class AlmacenDeRespaldos(
         }
 
         BorrarCarpetaSiExiste(imagenesViejas);
+    }
+
+    // Podrían no coincidir con la base restaurada, y cada uno se vuelve a crear desde su venta (ADR-0014).
+    private void BorrarRecibos()
+    {
+        if (!Directory.Exists(rutas.CarpetaRecibos))
+        {
+            return;
+        }
+
+        foreach (string recibo in Directory.EnumerateFiles(rutas.CarpetaRecibos, "*.pdf", new EnumerationOptions()))
+        {
+            try
+            {
+                File.Delete(recibo);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // La base ya quedó restaurada, y un recibo abierto en otro programa no debe deshacer eso.
+                LogReciboSinBorrar(logger, ex, recibo);
+            }
+        }
     }
 
     private string NuevoTemporal() => Path.Combine(_carpetaTemporal, $"ledger-{Guid.NewGuid():N}.db");
@@ -290,4 +315,7 @@ public sealed class AlmacenDeRespaldos(
             Directory.Delete(carpeta, recursive: true);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo borrar el recibo {Ruta} al restaurar")]
+    private static partial void LogReciboSinBorrar(ILogger logger, Exception excepcion, string ruta);
 }

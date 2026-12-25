@@ -7,6 +7,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Infrastructure.Tests.Respaldos;
 
@@ -26,7 +27,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     {
         _fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
         await new InicializadorBaseDeDatos(_fabrica, _rutas).InicializarAsync(Cancelacion);
-        _almacen = new AlmacenDeRespaldos(_rutas, _fabrica);
+        _almacen = new AlmacenDeRespaldos(_rutas, _fabrica, NullLogger<AlmacenDeRespaldos>.Instance);
         Directory.CreateDirectory(_rutas.CarpetaMiniaturas);
     }
 
@@ -62,11 +63,57 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Restaurar_BorraLosRecibosViejos()
+    {
+        await _almacen.CrearAsync(Zip, Cancelacion);
+        string recibo = await GuardarReciboAsync("Recibo 1.pdf");
+
+        await _almacen.RestaurarAsync(Zip, Cancelacion);
+
+        File.Exists(recibo).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Restaurar_ConUnReciboAbierto_TerminaBien()
+    {
+        await _almacen.CrearAsync(Zip, Cancelacion);
+        await AgregarMetodoAsync("Vale");
+        string abierto = await GuardarReciboAsync("Recibo 1.pdf");
+        string cerrado = await GuardarReciboAsync("Recibo 2.pdf");
+
+        await using (new FileStream(abierto, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            await _almacen.RestaurarAsync(Zip, Cancelacion);
+        }
+
+        await using var contexto = _fabrica.CreateDbContext();
+        (await contexto.MetodosPago.AnyAsync(m => m.Nombre == "Vale", Cancelacion)).ShouldBeFalse();
+        File.Exists(abierto).ShouldBeTrue();
+        File.Exists(cerrado).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Restaurar_SiLaBaseNoSePuedeReemplazar_ConservaLosRecibos()
+    {
+        using (var zip = ZipFile.Open(Zip, ZipArchiveMode.Create))
+        {
+            await using var entrada = zip.CreateEntry("ledger.db").Open();
+            await entrada.WriteAsync("no soy una base"u8.ToArray(), Cancelacion);
+        }
+
+        string recibo = await GuardarReciboAsync("Recibo 1.pdf");
+
+        await Should.ThrowAsync<SqliteException>(() => _almacen.RestaurarAsync(Zip, Cancelacion));
+
+        File.Exists(recibo).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Validar_UnRespaldoBueno_NoDejaArchivosEnLaCarpetaTemporal()
     {
         string temporal = Path.Combine(_rutas.CarpetaRaiz, "temporal");
         Directory.CreateDirectory(temporal);
-        var almacen = new AlmacenDeRespaldos(_rutas, _fabrica, temporal);
+        var almacen = new AlmacenDeRespaldos(_rutas, _fabrica, NullLogger<AlmacenDeRespaldos>.Instance, temporal);
         await almacen.CrearAsync(Zip, Cancelacion);
 
         (await almacen.ValidarAsync(Zip, Cancelacion)).EsExitoso.ShouldBeTrue();
@@ -153,13 +200,21 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
                 historial.GetInsertScript(new HistoryRow("20000101000000_Anterior", "10.0.0")), Cancelacion);
         }
 
-        var almacen = new AlmacenDeRespaldos(rutas, fabrica);
+        var almacen = new AlmacenDeRespaldos(rutas, fabrica, NullLogger<AlmacenDeRespaldos>.Instance);
         await new InicializadorBaseDeDatos(fabrica, rutas, almacen).InicializarAsync(Cancelacion);
 
         Directory.GetFiles(rutas.CarpetaRespaldos, "respaldo-antes-de-actualizar-*.zip").Length.ShouldBe(1);
     }
 
     private string Foto(string nombre) => Path.Combine(_rutas.CarpetaImagenesProductos, nombre);
+
+    private async Task<string> GuardarReciboAsync(string nombre)
+    {
+        Directory.CreateDirectory(_rutas.CarpetaRecibos);
+        string ruta = Path.Combine(_rutas.CarpetaRecibos, nombre);
+        await File.WriteAllTextAsync(ruta, "recibo", Cancelacion);
+        return ruta;
+    }
 
     private async Task AgregarMetodoAsync(string nombre)
     {
