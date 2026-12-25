@@ -128,7 +128,107 @@ public sealed class ServicioDeRespaldosTests : IDisposable
         _almacen.CreadoAntesDeRestaurar.ShouldBeTrue();
     }
 
+    [Fact]
+    public async Task Restaurar_RespaldoDanado_NoTocaNada()
+    {
+        _almacen.Danado = true;
+
+        var resultado = await _servicio.RestaurarAsync(await CrearArchivoAsync(), AccesoFalso.Correcta, Cancelacion);
+
+        resultado.Error!.ShouldContain("dañado");
+        _almacen.Restaurado.ShouldBeNull();
+        _almacen.Creados.ShouldBeEmpty();
+    }
+
     [Theory]
+    [MemberData(nameof(ProblemasDeDisco))]
+    public async Task Restaurar_SiNoSePuedeLeerElRespaldo_NoDiceQueEstaDanado(Exception problema)
+    {
+        _almacen.FallaAlValidar = problema;
+
+        var resultado = await _servicio.RestaurarAsync(await CrearArchivoAsync(), AccesoFalso.Correcta, Cancelacion);
+
+        resultado.Error.ShouldBe(
+            "No se pudo leer el respaldo. Revise la memoria y el espacio del computador. Sus datos siguen como estaban.");
+        _almacen.Creados.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [MemberData(nameof(ProblemasDeDisco))]
+    public async Task Restaurar_SinEspacioParaLaCopiaDeAntes_NoRestaura(Exception problema)
+    {
+        _almacen.FallaAlCrear = problema;
+
+        var resultado = await _servicio.RestaurarAsync(await CrearArchivoAsync(), AccesoFalso.Correcta, Cancelacion);
+
+        resultado.Error!.ShouldStartWith("No se pudo restaurar. Sus datos siguen como estaban.");
+        _almacen.Restaurado.ShouldBeNull();
+    }
+
+    [Theory]
+    [MemberData(nameof(ProblemasDeDisco))]
+    public async Task Restaurar_ConElDiscoLleno_DiceQueHacer(Exception problema)
+    {
+        _almacen.FallaAlRestaurar = problema;
+
+        var resultado = await _servicio.RestaurarAsync(await CrearArchivoAsync(), AccesoFalso.Correcta, Cancelacion);
+
+        resultado.Error.ShouldBe(
+            "No se pudo restaurar. Sus datos siguen como estaban. Revise que el computador tenga espacio y que ningún otro " +
+            "programa esté usando las fotos.");
+    }
+
+    [Fact]
+    public async Task Restaurar_ConFotosDanadasEnElRespaldo_DiceQueNadaCambio()
+    {
+        _almacen.FallaAlRestaurar = new InvalidDataException("Block length does not match with its complement.");
+
+        var resultado = await _servicio.RestaurarAsync(await CrearArchivoAsync(), AccesoFalso.Correcta, Cancelacion);
+
+        resultado.Error.ShouldBe("Ese respaldo está dañado. Sus datos siguen como estaban.");
+    }
+
+    [Fact]
+    public async Task Restaurar_SiNoSePudieronDevolverLasFotos_NoDiceQueTodoSigueIgual()
+    {
+        _almacen.FallaAlRestaurar = new RestauracionAMediasException(new IOException());
+
+        var resultado = await _servicio.RestaurarAsync(await CrearArchivoAsync(), AccesoFalso.Correcta, Cancelacion);
+
+        resultado.Valor.ShouldBe(FinDeLaRestauracion.FaltaDevolverLasFotos);
+    }
+
+    [Theory]
+    [MemberData(nameof(ProblemasDeDisco))]
+    public async Task Manual_SiSeSacaLaUsbDuranteLaRevision_NoHablaDeDanosEnLaBase(Exception problema)
+    {
+        _almacen.FallaAlValidar = problema;
+
+        var resultado = await _servicio.CrearManualAsync(_carpeta, Cancelacion);
+
+        resultado.Error!.ShouldStartWith("El respaldo se guardó, pero no se pudo revisar.");
+        resultado.Error!.ShouldNotContain("daños");
+    }
+
+    [Fact]
+    public async Task Automatico_ConElRelojAtrasado_NoBorraElRecienCreado()
+    {
+        for (int mes = 1; mes <= 12; mes++)
+        {
+            await _almacen.CrearAsync(Path.Combine(_almacen.CarpetaPropia, $"respaldo-automatico-2026-{mes:00}-01.zip"), Cancelacion);
+        }
+
+        _reloj.Ahora = new DateTime(2020, 1, 1, 8, 0, 0);
+        await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion);
+
+        (await _servicio.ListarAsync(Cancelacion)).ShouldContain(r => r.Nombre == "respaldo-automatico-2020-01-01.zip");
+    }
+
+    public static TheoryData<Exception> ProblemasDeDisco =>
+        [new IOException("Espacio en disco insuficiente."), new UnauthorizedAccessException()];
+
+    [Theory]
+    [InlineData("respaldo-antes-de-restaurar-2026-12-02_1530-2.zip", TipoDeRespaldo.AntesDeRestaurar)]
     [InlineData("respaldo-automatico-2026-12-02.zip", TipoDeRespaldo.Automatico)]
     [InlineData("respaldo-antes-de-restaurar-2026-12-02_1530.zip", TipoDeRespaldo.AntesDeRestaurar)]
     [InlineData("respaldo-antes-de-actualizar-2026-12-02_1530.zip", TipoDeRespaldo.AntesDeActualizar)]
@@ -160,6 +260,11 @@ public sealed class ServicioDeRespaldosTests : IDisposable
 
         public Task<string> CrearAsync(string archivoZip, CancellationToken cancellationToken)
         {
+            if (FallaAlCrear is not null)
+            {
+                throw FallaAlCrear;
+            }
+
             Creados.Add(archivoZip);
             string momento = System.Text.RegularExpressions.Regex.Match(Path.GetFileName(archivoZip), @"\d{4}-\d{2}-\d{2}(_\d{4})?").Value;
             _archivos[archivoZip] = DateTime.ParseExact(
@@ -169,16 +274,29 @@ public sealed class ServicioDeRespaldosTests : IDisposable
 
         public bool Danado { get; set; }
 
+        public Exception? FallaAlCrear { get; set; }
+
+        public Exception? FallaAlValidar { get; set; }
+
+        public Exception? FallaAlRestaurar { get; set; }
+
         public Task<IReadOnlyList<ArchivoDeRespaldo>> ListarAsync(string carpetaDeRespaldos, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<ArchivoDeRespaldo>>(
                 [.. _archivos.Where(a => a.Key.StartsWith(carpetaDeRespaldos, StringComparison.Ordinal))
                     .Select(a => new ArchivoDeRespaldo(a.Key, a.Value, 100))]);
 
         public Task<Resultado> ValidarAsync(string archivoZip, CancellationToken cancellationToken) =>
-            Task.FromResult(Danado ? Resultado.Fallo("Ese archivo no es un respaldo de Ledger o está dañado.") : Resultado.Exito());
+            FallaAlValidar is not null
+                ? Task.FromException<Resultado>(FallaAlValidar)
+                : Task.FromResult(Danado ? Resultado.Fallo("Ese archivo no es un respaldo de Ledger o está dañado.") : Resultado.Exito());
 
         public Task RestaurarAsync(string archivoZip, CancellationToken cancellationToken)
         {
+            if (FallaAlRestaurar is not null)
+            {
+                throw FallaAlRestaurar;
+            }
+
             CreadoAntesDeRestaurar = Creados.Count > 0;
             Restaurado = archivoZip;
             return Task.CompletedTask;

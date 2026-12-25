@@ -23,11 +23,23 @@ internal sealed class RespaldosFalsos : IServicioDeRespaldos
         return Task.FromResult(Automatico());
     }
 
-    public Task<Resultado<string>> CrearManualAsync(string? carpeta, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Resultado.Exito(carpeta ?? string.Empty));
+    public Task<Resultado<string>> CrearManualAsync(string? carpeta, CancellationToken cancellationToken = default)
+    {
+        CarpetasPedidas.Add(carpeta);
+        return Task.FromResult(Resultado.Exito(carpeta ?? string.Empty));
+    }
+
+    public List<string?> CarpetasPedidas { get; } = [];
+
+    public Exception? FallaAlListar { get; set; }
 
     public Task<IReadOnlyList<RespaldoResumen>> ListarAsync(CancellationToken cancellationToken = default)
     {
+        if (FallaAlListar is not null)
+        {
+            throw FallaAlListar;
+        }
+
         Lecturas++;
         return Task.FromResult<IReadOnlyList<RespaldoResumen>>(
         [
@@ -36,14 +48,19 @@ internal sealed class RespaldosFalsos : IServicioDeRespaldos
         ]);
     }
 
-    public Task<Resultado> RestaurarAsync(string? archivo, string? contrasena, CancellationToken cancellationToken = default)
+    // Mientras no se complete, la restauración sigue en curso.
+    public Task<Resultado<FinDeLaRestauracion>> Restauracion { get; set; } =
+        Task.FromResult(Resultado.Exito(FinDeLaRestauracion.Completa));
+
+    public async Task<Resultado<FinDeLaRestauracion>> RestaurarAsync(
+        string? archivo, string? contrasena, CancellationToken cancellationToken = default)
     {
         if (contrasena != Correcta)
         {
-            return Task.FromResult(Resultado.Fallo("La contraseña no es correcta."));
+            return Resultado.Fallo<FinDeLaRestauracion>("La contraseña no es correcta.");
         }
 
         Restaurado = archivo;
-        return Task.FromResult(Resultado.Exito());
+        return await Restauracion;
     }
 }

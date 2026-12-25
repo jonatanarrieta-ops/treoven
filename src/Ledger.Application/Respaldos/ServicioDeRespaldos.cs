@@ -15,7 +15,8 @@ public interface IServicioDeRespaldos
 
     Task<IReadOnlyList<RespaldoResumen>> ListarAsync(CancellationToken cancellationToken = default);
 
-    Task<Resultado> RestaurarAsync(string? archivo, string? contrasena, CancellationToken cancellationToken = default);
+    // Con éxito, el programa se tiene que reiniciar.
+    Task<Resultado<FinDeLaRestauracion>> RestaurarAsync(string? archivo, string? contrasena, CancellationToken cancellationToken = default);
 }
 
 public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDeAcceso acceso, TimeProvider reloj)
@@ -29,6 +30,18 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
         "El respaldo se guardó, pero la revisión encontró daños en la base de datos. Conserve los respaldos anteriores " +
         "y pida ayuda técnica antes de seguir registrando datos.";
 
+    private const string RespaldoSinRevisar =
+        "El respaldo se guardó, pero no se pudo revisar. Revise que la memoria siga conectada y que el computador tenga " +
+        "espacio, y haga otro.";
+
+    private const string DatosIguales = " Sus datos siguen como estaban.";
+
+    private const string NoSePudoLeer = "No se pudo leer el respaldo. Revise la memoria y el espacio del computador.";
+
+    private const string NoSePudoRestaurar =
+        "No se pudo restaurar." + DatosIguales + " Revise que el computador tenga espacio y que ningún otro programa esté " +
+        "usando las fotos.";
+
     private static readonly (string Prefijo, TipoDeRespaldo Tipo)[] Prefijos =
     [
         ("respaldo-automatico-", TipoDeRespaldo.Automatico),
@@ -39,8 +52,7 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
 
     public string CarpetaPropia => almacen.CarpetaPropia;
 
-    public static string NombreAntesDeActualizar(DateTime ahora) =>
-        Prefijo(TipoDeRespaldo.AntesDeActualizar) + ahora.ToString(FormatoMomento, CultureInfo.InvariantCulture) + Extension;
+    public static string NombreAntesDeActualizar(DateTime ahora) => NombreConMomento(TipoDeRespaldo.AntesDeActualizar, ahora);
 
     public static bool EsNombrePropio(string nombre) =>
         Prefijos.Any(p => nombre.StartsWith(p.Prefijo, StringComparison.OrdinalIgnoreCase));
@@ -56,14 +68,16 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
             return Resultado.Exito(false);
         }
 
-        await almacen.CrearAsync(ruta, cancellationToken);
-        var revision = await almacen.ValidarAsync(ruta, cancellationToken);
+        string creado = await almacen.CrearAsync(ruta, cancellationToken);
+        var revision = await almacen.ValidarAsync(creado, cancellationToken);
         if (!revision.EsExitoso)
         {
             return Resultado.Fallo<bool>(revision.Error!);
         }
 
-        foreach (var sobrante in ConservacionDeRespaldos.Sobrantes(await ListarAsync(cancellationToken)))
+        // Con el reloj del equipo atrasado, el recién creado parece el más viejo.
+        foreach (var sobrante in ConservacionDeRespaldos.Sobrantes(await ListarAsync(cancellationToken))
+                     .Where(r => !r.Ruta.Equals(creado, StringComparison.OrdinalIgnoreCase)))
         {
             almacen.Eliminar(sobrante.Ruta);
         }
@@ -73,21 +87,16 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
 
     public async Task<Resultado<string>> CrearManualAsync(string? carpeta, CancellationToken cancellationToken = default)
     {
-        if (carpeta == almacen.CarpetaPropia)
-        {
-            Directory.CreateDirectory(carpeta);
-        }
-
-        if (string.IsNullOrWhiteSpace(carpeta) || !Directory.Exists(carpeta))
+        if (string.IsNullOrWhiteSpace(carpeta) || (carpeta != almacen.CarpetaPropia && !Directory.Exists(carpeta)))
         {
             return Resultado.Fallo<string>("Elija una carpeta o memoria USB que exista.");
         }
 
-        string ruta = Path.Combine(
-            carpeta, Prefijo(TipoDeRespaldo.Manual) + Ahora().ToString(FormatoMomento, CultureInfo.InvariantCulture) + Extension);
+        string ruta;
         try
         {
-            ruta = await almacen.CrearAsync(ruta, cancellationToken);
+            ruta = await almacen.CrearAsync(
+                Path.Combine(carpeta, NombreConMomento(TipoDeRespaldo.Manual, Ahora())), cancellationToken);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -95,9 +104,16 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
                 "No se pudo guardar el respaldo en esa carpeta. Revise que la memoria siga conectada y tenga espacio.");
         }
 
-        return (await almacen.ValidarAsync(ruta, cancellationToken)).EsExitoso
-            ? Resultado.Exito(ruta)
-            : Resultado.Fallo<string>(RespaldoConDanos);
+        try
+        {
+            return (await almacen.ValidarAsync(ruta, cancellationToken)).EsExitoso
+                ? Resultado.Exito(ruta)
+                : Resultado.Fallo<string>(RespaldoConDanos);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Resultado.Fallo<string>(RespaldoSinRevisar);
+        }
     }
 
     public async Task<IReadOnlyList<RespaldoResumen>> ListarAsync(CancellationToken cancellationToken = default) =>
@@ -105,38 +121,67 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
             .Select(a => new RespaldoResumen(a.Ruta, Path.GetFileName(a.Ruta), a.Fecha, TipoSegunNombre(Path.GetFileName(a.Ruta)), a.Bytes))
             .OrderByDescending(r => r.Fecha)];
 
-    public async Task<Resultado> RestaurarAsync(
+    public async Task<Resultado<FinDeLaRestauracion>> RestaurarAsync(
         string? archivo, string? contrasena, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(archivo) || !File.Exists(archivo))
         {
-            return Resultado.Fallo("Ese respaldo ya no existe.");
+            return Resultado.Fallo<FinDeLaRestauracion>("Ese respaldo ya no existe.");
         }
 
         var sesion = await acceso.IniciarSesionAsync(contrasena, cancellationToken);
         if (!sesion.EsExitoso)
         {
-            return sesion;
+            return Resultado.Fallo<FinDeLaRestauracion>(sesion.Error!);
         }
 
-        var validacion = await almacen.ValidarAsync(archivo, cancellationToken);
-        if (!validacion.EsExitoso)
+        try
         {
-            return validacion;
+            var validacion = await almacen.ValidarAsync(archivo, cancellationToken);
+            if (!validacion.EsExitoso)
+            {
+                return Resultado.Fallo<FinDeLaRestauracion>(validacion.Error!);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Resultado.Fallo<FinDeLaRestauracion>(NoSePudoLeer + DatosIguales);
         }
 
-        string copia = Path.Combine(
-            almacen.CarpetaPropia,
-            Prefijo(TipoDeRespaldo.AntesDeRestaurar) + Ahora().ToString(FormatoMomento, CultureInfo.InvariantCulture) + Extension);
-        await almacen.CrearAsync(copia, cancellationToken);
-        await almacen.RestaurarAsync(archivo, cancellationToken);
-        return Resultado.Exito();
+        return await ReemplazarLoActualAsync(archivo, cancellationToken);
+    }
+
+    private async Task<Resultado<FinDeLaRestauracion>> ReemplazarLoActualAsync(
+        string archivo, CancellationToken cancellationToken)
+    {
+        try
+        {
+            string copia = Path.Combine(almacen.CarpetaPropia, NombreConMomento(TipoDeRespaldo.AntesDeRestaurar, Ahora()));
+            await almacen.CrearAsync(copia, cancellationToken);
+            await almacen.RestaurarAsync(archivo, cancellationToken);
+            return Resultado.Exito(FinDeLaRestauracion.Completa);
+        }
+        catch (RestauracionAMediasException)
+        {
+            return Resultado.Exito(FinDeLaRestauracion.FaltaDevolverLasFotos);
+        }
+        catch (InvalidDataException)
+        {
+            return Resultado.Fallo<FinDeLaRestauracion>("Ese respaldo está dañado." + DatosIguales);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return Resultado.Fallo<FinDeLaRestauracion>(NoSePudoRestaurar);
+        }
     }
 
     public static TipoDeRespaldo TipoSegunNombre(string nombre) =>
         Prefijos.FirstOrDefault(p => nombre.StartsWith(p.Prefijo, StringComparison.OrdinalIgnoreCase)) is { Prefijo: not null } encontrado
             ? encontrado.Tipo
             : TipoDeRespaldo.Manual;
+
+    private static string NombreConMomento(TipoDeRespaldo tipo, DateTime momento) =>
+        Prefijo(tipo) + momento.ToString(FormatoMomento, CultureInfo.InvariantCulture) + Extension;
 
     private static string Prefijo(TipoDeRespaldo tipo) => Prefijos.First(p => p.Tipo == tipo).Prefijo;
 
