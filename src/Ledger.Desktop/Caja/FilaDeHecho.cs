@@ -1,6 +1,7 @@
 using Ledger.Application.Caja;
 using Ledger.Application.Common;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Ventas;
 using Ledger.Domain.Caja;
 
 namespace Ledger.Desktop.Caja;
@@ -15,8 +16,6 @@ public enum SentidoDeHecho
 public sealed record FilaDeHecho(
     string Hora, string Titulo, string Detalle, string Valor, string Queda, SentidoDeHecho Sentido, bool EsDevolucion, string Lectura)
 {
-    private const string SinCliente = "De mostrador";
-
     // La apertura va de última aunque ya se hubiera vendido, porque es la plata con la que empieza la cuenta.
     public static IReadOnlyList<FilaDeHecho> De(DiaDeCaja caja, IReadOnlyList<HechoDeCaja> hechos)
     {
@@ -68,7 +67,7 @@ public sealed record FilaDeHecho(
     private static (string Titulo, string Detalle) Contar(HechoDeCaja hecho)
     {
         string venta = $"venta N° {hecho.NumeroDeVenta}";
-        string cliente = hecho.Detalle ?? SinCliente;
+        string cliente = hecho.Detalle ?? MensajesDeVenta.SinCliente;
         return hecho.Rubro switch
         {
             RubroDeCaja.Entradas => ("Metió plata", hecho.Detalle ?? string.Empty),
@@ -76,13 +75,13 @@ public sealed record FilaDeHecho(
             RubroDeCaja.Gastos => (hecho.Detalle ?? "Gasto", "Gasto pagado con plata de la caja"),
             RubroDeCaja.Devoluciones => (
                 $"Anulación en la {venta}",
-                hecho.Detalle is { } deQuien ? $"Pago de otro día, de {deQuien}" : "Pago de otro día, de mostrador"),
+                $"Pago de otro día, de {hecho.Detalle ?? $"un {PrimeraLetra.EnMinuscula(MensajesDeVenta.SinCliente)}"}"),
             RubroDeCaja.Abonos => ContarAbono(hecho.EsAnulacion ? "Anuló un abono" : "Abono", venta, hecho.Detalle),
-            _ => (hecho.EsAnulacion ? $"Anulación en la {venta}" : FechasEnTexto.ConMayuscula(venta), cliente),
+            _ => (hecho.EsAnulacion ? $"Anulación en la {venta}" : PrimeraLetra.EnMayuscula(venta), cliente),
         };
     }
 
     private static (string Titulo, string Detalle) ContarAbono(string que, string venta, string? cliente) => cliente is null
-        ? ($"{que} a la {venta}", SinCliente)
-        : ($"{que} de {cliente}", FechasEnTexto.ConMayuscula(venta));
+        ? ($"{que} a la {venta}", MensajesDeVenta.SinCliente)
+        : ($"{que} de {cliente}", PrimeraLetra.EnMayuscula(venta));
 }

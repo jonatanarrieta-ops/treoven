@@ -34,7 +34,7 @@ public interface IServicioDeProductos
 public sealed class ServicioDeProductos(
     IProductoRepository repositorio, IConsultaDeBodega bodega, IAlmacenDeImagenes imagenes, TimeProvider reloj) : IServicioDeProductos
 {
-    private const string NoExiste = "El producto no existe.";
+    internal const string NoExiste = "El producto no existe.";
 
     public Task<IReadOnlyList<ProductoEnBodega>> ListarBodegaAsync(CancellationToken cancellationToken = default) =>
         bodega.ListarAsync(DateOnly.FromDateTime(Ahora()), cancellationToken);

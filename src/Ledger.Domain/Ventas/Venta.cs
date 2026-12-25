@@ -25,6 +25,10 @@ public sealed record DatosDeVenta(
 public sealed partial class Venta : Entidad
 {
     public const int LongitudMaximaMotivo = 200;
+    public const string FaltaElMetodoDePago = "Elija el método de pago.";
+
+    private const string EstaAnulada = "La venta está anulada.";
+    private const string FaltaElCliente = "Una venta a crédito necesita el cliente: escriba su nombre.";
 
     private readonly List<VentaLinea> _lineas = [];
     private readonly List<Pago> _pagos = [];
@@ -167,7 +171,7 @@ public sealed partial class Venta : Entidad
 
         var pagoInicial = datos.Condicion == CondicionDePago.Contado ? bruto : datos.AbonoInicial;
         return pagoInicial > Money.Cero && datos.FormaDePago is null
-            ? Resultado.Fallo("Elija el método de pago.")
+            ? Resultado.Fallo(FaltaElMetodoDePago)
             : Resultado.Exito();
     }
 
@@ -175,7 +179,7 @@ public sealed partial class Venta : Entidad
     {
         if (datos.Cliente is null)
         {
-            return Resultado.Fallo("Una venta a crédito necesita el cliente: escriba su nombre.");
+            return Resultado.Fallo(FaltaElCliente);
         }
 
         if (datos.AbonoInicial < Money.Cero)

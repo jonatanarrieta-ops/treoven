@@ -1,9 +1,13 @@
+using Ledger.Desktop.Common;
+
 namespace Ledger.Desktop.Ventas;
 
 public static class MensajesDeVenta
 {
+    public const string SinCliente = "Cliente de mostrador";
+
     public const string FechaNoEntendida =
-        "La fecha en que queda de pagar no se entendió. Escríbala como 15/01/2027, elíjala en el calendario o déjela vacía.";
+        "La fecha en que queda de pagar" + FechasEnTexto.NoSeEntendio + ", elíjala en el calendario o déjela vacía.";
 
     public const string EspereAQueSeGuarde = "Espere a que se guarde la venta.";
 

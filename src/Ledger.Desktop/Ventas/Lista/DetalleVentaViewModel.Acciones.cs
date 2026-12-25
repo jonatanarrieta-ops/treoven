@@ -70,7 +70,7 @@ public sealed partial class DetalleVentaViewModel
         string motivo = Formularios.MotivoAnulacion;
         if (string.IsNullOrWhiteSpace(motivo))
         {
-            Aviso.MostrarError("Escriba el motivo de la anulación.");
+            Aviso.MostrarError(MotivoDeAnulacion.Falta);
             return;
         }
 

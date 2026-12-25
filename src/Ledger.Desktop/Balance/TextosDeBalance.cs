@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ledger.Application.Balance;
+using Ledger.Application.Common;
 using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Balance;
@@ -48,7 +49,7 @@ public static class TextosDeBalance
         bool vaEnCurso = desde <= hoy && hoy <= hasta;
         if (EsUnMes(desde, hasta))
         {
-            return vaEnCurso ? "Compró este mes" : $"Compró en {EnMinuscula(FechasEnTexto.Mes(desde, hoy))}";
+            return vaEnCurso ? "Compró este mes" : $"Compró en {PrimeraLetra.EnMinuscula(FechasEnTexto.Mes(desde, hoy))}";
         }
 
         if (EsUnAnio(desde, hasta))
@@ -62,9 +63,7 @@ public static class TextosDeBalance
 
     public static string LoQueTiene(DateOnly hasta, DateOnly hoy) => hasta >= hoy
         ? "Lo que tiene hoy"
-        : $"Lo que tenía al {hasta.Day} de {EnMinuscula(FechasEnTexto.Mes(hasta, hoy))}";
-
-    public static string EnMinuscula(string texto) => char.ToLower(texto[0], CultureInfo.CurrentCulture) + texto[1..];
+        : $"Lo que tenía al {hasta.Day} de {PrimeraLetra.EnMinuscula(FechasEnTexto.Mes(hasta, hoy))}";
 
     private static bool EsUnMes(DateOnly desde, DateOnly hasta) => desde.Day == 1 && hasta == desde.AddMonths(1).AddDays(-1);
 

@@ -55,7 +55,7 @@ public sealed class DocumentoDeCaja(
         titulo.Format.SpaceBefore = 20;
 
         string fecha = dia.ToString("dddd d 'de' MMMM 'de' yyyy", Colombia);
-        var subtitulo = seccion.AddParagraph(char.ToUpper(fecha[0], Colombia) + fecha[1..]);
+        var subtitulo = seccion.AddParagraph(PrimeraLetra.EnMayuscula(fecha));
         subtitulo.Format.Font.Name = TipografiaDelPdf.Media;
         subtitulo.Format.Font.Color = Colors.DimGray;
         subtitulo.Format.SpaceAfter = 12;

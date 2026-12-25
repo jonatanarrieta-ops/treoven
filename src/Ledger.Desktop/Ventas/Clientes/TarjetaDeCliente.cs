@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ledger.Application.Common;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
 
@@ -19,8 +20,8 @@ public sealed record TarjetaDeCliente(
     public bool TieneDeuda => Cliente.Deuda is not null;
 
     public string Lectura => TieneDeuda
-        ? $"{Cliente.Nombre}, debe {Debe}, {EnMinuscula(Pagado)}, {EnMinuscula(Nota)}"
-        : $"{Cliente.Nombre}, {EnMinuscula(Debe)}, {EnMinuscula(Nota)}";
+        ? $"{Cliente.Nombre}, debe {Debe}, {PrimeraLetra.EnMinuscula(Pagado)}, {PrimeraLetra.EnMinuscula(Nota)}"
+        : $"{Cliente.Nombre}, {PrimeraLetra.EnMinuscula(Debe)}, {PrimeraLetra.EnMinuscula(Nota)}";
 
     public static TarjetaDeCliente De(ClienteConSaldo cliente, DateOnly hoy)
     {
@@ -72,7 +73,5 @@ public sealed record TarjetaDeCliente(
     };
 
     private static string DiaEnMedio(DateTime fecha, DateOnly hoy) =>
-        EnMinuscula(FechasEnTexto.DiaBreve(DateOnly.FromDateTime(fecha), hoy));
-
-    private static string EnMinuscula(string texto) => char.ToLower(texto[0], Colombia) + texto[1..];
+        PrimeraLetra.EnMinuscula(FechasEnTexto.DiaBreve(DateOnly.FromDateTime(fecha), hoy));
 }

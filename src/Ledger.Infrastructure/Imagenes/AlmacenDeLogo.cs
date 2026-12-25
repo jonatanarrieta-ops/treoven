@@ -53,7 +53,7 @@ public sealed partial class AlmacenDeLogo(RutasDeDatos rutas, ILogger<AlmacenDeL
         }
         catch (Exception ex) when (LecturaDeImagen.EsImagenInvalida(ex))
         {
-            return Resultado.Fallo<string>("El archivo no es una imagen válida o su formato no es compatible.");
+            return Resultado.Fallo<string>(LecturaDeImagen.NoEsImagen);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

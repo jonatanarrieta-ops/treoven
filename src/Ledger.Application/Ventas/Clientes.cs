@@ -60,6 +60,8 @@ public interface IServicioDeClientes
 public sealed class ServicioDeClientes(
     IConsultaDeClientes consulta, IClienteRepository repositorio, TimeProvider reloj) : IServicioDeClientes
 {
+    private const string NoExiste = "El cliente no existe.";
+
     public Task<ResultadoDeClientes> BuscarAsync(FiltroClientes filtro, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(filtro);
@@ -89,7 +91,7 @@ public sealed class ServicioDeClientes(
         var cliente = await repositorio.ObtenerAsync(id, cancellationToken);
         if (cliente is null)
         {
-            return Resultado.Fallo("El cliente no existe.");
+            return Resultado.Fallo(NoExiste);
         }
 
         var actualizacion = cliente.Actualizar(nombre, contacto);
@@ -112,7 +114,7 @@ public sealed class ServicioDeClientes(
         var cliente = await repositorio.ObtenerAsync(id, cancellationToken);
         if (cliente is null)
         {
-            return Resultado.Fallo("El cliente no existe.");
+            return Resultado.Fallo(NoExiste);
         }
 
         if (await repositorio.TieneVentasAsync(id, cancellationToken))

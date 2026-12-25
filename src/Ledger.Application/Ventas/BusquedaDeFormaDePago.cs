@@ -10,7 +10,7 @@ internal static class BusquedaDeFormaDePago
     {
         var metodo = (await repositorio.ListarMetodosPagoActivosAsync(cancellationToken)).FirstOrDefault(m => m.Id == metodoPagoId);
         return metodo is null
-            ? Resultado.Fallo<FormaDePago>("Elija el método de pago.")
+            ? Resultado.Fallo<FormaDePago>(Venta.FaltaElMetodoDePago)
             : Resultado.Exito(new FormaDePago(metodo.Id, metodo.EsEfectivo));
     }
 }

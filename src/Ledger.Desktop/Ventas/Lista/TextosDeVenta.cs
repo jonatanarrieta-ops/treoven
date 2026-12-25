@@ -10,7 +10,7 @@ public sealed class TextosDeVenta(VentaDetalle venta, DateOnly hoy)
     public string Titulo { get; } =
         string.IsNullOrWhiteSpace(venta.Contacto) ? $"Venta N° {venta.Numero}" : $"Venta N° {venta.Numero} · {venta.Contacto}";
 
-    public string Comprador { get; } = venta.Cliente ?? FilaDeVenta.SinCliente;
+    public string Comprador { get; } = venta.Cliente ?? MensajesDeVenta.SinCliente;
 
     public string Momento { get; } = $"{FechasEnTexto.Momento(venta.Fecha, hoy)} · {venta.Canal} · "
         + (venta.Condicion == CondicionDePago.Credito ? "a crédito" : "de contado");

@@ -74,7 +74,7 @@ public sealed class ServicioDeInventario(
         var producto = await productos.ObtenerAsync(productoId, cancellationToken);
         if (producto is null)
         {
-            return Resultado.Fallo("El producto no existe.");
+            return Resultado.Fallo(ServicioDeProductos.NoExiste);
         }
 
         var ajuste = producto.Ajustar(cantidad, motivo, reloj.GetLocalNow().DateTime);

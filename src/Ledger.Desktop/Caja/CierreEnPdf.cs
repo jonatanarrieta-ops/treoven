@@ -35,7 +35,7 @@ public sealed class CierreEnPdf(IDocumentoDeCaja documento, IDialogos dialogos, 
         }
         catch (Win32Exception)
         {
-            aviso.MostrarAdvertencia($"El PDF quedó guardado en {ruta}, pero no se pudo abrir.");
+            aviso.MostrarAdvertencia(MensajesDePdf.NoSePudoAbrir(ruta));
         }
     }
 }

@@ -5,6 +5,7 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:ventas="clr-namespace:Ledger.Desktop.Ventas"
   xmlns:vender="clr-namespace:Ledger.Desktop.Ventas.Vender"
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=vender:CobroViewModel}">
@@ -65,7 +66,7 @@
         <TextBlock.Style>
           <Style TargetType="TextBlock">
             <Setter Property="Visibility" Value="Collapsed" />
-            <Setter Property="Text" Value="De mostrador" />
+            <Setter Property="Text" Value="{x:Static ventas:MensajesDeVenta.SinCliente}" />
             <Style.Triggers>
               <DataTrigger Binding="{Binding Cliente}" Value="">
                 <Setter Property="Visibility" Value="Visible" />

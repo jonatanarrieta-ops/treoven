@@ -18,7 +18,7 @@ public sealed partial class Venta
             return Resultado.Fallo<IReadOnlyList<MovimientoInventario>>("La venta ya está anulada.");
         }
 
-        var validacion = ValidarMotivo(motivo, LongitudMaximaMotivo);
+        var validacion = MotivoDeAnulacion.Validar(motivo, LongitudMaximaMotivo);
         if (!validacion.EsExitoso)
         {
             return Resultado.Fallo<IReadOnlyList<MovimientoInventario>>(validacion.Error!);
@@ -39,7 +39,7 @@ public sealed partial class Venta
     {
         if (Anulada)
         {
-            return Resultado.Fallo("La venta está anulada.");
+            return Resultado.Fallo(EstaAnulada);
         }
 
         PorcentajeComision = porcentaje ?? Percentage.Cero;
@@ -52,12 +52,12 @@ public sealed partial class Venta
     {
         if (Anulada)
         {
-            return Resultado.Fallo("La venta está anulada.");
+            return Resultado.Fallo(EstaAnulada);
         }
 
         if (Condicion == CondicionDePago.Credito && cliente is null)
         {
-            return Resultado.Fallo("Una venta a crédito necesita el cliente: escriba su nombre.");
+            return Resultado.Fallo(FaltaElCliente);
         }
 
         // Una fecha ya vencida se conserva; solo se exige que no sea pasada al ponerla o cambiarla.

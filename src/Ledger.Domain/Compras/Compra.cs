@@ -147,7 +147,7 @@ public sealed class Compra : Entidad
             return Resultado.Fallo<IReadOnlyList<MovimientoInventario>>("La compra ya está anulada.");
         }
 
-        var validacion = ValidarMotivo(motivo);
+        var validacion = MotivoDeAnulacion.Validar(motivo, LongitudMaximaMotivo);
         if (!validacion.EsExitoso)
         {
             return Resultado.Fallo<IReadOnlyList<MovimientoInventario>>(validacion.Error!);
@@ -198,18 +198,6 @@ public sealed class Compra : Entidad
 
         reparto[^1] = cargos - asignado;
         return reparto;
-    }
-
-    private static Resultado ValidarMotivo(string? motivo)
-    {
-        if (string.IsNullOrWhiteSpace(motivo))
-        {
-            return Resultado.Fallo("Escriba el motivo de la anulación.");
-        }
-
-        return motivo.Trim().Length > LongitudMaximaMotivo
-            ? Resultado.Fallo($"El motivo no puede tener más de {LongitudMaximaMotivo} caracteres.")
-            : Resultado.Exito();
     }
 
     private static Resultado Validar(

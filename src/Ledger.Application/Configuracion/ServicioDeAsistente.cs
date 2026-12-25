@@ -42,7 +42,7 @@ public sealed class ServicioDeAsistente(
         TipoDeTienda tipo, DatosDelRecibo recibo, CancellationToken cancellationToken = default)
     {
         var configuracion = await configuraciones.ObtenerAsync(cancellationToken)
-            ?? throw new InvalidOperationException("La configuración no existe: falta el primer uso.");
+            ?? throw new InvalidOperationException(ServicioDeConfiguracion.NoExiste);
         if (configuracion.AsistenteCompletado)
         {
             return Resultado.Fallo("El asistente ya se completó.");

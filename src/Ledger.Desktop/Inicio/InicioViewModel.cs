@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Balance;
 using Ledger.Application.Caja;
+using Ledger.Application.Common;
 using Ledger.Application.Configuracion;
 using Ledger.Application.Inicio;
 using Ledger.Application.Productos;
@@ -162,7 +163,7 @@ public sealed partial class InicioViewModel(
         MesConPerdida = resumen.GananciaDelMes < 0;
         string anterior = FechasEnTexto.NombreDelMes(resumen.Hoy.AddMonths(-1));
         MesAnterior = resumen.GananciaDelMesAnterior is decimal ganancia
-            ? $"{char.ToUpper(anterior[0], CultureInfo.CurrentCulture)}{anterior[1..]} completo: {FormatoMoneda.Formatear(ganancia)}"
+            ? $"{PrimeraLetra.EnMayuscula(anterior)} completo: {FormatoMoneda.Formatear(ganancia)}"
             : $"Sin datos de {anterior}";
 
         PorCobrar = FormatoMoneda.FormatearPromedio(resumen.PorCobrar);

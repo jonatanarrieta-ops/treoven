@@ -24,7 +24,7 @@ public sealed class ServicioDeRecibos(IConsultaDeVentas consulta, IDocumentoDeRe
         var venta = await consulta.ObtenerDetalleAsync(ventaId, cancellationToken);
         if (venta is null)
         {
-            return Resultado.Fallo<string>("La venta no existe.");
+            return Resultado.Fallo<string>(ServicioDeVentas.NoExiste);
         }
 
         var recibo = pagoId is { } pago ? Recibo.DelAbono(venta, pago) : Recibo.DeLaVenta(venta);

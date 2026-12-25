@@ -30,7 +30,7 @@ public sealed class ServicioDeCobros(IVentaRepository repositorio, TimeProvider 
         var venta = await repositorio.ObtenerAsync(ventaId, cancellationToken);
         if (venta is null)
         {
-            return Resultado.Fallo("La venta no existe.");
+            return Resultado.Fallo(ServicioDeVentas.NoExiste);
         }
 
         var resultado = venta.AnularAbono(pagoId, motivo, reloj.GetLocalNow().DateTime);
@@ -55,7 +55,7 @@ public sealed class ServicioDeCobros(IVentaRepository repositorio, TimeProvider 
         var venta = await repositorio.ObtenerAsync(ventaId, cancellationToken);
         if (venta is null)
         {
-            return Resultado.Fallo<Guid>("La venta no existe.");
+            return Resultado.Fallo<Guid>(ServicioDeVentas.NoExiste);
         }
 
         var resultado = cobrar(venta, forma.Valor, reloj.GetLocalNow().DateTime);

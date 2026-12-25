@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Balance;
+using Ledger.Application.Common;
 using Ledger.Desktop.Common;
 using Ledger.Domain.Balance;
 using Ledger.Domain.Common;
@@ -184,7 +185,7 @@ public sealed partial class BalanceViewModel : ObservableObject
         DineroRecibido = FormatoMoneda.Formatear(datos.Indicadores.DineroRecibido.Valor);
 
         TituloDeVentas = Graficas.VaPorMes(desde, hasta) ? "Ventas por mes" : "Ventas por día";
-        CuandoVendio = TextosDeBalance.EnMinuscula(TextosDeBalance.Nombre(desde, hasta, hoy));
+        CuandoVendio = PrimeraLetra.EnMinuscula(TextosDeBalance.Nombre(desde, hasta, hoy));
         VentasEnElTiempo = Graficas.VentasEnElTiempo(datos.PorDia, desde, hasta, hoy);
 
         TituloDeLoQueTiene = TextosDeBalance.LoQueTiene(hasta, hoy);

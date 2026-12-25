@@ -121,15 +121,15 @@ public sealed class CajaViewModelTests
         caja.ViewModel.TotalDeOtrosPagos.ShouldBe("$ 458.000");
         caja.ViewModel.Hechos.Select(h => (h.Hora, h.Titulo, h.Detalle, h.Valor)).ShouldBe(
         [
-            ("4:20 p.\u00a0m.", "Anulación en la venta N° 209", "Pago de otro día, de mostrador", "−$ 35.000"),
+            ("4:20 p.\u00a0m.", "Anulación en la venta N° 209", "Pago de otro día, de un cliente de mostrador", "−$ 35.000"),
             ("4:05 p.\u00a0m.", "Metió plata", "Sencillo para dar vueltas", "+$ 30.000"),
-            ("3:40 p.\u00a0m.", "Venta N° 219", "De mostrador", "+$ 178.000"),
+            ("3:40 p.\u00a0m.", "Venta N° 219", "Cliente de mostrador", "+$ 178.000"),
             ("2:15 p.\u00a0m.", "Sacó plata", "Pago del aseo", "−$ 150.000"),
-            ("12:30 p.\u00a0m.", "Venta N° 217", "De mostrador", "+$ 62.000"),
+            ("12:30 p.\u00a0m.", "Venta N° 217", "Cliente de mostrador", "+$ 62.000"),
             ("11:45 a.\u00a0m.", "Bolsas impresas", "Gasto pagado con plata de la caja", "−$ 18.000"),
             ("11:10 a.\u00a0m.", "Abono de Carolina Ríos", "Venta N° 203", "+$ 50.000"),
             ("10:20 a.\u00a0m.", "Venta N° 215", "Luis Herrera", "+$ 124.000"),
-            ("9:05 a.\u00a0m.", "Venta N° 214", "De mostrador", "+$ 89.000"),
+            ("9:05 a.\u00a0m.", "Venta N° 214", "Cliente de mostrador", "+$ 89.000"),
             ("8:12 a.\u00a0m.", "Abrió la caja", "Plata para empezar", "$ 100.000"),
         ]);
         caja.ViewModel.Hechos.Where(h => h.EsDevolucion).ShouldBe([caja.ViewModel.Hechos[0]]);
@@ -148,8 +148,8 @@ public sealed class CajaViewModelTests
             "$ 100.000",
         ]);
         caja.ViewModel.Hechos[0].Lectura.ShouldBe(
-            "4:20 p.\u00a0m., Anulación en la venta N° 209, Pago de otro día, de mostrador, devolución, salieron $ 35.000, van $ 430.000");
-        caja.ViewModel.Hechos[^2].Lectura.ShouldBe("9:05 a.\u00a0m., Venta N° 214, De mostrador, entraron $ 89.000, van $ 189.000");
+            "4:20 p.\u00a0m., Anulación en la venta N° 209, Pago de otro día, de un cliente de mostrador, devolución, salieron $ 35.000, van $ 430.000");
+        caja.ViewModel.Hechos[^2].Lectura.ShouldBe("9:05 a.\u00a0m., Venta N° 214, Cliente de mostrador, entraron $ 89.000, van $ 189.000");
         caja.ViewModel.Hechos[^1].Lectura.ShouldBe("8:12 a.\u00a0m., Abrió la caja, Plata para empezar, $ 100.000");
     }
 
@@ -179,9 +179,9 @@ public sealed class CajaViewModelTests
         caja.ViewModel.Cuenta[1].ShouldBe(new FilaDeCuenta("Ventas", "+$ 62.000", "1 en efectivo"));
         caja.ViewModel.Hechos.Take(3).Select(h => (h.Titulo, h.Detalle)).ShouldBe(
         [
-            ("Anuló un abono a la venta N° 203", "De mostrador"),
+            ("Anuló un abono a la venta N° 203", "Cliente de mostrador"),
             ("Anulación en la venta N° 214", "Luis Herrera"),
-            ("Abono a la venta N° 203", "De mostrador"),
+            ("Abono a la venta N° 203", "Cliente de mostrador"),
         ]);
         caja.ViewModel.Hechos.ShouldAllBe(h => !h.EsDevolucion);
     }

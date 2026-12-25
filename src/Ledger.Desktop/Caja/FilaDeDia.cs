@@ -1,5 +1,5 @@
-using System.Globalization;
 using Ledger.Application.Caja;
+using Ledger.Application.Common;
 using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Caja;
@@ -33,7 +33,7 @@ public sealed record FilaDeDia(DateOnly Dia, MesDeCaja Mes, string Titulo, strin
 
     public EstadoDelDia Estado => Cuenta.Estado;
 
-    public string Lectura => $"{Fecha}, {EnMedio(Titulo)}, {EnMedio(Estado.Texto)}, {Detalle}";
+    public string Lectura => $"{Fecha}, {PrimeraLetra.EnMinuscula(Titulo)}, {PrimeraLetra.EnMinuscula(Estado.Texto)}, {Detalle}";
 
     // La caja de hoy sale cuando ya está cerrada; mientras tanto se ve en Caja.
     public static IReadOnlyList<FilaDeDia> De(HistorialDeCaja historial, DateOnly hoy)
@@ -71,6 +71,4 @@ public sealed record FilaDeDia(DateOnly Dia, MesDeCaja Mes, string Titulo, strin
     }
 
     private static DateOnly InicioDelMes(DateOnly dia) => new(dia.Year, dia.Month, 1);
-
-    private static string EnMedio(string texto) => char.ToLower(texto[0], CultureInfo.CurrentCulture) + texto[1..];
 }

@@ -27,6 +27,10 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
 {
     public const string FaltaElCanal = "Elija el canal de venta.";
 
+    internal const string NoExiste = "La venta no existe.";
+
+    private const string ComisionFueraDeRango = "La comisión debe estar entre 0 % y 100 %.";
+
     public async Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
         new(
             await repositorio.ListarCanalesActivosAsync(cancellationToken),
@@ -57,7 +61,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         var venta = await repositorio.ObtenerAsync(id, cancellationToken);
         if (venta is null)
         {
-            return Resultado.Fallo("La venta no existe.");
+            return Resultado.Fallo(NoExiste);
         }
 
         var productos = await repositorio.ObtenerProductosPorPresentacionAsync(
@@ -77,13 +81,13 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
     {
         if (porcentaje is decimal valor && !Percentage.EstaEnRango(valor))
         {
-            return Resultado.Fallo("La comisión debe estar entre 0 % y 100 %.");
+            return Resultado.Fallo(ComisionFueraDeRango);
         }
 
         var venta = await repositorio.ObtenerAsync(id, cancellationToken);
         if (venta is null)
         {
-            return Resultado.Fallo("La venta no existe.");
+            return Resultado.Fallo(NoExiste);
         }
 
         var resultado = venta.CorregirComision(porcentaje is decimal p ? Percentage.De(p) : null);
@@ -103,7 +107,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         var venta = await repositorio.ObtenerAsync(id, cancellationToken);
         if (venta is null)
         {
-            return Resultado.Fallo("La venta no existe.");
+            return Resultado.Fallo(NoExiste);
         }
 
         if (datos.CanalVentaId != venta.CanalVentaId && !await EsCanalActivoAsync(datos.CanalVentaId, cancellationToken))
@@ -177,7 +181,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
     {
         if (datos.PorcentajeComision is decimal porcentaje && !Percentage.EstaEnRango(porcentaje))
         {
-            return Resultado.Fallo("La comisión debe estar entre 0 % y 100 %.");
+            return Resultado.Fallo(ComisionFueraDeRango);
         }
 
         return await EsCanalActivoAsync(datos.CanalVentaId, cancellationToken)

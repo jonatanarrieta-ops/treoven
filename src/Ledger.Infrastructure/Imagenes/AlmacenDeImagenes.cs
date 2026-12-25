@@ -65,7 +65,7 @@ public sealed partial class AlmacenDeImagenes(RutasDeDatos rutas, ILogger<Almace
         catch (Exception ex) when (LecturaDeImagen.EsImagenInvalida(ex))
         {
             LogImagenInvalida(logger, ex, archivo.Name);
-            return Resultado.Fallo<string>("El archivo no es una imagen válida o su formato no es compatible.");
+            return Resultado.Fallo<string>(LecturaDeImagen.NoEsImagen);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

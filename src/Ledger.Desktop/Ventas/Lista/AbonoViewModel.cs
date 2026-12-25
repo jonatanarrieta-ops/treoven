@@ -12,8 +12,7 @@ public sealed record AbonoEscrito(decimal Monto, FormaDePago Pago);
 
 public sealed partial class AbonoViewModel(TimeProvider reloj) : ObservableObject
 {
-    public const string FechaNoEntendida =
-        "La fecha del abono no se entendió. Escríbala como 15/01/2027 o elíjala en el calendario.";
+    public const string FechaNoEntendida = "La fecha del abono" + FechasEnTexto.NoSeEntendioYEsObligatoria;
 
     private bool _fechaNoEntendida;
     private bool _fechaTocada;

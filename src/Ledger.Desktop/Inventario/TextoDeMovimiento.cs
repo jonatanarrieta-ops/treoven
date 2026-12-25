@@ -1,4 +1,4 @@
-using System.Globalization;
+using Ledger.Application.Common;
 using Ledger.Application.Inventario;
 using Ledger.Domain.Inventario;
 
@@ -38,14 +38,12 @@ public static class TextoDeMovimiento
     private static string SinContraparte(MovimientoDeKardex movimiento) => movimiento.Tipo switch
     {
         TipoMovimiento.StockInicial => "Stock inicial",
-        TipoMovimiento.AjustePositivo or TipoMovimiento.AjusteNegativo => $"Ajuste: {EnMinuscula(movimiento.Motivo)}",
+        TipoMovimiento.AjustePositivo or TipoMovimiento.AjusteNegativo => $"Ajuste: {EnMedio(movimiento.Motivo ?? string.Empty)}",
         TipoMovimiento.AjusteDeCosto => "Cambio de precio real",
         _ => movimiento.Tipo.ToString(),
     };
 
     // Unas siglas ("DIAN") se dejan como están.
-    private static string EnMinuscula(string? motivo) =>
-        motivo is [var primera, var segunda, ..] && !char.IsUpper(segunda)
-            ? char.ToLower(primera, CultureInfo.CurrentCulture) + motivo[1..]
-            : motivo ?? string.Empty;
+    private static string EnMedio(string motivo) =>
+        motivo is [_, var segunda, ..] && !char.IsUpper(segunda) ? PrimeraLetra.EnMinuscula(motivo) : motivo;
 }

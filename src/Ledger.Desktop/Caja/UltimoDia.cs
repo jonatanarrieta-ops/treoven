@@ -1,4 +1,5 @@
 using Ledger.Application.Caja;
+using Ledger.Application.Common;
 using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Caja;
@@ -17,7 +18,7 @@ public sealed record UltimoDia(string Dia, EstadoDelDia Estado)
                 .Where(d => d.Dia != sinCerrar)
                 .OrderByDescending(d => d.Dia)
                 .Take(CuantosSeVen)
-                .Select(d => new UltimoDia(FechasEnTexto.ConMayuscula(FechasEnTexto.DiaEnFrase(d.Dia, hoy)), d.Estado)),
+                .Select(d => new UltimoDia(PrimeraLetra.EnMayuscula(FechasEnTexto.DiaEnFrase(d.Dia, hoy)), d.Estado)),
         ];
     }
 }

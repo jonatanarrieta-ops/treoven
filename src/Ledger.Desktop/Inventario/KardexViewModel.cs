@@ -11,7 +11,6 @@ namespace Ledger.Desktop.Inventario;
 
 public sealed partial class KardexViewModel : ObservableObject
 {
-    private const string ProductoNoExiste = "Ese producto ya no existe. La lista se va a actualizar.";
 
     private readonly IServicioDeInventario _servicio;
     private readonly IAlmacenDeImagenes _imagenes;
@@ -119,7 +118,7 @@ public sealed partial class KardexViewModel : ObservableObject
 
         if (kardex is null)
         {
-            await _dialogos.AvisarAsync("Movimientos de inventario", ProductoNoExiste);
+            await _dialogos.AvisarAsync("Movimientos de inventario", MensajesDeProducto.YaNoExiste);
             Volver();
             return;
         }

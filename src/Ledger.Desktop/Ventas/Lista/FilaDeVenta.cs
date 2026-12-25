@@ -9,8 +9,6 @@ public sealed record DiaDeVentas(DateOnly Fecha, string Titulo, string? Total);
 public sealed record FilaDeVenta(
     VentaResumen Venta, DiaDeVentas Dia, string Cliente, string Detalle, IReadOnlyList<FotoDeMuestra> Fotos)
 {
-    public const string SinCliente = "Cliente de mostrador";
-
     public string Hora => FechasEnTexto.Hora(Venta.Fecha);
 
     public string Lectura => $"{Cliente}, {Detalle}, {FormatoMoneda.Formatear(Venta.Bruto)}, {EnVozAlta(Venta.Estado)}";

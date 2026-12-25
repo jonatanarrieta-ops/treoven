@@ -1,10 +1,15 @@
 using System.Globalization;
+using Ledger.Application.Common;
 
 namespace Ledger.Desktop.Common;
 
 public static class FechasEnTexto
 {
-    public const string NoEntendida = "La fecha no se entendió. Escríbala como 15/01/2027 o elíjala en el calendario.";
+    public const string NoSeEntendio = " no se entendió. Escríbala como 15/01/2027";
+
+    public const string NoSeEntendioYEsObligatoria = NoSeEntendio + " o elíjala en el calendario.";
+
+    public const string NoEntendida = "La fecha" + NoSeEntendioYEsObligatoria;
 
     // Con menos días que estos, "lunes 21" no se confunde con el de otro mes.
     public const int CuatroSemanas = 28;
@@ -22,7 +27,7 @@ public static class FechasEnTexto
     }
 
     public static string DiaCompleto(DateOnly dia, DateOnly hoy) =>
-        ConMayuscula(ConMes(dia, hoy));
+        PrimeraLetra.EnMayuscula(ConMes(dia, hoy));
 
     public static string DiaEnFrase(DateOnly dia, DateOnly hoy) =>
         hoy.DayNumber - dia.DayNumber < CuatroSemanas
@@ -30,7 +35,7 @@ public static class FechasEnTexto
             : ConMes(dia, hoy);
 
     public static string Mes(DateOnly dia, DateOnly hoy) =>
-        ConMayuscula(dia.ToString(dia.Year == hoy.Year ? "MMMM" : "MMMM 'de' yyyy", Colombia));
+        PrimeraLetra.EnMayuscula(dia.ToString(dia.Year == hoy.Year ? "MMMM" : "MMMM 'de' yyyy", Colombia));
 
     public static string NombreDelMes(DateOnly dia) => dia.ToString("MMMM", Colombia);
 
@@ -53,12 +58,6 @@ public static class FechasEnTexto
     {
         string corto = $"{dia.Day} {Colombia.DateTimeFormat.GetAbbreviatedMonthName(dia.Month)}";
         return dia.Year == hoy.Year ? corto : $"{corto} {dia.Year}";
-    }
-
-    public static string ConMayuscula(string texto)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(texto);
-        return char.ToUpper(texto[0], Colombia) + texto[1..];
     }
 
     private static string ConMes(DateOnly dia, DateOnly hoy) =>

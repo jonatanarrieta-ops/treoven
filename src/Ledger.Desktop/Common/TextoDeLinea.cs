@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Ledger.Application.Common;
 using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Common;
@@ -29,11 +30,7 @@ public static partial class TextoDeLinea
     public static decimal? LeerValor(string? texto) =>
         FormatoMoneda.TryInterpretar(texto, out decimal valor) && valor >= 0 && valor <= Money.MaximoRegistrable.Valor ? valor : null;
 
-    public static string Senalar(string producto, string error)
-    {
-        ArgumentException.ThrowIfNullOrEmpty(error);
-        return $"\"{producto}\": {char.ToLowerInvariant(error[0])}{error[1..]}";
-    }
+    public static string Senalar(string producto, string error) => $"\"{producto}\": {PrimeraLetra.EnMinuscula(error)}";
 
     [GeneratedRegex(@"^-?([0-9]+|[1-9][0-9]{0,2}(\.[0-9]{3})+)$")]
     private static partial Regex Entero();

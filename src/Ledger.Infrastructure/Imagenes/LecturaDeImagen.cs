@@ -6,6 +6,8 @@ namespace Ledger.Infrastructure.Imagenes;
 
 internal static class LecturaDeImagen
 {
+    public const string NoEsImagen = "El archivo no es una imagen válida o su formato no es compatible.";
+
     private const string OrientacionExif = "System.Photo.Orientation";
 
     public static bool EsImagenInvalida(Exception ex) =>

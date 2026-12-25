@@ -192,7 +192,7 @@ public sealed partial class VentasViewModel : ObservableObject
             .. ventas.Select(v => new FilaDeVenta(
                 v,
                 dias[DateOnly.FromDateTime(v.Fecha)],
-                v.Cliente ?? FilaDeVenta.SinCliente,
+                v.Cliente ?? MensajesDeVenta.SinCliente,
                 $"{v.Productos} · {FechasEnTexto.Hora(v.Fecha)}",
                 [.. v.Muestra.Select(p => FotoDeMuestra.De(p, _imagenes))])),
         ];

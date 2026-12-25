@@ -53,7 +53,7 @@ public sealed partial class Venta
     {
         if (Anulada)
         {
-            return Resultado.Fallo("La venta está anulada.");
+            return Resultado.Fallo(EstaAnulada);
         }
 
         var pago = _pagos.FirstOrDefault(p => p.Id == pagoId);
@@ -67,7 +67,7 @@ public sealed partial class Venta
             return Resultado.Fallo("El pago de una venta de contado no se anula: si hubo un error, anule la venta.");
         }
 
-        var validacion = ValidarMotivo(motivo, Pago.LongitudMaximaMotivo);
+        var validacion = MotivoDeAnulacion.Validar(motivo, Pago.LongitudMaximaMotivo);
         if (!validacion.EsExitoso)
         {
             return validacion;
@@ -76,17 +76,5 @@ public sealed partial class Venta
         pago.Anular(motivo!.Trim(), ahora);
         Saldo += pago.Monto;
         return Resultado.Exito();
-    }
-
-    private static Resultado ValidarMotivo(string? motivo, int longitudMaxima)
-    {
-        if (string.IsNullOrWhiteSpace(motivo))
-        {
-            return Resultado.Fallo("Escriba el motivo de la anulación.");
-        }
-
-        return motivo.Trim().Length > longitudMaxima
-            ? Resultado.Fallo($"El motivo no puede tener más de {longitudMaxima} caracteres.")
-            : Resultado.Exito();
     }
 }

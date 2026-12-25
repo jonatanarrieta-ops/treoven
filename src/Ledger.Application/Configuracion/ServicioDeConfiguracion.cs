@@ -39,6 +39,8 @@ public interface IServicioDeConfiguracion
 public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repositorio, IAlmacenDeLogo logos)
     : IServicioDeConfiguracion
 {
+    internal const string NoExiste = "La configuración no existe: falta el primer uso.";
+
     public async Task<IdentidadDelNegocio> ObtenerIdentidadAsync(CancellationToken cancellationToken = default)
     {
         var configuracion = await repositorio.ObtenerAsync(cancellationToken);
@@ -131,5 +133,5 @@ public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repo
 
     private async Task<ConfiguracionNegocio> ObtenerConfiguracionAsync(CancellationToken cancellationToken) =>
         await repositorio.ObtenerAsync(cancellationToken)
-        ?? throw new InvalidOperationException("La configuración no existe: falta el primer uso.");
+        ?? throw new InvalidOperationException(NoExiste);
 }

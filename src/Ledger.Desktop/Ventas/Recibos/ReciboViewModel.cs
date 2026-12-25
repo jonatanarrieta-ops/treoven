@@ -105,7 +105,7 @@ public sealed partial class ReciboViewModel(
     private Task AbrirAsync() => UsarElPdfAsync(
         sistema.AbrirArchivo,
         "Se abrió el PDF: desde ahí lo imprime.",
-        ruta => $"El PDF quedó guardado en {ruta}, pero no se pudo abrir.");
+        MensajesDePdf.NoSePudoAbrir);
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task MostrarEnLaCarpetaAsync() => UsarElPdfAsync(

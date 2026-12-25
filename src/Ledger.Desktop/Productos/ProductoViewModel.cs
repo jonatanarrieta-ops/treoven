@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Ledger.Application.Common;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
 using Ledger.Domain.Common;
@@ -10,7 +11,6 @@ namespace Ledger.Desktop.Productos;
 
 public sealed partial class ProductoViewModel : ObservableObject
 {
-    private const string ProductoNoExiste = "Ese producto ya no existe. La lista se va a actualizar.";
 
     private readonly IServicioDeProductos _servicio;
     private readonly IDialogos _dialogos;
@@ -207,7 +207,7 @@ public sealed partial class ProductoViewModel : ObservableObject
         var producto = await _servicio.ObtenerAsync(id);
         if (producto is null)
         {
-            await _dialogos.AvisarAsync("Producto", ProductoNoExiste);
+            await _dialogos.AvisarAsync("Producto", MensajesDeProducto.YaNoExiste);
             return false;
         }
 
@@ -283,7 +283,7 @@ public sealed partial class ProductoViewModel : ObservableObject
     {
         unidades = TextoDeLinea.LeerEntero(texto);
         error = unidades > TextoDeLinea.CantidadMaxima
-                ? TextoDeLinea.Senalar(FechasEnTexto.ConMayuscula(campo), TextoDeLinea.CantidadDeMas)
+                ? TextoDeLinea.Senalar(PrimeraLetra.EnMayuscula(campo), TextoDeLinea.CantidadDeMas)
             : unidades is null && !string.IsNullOrWhiteSpace(texto) ? $"El {campo} debe ser un número entero."
             : null;
         return error is null;
