@@ -92,9 +92,9 @@ public sealed partial class ProductoViewModel : ObservableObject
     }
 
     public string? AdvertenciaAlCerrar =>
-        _guardado || (Escrito == _sinCambios && !Foto.Cambio) ? null
+        _guardado || _sinCambios is null || (Escrito == _sinCambios && !Foto.Cambio) ? null
         : EsNuevo ? "¿Descartar este producto? Lo que escribió no se guardará."
-        : $"¿Descartar los cambios de \"{_sinCambios?.Nombre}\"? Lo que escribió no se guardará.";
+        : $"¿Descartar los cambios de \"{_sinCambios.Nombre}\"? Lo que escribió no se guardará.";
 
     private Contenido Escrito =>
         new(Codigo, Nombre, CategoriaSeleccionada?.Id, Costo, PrecioVenta, StockInicial, StockMinimo, Activo);

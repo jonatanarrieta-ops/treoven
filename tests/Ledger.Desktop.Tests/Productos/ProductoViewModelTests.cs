@@ -255,6 +255,9 @@ public sealed class ProductoViewModelTests
     }
 
     [Fact]
+    public void AdvertenciaAlCerrar_SinHaberCargadoNada_NoPregunta() => _viewModel.AdvertenciaAlCerrar.ShouldBeNull();
+
+    [Fact]
     public async Task AdvertenciaAlCerrar_SoloSiAlgoCambio()
     {
         await _viewModel.CargarAsync(null);
