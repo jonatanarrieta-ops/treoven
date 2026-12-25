@@ -31,7 +31,8 @@ internal sealed class DialogosFalsos : IDialogos
 
     public string? ElegirImagen() => Archivo;
 
-    public async Task<bool> ConfirmarAsync(string titulo, string mensaje, string textoAceptar, bool conSonido = false)
+    public async Task<bool> ConfirmarAsync(
+        string titulo, string mensaje, string textoAceptar, string textoCancelar = "Cancelar", bool conSonido = false)
     {
         Preguntas++;
         PreguntasConSonido += conSonido ? 1 : 0;

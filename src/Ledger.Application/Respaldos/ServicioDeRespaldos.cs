@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ledger.Application.Common;
 using Ledger.Application.Seguridad;
 using Ledger.Domain.Common;
 
@@ -18,8 +19,11 @@ public interface IServicioDeRespaldos
     Task<FinDeLaRestauracion> RestaurarAsync(string? archivo, string? contrasena, CancellationToken cancellationToken = default);
 }
 
-public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDeAcceso acceso, TimeProvider reloj)
-    : IServicioDeRespaldos
+public sealed class ServicioDeRespaldos(
+    IAlmacenDeRespaldos almacen,
+    IServicioDeAcceso acceso,
+    IConsultaDelUltimoRegistro ultimoRegistro,
+    TimeProvider reloj) : IServicioDeRespaldos
 {
     private const string Extension = ".zip";
     private const string FormatoDia = "yyyy-MM-dd";
@@ -73,7 +77,10 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
             + Ahora().ToString(FormatoDia, CultureInfo.InvariantCulture) + Extension;
         string ruta = Path.Combine(almacen.CarpetaPropia, nombre);
         var existentes = await ListarAsync(cancellationToken);
-        if (existentes.Any(r => r.Nombre.Equals(nombre, StringComparison.OrdinalIgnoreCase)))
+
+        // Si se anotó algo después de "ahora", el reloj se atrasó y el que existe puede ser de otro día real.
+        if (existentes.Any(r => r.Nombre.Equals(nombre, StringComparison.OrdinalIgnoreCase))
+            && !(await ultimoRegistro.LeerAsync(cancellationToken) > Ahora()))
         {
             return Resultado.Exito(false);
         }

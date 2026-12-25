@@ -1,5 +1,6 @@
 using Ledger.Application.Respaldos;
 using Ledger.Application.Seguridad;
+using Ledger.Application.Tests.Dobles;
 using Ledger.Domain.Common;
 
 namespace Ledger.Application.Tests.Respaldos;
@@ -9,13 +10,14 @@ public sealed class ServicioDeRespaldosTests : IDisposable
     private readonly string _carpeta = Path.Combine(Path.GetTempPath(), "Ledger.Pruebas", Guid.NewGuid().ToString("N"));
     private readonly AlmacenFalso _almacen;
     private readonly RelojFijo _reloj = new(new DateTime(2026, 12, 2, 15, 30, 0));
+    private readonly UltimoRegistroFalso _ultimoRegistro = new();
     private readonly ServicioDeRespaldos _servicio;
 
     public ServicioDeRespaldosTests()
     {
         Directory.CreateDirectory(_carpeta);
         _almacen = new AlmacenFalso(Path.Combine(_carpeta, "respaldos"));
-        _servicio = new ServicioDeRespaldos(_almacen, new AccesoFalso(), _reloj);
+        _servicio = new ServicioDeRespaldos(_almacen, new AccesoFalso(), _ultimoRegistro, _reloj);
     }
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
@@ -274,6 +276,20 @@ public sealed class ServicioDeRespaldosTests : IDisposable
         await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion);
 
         (await _servicio.ListarAsync(Cancelacion)).ShouldContain(r => r.Nombre == "respaldo-automatico-2020-01-01.zip");
+    }
+
+    // Con la pila gastada, el computador vuelve siempre al mismo día.
+    [Fact]
+    public async Task Automatico_ConElRelojDeVueltaEnElMismoDia_NoSeConformaConElQueYaHabia()
+    {
+        await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion);
+        _ultimoRegistro.Momento = _reloj.Ahora.AddHours(3);
+
+        (await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion)).Valor.ShouldBeTrue();
+        _almacen.Creados.Count.ShouldBe(2);
+
+        _reloj.Ahora = _reloj.Ahora.AddHours(4);
+        (await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion)).Valor.ShouldBeFalse();
     }
 
     public static TheoryData<Exception> ProblemasDeDisco =>

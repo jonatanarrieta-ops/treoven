@@ -214,6 +214,21 @@ public sealed class ServicioDeCajaTests : PruebasDeCaja
         (await EstadoAsync()).DeHoy!.Cerrada.ShouldBeNull();
     }
 
+    // Queda así si se abrió con la fecha del computador adelantada.
+    [Fact]
+    public async Task UnaCajaConFechaFutura_NoEstorbaALaDeHoy()
+    {
+        await AbrirElAsync(Hoy.AddYears(4), 999_000m);
+        await AbrirElAsync(Ayer, 80_000m, cerrada: true);
+        (await EstadoAsync()).BaseSugerida.ShouldBe(80_000m);
+
+        await AbrirAsync(100_000m);
+        await CerrarCuadradaAsync(100_000m);
+
+        (await Servicio.ReabrirAsync(Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await EstadoAsync()).DeHoy!.Cerrada.ShouldBeNull();
+    }
+
     [Fact]
     public async Task Reabrir_PasadaLaMedianoche_Falla()
     {

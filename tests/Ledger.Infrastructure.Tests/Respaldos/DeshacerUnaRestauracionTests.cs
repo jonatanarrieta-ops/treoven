@@ -4,6 +4,7 @@ using Ledger.Domain.Common;
 using Ledger.Domain.Configuracion;
 using Ledger.Infrastructure.Almacenamiento;
 using Ledger.Infrastructure.Persistencia;
+using Ledger.Infrastructure.Persistencia.Repositorios;
 using Ledger.Infrastructure.Respaldos;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +31,7 @@ public sealed class DeshacerUnaRestauracionTests : IAsyncLifetime
         await new InicializadorBaseDeDatos(_fabrica, _rutas, cambio).InicializarAsync(Cancelacion);
         _servicio = new ServicioDeRespaldos(
             new AlmacenDeRespaldos(_rutas, _fabrica, cambio, NullLogger<AlmacenDeRespaldos>.Instance),
-            new AccesoAbierto(), new RelojQuieto());
+            new AccesoAbierto(), new ConsultaDelUltimoRegistro(_fabrica), new RelojQuieto());
     }
 
     public ValueTask DisposeAsync()

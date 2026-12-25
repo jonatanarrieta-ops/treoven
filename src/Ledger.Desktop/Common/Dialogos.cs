@@ -16,7 +16,8 @@ public interface IDialogos
 {
     string? ElegirImagen();
 
-    Task<bool> ConfirmarAsync(string titulo, string mensaje, string textoAceptar, bool conSonido = false);
+    Task<bool> ConfirmarAsync(
+        string titulo, string mensaje, string textoAceptar, string textoCancelar = "Cancelar", bool conSonido = false);
 
     Task AvisarAsync(string titulo, string mensaje);
 
@@ -45,14 +46,15 @@ public sealed class Dialogos : IDialogos
         return dialogo.ShowDialog() == true ? dialogo.FileName : null;
     }
 
-    public async Task<bool> ConfirmarAsync(string titulo, string mensaje, string textoAceptar, bool conSonido = false)
+    public async Task<bool> ConfirmarAsync(
+        string titulo, string mensaje, string textoAceptar, string textoCancelar = "Cancelar", bool conSonido = false)
     {
         var caja = new MessageBox
         {
             Title = titulo,
             Content = mensaje,
             PrimaryButtonText = textoAceptar,
-            CloseButtonText = "Cancelar",
+            CloseButtonText = textoCancelar,
         };
         if (conSonido)
         {

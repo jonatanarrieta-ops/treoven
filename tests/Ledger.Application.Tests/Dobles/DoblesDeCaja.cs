@@ -22,7 +22,8 @@ internal sealed class CajasEnMemoria : ICajaRepository
     public Task<CajaDiaria?> SinCerrarAntesDeAsync(DateOnly dia, CancellationToken cancellationToken) =>
         Task.FromResult(_cajas.Where(c => c.Dia < dia && !c.EstaCerrada).MinBy(c => c.Dia));
 
-    public Task<CajaDiaria?> UltimaAsync(CancellationToken cancellationToken) => Task.FromResult(_cajas.MaxBy(c => c.Dia));
+    public Task<CajaDiaria?> UltimaHastaAsync(DateOnly dia, CancellationToken cancellationToken) =>
+        Task.FromResult(_cajas.Where(c => c.Dia <= dia).MaxBy(c => c.Dia));
 
     public Task<DateOnly?> PrimerDiaAsync(CancellationToken cancellationToken) =>
         Task.FromResult(_cajas.Min(c => (DateOnly?)c.Dia));

@@ -53,7 +53,7 @@ public interface ICajaRepository
 
     Task<CajaDiaria?> SinCerrarAntesDeAsync(DateOnly dia, CancellationToken cancellationToken);
 
-    Task<CajaDiaria?> UltimaAsync(CancellationToken cancellationToken);
+    Task<CajaDiaria?> UltimaHastaAsync(DateOnly dia, CancellationToken cancellationToken);
 
     Task<DateOnly?> PrimerDiaAsync(CancellationToken cancellationToken);
 

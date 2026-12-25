@@ -122,7 +122,7 @@ public sealed class CajaRepositoryTests : IAsyncLifetime
     public async Task Busquedas_PorDiaYPorEstado()
     {
         (await _cajas.PrimerDiaAsync(Cancelacion)).ShouldBeNull();
-        (await _cajas.UltimaAsync(Cancelacion)).ShouldBeNull();
+        (await _cajas.UltimaHastaAsync(Hoy, Cancelacion)).ShouldBeNull();
 
         Guid hace3 = await GuardarAsync(Ahora.AddDays(-3));
         Guid hace2 = await GuardarAsync(Ahora.AddDays(-2));
@@ -131,7 +131,9 @@ public sealed class CajaRepositoryTests : IAsyncLifetime
         await CerrarAsync(hace3, Cuenta, Cuenta.Esperado.Valor, "Nota");
 
         (await _cajas.PrimerDiaAsync(Cancelacion)).ShouldBe(Hoy.AddDays(-3));
-        (await _cajas.UltimaAsync(Cancelacion))!.Id.ShouldBe(hoy);
+        (await _cajas.UltimaHastaAsync(Hoy, Cancelacion))!.Id.ShouldBe(hoy);
+        (await _cajas.UltimaHastaAsync(Hoy.AddDays(-1), Cancelacion))!.Id.ShouldBe(ayer);
+        (await _cajas.UltimaHastaAsync(Hoy.AddDays(-4), Cancelacion)).ShouldBeNull();
         (await _cajas.DelDiaAsync(Hoy.AddDays(-1), Cancelacion))!.Id.ShouldBe(ayer);
         (await _cajas.DelDiaAsync(Hoy.AddDays(1), Cancelacion)).ShouldBeNull();
         (await _cajas.SinCerrarAntesDeAsync(Hoy, Cancelacion))!.Id.ShouldBe(hace2);

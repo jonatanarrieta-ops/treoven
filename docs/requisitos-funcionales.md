@@ -23,6 +23,7 @@ Lo que queda para la segunda versión está en la sección final.
 | RF-GEN-05 | Solo se puede abrir una copia del programa por carpeta de datos. | Hecho |
 | RF-GEN-06 | La búsqueda de texto ignora tildes y mayúsculas. | Hecho |
 | RF-GEN-07 | Los errores esperados (validaciones) se muestran como avisos claros; los inesperados se anotan en un registro diario de errores. Si el disco no deja guardar, el aviso lo dice y no se pierde lo que está en pantalla. | Hecho |
+| RF-GEN-08 | Al abrir, si la fecha y la hora del computador son anteriores a lo último que se anotó, o pasaron más de 60 días, se pregunta si son correctas. No impide trabajar. | Hecho |
 
 ## 2. Acceso y seguridad
 
@@ -139,7 +140,7 @@ Lo que queda para la segunda versión está en la sección final.
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-RES-01 | Un respaldo automático por día, al abrir el programa o al cambiar el día si se quedó abierto, conservado por niveles (diario, semanal, mensual) para poder volver a cualquier mes del último año. Los manuales nunca se borran solos. Si el respaldo nuevo no pasa la revisión, no se borra ninguno anterior. | Hecho |
+| RF-RES-01 | Un respaldo automático por día, al abrir el programa o al cambiar el día si se quedó abierto, conservado por niveles (diario, semanal, mensual) para poder volver a cualquier mes del último año. Los manuales nunca se borran solos. Si el respaldo nuevo no pasa la revisión, no se borra ninguno anterior. Si el reloj del computador se atrasó, se hace otro aunque ya haya uno con esa fecha. | Hecho |
 | RF-RES-02 | Un respaldo es un `.zip` con la base de datos y las fotos de los productos. | Hecho |
 | RF-RES-03 | Hacer un respaldo manual en una carpeta elegida. | Hecho |
 | RF-RES-04 | Restaurar desde un respaldo, pidiendo la contraseña: se revisa que sea de Ledger y que este programa sepa abrirlo, y se reemplazan la base y las fotos. Antes se guarda una copia para poder deshacerlo. El programa se bloquea mientras tanto y al terminar se reinicia. Vuelven también la contraseña y el código de recuperación de ese día, y se borran los PDF de `recibos`, que se vuelven a crear desde cada venta. | Hecho |

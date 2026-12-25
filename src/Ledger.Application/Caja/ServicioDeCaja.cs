@@ -43,7 +43,7 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
             sinCerrar is null ? null : Resumir(sinCerrar, await LeerHechosAsync(sinCerrar.Dia, sinCerrar, cancellationToken)),
             hechos,
             await consulta.LeerOtrosPagosAsync(hoy, cancellationToken),
-            (await repositorio.UltimaAsync(cancellationToken))?.Base.Valor)
+            (await repositorio.UltimaHastaAsync(hoy, cancellationToken))?.Base.Valor)
         {
             EfectivoDespuesDeSinCerrar = sinCerrar is null ? 0m
                 : hechos.Concat(await consulta.LeerHechosAsync(sinCerrar.Dia.AddDays(1), hoy.AddDays(-1), cancellationToken))
@@ -147,10 +147,11 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
     public async Task<Resultado> ReabrirAsync(CancellationToken cancellationToken = default)
     {
         // Se busca la última y no la de hoy. Si ya pasó la medianoche, el dominio explica por qué no se puede.
-        var caja = await repositorio.UltimaAsync(cancellationToken);
+        var hoy = DateOnly.FromDateTime(Ahora());
+        var caja = await repositorio.UltimaHastaAsync(hoy, cancellationToken);
         return caja is null
             ? Resultado.Fallo("Todavía no se ha abierto ninguna caja.")
-            : await GuardarSiSePudoAsync(caja, caja.Reabrir(DateOnly.FromDateTime(Ahora())), cancellationToken);
+            : await GuardarSiSePudoAsync(caja, caja.Reabrir(hoy), cancellationToken);
     }
 
     private DateTime Ahora() => reloj.GetLocalNow().DateTime;

@@ -199,7 +199,15 @@ public partial class App : System.Windows.Application
         MainWindow = ventana;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         ventana.Show();
+        RevisarYRespaldar();
+    }
+
+    // Es async void para que un error aquí llegue al aviso general y no cierre el programa, que ya está abierto.
+    private async void RevisarYRespaldar()
+    {
         RespaldarCadaDia();
+        await Servicios.GetRequiredService<RevisionAlAbrir>().HacerAsync();
+        await Servicios.GetRequiredService<RespaldoDelDia>().HacerSiCambioElDiaAsync();
     }
 
     // En muchas tiendas el programa se queda abierto días enteros.
@@ -209,7 +217,6 @@ public partial class App : System.Windows.Application
         var reloj = new DispatcherTimer { Interval = CadaCuantoSeMiraElDia };
         reloj.Tick += async (_, _) => await respaldo.HacerSiCambioElDiaAsync();
         reloj.Start();
-        _ = respaldo.HacerSiCambioElDiaAsync();
     }
 
     private async Task<bool> PrepararBaseDeDatosAsync()

@@ -1,5 +1,6 @@
 using Ledger.Application.Configuracion;
 using Ledger.Desktop.Ajustes;
+using Ledger.Desktop.Arranque;
 using Ledger.Desktop.Asistente;
 using Ledger.Desktop.Balance;
 using Ledger.Desktop.Caja;
@@ -53,6 +54,7 @@ public static class DesktopServiceCollectionExtensions
         services.AddTransient<VentanaAcceso>();
         services.AddTransient<AsistenteViewModel>();
         services.AddTransient<VentanaAsistente>();
+        services.AddTransient<RevisionAlAbrir>();
         services.AddTransient<InicioViewModel>();
         services.AddTransient<InicioPage>();
         return services;

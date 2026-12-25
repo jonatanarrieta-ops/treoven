@@ -27,10 +27,13 @@ public sealed class CajaRepository(IDbContextFactory<LedgerDbContext> fabrica) :
             .FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<CajaDiaria?> UltimaAsync(CancellationToken cancellationToken)
+    public async Task<CajaDiaria?> UltimaHastaAsync(DateOnly dia, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-        return await Cajas(contexto).OrderByDescending(c => c.Dia).FirstOrDefaultAsync(cancellationToken);
+        return await Cajas(contexto)
+            .Where(c => c.Dia <= dia)
+            .OrderByDescending(c => c.Dia)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     public async Task<DateOnly?> PrimerDiaAsync(CancellationToken cancellationToken)

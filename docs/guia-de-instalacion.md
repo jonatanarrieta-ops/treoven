@@ -107,6 +107,12 @@ No cierre Ledger: lo que está en pantalla se perdería. Libere espacio en el di
 a intentarlo. No borre nada de la carpeta de Ledger. Si el mensaje no asegura que faltó guardar, busque primero lo último que
 hizo, para no registrarlo dos veces.
 
+### Si pregunta por la fecha del computador
+
+Ledger pregunta al abrir si la fecha del computador es anterior a lo último que se anotó o si pasaron más de dos meses. Si la
+fecha está bien, toque **Sí, son correctas**. Si no, corríjala antes de vender: en la Configuración de Windows, **Hora e
+idioma**, **Fecha y hora**. Si se daña cada vez que apaga el computador, suele ser la pila de adentro: pida que la cambien.
+
 ### Si no puede entrar después de restaurar
 
 Pasa si no recuerda la contraseña del día de ese respaldo ni tiene el código de entonces. **Sus datos no se perdieron:**
