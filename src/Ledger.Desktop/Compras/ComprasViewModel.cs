@@ -137,8 +137,9 @@ public sealed partial class ComprasViewModel : ObservableObject
         });
     }
 
+    // Si no hay ninguna elegida y falló la última lectura, el panel sigue con la compra de antes y hay que vaciarlo.
     private Task MostrarDetalleAsync() =>
-        CompraSeleccionada?.Compra.Id == Detalle.CompraPedida
+        CompraSeleccionada?.Compra.Id == Detalle.CompraPedida && (CompraSeleccionada is not null || !Detalle.HayCompra)
             ? Task.CompletedTask
             : Detalle.CargarAsync(CompraSeleccionada?.Compra.Id);
 

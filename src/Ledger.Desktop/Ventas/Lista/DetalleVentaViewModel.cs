@@ -126,6 +126,11 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         {
             // Sin esto, al refrescar la lista parecería que ya se pidió y no se volvería a intentar.
             VentaPedida = null;
+            if (id != Venta?.Id)
+            {
+                Mostrar(null);
+            }
+
             throw;
         }
     }

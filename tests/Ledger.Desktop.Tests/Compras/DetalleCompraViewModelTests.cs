@@ -155,4 +155,36 @@ public sealed class DetalleCompraViewModelTests
         await Should.ThrowAsync<InvalidOperationException>(() => lectura);
         Detalle.CompraPedida.ShouldBeNull();
     }
+
+    // Si quedara la de antes, "Anular compra" actuaría sobre una que no es la marcada en la lista.
+    [Theory]
+    [InlineData(11, null)]
+    [InlineData(12, 12)]
+    public async Task SiLaLecturaFalla_SoloSigueALaVistaLaMismaCompra(int pedida, int? aLaVista)
+    {
+        await Detalle.CargarAsync(_tienda.Numero(12).Id);
+        _tienda.Servicio.RetenerDetalle(_tienda.Numero(pedida)).SetException(new InvalidOperationException("Sin disco"));
+
+        await Should.ThrowAsync<InvalidOperationException>(() => Detalle.CargarAsync(_tienda.Numero(pedida).Id));
+
+        (Detalle.Compra?.Numero).ShouldBe(aLaVista);
+        Detalle.PuedeAnularse.ShouldBe(aLaVista is not null);
+        Detalle.Lineas.Any().ShouldBe(aLaVista is not null);
+    }
+
+    [Fact]
+    public async Task SiFallaLaRelecturaYLaCompraSaleDeLaLista_ElPanelSeVacia()
+    {
+        var vm = _tienda.ViewModel;
+        await vm.CargarAsync();
+        _tienda.Elegir(12);
+        _tienda.Servicio.RetenerDetalle(_tienda.Numero(12)).SetException(new InvalidOperationException("Sin disco"));
+        await Should.ThrowAsync<InvalidOperationException>(() => Detalle.CargarAsync(_tienda.Numero(12).Id));
+
+        _tienda.Servicio.Guardadas.Remove(_tienda.Numero(12));
+        await vm.CargarAsync();
+
+        vm.CompraSeleccionada.ShouldBeNull();
+        Detalle.HayCompra.ShouldBeFalse();
+    }
 }

@@ -79,6 +79,11 @@ public sealed partial class DetalleCompraViewModel(
         {
             // Si quedara como pedida, no se volvería a intentar al refrescar la lista.
             CompraPedida = null;
+            if (id != Compra?.Id)
+            {
+                Mostrar(null);
+            }
+
             throw;
         }
     }

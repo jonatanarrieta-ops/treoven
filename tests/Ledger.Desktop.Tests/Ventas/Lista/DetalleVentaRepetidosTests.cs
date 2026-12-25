@@ -113,6 +113,36 @@ public sealed class DetalleVentaRepetidosTests
         _detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
     }
 
+    // "Guardar abono" no pide confirmación: iría a la venta de antes y no a la marcada en la lista.
+    [Fact]
+    public async Task SiFallaLaLecturaDeOtraVenta_NoSigueALaVistaLaAnterior()
+    {
+        await _detalle.CargarAsync(VentaDos);
+        _detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
+        _consulta.LecturasQueFallan = 1;
+
+        await Should.ThrowAsync<InvalidOperationException>(() => _detalle.CargarAsync(VentaUno));
+
+        _detalle.HayVenta.ShouldBeFalse();
+        await HacerAsync("abono");
+        Guardados.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task SiFallaLaRelecturaDeLaMisma_NoSePierdeLoQueSeCorregia()
+    {
+        await _detalle.CargarAsync(VentaDos);
+        _detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
+        _detalle.Formularios.Abono.Monto = "20.000";
+        _consulta.LecturasQueFallan = 1;
+
+        await Should.ThrowAsync<InvalidOperationException>(() => _detalle.CargarAsync(VentaDos));
+
+        _detalle.Venta!.Id.ShouldBe(VentaDos);
+        _detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Abono);
+        _detalle.Formularios.Abono.Monto.ShouldBe("20.000");
+    }
+
     private void QuedoCerradoYSinAcciones()
     {
         _detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
