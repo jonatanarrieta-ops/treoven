@@ -55,5 +55,11 @@
       Appearance="Tertiary"
       FontTypography="Caption"
       Text="{Binding Version}" />
+    <ui:TextBlock
+      Margin="0,2,0,0"
+      Appearance="Tertiary"
+      FontTypography="Caption"
+      Text="{Binding Derechos}"
+      TextWrapping="Wrap" />
   </StackPanel>
 </UserControl>

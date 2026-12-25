@@ -58,7 +58,8 @@ $espacio = 'win-x64', 'win-x86' |
     ForEach-Object { (Get-ChildItem (Join-Path $publicado $_) -Recurse -File | Measure-Object Length -Sum).Sum } |
     Sort-Object -Descending | Select-Object -First 1
 
-& $iscc "/DVersion=$version" "/DEspacio=$espacio" (Join-Path $PSScriptRoot 'Ledger.iss')
+$programa = (Get-Item (Join-Path $publicado 'win-x64\Ledger.exe')).VersionInfo
+& $iscc "/DVersion=$version" "/DTitular=$($programa.CompanyName)" "/DDerechos=$($programa.LegalCopyright)" "/DEspacio=$espacio" (Join-Path $PSScriptRoot 'Ledger.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Falló Inno Setup' }
 $conVersion = Join-Path $raiz "artefactos\instalador\Ledger-Instalador-$version.exe"
 "Commit: $commit"

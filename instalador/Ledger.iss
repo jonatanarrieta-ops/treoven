@@ -1,5 +1,5 @@
 ﻿; Instalador de Ledger (Inno Setup 6). Se compila con instalador\crear-instalador.ps1, que publica antes las dos
-; versiones del programa y le pasa la versión y el espacio que ocupa.
+; versiones del programa y le pasa la versión, el titular, los derechos y el espacio que ocupa.
 ;
 ; Un solo instalador para cualquier Windows 10 u 11:
 ;   - Windows de 64 bits (Intel/AMD, y también Windows 11 en ARM, que ejecuta programas x64): versión x64.
@@ -11,7 +11,9 @@ AppId={{07E09C90-5ADF-425E-A1E9-7F1E71F1B455}
 AppName=Ledger
 AppVersion={#Version}
 AppVerName=Ledger {#Version}
-AppPublisher=Ledger
+AppPublisher={#Titular}
+AppCopyright={#Derechos}
+LicenseFile=..\licencias\CONDICIONES-DE-USO.txt
 DefaultDirName={autopf}\Ledger
 DefaultGroupName=Ledger
 DisableProgramGroupPage=yes

@@ -18,7 +18,9 @@
     <NeutralLanguage>es-CO</NeutralLanguage>
 
     <Deterministic>true</Deterministic>
-    <Company>Ledger</Company>
+    <!-- El titular: lo muestran las propiedades de Ledger.exe, Ajustes y el instalador. -->
+    <Company>Jonatan David Arrieta Escobar</Company>
+    <Copyright>© 2026 $(Company)</Copyright>
     <Product>Ledger</Product>
   </PropertyGroup>
 </Project>

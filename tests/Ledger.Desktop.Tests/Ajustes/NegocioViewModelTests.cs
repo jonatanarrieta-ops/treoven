@@ -85,6 +85,10 @@ public sealed class NegocioViewModelTests
         _repositorio.Configuracion.FormatoDelRecibo.ShouldBe(FormatoDeRecibo.MediaCarta);
     }
 
+    [Fact]
+    public void Derechos_DiceElTitularDelPrograma() =>
+        _vm.Derechos.ShouldBe("© 2026 Jonatan David Arrieta Escobar");
+
     private sealed class RepositorioEnMemoria : IConfiguracionNegocioRepository
     {
         public ConfiguracionNegocio Configuracion { get; private set; } = ConfiguracionNegocio.Crear("Moda Urbana").Valor;
