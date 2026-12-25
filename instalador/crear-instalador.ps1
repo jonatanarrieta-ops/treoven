@@ -53,7 +53,12 @@ foreach ($rid in 'win-x64', 'win-x86') {
 
 if ((Get-CommitSinCambios) -ne $commit) { throw 'El commit cambió mientras se publicaba. Vuelva a armar el instalador.' }
 
-& $iscc "/DVersion=$version" (Join-Path $PSScriptRoot 'Ledger.iss')
+# Se instala una sola de las dos versiones: se anuncia la que más ocupa.
+$espacio = 'win-x64', 'win-x86' |
+    ForEach-Object { (Get-ChildItem (Join-Path $publicado $_) -Recurse -File | Measure-Object Length -Sum).Sum } |
+    Sort-Object -Descending | Select-Object -First 1
+
+& $iscc "/DVersion=$version" "/DEspacio=$espacio" (Join-Path $PSScriptRoot 'Ledger.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Falló Inno Setup' }
 $conVersion = Join-Path $raiz "artefactos\instalador\Ledger-Instalador-$version.exe"
 "Commit: $commit"

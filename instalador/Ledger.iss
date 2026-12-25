@@ -1,5 +1,5 @@
 ﻿; Instalador de Ledger (Inno Setup 6). Se compila con instalador\crear-instalador.ps1, que publica antes las dos
-; versiones del programa y le pasa la versión con /DVersion=...
+; versiones del programa y le pasa la versión y el espacio que ocupa.
 ;
 ; Un solo instalador para cualquier Windows 10 u 11:
 ;   - Windows de 64 bits (Intel/AMD, y también Windows 11 en ARM, que ejecuta programas x64): versión x64.
@@ -23,6 +23,8 @@ SetupIconFile=..\src\Ledger.Desktop\Tema\Ledger.ico
 UninstallDisplayIcon={app}\Ledger.exe
 UninstallDisplayName=Ledger
 WizardStyle=modern
+; Inno no suma los archivos que llevan Check. Los bytes los calcula crear-instalador.ps1 con lo publicado.
+ExtraDiskSpaceRequired={#Espacio}
 Compression=lzma2/max
 SolidCompression=yes
 ; Windows 10 versión 1607 o posterior, lo mínimo que pide .NET 10.
