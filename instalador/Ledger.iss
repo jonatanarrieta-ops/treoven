@@ -22,6 +22,8 @@ DisableProgramGroupPage=yes
 OutputDir=..\artefactos\instalador
 OutputBaseFilename=Ledger-Instalador-{#Version}
 SetupIconFile=..\src\Ledger.Desktop\Tema\Ledger.ico
+; Inno escoge la que mejor queda según la escala de la pantalla. Necesita la versión 6.6 o posterior.
+WizardSmallImageFile=asistente-55.png,asistente-64.png,asistente-83.png,asistente-110.png,asistente-138.png
 UninstallDisplayIcon={app}\Ledger.exe
 UninstallDisplayName=Ledger
 WizardStyle=modern

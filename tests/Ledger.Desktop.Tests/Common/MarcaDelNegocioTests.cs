@@ -25,6 +25,7 @@ public sealed class MarcaDelNegocioTests : IDisposable
         _marca.Nombre.ShouldBe("Ledger");
         _marca.Iniciales.ShouldBe("L");
         _marca.TieneLogo.ShouldBeFalse();
+        _marca.EsDeLaTienda.ShouldBeFalse();
         _marca.Paleta.ShouldBe(Paleta.Petroleo);
         _tema.UltimaPaleta.ShouldBe(Paleta.Petroleo);
     }
@@ -40,10 +41,12 @@ public sealed class MarcaDelNegocioTests : IDisposable
 
         _marca.Nombre.ShouldBe("Miscelánea La Esquina");
         _marca.Iniciales.ShouldBe("ME");
+        _marca.EsDeLaTienda.ShouldBeTrue();
         _marca.Paleta.ShouldBe(Paleta.Vino);
         _tema.UltimaPaleta.ShouldBe(Paleta.Vino);
         avisados.ShouldContain(nameof(MarcaDelNegocio.Nombre));
         avisados.ShouldContain(nameof(MarcaDelNegocio.Iniciales));
+        avisados.ShouldContain(nameof(MarcaDelNegocio.EsDeLaTienda));
     }
 
     [Fact]

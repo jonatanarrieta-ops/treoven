@@ -155,7 +155,20 @@
 
     <Border Grid.Row="1" Padding="22,26,16,0" Background="{StaticResource BrochaRiel}">
       <StackPanel>
-        <comun:EmblemaDelNegocio HorizontalAlignment="Left" Lado="56" />
+        <Border
+          Width="56"
+          Height="56"
+          Padding="7"
+          HorizontalAlignment="Left"
+          Background="{StaticResource BrochaSuperficie}"
+          CornerRadius="15"
+          Visibility="{Binding EsDeLaTienda, Source={StaticResource MarcaDelNegocio}, Converter={StaticResource BoolAVisibilidadInverso}}">
+          <Image RenderOptions.BitmapScalingMode="HighQuality" Source="{x:Static comun:LogoDelPrograma.Imagen}" />
+        </Border>
+        <comun:EmblemaDelNegocio
+          HorizontalAlignment="Left"
+          Lado="56"
+          Visibility="{Binding EsDeLaTienda, Source={StaticResource MarcaDelNegocio}, Converter={StaticResource BoolAVisibilidad}}" />
         <TextBlock
           Margin="0,12,0,28"
           MaxHeight="44"

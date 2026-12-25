@@ -50,16 +50,26 @@
       </StackPanel>
     </ui:Card>
 
-    <ui:TextBlock
-      Margin="0,16,0,0"
-      Appearance="Tertiary"
-      FontTypography="Caption"
-      Text="{Binding Version}" />
-    <ui:TextBlock
-      Margin="0,2,0,0"
-      Appearance="Tertiary"
-      FontTypography="Caption"
-      Text="{Binding Derechos}"
-      TextWrapping="Wrap" />
+    <DockPanel Margin="0,16,0,0">
+      <Image
+        Width="32"
+        Margin="0,0,12,0"
+        VerticalAlignment="Center"
+        DockPanel.Dock="Left"
+        RenderOptions.BitmapScalingMode="HighQuality"
+        Source="{x:Static comun:LogoDelPrograma.Imagen}" />
+      <StackPanel VerticalAlignment="Center">
+        <ui:TextBlock
+          Appearance="Tertiary"
+          FontTypography="Caption"
+          Text="{Binding Version}" />
+        <ui:TextBlock
+          Margin="0,2,0,0"
+          Appearance="Tertiary"
+          FontTypography="Caption"
+          Text="{Binding Derechos}"
+          TextWrapping="Wrap" />
+      </StackPanel>
+    </DockPanel>
   </StackPanel>
 </UserControl>

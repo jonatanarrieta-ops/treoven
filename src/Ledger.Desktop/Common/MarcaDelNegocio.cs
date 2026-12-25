@@ -14,11 +14,11 @@ public sealed partial class MarcaDelNegocio(
     private const string NombreAntesDelPrimerUso = "Ledger";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Nombre), nameof(Iniciales))]
+    [NotifyPropertyChangedFor(nameof(Nombre), nameof(Iniciales), nameof(EsDeLaTienda))]
     private partial string? NombreGuardado { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(TieneLogo))]
+    [NotifyPropertyChangedFor(nameof(TieneLogo), nameof(EsDeLaTienda))]
     public partial ImageSource? Logo { get; private set; }
 
     [ObservableProperty]
@@ -29,6 +29,8 @@ public sealed partial class MarcaDelNegocio(
     public string Iniciales => Domain.Configuracion.Iniciales.De(Nombre);
 
     public bool TieneLogo => Logo is not null;
+
+    public bool EsDeLaTienda => NombreGuardado is not null || TieneLogo;
 
     public async Task CargarAsync()
     {

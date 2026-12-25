@@ -22,7 +22,7 @@ Para instalarlo en una tienda, siga la [guía de instalación](docs/guia-de-inst
 | Documentos PDF | [PDFsharp y MigraDoc](https://github.com/empira/PDFsharp) |
 | Registro de errores | [Serilog](https://serilog.net/) en archivos diarios |
 | Pruebas | xUnit v3 sobre Microsoft Testing Platform y [Shouldly](https://github.com/shouldly/shouldly) |
-| Instalador | Inno Setup 6 |
+| Instalador | Inno Setup 6.6 o posterior |
 
 El programa lleva embebidas las tipografías [IBM Plex](https://github.com/IBM/plex) Sans y Mono, bajo la licencia
 [SIL Open Font License 1.1](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-IBM-Plex.txt), y
@@ -48,7 +48,7 @@ dotnet test --solution Ledger.slnx
 dotnet run --project src/Ledger.Desktop
 ```
 
-Para crear el instalador (requiere Inno Setup 6 y no tener cambios sin confirmar en Git):
+Para crear el instalador (requiere Inno Setup 6.6 o posterior y no tener cambios sin confirmar en Git):
 `.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Ledger-Instalador-<versión>.exe` y muestra
 su tamaño y su SHA-256. La versión se cambia en `Directory.Build.props`. El titular de los derechos también, y además en
 `licencias/CONDICIONES-DE-USO.txt` y en este archivo.

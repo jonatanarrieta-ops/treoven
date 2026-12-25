@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <Resource Include="Tema\Ledger.ico" />
+    <Resource Include="Tema\Ledger.png" />
     <Resource Include="Tema\Fuentes\*.ttf" />
     <!-- Las licencias exigen que su texto acompañe al programa. -->
     <Content Include="Tema\Fuentes\LICENCIA-*.txt;..\..\licencias\*.txt"
