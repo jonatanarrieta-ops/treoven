@@ -18,6 +18,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
         new(Path.Combine(Path.GetTempPath(), "Ledger.Pruebas", Guid.NewGuid().ToString("N")));
 
     private FabricaDeContextos _fabrica = null!;
+    private CambioDeDatos _cambio = null!;
     private AlmacenDeRespaldos _almacen = null!;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
@@ -27,8 +28,9 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     public async ValueTask InitializeAsync()
     {
         _fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
-        await new InicializadorBaseDeDatos(_fabrica, _rutas).InicializarAsync(Cancelacion);
-        _almacen = new AlmacenDeRespaldos(_rutas, _fabrica, NullLogger<AlmacenDeRespaldos>.Instance);
+        _cambio = new CambioDeDatos(_rutas, NullLogger<CambioDeDatos>.Instance);
+        await new InicializadorBaseDeDatos(_fabrica, _rutas, _cambio).InicializarAsync(Cancelacion);
+        _almacen = new AlmacenDeRespaldos(_rutas, _fabrica, _cambio, NullLogger<AlmacenDeRespaldos>.Instance);
         Directory.CreateDirectory(_rutas.CarpetaMiniaturas);
     }
 
@@ -114,7 +116,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     {
         string temporal = Path.Combine(_rutas.CarpetaRaiz, "temporal");
         Directory.CreateDirectory(temporal);
-        var almacen = new AlmacenDeRespaldos(_rutas, _fabrica, NullLogger<AlmacenDeRespaldos>.Instance, temporal);
+        var almacen = new AlmacenDeRespaldos(_rutas, _fabrica, _cambio, NullLogger<AlmacenDeRespaldos>.Instance, temporal);
         await almacen.CrearAsync(Zip, Cancelacion);
 
         (await almacen.ValidarAsync(Zip, Cancelacion)).EsExitoso.ShouldBeTrue();
@@ -200,10 +202,171 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
                 historial.GetInsertScript(new HistoryRow(ConUnaMigracionAnterior.Anterior, "10.0.0")), Cancelacion);
         }
 
-        var almacen = new AlmacenDeRespaldos(rutas, fabrica, NullLogger<AlmacenDeRespaldos>.Instance);
-        await new InicializadorBaseDeDatos(fabrica, rutas, almacen).InicializarAsync(Cancelacion);
+        var cambio = new CambioDeDatos(rutas, NullLogger<CambioDeDatos>.Instance);
+        var almacen = new AlmacenDeRespaldos(rutas, fabrica, cambio, NullLogger<AlmacenDeRespaldos>.Instance);
+        await new InicializadorBaseDeDatos(fabrica, rutas, cambio, almacen).InicializarAsync(Cancelacion);
 
         Directory.GetFiles(rutas.CarpetaRespaldos, "respaldo-antes-de-actualizar-*.zip").Length.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Crear_ConElNombreOcupado_NoPisaElRespaldoQueYaEsta()
+    {
+        await File.WriteAllTextAsync(Zip, "el de antes", Cancelacion);
+
+        string segundo = await _almacen.CrearAsync(Zip, Cancelacion);
+        string tercero = await _almacen.CrearAsync(Zip, Cancelacion);
+
+        (Path.GetFileName(segundo), Path.GetFileName(tercero)).ShouldBe(("copia-2.zip", "copia-3.zip"));
+        (await File.ReadAllTextAsync(Zip, Cancelacion)).ShouldBe("el de antes");
+        (await _almacen.ValidarAsync(tercero, Cancelacion)).EsExitoso.ShouldBeTrue();
+    }
+
+    // La base es buena: solo lo detiene la revisión de cada ruta.
+    [Fact]
+    public async Task Restaurar_UnZipQueQuiereEscribirFuera_NoTocaNada()
+    {
+        string intruso = Guid.NewGuid().ToString("N") + ".txt";
+        await File.WriteAllTextAsync(Foto("a.jpg"), "foto a", Cancelacion);
+        await _almacen.CrearAsync(Zip, Cancelacion);
+        using (var zip = ZipFile.Open(Zip, ZipArchiveMode.Update))
+        {
+            await using var entrada = zip.CreateEntry($"imagenes/../../{intruso}").Open();
+            await entrada.WriteAsync("intruso"u8.ToArray(), Cancelacion);
+        }
+
+        await AgregarMetodoAsync("Vale");
+        await File.WriteAllTextAsync(Foto("b.jpg"), "foto b", Cancelacion);
+
+        await Should.ThrowAsync<InvalidDataException>(() => _almacen.RestaurarAsync(Zip, Cancelacion));
+
+        File.Exists(Path.Combine(Path.GetDirectoryName(_rutas.CarpetaRaiz)!, intruso)).ShouldBeFalse();
+        await using var contexto = _fabrica.CreateDbContext();
+        (await contexto.MetodosPago.AnyAsync(m => m.Nombre == "Vale", Cancelacion)).ShouldBeTrue();
+        File.Exists(Foto("b.jpg")).ShouldBeTrue();
+        CarpetasDeImagenes().ShouldBe(["imagenes"]);
+    }
+
+    [Fact]
+    public async Task Restaurar_SiLaCopiaDeLaBaseFalla_DevuelveLasFotos()
+    {
+        await File.WriteAllTextAsync(Foto("a.jpg"), "foto a", Cancelacion);
+        await CrearRespaldoQueNoSePuedeCopiarAsync();
+
+        await Should.ThrowAsync<IOException>(() => _almacen.RestaurarAsync(Zip, Cancelacion));
+
+        (await File.ReadAllTextAsync(Foto("a.jpg"), Cancelacion)).ShouldBe("foto a");
+        File.Exists(Foto("nueva.jpg")).ShouldBeFalse();
+        CarpetasDeImagenes().ShouldBe(["imagenes"]);
+    }
+
+    [Fact]
+    public async Task Crear_ConUnTemporalDeUnIntentoCortado_LoReemplaza()
+    {
+        await File.WriteAllTextAsync(Zip + ".tmp", "a medias", Cancelacion);
+
+        await _almacen.CrearAsync(Zip, Cancelacion);
+
+        (await _almacen.ValidarAsync(Zip, Cancelacion)).EsExitoso.ShouldBeTrue();
+        File.Exists(Zip + ".tmp").ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Crear_BorraSoloLosTemporalesOlvidadosDelPrograma()
+    {
+        string temporal = Path.Combine(_rutas.CarpetaRaiz, "temporal");
+        Directory.CreateDirectory(temporal);
+        Directory.CreateDirectory(_rutas.CarpetaRespaldos);
+        string olvidada = await CrearTemporalAsync(temporal, "ledger-0123456789abcdef0123456789abcdef.db", dias: 2);
+        string suWal = await CrearTemporalAsync(temporal, "ledger-0123456789abcdef0123456789abcdef.db-wal", dias: 2);
+        string reciente = await CrearTemporalAsync(temporal, "ledger-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.db", dias: 0);
+        string enUso = await CrearTemporalAsync(temporal, "ledger-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.db", dias: 2);
+        string ajena = await CrearTemporalAsync(temporal, "ledger-contabilidad.db", dias: 2);
+        string zipCortado = await CrearTemporalAsync(_rutas.CarpetaRespaldos, "respaldo-automatico-2026-12-01.zip.tmp", dias: 0);
+        string zipAjeno = await CrearTemporalAsync(_rutas.CarpetaRespaldos, "fotos.zip.tmp", dias: 2);
+        var almacen = new AlmacenDeRespaldos(_rutas, _fabrica, _cambio, NullLogger<AlmacenDeRespaldos>.Instance, temporal);
+
+        await using (new FileStream(enUso, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            await almacen.CrearAsync(Path.Combine(_rutas.CarpetaRespaldos, "respaldo-automatico-2026-12-02.zip"), Cancelacion);
+        }
+
+        Directory.GetFiles(temporal).ShouldBe([reciente, enUso, ajena], ignoreOrder: true);
+        File.Exists(zipCortado).ShouldBeFalse();
+        File.Exists(zipAjeno).ShouldBeTrue();
+        (File.Exists(olvidada), File.Exists(suWal)).ShouldBe((false, false));
+    }
+
+    [Fact]
+    public async Task Validar_SiNoSePuedeLeerElArchivo_NoDiceQueEstaDanado()
+    {
+        await _almacen.CrearAsync(Zip, Cancelacion);
+
+        await using (new FileStream(Zip, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            await Should.ThrowAsync<IOException>(() => _almacen.ValidarAsync(Zip, Cancelacion));
+        }
+    }
+
+    // Con un archivo que no es un zip, el error sale en el mismo hilo que estaba leyendo.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task LeerUnRespaldo_NoOcupaElHiloDeQuienLlama(bool validar)
+    {
+        await File.WriteAllTextAsync(Zip, "no soy un zip", Cancelacion);
+        var hilos = new System.Collections.Concurrent.ConcurrentBag<int>();
+        int deQuienLlama = 0;
+        void Anotar(object? origen, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs e)
+        {
+            if (e.Exception is InvalidDataException)
+            {
+                hilos.Add(Environment.CurrentManagedThreadId);
+            }
+        }
+
+        var hilo = new Thread(() =>
+        {
+            deQuienLlama = Environment.CurrentManagedThreadId;
+            AppDomain.CurrentDomain.FirstChanceException += Anotar;
+            Task lectura = validar ? _almacen.ValidarAsync(Zip, Cancelacion) : _almacen.RestaurarAsync(Zip, Cancelacion);
+            ((IAsyncResult)lectura).AsyncWaitHandle.WaitOne();
+            AppDomain.CurrentDomain.FirstChanceException -= Anotar;
+        });
+        hilo.Start();
+        hilo.Join();
+
+        hilos.ShouldNotBeEmpty();
+        hilos.ShouldNotContain(deQuienLlama);
+    }
+
+    private static async Task<string> CrearTemporalAsync(string carpeta, string nombre, int dias)
+    {
+        string ruta = Path.Combine(carpeta, nombre);
+        await File.WriteAllTextAsync(ruta, "datos", Cancelacion);
+        File.SetCreationTimeUtc(ruta, DateTime.UtcNow.AddDays(-dias));
+        return ruta;
+    }
+
+    private IEnumerable<string> CarpetasDeImagenes() =>
+        Directory.GetDirectories(_rutas.CarpetaRaiz, "imagenes*").Select(c => Path.GetFileName(c)!);
+
+    // SQLite no copia sobre una base en modo WAL si el tamaño de página es otro: falla cuando las fotos ya se cambiaron.
+    private async Task CrearRespaldoQueNoSePuedeCopiarAsync()
+    {
+        string otra = Path.Combine(_rutas.CarpetaRaiz, "otra.db");
+        await using (var conexion = new SqliteConnection($"Data Source={otra};Pooling=False"))
+        {
+            await conexion.OpenAsync(Cancelacion);
+            await using var comando = conexion.CreateCommand();
+            comando.CommandText = "PRAGMA page_size = 1024; CREATE TABLE Algo (Id INTEGER);";
+            await comando.ExecuteNonQueryAsync(Cancelacion);
+        }
+
+        using var zip = ZipFile.Open(Zip, ZipArchiveMode.Create);
+        zip.CreateEntryFromFile(otra, "ledger.db");
+        await using var foto = zip.CreateEntry("imagenes/productos/nueva.jpg").Open();
+        await foto.WriteAsync("foto nueva"u8.ToArray(), Cancelacion);
     }
 
     private string Foto(string nombre) => Path.Combine(_rutas.CarpetaImagenesProductos, nombre);

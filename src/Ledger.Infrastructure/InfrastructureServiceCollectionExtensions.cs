@@ -49,6 +49,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddTransient<IConsultaDeBalance, ConsultaDeBalance>();
         services.AddTransient<IBalanceRepository, BalanceRepository>();
         services.AddSingleton<IAlmacenDeImagenes, AlmacenDeImagenes>();
+        services.AddSingleton<CambioDeDatos>();
         services.AddSingleton<IAlmacenDeRespaldos, AlmacenDeRespaldos>();
         services.AddSingleton<IAlmacenDeLogo, AlmacenDeLogo>();
         services.AddTransient<IDocumentoDeCaja, DocumentoDeCaja>();

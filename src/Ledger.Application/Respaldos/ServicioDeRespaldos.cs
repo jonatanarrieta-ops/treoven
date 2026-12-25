@@ -42,6 +42,9 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
     public static string NombreAntesDeActualizar(DateTime ahora) =>
         Prefijo(TipoDeRespaldo.AntesDeActualizar) + ahora.ToString(FormatoMomento, CultureInfo.InvariantCulture) + Extension;
 
+    public static bool EsNombrePropio(string nombre) =>
+        Prefijos.Any(p => nombre.StartsWith(p.Prefijo, StringComparison.OrdinalIgnoreCase));
+
     public async Task<Resultado<bool>> CrearAutomaticoSiFaltaAsync(CancellationToken cancellationToken = default)
     {
         string nombre = Prefijo(TipoDeRespaldo.Automatico)
@@ -84,7 +87,7 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
             carpeta, Prefijo(TipoDeRespaldo.Manual) + Ahora().ToString(FormatoMomento, CultureInfo.InvariantCulture) + Extension);
         try
         {
-            await almacen.CrearAsync(ruta, cancellationToken);
+            ruta = await almacen.CrearAsync(ruta, cancellationToken);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

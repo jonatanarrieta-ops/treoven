@@ -1,4 +1,4 @@
-using System.IO.Compression;
+using System.Text.RegularExpressions;
 using Ledger.Application.Respaldos;
 using Ledger.Domain.Common;
 using Ledger.Infrastructure.Almacenamiento;
@@ -13,39 +13,26 @@ namespace Ledger.Infrastructure.Respaldos;
 public sealed partial class AlmacenDeRespaldos(
     RutasDeDatos rutas,
     IDbContextFactory<LedgerDbContext> fabrica,
+    CambioDeDatos cambio,
     ILogger<AlmacenDeRespaldos> logger,
     string? carpetaTemporal = null) : IAlmacenDeRespaldos
 {
+    private const string ExtensionTemporal = ".tmp";
+
+    // Un corte puede dejar temporales con una copia completa de los datos. Los recientes podrían ser de otro Ledger abierto.
+    private static readonly TimeSpan EdadDeUnTemporalOlvidado = TimeSpan.FromDays(1);
+
     private readonly string _carpetaTemporal = carpetaTemporal ?? Path.GetTempPath();
 
-    private const string EntradaBase = "ledger.db";
-    private const string PrefijoImagenes = "imagenes/";
-    private const string NoEsRespaldo = "Ese archivo no es un respaldo de Ledger o está dañado.";
+    // El respaldo automático corre en segundo plano: a mitad de una restauración guardaría la base de un día con las fotos de otro.
+    private readonly Lock _turno = new();
+
+    private string CarpetaImagenes => Path.GetDirectoryName(rutas.CarpetaImagenesProductos)!;
 
     public string CarpetaPropia => rutas.CarpetaRespaldos;
 
-    public async Task CrearAsync(string archivoZip, CancellationToken cancellationToken)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(archivoZip)!);
-        string temporal = NuevoTemporal();
-        string zipTemporal = archivoZip + ".tmp";
-        try
-        {
-            await Task.Run(
-                () =>
-                {
-                    CopiarBase(rutas.ArchivoBaseDeDatos, temporal);
-                    EscribirZip(temporal, zipTemporal, cancellationToken);
-                    File.Move(zipTemporal, archivoZip, overwrite: true);
-                },
-                cancellationToken);
-        }
-        finally
-        {
-            BorrarBaseTemporal(temporal);
-            BorrarSiExiste(zipTemporal);
-        }
-    }
+    public Task<string> CrearAsync(string archivoZip, CancellationToken cancellationToken) =>
+        EnTurnoAsync(() => Crear(archivoZip, cancellationToken), cancellationToken);
 
     public Task<IReadOnlyList<ArchivoDeRespaldo>> ListarAsync(string carpeta, CancellationToken cancellationToken)
     {
@@ -60,193 +47,120 @@ public sealed partial class AlmacenDeRespaldos(
         string temporal = NuevoTemporal();
         try
         {
-            if (!ExtraerBase(archivoZip, temporal) || !await EstaIntegraAsync(temporal, cancellationToken))
-            {
-                return Resultado.Fallo(NoEsRespaldo);
-            }
-
-            var migraciones = await LeerMigracionesAsync(temporal, cancellationToken);
-            if (migraciones is null)
-            {
-                return Resultado.Fallo(NoEsRespaldo);
-            }
-
-            await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-            var conocidas = contexto.Database.GetMigrations().ToHashSet(StringComparer.Ordinal);
-            return migraciones.All(conocidas.Contains)
-                ? Resultado.Exito()
-                : Resultado.Fallo("Ese respaldo es de una versión más nueva de Ledger. Actualice el programa antes de restaurarlo.");
+            // SQLite no es asíncrono de verdad: sin Task.Run, revisar una base grande congela la ventana.
+            return await Task.Run(() => ValidarExtrayendoAsync(archivoZip, temporal, cancellationToken), cancellationToken);
         }
-        catch (Exception ex) when (ex is InvalidDataException or SqliteException or IOException)
+        catch (Exception ex) when (ex is InvalidDataException or EndOfStreamException)
         {
-            return Resultado.Fallo(NoEsRespaldo);
+            return Resultado.Fallo(ContenidoDelRespaldo.NoEsRespaldo);
+        }
+        catch (SqliteException ex)
+        {
+            return ArchivoSqlite.EsProblemaDeDisco(ex)
+                ? throw new IOException(ex.Message, ex)
+                : Resultado.Fallo(ContenidoDelRespaldo.NoEsRespaldo);
         }
         finally
         {
-            SqliteConnection.ClearAllPools();
             BorrarBaseTemporal(temporal);
         }
     }
 
-    public async Task RestaurarAsync(string archivoZip, CancellationToken cancellationToken)
+    public Task RestaurarAsync(string archivoZip, CancellationToken cancellationToken) =>
+        EnTurnoAsync(() => Restaurar(archivoZip), cancellationToken);
+
+    public void Eliminar(string archivoZip) => BorrarSiSePuede(archivoZip);
+
+    private Task<T> EnTurnoAsync<T>(Func<T> trabajo, CancellationToken cancellationToken) =>
+        Task.Run(
+            () =>
+            {
+                lock (_turno)
+                {
+                    try
+                    {
+                        return trabajo();
+                    }
+                    catch (SqliteException ex) when (ArchivoSqlite.EsProblemaDeDisco(ex))
+                    {
+                        throw new IOException(ex.Message, ex);
+                    }
+                }
+            },
+            cancellationToken);
+
+    private string Crear(string archivoZip, CancellationToken cancellationToken)
+    {
+        string carpeta = Path.GetDirectoryName(archivoZip)!;
+        Directory.CreateDirectory(carpeta);
+        BorrarTemporalesOlvidados(carpeta);
+        string temporal = NuevoTemporal();
+        string zipTemporal = archivoZip + ExtensionTemporal;
+        try
+        {
+            ArchivoSqlite.Copiar(rutas.ArchivoBaseDeDatos, temporal);
+            ContenidoDelRespaldo.Escribir(temporal, CarpetaImagenes, zipTemporal, cancellationToken);
+            string destino = NombreLibre(archivoZip);
+            File.Move(zipTemporal, destino);
+            return destino;
+        }
+        finally
+        {
+            BorrarBaseTemporal(temporal);
+            BorrarSiSePuede(zipTemporal);
+        }
+    }
+
+    // Deshacer una restauración en el mismo minuto escribiría lo que se quiere cambiar sobre la única copia de lo bueno.
+    private static string NombreLibre(string archivoZip)
+    {
+        string sinExtension = Path.ChangeExtension(archivoZip, null);
+        string libre = archivoZip;
+        for (int numero = 2; File.Exists(libre); numero++)
+        {
+            libre = $"{sinExtension}-{numero}{Path.GetExtension(archivoZip)}";
+        }
+
+        return libre;
+    }
+
+    private bool Restaurar(string archivoZip)
     {
         string temporal = NuevoTemporal();
-        string carpetaImagenes = Path.GetDirectoryName(rutas.CarpetaImagenesProductos)!;
-        string imagenesNuevas = carpetaImagenes + ".restaurando";
         try
         {
-            if (!ExtraerBase(archivoZip, temporal))
-            {
-                throw new InvalidDataException(NoEsRespaldo);
-            }
-
-            await Task.Run(
-                () =>
-                {
-                    ExtraerImagenes(archivoZip, imagenesNuevas);
-                    ReemplazarImagenesYBase(carpetaImagenes, imagenesNuevas, temporal);
-                    BorrarRecibos();
-                },
-                cancellationToken);
+            cambio.Recuperar();
+            ContenidoDelRespaldo.ExtraerBase(archivoZip, temporal);
+            ContenidoDelRespaldo.ExtraerImagenes(archivoZip, cambio.CarpetaDeImagenesNuevas);
+            cambio.Reemplazar(temporal);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            LogSinRestaurar(logger, ex);
+            throw;
         }
         finally
         {
-            SqliteConnection.ClearAllPools();
             BorrarBaseTemporal(temporal);
-            BorrarCarpetaSiExiste(imagenesNuevas);
+            cambio.BorrarSobrantes();
         }
     }
 
-    private void EscribirZip(string copiaDeLaBase, string destino, CancellationToken cancellationToken)
+    private async Task<Resultado> ValidarExtrayendoAsync(string archivoZip, string temporal, CancellationToken cancellationToken)
     {
-        using var zip = ZipFile.Open(destino, ZipArchiveMode.Create);
-        zip.CreateEntryFromFile(copiaDeLaBase, EntradaBase, CompressionLevel.Optimal);
-        string carpetaImagenes = Path.GetDirectoryName(rutas.CarpetaImagenesProductos)!;
-        if (!Directory.Exists(carpetaImagenes))
+        ContenidoDelRespaldo.ExtraerBase(archivoZip, temporal);
+        if (!await EstaIntegraAsync(temporal, cancellationToken)
+            || await LeerMigracionesAsync(temporal, cancellationToken) is not { } migraciones)
         {
-            return;
+            return Resultado.Fallo(ContenidoDelRespaldo.NoEsRespaldo);
         }
 
-        foreach (string archivo in Directory.EnumerateFiles(carpetaImagenes, "*", SearchOption.AllDirectories))
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            string relativa = Path.GetRelativePath(carpetaImagenes, archivo).Replace('\\', '/');
-            zip.CreateEntryFromFile(archivo, PrefijoImagenes + relativa, CompressionLevel.NoCompression);
-        }
-    }
-
-    private void ReemplazarImagenesYBase(string carpetaImagenes, string imagenesNuevas, string baseNueva)
-    {
-        string imagenesViejas = carpetaImagenes + ".anteriores";
-
-        // Las fotos van primero porque, si alguna está en uso, falla aquí, antes de tocar la base.
-        BorrarCarpetaSiExiste(imagenesViejas);
-        bool habiaImagenes = Directory.Exists(carpetaImagenes);
-        if (habiaImagenes)
-        {
-            Directory.Move(carpetaImagenes, imagenesViejas);
-        }
-
-        Directory.Move(imagenesNuevas, carpetaImagenes);
-        try
-        {
-            SqliteConnection.ClearAllPools();
-            CopiarBase(baseNueva, rutas.ArchivoBaseDeDatos);
-        }
-        catch
-        {
-            Directory.Delete(carpetaImagenes, recursive: true);
-            if (habiaImagenes)
-            {
-                Directory.Move(imagenesViejas, carpetaImagenes);
-            }
-
-            throw;
-        }
-
-        BorrarCarpetaSiExiste(imagenesViejas);
-    }
-
-    // Podrían no coincidir con la base restaurada, y cada uno se vuelve a crear desde su venta (ADR-0014).
-    private void BorrarRecibos()
-    {
-        if (!Directory.Exists(rutas.CarpetaRecibos))
-        {
-            return;
-        }
-
-        foreach (string recibo in Directory.EnumerateFiles(rutas.CarpetaRecibos, "*.pdf", new EnumerationOptions()))
-        {
-            try
-            {
-                File.Delete(recibo);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                // La base ya quedó restaurada, y un recibo abierto en otro programa no debe deshacer eso.
-                LogReciboSinBorrar(logger, ex, recibo);
-            }
-        }
-    }
-
-    private string NuevoTemporal() => Path.Combine(_carpetaTemporal, $"ledger-{Guid.NewGuid():N}.db");
-
-    public void Eliminar(string archivoZip) => BorrarSiExiste(archivoZip);
-
-    private static void CopiarBase(string origen, string destino)
-    {
-        using var conexionOrigen = new SqliteConnection(SinCache(origen));
-        using var conexionDestino = new SqliteConnection(SinCache(destino));
-        AbrirConEspera(conexionOrigen);
-        AbrirConEspera(conexionDestino);
-        conexionOrigen.BackupDatabase(conexionDestino);
-    }
-
-    // BackupDatabase no reintenta como los demás comandos, y falla si encuentra la base ocupada un instante.
-    private static void AbrirConEspera(SqliteConnection conexion)
-    {
-        conexion.Open();
-        using var comando = conexion.CreateCommand();
-        comando.CommandText = "PRAGMA busy_timeout = 5000";
-        comando.ExecuteNonQuery();
-    }
-
-    // Sin caché de conexiones, para que el archivo quede libre apenas se termina.
-    private static string SinCache(string archivo) =>
-        new SqliteConnectionStringBuilder(ConexionSqlite.CadenaPara(archivo)) { Pooling = false }.ToString();
-
-    private static bool ExtraerBase(string archivoZip, string destino)
-    {
-        using var zip = ZipFile.OpenRead(archivoZip);
-        var entrada = zip.GetEntry(EntradaBase);
-        if (entrada is null)
-        {
-            return false;
-        }
-
-        entrada.ExtractToFile(destino, overwrite: true);
-        return true;
-    }
-
-    private static void ExtraerImagenes(string archivoZip, string destino)
-    {
-        BorrarCarpetaSiExiste(destino);
-        Directory.CreateDirectory(destino);
-        string raiz = Path.GetFullPath(destino) + Path.DirectorySeparatorChar;
-        using var zip = ZipFile.OpenRead(archivoZip);
-        foreach (var entrada in zip.Entries.Where(e => e.FullName.StartsWith(PrefijoImagenes, StringComparison.Ordinal) && e.Name.Length > 0))
-        {
-            string ruta = Path.GetFullPath(Path.Combine(destino, entrada.FullName[PrefijoImagenes.Length..]));
-
-            // Una entrada con "..\" no debe escribir fuera de la carpeta de imágenes.
-            if (!ruta.StartsWith(raiz, StringComparison.OrdinalIgnoreCase))
-            {
-                throw new InvalidDataException(NoEsRespaldo);
-            }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
-            entrada.ExtractToFile(ruta, overwrite: true);
-        }
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        var conocidas = contexto.Database.GetMigrations().ToHashSet(StringComparer.Ordinal);
+        return migraciones.All(conocidas.Contains)
+            ? Resultado.Exito()
+            : Resultado.Fallo("Ese respaldo es de una versión más nueva de Ledger. Actualice el programa antes de restaurarlo.");
     }
 
     // Una base dañada se copia tal cual. Sin esta revisión, los respaldos dañados irían reemplazando a los buenos.
@@ -291,31 +205,51 @@ public sealed partial class AlmacenDeRespaldos(
         return conexion;
     }
 
-    // Al abrir una base en modo WAL, SQLite deja al lado los archivos -wal y -shm, que hay que borrar con ella.
-    private static void BorrarBaseTemporal(string archivo)
+    private string NuevoTemporal() => Path.Combine(_carpetaTemporal, $"ledger-{Guid.NewGuid():N}.db");
+
+    private void BorrarTemporalesOlvidados(string carpetaDelRespaldo)
     {
-        foreach (string sufijo in (string[])["", "-wal", "-shm", "-journal"])
+        var limite = DateTime.UtcNow - EdadDeUnTemporalOlvidado;
+        var opciones = new EnumerationOptions { IgnoreInaccessible = true };
+        var zips = new DirectoryInfo(carpetaDelRespaldo).EnumerateFiles("*" + ExtensionTemporal, opciones)
+            .Where(a => ServicioDeRespaldos.EsNombrePropio(a.Name));
+
+        // La de creación, porque la de modificación puede venir de adentro de un respaldo viejo.
+        var bases = new DirectoryInfo(_carpetaTemporal).EnumerateFiles("ledger-*.db*", opciones)
+            .Where(a => NombreDeTemporal().IsMatch(a.Name) && a.CreationTimeUtc < limite);
+        foreach (var olvidado in zips.Concat(bases).ToList())
         {
-            BorrarSiExiste(archivo + sufijo);
+            BorrarSiSePuede(olvidado.FullName);
         }
     }
 
-    private static void BorrarSiExiste(string archivo)
+    private void BorrarBaseTemporal(string archivo)
     {
-        if (File.Exists(archivo))
+        foreach (string sufijo in ArchivoSqlite.Sufijos)
+        {
+            BorrarSiSePuede(archivo + sufijo);
+        }
+    }
+
+    // Un archivo viejo que no se deja borrar no debe tapar el resultado de lo que ya se hizo.
+    private void BorrarSiSePuede(string archivo)
+    {
+        try
         {
             File.Delete(archivo);
         }
-    }
-
-    private static void BorrarCarpetaSiExiste(string carpeta)
-    {
-        if (Directory.Exists(carpeta))
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Directory.Delete(carpeta, recursive: true);
+            LogSinBorrar(logger, ex, archivo);
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo borrar el recibo {Ruta} al restaurar")]
-    private static partial void LogReciboSinBorrar(ILogger logger, Exception excepcion, string ruta);
+    [GeneratedRegex(@"^ledger-[0-9a-f]{32}\.db(-wal|-shm|-journal)?$")]
+    private static partial Regex NombreDeTemporal();
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo borrar {Ruta}")]
+    private static partial void LogSinBorrar(ILogger logger, Exception excepcion, string ruta);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo restaurar el respaldo")]
+    private static partial void LogSinRestaurar(ILogger logger, Exception excepcion);
 }

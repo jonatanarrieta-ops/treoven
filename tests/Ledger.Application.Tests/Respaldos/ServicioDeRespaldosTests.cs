@@ -158,13 +158,13 @@ public sealed class ServicioDeRespaldosTests : IDisposable
 
         public string CarpetaPropia => carpeta;
 
-        public Task CrearAsync(string archivoZip, CancellationToken cancellationToken)
+        public Task<string> CrearAsync(string archivoZip, CancellationToken cancellationToken)
         {
             Creados.Add(archivoZip);
             string momento = System.Text.RegularExpressions.Regex.Match(Path.GetFileName(archivoZip), @"\d{4}-\d{2}-\d{2}(_\d{4})?").Value;
             _archivos[archivoZip] = DateTime.ParseExact(
                 momento, ["yyyy-MM-dd", "yyyy-MM-dd_HHmm"], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None);
-            return Task.CompletedTask;
+            return Task.FromResult(archivoZip);
         }
 
         public bool Danado { get; set; }
