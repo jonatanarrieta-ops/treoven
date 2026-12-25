@@ -1,4 +1,3 @@
-using System.Globalization;
 using Ledger.Application.Common;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
@@ -15,8 +14,6 @@ public sealed record TarjetaDeCliente(
     string Nota,
     bool NotaEnRojo)
 {
-    private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
-
     public bool TieneDeuda => Cliente.Deuda is not null;
 
     public string Lectura => TieneDeuda
@@ -48,7 +45,7 @@ public sealed record TarjetaDeCliente(
 
     private static string DesdeCuando(ClienteConSaldo cliente, DateOnly hoy)
     {
-        string mes = cliente.ClienteDesde.ToString(cliente.ClienteDesde.Year == hoy.Year ? "MMMM" : "MMMM 'de' yyyy", Colombia);
+        string mes = PrimeraLetra.EnMinuscula(FechasEnTexto.Mes(DateOnly.FromDateTime(cliente.ClienteDesde), hoy));
         return cliente.Compras switch
         {
             0 => $"Cliente desde {mes}",

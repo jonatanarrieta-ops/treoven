@@ -13,8 +13,8 @@ public sealed partial class VentasViewModel : ObservableObject
     private readonly TimeProvider _reloj;
     private readonly EsperaAlEscribir _espera = new();
     private readonly TurnoDeConsulta _turnos = new();
-    private bool _cargado;
     private readonly RecargaDeLista _recarga = new();
+    private bool _cargado;
     private Guid? _ventaPorElegir;
 
     public VentasViewModel(
@@ -61,10 +61,10 @@ public sealed partial class VentasViewModel : ObservableObject
     public partial FilaDeVenta? VentaSeleccionada { get; set; }
 
     [ObservableProperty]
-    public partial string Resumen { get; set; } = string.Empty;
+    public partial string Resumen { get; private set; } = string.Empty;
 
     [ObservableProperty]
-    public partial bool SinResultados { get; set; }
+    public partial bool SinResultados { get; private set; }
 
     [ObservableProperty]
     public partial string MensajeVacio { get; private set; } = string.Empty;
@@ -88,8 +88,6 @@ public sealed partial class VentasViewModel : ObservableObject
 
             // Se elige en la primera búsqueda que sí se muestre, aunque otra más nueva le gane a esta.
             _ventaPorElegir = elegida.Id;
-            await BuscarAsync();
-            return;
         }
 
         await BuscarAsync();

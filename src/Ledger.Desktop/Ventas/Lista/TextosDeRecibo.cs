@@ -1,3 +1,4 @@
+using Ledger.Application.Common;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
 
@@ -38,5 +39,5 @@ public sealed record TextosDeRecibo(string Titulo, string Detalle)
     }
 
     private static string? Cercano(DateOnly dia, DateOnly hoy) =>
-        dia == hoy ? "hoy" : dia == hoy.AddDays(-1) ? "ayer" : null;
+        FechasEnTexto.Cercano(dia, hoy) is { } cercano ? PrimeraLetra.EnMinuscula(cercano) : null;
 }

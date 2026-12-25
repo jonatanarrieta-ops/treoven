@@ -1,4 +1,4 @@
-using System.Globalization;
+using Ledger.Application.Common;
 using Ledger.Application.Gastos;
 using Ledger.Desktop.Common;
 
@@ -12,7 +12,7 @@ public sealed record FilaDeGasto(GastoResumen Gasto, DateOnly Hoy)
 
     public string Lectura => Unir(
         Gasto.Concepto,
-        FechasEnTexto.DiaCompleto(Gasto.Fecha, Hoy).ToLower(CultureInfo.CurrentCulture),
+        PrimeraLetra.EnMinuscula(FechasEnTexto.DiaCompleto(Gasto.Fecha, Hoy)),
         Gasto.Proveedor,
         Gasto.DeCaja ? "pagado con plata de la caja" : null,
         FormatoMoneda.Formatear(Gasto.Valor));

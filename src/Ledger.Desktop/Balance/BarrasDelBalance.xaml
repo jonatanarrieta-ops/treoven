@@ -107,9 +107,7 @@
       Style="{StaticResource PanelDeBarras}">
       <DockPanel>
         <Border Style="{StaticResource CabeceraDePanel}">
-          <DockPanel>
-            <TextBlock Style="{StaticResource TituloDePanel}" Text="Qué se vendió" TextTrimming="CharacterEllipsis" />
-          </DockPanel>
+          <TextBlock Style="{StaticResource TituloDePanel}" Text="Qué se vendió" TextTrimming="CharacterEllipsis" />
         </Border>
         <Grid Margin="14,9,14,12">
           <comun:ListaSinEnvoltorio ItemsSource="{Binding Categorias}" Style="{StaticResource Barras}" />
@@ -153,9 +151,7 @@
       Style="{StaticResource TercerPanel}">
       <DockPanel>
         <Border Style="{StaticResource CabeceraDePanel}">
-          <DockPanel>
-            <TextBlock Style="{StaticResource TituloDePanel}" Text="Por dónde vendió" TextTrimming="CharacterEllipsis" />
-          </DockPanel>
+          <TextBlock Style="{StaticResource TituloDePanel}" Text="Por dónde vendió" TextTrimming="CharacterEllipsis" />
         </Border>
         <Grid Margin="14,9,14,12">
           <comun:ListaSinEnvoltorio ItemsSource="{Binding Canales}" Style="{StaticResource Barras}" />

@@ -42,9 +42,8 @@ public sealed class TextosDeVenta(VentaDetalle venta, DateOnly hoy)
 
         string pregunta =
             $"Los productos de la venta N° {venta.Numero} volverán al inventario y la venta dejará de contar en los totales.";
-        decimal abonado = venta.Pagos.Where(p => !p.Anulado).Sum(p => p.Monto);
-        return abonado > 0
-            ? $"{pregunta}\n\nEl cliente ya había pagado {FormatoMoneda.Formatear(abonado)}: recuerde devolvérselo si corresponde."
+        return venta.Abonado > 0
+            ? $"{pregunta}\n\nEl cliente ya había pagado {FormatoMoneda.Formatear(venta.Abonado)}: recuerde devolvérselo si corresponde."
             : pregunta;
     }
 }

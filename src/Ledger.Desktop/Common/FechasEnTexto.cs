@@ -63,6 +63,6 @@ public static class FechasEnTexto
     private static string ConMes(DateOnly dia, DateOnly hoy) =>
         dia.ToString(dia.Year == hoy.Year ? "dddd d 'de' MMMM" : "dddd d 'de' MMMM 'de' yyyy", Colombia);
 
-    private static string? Cercano(DateOnly dia, DateOnly hoy) =>
+    public static string? Cercano(DateOnly dia, DateOnly hoy) =>
         dia == hoy ? "Hoy" : dia == hoy.AddDays(-1) ? "Ayer" : null;
 }

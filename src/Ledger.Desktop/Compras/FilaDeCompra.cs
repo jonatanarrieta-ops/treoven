@@ -1,4 +1,4 @@
-using System.Globalization;
+using Ledger.Application.Common;
 using Ledger.Application.Compras;
 using Ledger.Desktop.Common;
 
@@ -14,8 +14,6 @@ public sealed record FilaDeCompra(CompraResumen Compra, MesDeCompras Mes, DateOn
     public string Estado => Compra.Anulada ? "Anulada" : CantidadEnTexto.EnUnidades(Compra.Unidades);
 
     public string Lectura =>
-        $"{Compra.Proveedor}, {EnMedio(FechasEnTexto.DiaCompleto(Compra.Fecha, Hoy))}, {Compra.Productos}, {EnMedio(Estado)}, "
-        + FormatoMoneda.Formatear(Compra.Total);
-
-    private static string EnMedio(string texto) => texto.ToLower(CultureInfo.CurrentCulture);
+        $"{Compra.Proveedor}, {PrimeraLetra.EnMinuscula(FechasEnTexto.DiaCompleto(Compra.Fecha, Hoy))}, {Compra.Productos}, "
+        + $"{PrimeraLetra.EnMinuscula(Estado)}, {FormatoMoneda.Formatear(Compra.Total)}";
 }
