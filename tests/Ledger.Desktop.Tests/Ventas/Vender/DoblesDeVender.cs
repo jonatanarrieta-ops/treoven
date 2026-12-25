@@ -124,7 +124,10 @@ internal sealed class ProductosFalsos : IServicioDeProductos
 
     public Task<Resultado<OpcionDeLista>> CrearCategoriaAsync(string? nombre, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 
-    public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
+        Task.FromResult(Todos.Where(p => p.Id == id).Select(p => new ProductoDetalle(
+            p.Id, p.Codigo, p.Nombre, Categorias.Single(c => c.Nombre == p.Categoria).Id, p.Categoria, p.Costo, p.PrecioVenta,
+            p.StockActual, p.StockMinimo, p.ImagenId, p.Activo, PuedeEliminarse: true)).SingleOrDefault());
 
     public Task<Resultado<Guid>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 

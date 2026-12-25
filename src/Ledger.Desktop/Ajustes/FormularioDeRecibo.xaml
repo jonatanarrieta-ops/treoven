@@ -58,8 +58,15 @@
 
     <Label Margin="0,12,0,0" Content="Formato del recibo" />
     <WrapPanel>
-      <RadioButton Margin="0,0,24,0" Content="Tirilla, para enviar por WhatsApp" IsChecked="{Binding EsTirilla}" />
-      <RadioButton Content="Media carta, para imprimir" IsChecked="{Binding EsMediaCarta}" />
+      <RadioButton
+        Margin="0,0,24,0"
+        AutomationProperties.Name="Formato del recibo: tirilla, para enviar por WhatsApp"
+        Content="Tirilla, para enviar por WhatsApp"
+        IsChecked="{Binding EsTirilla}" />
+      <RadioButton
+        AutomationProperties.Name="Formato del recibo: media carta, para imprimir"
+        Content="Media carta, para imprimir"
+        IsChecked="{Binding EsMediaCarta}" />
     </WrapPanel>
   </StackPanel>
 </UserControl>

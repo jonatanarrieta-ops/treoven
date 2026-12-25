@@ -49,6 +49,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <ui:TextBox
+          AutomationProperties.Name="Nombre para agregar"
           MaxLength="{x:Static dominio:ElementoDeCatalogo.LongitudMaximaNombre}"
           PlaceholderText="Nombre para agregar"
           Text="{Binding NombreNuevo, UpdateSourceTrigger=PropertyChanged}">

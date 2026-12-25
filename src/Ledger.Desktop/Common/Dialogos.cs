@@ -1,8 +1,8 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using Microsoft.Win32;
-using Wpf.Ui.Controls;
 using MessageBox = Wpf.Ui.Controls.MessageBox;
 using MessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
 using TextBlock = System.Windows.Controls.TextBlock;
@@ -64,24 +64,26 @@ public sealed class Dialogos : IDialogos
 
     public async Task<string?> PedirTextoAsync(string titulo, string mensaje, string textoAceptar)
     {
-        var campo = new TextBox { Width = AnchoDelCampo, Margin = new Thickness(0, 12, 0, 0) };
-        var contenido = new StackPanel();
-        contenido.Children.Add(new TextBlock { Text = mensaje, TextWrapping = TextWrapping.Wrap, Width = AnchoDelCampo });
-        contenido.Children.Add(campo);
-        var caja = new MessageBox
-        {
-            Title = titulo,
-            Content = contenido,
-            PrimaryButtonText = textoAceptar,
-            CloseButtonText = "Cancelar",
-        };
-        caja.Loaded += (_, _) => campo.Focus();
+        var campo = new TextBox();
+        var caja = CrearConCampo(titulo, mensaje, textoAceptar, campo);
         return await caja.ShowDialogAsync() == MessageBoxResult.Primary ? campo.Text : null;
     }
 
     public async Task<string?> PedirContrasenaAsync(string titulo, string mensaje, string textoAceptar)
     {
-        var campo = new PasswordBox { Width = AnchoDelCampo, Margin = new Thickness(0, 12, 0, 0) };
+        var campo = new PasswordBox();
+        var caja = CrearConCampo(titulo, mensaje, textoAceptar, campo);
+        return await caja.ShowDialogAsync() == MessageBoxResult.Primary ? campo.Password : null;
+    }
+
+    public static MessageBox CrearConCampo(string titulo, string mensaje, string textoAceptar, Control campo)
+    {
+        ArgumentNullException.ThrowIfNull(campo);
+
+        AutomationProperties.SetName(campo, titulo);
+        AutomationProperties.SetHelpText(campo, mensaje);
+        campo.Width = AnchoDelCampo;
+        campo.Margin = new Thickness(0, 12, 0, 0);
         var contenido = new StackPanel();
         contenido.Children.Add(new TextBlock { Text = mensaje, TextWrapping = TextWrapping.Wrap, Width = AnchoDelCampo });
         contenido.Children.Add(campo);
@@ -93,7 +95,7 @@ public sealed class Dialogos : IDialogos
             CloseButtonText = "Cancelar",
         };
         caja.Loaded += (_, _) => campo.Focus();
-        return await caja.ShowDialogAsync() == MessageBoxResult.Primary ? campo.Password : null;
+        return caja;
     }
 
     public string? ElegirCarpeta(string titulo)

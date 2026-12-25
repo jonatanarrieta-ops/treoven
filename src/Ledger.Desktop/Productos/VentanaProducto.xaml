@@ -46,6 +46,7 @@
       <StackPanel Grid.Row="1">
         <Label Content="Nombre" />
         <ui:TextBox
+          AutomationProperties.Name="Nombre"
           MaxLength="{x:Static dominio:Producto.LongitudMaximaNombre}"
           Text="{Binding Nombre, UpdateSourceTrigger=PropertyChanged}" />
 
@@ -58,6 +59,7 @@
           <StackPanel>
             <Label Content="Código (opcional)" />
             <ui:TextBox
+              AutomationProperties.Name="Código (opcional)"
               MaxLength="{x:Static dominio:Producto.LongitudMaximaCodigo}"
               Text="{Binding Codigo, UpdateSourceTrigger=PropertyChanged}" />
           </StackPanel>
@@ -71,6 +73,7 @@
               </Grid.ColumnDefinitions>
               <ComboBox
                 HorizontalAlignment="Stretch"
+                AutomationProperties.Name="Categoría"
                 DisplayMemberPath="Nombre"
                 ItemsSource="{Binding Categorias}"
                 SelectedItem="{Binding CategoriaSeleccionada}" />
@@ -93,11 +96,15 @@
           </Grid.ColumnDefinitions>
           <StackPanel>
             <Label Content="Precio real (lo que le cuesta)" />
-            <ui:TextBox Text="{Binding Costo, UpdateSourceTrigger=PropertyChanged}" />
+            <ui:TextBox
+              AutomationProperties.Name="Precio real (lo que le cuesta)"
+              Text="{Binding Costo, UpdateSourceTrigger=PropertyChanged}" />
           </StackPanel>
           <StackPanel Grid.Column="2">
             <Label Content="Precio de venta" />
-            <ui:TextBox Text="{Binding PrecioVenta, UpdateSourceTrigger=PropertyChanged}" />
+            <ui:TextBox
+              AutomationProperties.Name="Precio de venta"
+              Text="{Binding PrecioVenta, UpdateSourceTrigger=PropertyChanged}" />
           </StackPanel>
         </Grid>
         <ui:TextBlock
@@ -120,15 +127,21 @@
           </Grid.ColumnDefinitions>
           <StackPanel Visibility="{Binding EsNuevo, Converter={StaticResource BoolAVisibilidad}}">
             <Label Content="Stock inicial (unidades)" />
-            <ui:TextBox Text="{Binding StockInicial, UpdateSourceTrigger=PropertyChanged}" />
+            <ui:TextBox
+              AutomationProperties.Name="Stock inicial (unidades)"
+              Text="{Binding StockInicial, UpdateSourceTrigger=PropertyChanged}" />
           </StackPanel>
           <StackPanel Visibility="{Binding EsNuevo, Converter={StaticResource BoolAVisibilidadInverso}}">
             <Label Content="Stock actual (unidades)" />
-            <ui:TextBox IsReadOnly="True" Text="{Binding StockActual, Mode=OneWay}" />
+            <ui:TextBox
+              AutomationProperties.Name="Stock actual (unidades)"
+              IsReadOnly="True"
+              Text="{Binding StockActual, Mode=OneWay}" />
           </StackPanel>
           <StackPanel Grid.Column="2">
             <Label Content="Stock mínimo (opcional)" />
             <ui:TextBox
+              AutomationProperties.Name="Stock mínimo (opcional)"
               PlaceholderText="Avisar cuando queden..."
               Text="{Binding StockMinimo, UpdateSourceTrigger=PropertyChanged}" />
           </StackPanel>

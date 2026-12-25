@@ -5,7 +5,7 @@
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   x:Name="Raiz">
 
-  <ItemsControl Margin="9,0,0,0" Focusable="False" ItemsSource="{Binding Fotos, ElementName=Raiz}">
+  <comun:ListaSinEnvoltorio Margin="9,0,0,0" Focusable="False" ItemsSource="{Binding Fotos, ElementName=Raiz}">
     <ItemsControl.ItemsPanel>
       <ItemsPanelTemplate>
         <StackPanel Orientation="Horizontal" />
@@ -28,5 +28,5 @@
         </Border>
       </DataTemplate>
     </ItemsControl.ItemTemplate>
-  </ItemsControl>
+  </comun:ListaSinEnvoltorio>
 </UserControl>

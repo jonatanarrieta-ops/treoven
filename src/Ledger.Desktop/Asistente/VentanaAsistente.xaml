@@ -165,7 +165,7 @@
           Text="{Binding Nombre, Source={StaticResource MarcaDelNegocio}}"
           TextTrimming="CharacterEllipsis"
           TextWrapping="Wrap" />
-        <ItemsControl
+        <comun:ListaSinEnvoltorio
           Focusable="False"
           ItemTemplate="{StaticResource PlantillaDePaso}"
           ItemsSource="{Binding Pasos}" />
@@ -311,6 +311,7 @@
             CornerRadius="8"
             DockPanel.Dock="Right">
             <RadioButton
+              AutomationProperties.Name="Inicio"
               Focusable="False"
               IsChecked="True"
               Style="{StaticResource OpcionDelRiel}">

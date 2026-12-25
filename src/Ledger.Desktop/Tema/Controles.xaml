@@ -146,8 +146,51 @@
     <Setter Property="FontSize" Value="12.5" />
   </Style>
 
+  <Style x:Key="OpcionConNombre" BasedOn="{StaticResource {x:Type ComboBoxItem}}" TargetType="ComboBoxItem">
+    <Setter Property="AutomationProperties.Name" Value="{Binding Nombre}" />
+  </Style>
+
+  <!-- Con DisplayMemberPath, un lector de pantalla no lee ese campo sino el texto interno de cada opción. -->
   <Style BasedOn="{StaticResource {x:Type ComboBox}}" TargetType="ComboBox">
-    <Setter Property="comun:NombreDeDesplegable.LlegaAlCampo" Value="True" />
+    <Setter Property="comun:NombresInternos.SeLeen" Value="True" />
+    <Style.Triggers>
+      <Trigger Property="DisplayMemberPath" Value="Nombre">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource OpcionConNombre}" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type DatePicker}}" TargetType="DatePicker">
+    <Setter Property="comun:NombresInternos.SeLeen" Value="True" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type ui:TextBox}}" TargetType="ui:TextBox">
+    <Setter Property="comun:NombresInternos.SeLeen" Value="True" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type ui:PasswordBox}}" TargetType="ui:PasswordBox">
+    <Setter Property="comun:NombresInternos.SeLeen" Value="True" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type ui:InfoBar}}" TargetType="ui:InfoBar">
+    <Setter Property="comun:NombresInternos.SeLeen" Value="True" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type ui:TitleBarButton}}" TargetType="ui:TitleBarButton">
+    <Style.Triggers>
+      <Trigger Property="ButtonType" Value="Minimize">
+        <Setter Property="AutomationProperties.Name" Value="Minimizar" />
+      </Trigger>
+      <Trigger Property="ButtonType" Value="Maximize">
+        <Setter Property="AutomationProperties.Name" Value="Maximizar" />
+      </Trigger>
+      <Trigger Property="ButtonType" Value="Restore">
+        <Setter Property="AutomationProperties.Name" Value="Restaurar" />
+      </Trigger>
+      <Trigger Property="ButtonType" Value="Close">
+        <Setter Property="AutomationProperties.Name" Value="Cerrar" />
+      </Trigger>
+    </Style.Triggers>
   </Style>
 
   <Style x:Key="EnlaceParaVolver" BasedOn="{StaticResource {x:Type ui:HyperlinkButton}}" TargetType="ui:HyperlinkButton">

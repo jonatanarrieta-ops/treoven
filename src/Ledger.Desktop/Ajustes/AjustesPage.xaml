@@ -133,7 +133,11 @@
       </ListBox>
     </Border>
 
-    <ScrollViewer x:Name="Desplazamiento" Grid.Row="2" VerticalScrollBarVisibility="Auto">
+    <ScrollViewer
+      x:Name="Desplazamiento"
+      Grid.Row="2"
+      AutomationProperties.Name="{Binding Actual.Nombre}"
+      VerticalScrollBarVisibility="Auto">
       <ContentControl
         MaxWidth="1200"
         Margin="32,16,32,32"
