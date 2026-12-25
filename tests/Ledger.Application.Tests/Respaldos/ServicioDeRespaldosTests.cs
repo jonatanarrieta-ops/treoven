@@ -48,7 +48,7 @@ public sealed class ServicioDeRespaldosTests : IDisposable
     }
 
     [Fact]
-    public async Task Automatico_QueNoPasaLaRevision_NoBorraNingunoAnterior()
+    public async Task Automatico_QueNoPasaLaRevision_SeDescartaSinBorrarNingunoAnterior()
     {
         await _almacen.CrearAsync(Path.Combine(_almacen.CarpetaPropia, "respaldo-antes-de-restaurar-2026-10-01_0800.zip"), Cancelacion);
         for (int dia = 1; dia <= 10; dia++)
@@ -56,12 +56,16 @@ public sealed class ServicioDeRespaldosTests : IDisposable
             await _almacen.CrearAsync(Path.Combine(_almacen.CarpetaPropia, $"respaldo-automatico-2026-11-{dia:00}.zip"), Cancelacion);
         }
 
+        var sanos = await _servicio.ListarAsync(Cancelacion);
         _almacen.Danado = true;
 
-        var resultado = await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion);
+        (await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion)).EsExitoso.ShouldBeFalse();
 
-        resultado.EsExitoso.ShouldBeFalse();
-        (await _servicio.ListarAsync(Cancelacion)).Count.ShouldBe(12);
+        (await _servicio.ListarAsync(Cancelacion)).ShouldBe(sanos);
+        sanos.Count.ShouldBe(11);
+
+        // Al volver a abrir el mismo día se intenta y se avisa otra vez.
+        (await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion)).EsExitoso.ShouldBeFalse();
     }
 
     [Theory]

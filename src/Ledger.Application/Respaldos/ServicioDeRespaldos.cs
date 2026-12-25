@@ -9,7 +9,7 @@ public interface IServicioDeRespaldos
 {
     string CarpetaPropia { get; }
 
-    // Devuelve falso si ya existía el de hoy. Si el nuevo no pasa la revisión, no se borra ninguno de los anteriores.
+    // Devuelve falso si ya existía el de hoy. Si el nuevo no pasa la revisión, se descarta y los anteriores se quedan.
     Task<Resultado<bool>> CrearAutomaticoSiFaltaAsync(CancellationToken cancellationToken = default);
 
     Task<Resultado<string>> CrearManualAsync(string? carpeta, CancellationToken cancellationToken = default);
@@ -100,6 +100,8 @@ public sealed class ServicioDeRespaldos(
 
         if (!revision.EsExitoso)
         {
+            // Si se quedara, podría terminar siendo el único guardado de su mes.
+            almacen.Eliminar(creado);
             return Resultado.Fallo<bool>(revision.Error!);
         }
 

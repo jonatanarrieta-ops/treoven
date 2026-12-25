@@ -101,7 +101,7 @@ public sealed partial class RespaldoDelDia(
     [LoggerMessage(Level = LogLevel.Information, Message = "Respaldo automático del día creado")]
     private static partial void LogCreado(ILogger logger);
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "El respaldo automático del día no pasó la revisión de integridad; no se borró ninguno anterior")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "El respaldo automático del día no pasó la revisión de integridad y se descartó; no se borró ninguno anterior")]
     private static partial void LogConDanos(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo crear el respaldo automático")]
