@@ -7,7 +7,6 @@ namespace Ledger.Application.Ventas;
 
 public sealed record LineaVentaNueva(Guid ProductoId, int Cantidad, decimal PrecioUnitario);
 
-// PorcentajeComision nulo = la casilla "Aplicar comisión" no está marcada.
 public sealed record NuevaVenta(
     string? Cliente,
     string? Contacto,
@@ -19,8 +18,7 @@ public sealed record NuevaVenta(
     IReadOnlyList<LineaVentaNueva> Lineas,
     DateOnly? FechaAcordada);
 
-// Lo que se puede cambiar de una venta ya hecha (RF-CON-04). El método solo aplica a ventas de contado. Un contacto vacío
-// deja el que tenga el cliente; para quitárselo hay que pedirlo con BorrarContacto.
+// Un contacto vacío deja el que tenga el cliente; para quitárselo está BorrarContacto.
 public sealed record DatosDeVentaEditados(
     string? Cliente, string? Contacto, Guid CanalVentaId, Guid? MetodoPagoDeContado, DateOnly? FechaAcordada,
     bool BorrarContacto = false);
@@ -49,21 +47,17 @@ public interface IVentaRepository
     Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosAsync(
         IEnumerable<Guid> ids, CancellationToken cancellationToken);
 
-    // Los productos de las líneas ya guardadas, por el Id de la presentación de cada línea.
     Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosPorPresentacionAsync(
         IEnumerable<Guid> presentacionIds, CancellationToken cancellationToken);
 
-    // Venta, cliente, productos y movimientos en una sola transacción.
     Task RegistrarAsync(
         Venta venta,
         IReadOnlyCollection<Producto> productos,
         IReadOnlyList<MovimientoInventario> movimientos,
         CancellationToken cancellationToken);
 
-    // Con sus líneas, pagos y cliente.
     Task<Venta?> ObtenerAsync(Guid id, CancellationToken cancellationToken);
 
-    // Guarda los cambios de una venta existente (y, al anularla, productos y movimientos) en una transacción.
     Task GuardarCambiosAsync(
         Venta venta,
         IReadOnlyCollection<Producto> productos,

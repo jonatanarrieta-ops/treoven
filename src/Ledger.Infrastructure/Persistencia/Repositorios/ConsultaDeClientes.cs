@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
-// Cartera: cada cliente con lo que compró y lo que debe, sin contar ventas anuladas.
 public sealed class ConsultaDeClientes(IDbContextFactory<LedgerDbContext> fabrica) : IConsultaDeClientes
 {
     public async Task<ResultadoDeClientes> BuscarAsync(FiltroClientes filtro, DateOnly hoy, CancellationToken cancellationToken)

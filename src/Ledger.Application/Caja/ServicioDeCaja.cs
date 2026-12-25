@@ -8,7 +8,6 @@ public interface IServicioDeCaja
 {
     Task<EstadoDeCaja> ObtenerAsync(CancellationToken cancellationToken = default);
 
-    // Verdadero si hoy no hay ventas ni caja, ni quedó otra sin cerrar. Se lee en cada venta: no trae la cuenta.
     Task<bool> EsPrimeraVentaSinCajaAsync(CancellationToken cancellationToken = default);
 
     Task<HistorialDeCaja> ListarAsync(DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken = default);
@@ -18,7 +17,6 @@ public interface IServicioDeCaja
     Task<Resultado> MoverAsync(
         TipoDeMovimientoDeCaja tipo, decimal valor, string? motivo, CancellationToken cancellationToken = default);
 
-    // Falla con CambioLoEsperado si lo que debe haber ya no es lo que se mostró: no se cierra con una cifra que nadie vio.
     Task<Resultado> CerrarAsync(
         Guid id, decimal esperadoMostrado, decimal contado, string? nota, CancellationToken cancellationToken = default);
 
@@ -135,7 +133,7 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
             return Resultado.Fallo("La caja no existe.");
         }
 
-        // En pesos enteros, como se ve en pantalla. Si ya está cerrada, eso es lo que hay que decir.
+        // Si ya está cerrada, el error lo da Cerrar.
         var cuenta = await CalcularAsync(caja, cancellationToken);
         if (!caja.EstaCerrada && Money.De(esperadoMostrado).EnPesos() != cuenta.Esperado.EnPesos())
         {
@@ -175,7 +173,6 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
         DateOnly dia, CajaDiaria? caja, CancellationToken cancellationToken) =>
         Reunir(await consulta.LeerHechosAsync(dia, dia, cancellationToken), caja);
 
-    // Todo lo que movió el cajón en un día, del más reciente al más antiguo. De esta lista salen la cuenta y lo que se ve.
     private static IReadOnlyList<HechoDeCaja> Reunir(IEnumerable<HechoDeCaja> delDia, CajaDiaria? caja) =>
     [
         .. delDia

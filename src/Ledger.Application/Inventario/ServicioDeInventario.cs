@@ -5,8 +5,6 @@ using Ledger.Domain.Productos;
 
 namespace Ledger.Application.Inventario;
 
-// CostoAnterior: el precio real antes de este movimiento; nulo en el primero del producto. Contraparte: el cliente de la
-// venta o el proveedor de la compra.
 public sealed record MovimientoDeKardex(
     DateTime Fecha,
     TipoMovimiento Tipo,
@@ -19,21 +17,16 @@ public sealed record MovimientoDeKardex(
     decimal? CostoAnterior,
     string? Contraparte);
 
-// StockAlEmpezar: las unidades que había antes del primer movimiento que se muestra; si no hay ninguno, las que venían de
-// antes del periodo.
 public sealed record KardexDeProducto(ProductoDetalle Producto, int StockAlEmpezar, IReadOnlyList<MovimientoDeKardex> Movimientos);
 
 public interface IInventarioRepository
 {
-    // Guarda el producto con su stock nuevo y el movimiento que lo explica, en una sola transacción.
     Task RegistrarMovimientoAsync(
         Producto producto, MovimientoInventario movimiento, CancellationToken cancellationToken);
 
-    // Del más reciente al más antiguo. Las fechas incluyen el día completo.
     Task<IReadOnlyList<MovimientoDeKardex>> ListarMovimientosAsync(
         Guid productoId, DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken);
 
-    // Las unidades con las que empezó ese día; 0 si el producto no tenía movimientos.
     Task<int> StockAntesDeAsync(Guid productoId, DateOnly fecha, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
@@ -45,7 +38,6 @@ public interface IServicioDeInventario
     Task<KardexDeProducto?> ConsultarKardexAsync(
         Guid productoId, DateOnly? desde = null, DateOnly? hasta = null, CancellationToken cancellationToken = default);
 
-    // Del más reciente al más antiguo.
     Task<IReadOnlyList<MovimientoDeKardex>> UltimosMovimientosAsync(
         Guid productoId, int cantidad, CancellationToken cancellationToken = default);
 

@@ -29,10 +29,9 @@ public sealed class CompraLinea : Entidad
 
     public int Cantidad { get; private set; }
 
-    // Lo que se pagó por unidad según el pedido.
     public Money CostoUnitario { get; private set; }
 
-    // Con su parte de los cargos adicionales: es el que entra al precio real del producto.
+    // Con su parte de los cargos adicionales.
     public Money CostoUnitarioFinal { get; private set; }
 
     // Precio real del producto antes y después de esta compra: permiten deshacerla con exactitud al anular.
@@ -55,7 +54,6 @@ public sealed class Compra : Entidad
         Proveedor = null!;
     }
 
-    // 0 mientras no se ha guardado.
     public int Numero { get; private set; }
 
     public Guid ProveedorId { get; private set; }
@@ -66,7 +64,6 @@ public sealed class Compra : Entidad
 
     public string? Nota { get; private set; }
 
-    // Envío, impuestos u otros cobros del pedido. Se reparten en el precio real de los productos.
     public Money CargosAdicionales { get; private set; }
 
     public DateTime FechaRegistro { get; private set; }
@@ -83,8 +80,6 @@ public sealed class Compra : Entidad
 
     public Money Total => Subtotal + CargosAdicionales;
 
-    // El número que ve la persona usuaria (nunca el Id). Lo da la base al guardar por primera vez:
-    // no cambia al editar ni al anular.
     public void AsignarNumero(int numero)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(numero);
@@ -138,7 +133,6 @@ public sealed class Compra : Entidad
         return Resultado.Exito<(Compra, IReadOnlyList<MovimientoInventario>)>((compra, movimientos));
     }
 
-    // Saca del stock lo que entró con la compra. Si alguna parte ya se vendió o ajustó, no se anula nada.
     public Resultado<IReadOnlyList<MovimientoInventario>> Anular(
         string? motivo, IReadOnlyDictionary<Guid, Producto> productosPorPresentacion, DateTime ahora)
     {
@@ -183,7 +177,6 @@ public sealed class Compra : Entidad
         return Resultado.Exito<IReadOnlyList<MovimientoInventario>>(movimientos);
     }
 
-    // Reparte los cargos en proporción al valor de cada línea (si todo vale cero, según las unidades).
     // La última línea recibe lo que sobre del redondeo, para que la suma sea exacta.
     public static IReadOnlyList<Money> RepartirCargos(Money cargos, IReadOnlyList<(Money Valor, int Unidades)> lineas)
     {

@@ -2,9 +2,7 @@ using System.Globalization;
 
 namespace Ledger.Application.Respaldos;
 
-// RF-RES-01: los automáticos se conservan por niveles, diario, semanal y mensual, para poder volver a
-// cualquier mes del último año y no solo a los últimos días. Las copias de antes de restaurar o de actualizar solo
-// sirven para deshacer algo reciente. Los manuales nunca se borran solos: se hicieron a propósito.
+// RF-RES-01: por niveles, para poder volver a cualquier mes del último año. Los manuales nunca se borran solos.
 public static class ConservacionDeRespaldos
 {
     public const int Diarios = 7;
@@ -32,7 +30,6 @@ public static class ConservacionDeRespaldos
         return [.. automaticos.Where(r => !conservados.Contains(r.Ruta)).Concat(copiasSobrantes)];
     }
 
-    // La lista viene de la más reciente a la más vieja, así que el primero de cada grupo es el más reciente.
     private static IEnumerable<string> ElMasRecienteDeCada<TClave>(
         IEnumerable<RespaldoResumen> recientesPrimero, Func<RespaldoResumen, TClave> periodo, int cuantos) =>
         recientesPrimero.GroupBy(periodo).Take(cuantos).Select(g => g.First().Ruta);

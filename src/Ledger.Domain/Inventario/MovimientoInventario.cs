@@ -17,7 +17,7 @@ public enum TipoMovimiento
     AjusteDeCosto = 8,
 }
 
-// Cada cambio de stock queda registrado (kardex). La cantidad lleva signo: positiva entra, negativa sale.
+// La cantidad lleva signo: positiva entra, negativa sale.
 public sealed class MovimientoInventario : Entidad
 {
     public const int LongitudMaximaMotivo = 200;
@@ -70,8 +70,7 @@ public sealed class MovimientoInventario : Entidad
 
     public int StockResultante { get; private set; }
 
-    // Precio real promedio que quedó después del movimiento: con él y el stock resultante se sabe cuánto valía el
-    // inventario en cualquier fecha (RF-BAL-05).
+    // Con él y el stock resultante se sabe cuánto valía el inventario en cualquier fecha (RF-BAL-05).
     public Money CostoPromedioResultante { get; private set; }
 
     public DateTime Fecha { get; private set; }

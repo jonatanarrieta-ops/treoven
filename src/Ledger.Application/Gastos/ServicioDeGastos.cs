@@ -20,7 +20,6 @@ public interface IServicioDeGastos
 
     Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default);
 
-    // RF-GAS-04: los fijos del mes pasado cuyo concepto no está en este, uno por concepto. No guarda nada.
     Task<IReadOnlyList<FijoQueFalta>> ListarFijosQueFaltanAsync(CancellationToken cancellationToken = default);
 }
 
@@ -100,7 +99,7 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
         var hoy = DateOnly.FromDateTime(reloj.GetLocalNow().Date);
         var inicioDeMes = new DateOnly(hoy.Year, hoy.Month, 1);
 
-        // De los dos meses y de los dos tipos: uno que este mes se anotó como variable también está.
+        // También los variables: un fijo que este mes se anotó como variable no falta.
         var gastos = await repositorio.ListarAsync(
             inicioDeMes.AddMonths(-1), inicioDeMes.AddMonths(1).AddDays(-1), cancellationToken);
         return

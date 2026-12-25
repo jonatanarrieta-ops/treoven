@@ -2,7 +2,6 @@ using System.Globalization;
 
 namespace Ledger.Domain.Common;
 
-// 10,5 % se maneja y se guarda como 1050 puntos básicos.
 public readonly record struct Percentage
 {
     private const int PuntosBasicosPorPunto = 100;

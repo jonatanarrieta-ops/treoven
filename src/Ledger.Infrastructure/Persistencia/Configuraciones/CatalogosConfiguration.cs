@@ -3,10 +3,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Ledger.Infrastructure.Persistencia.Configuraciones;
 
-// Datos iniciales de cada lista. Los Id son fijos (CatalogosIniciales) porque EF Core los necesita para mantener estos
-// datos entre migraciones; el negocio puede renombrarlos, reordenarlos o desactivarlos después. Las categorías
-// empiezan vacías: cada negocio crea las suyas.
-
 public sealed class CategoriaConfiguration : CatalogoConfiguration<Categoria>;
 
 public sealed class MetodoPagoConfiguration : CatalogoConfiguration<MetodoPago>

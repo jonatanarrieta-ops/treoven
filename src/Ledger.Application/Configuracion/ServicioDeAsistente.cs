@@ -12,7 +12,6 @@ public enum EstadoDelAsistente
 
 public interface IAsistenteRepository
 {
-    // Un solo SaveChanges: o queda todo o no queda nada.
     Task TerminarAsync(
         ConfiguracionNegocio configuracion, IReadOnlyList<Categoria> nuevas, CancellationToken cancellationToken);
 }
@@ -30,7 +29,6 @@ public sealed class ServicioDeAsistente(
 {
     public async Task<EstadoDelAsistente> ObtenerEstadoAsync(CancellationToken cancellationToken = default)
     {
-        // La configuración se crea junto con el acceso: si no existe, el primer uso no ha empezado.
         var configuracion = await configuraciones.ObtenerAsync(cancellationToken);
         return configuracion switch
         {

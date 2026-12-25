@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
-// Las líneas de venta y de compra guardan la presentación; para anularlas hace falta el producto que la contiene.
 internal static class ProductosPorPresentacion
 {
     public static async Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosPorPresentacionAsync(

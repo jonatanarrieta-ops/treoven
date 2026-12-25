@@ -4,10 +4,10 @@ using Ledger.Domain.Productos;
 
 namespace Ledger.Domain.Ventas;
 
-// Cambios después de vender. Los productos y el total no se editan: si hubo un error se anula y se vende de nuevo.
+// Los productos y el total no se editan: si hubo un error se anula y se vende de nuevo.
 public sealed partial class Venta
 {
-    // RF-CON-05 y 06: devuelve el stock. Sus pagos dejan de contar porque la venta queda anulada.
+    // Sus pagos dejan de contar porque la venta queda anulada (RF-CON-05 y 06).
     public Resultado<IReadOnlyList<MovimientoInventario>> Anular(
         string? motivo, IReadOnlyDictionary<Guid, Producto> productosPorPresentacion, DateTime ahora)
     {
@@ -35,7 +35,6 @@ public sealed partial class Venta
         return Resultado.Exito<IReadOnlyList<MovimientoInventario>>(movimientos);
     }
 
-    // RF-CON-07: nula = sin comisión. No cambia lo que debe el cliente.
     public Resultado CorregirComision(Percentage? porcentaje)
     {
         if (Anulada)
@@ -48,7 +47,6 @@ public sealed partial class Venta
         return Resultado.Exito();
     }
 
-    // RF-CON-04: solo datos que no cambian montos ni inventario.
     public Resultado CambiarDatos(
         Cliente? cliente, Guid canalVentaId, FormaDePago? formaDeContado, DateOnly? fechaAcordada, DateOnly hoy)
     {

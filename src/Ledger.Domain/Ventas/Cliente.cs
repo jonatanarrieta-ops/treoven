@@ -15,7 +15,6 @@ public sealed class Cliente : Entidad
 
     public string Nombre { get; private set; }
 
-    // Dos clientes no pueden llamarse igual sin importar tildes ni mayúsculas (RF-CRE-06).
     public string NombreBusqueda { get; private set; }
 
     public string? Contacto { get; private set; }

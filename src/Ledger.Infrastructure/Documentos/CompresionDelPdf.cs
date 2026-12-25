@@ -4,8 +4,8 @@ using PdfSharp.Pdf.IO;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// PDFsharp 6.2.4 no termina lo que comprime: le falta el cierre. Casi todos los lectores lo perdonan, pero el de Windows deja a
-// veces la hoja en blanco o sin algunos textos. Las tipografías solo existen al guardar: por eso se guarda, se lee y se corrige.
+// PDFsharp 6.2.4 no cierra lo que comprime, y el lector de Windows deja a veces la hoja en blanco o sin algunos textos.
+// Las tipografías solo existen al guardar: por eso se guarda, se lee y se corrige.
 internal static class CompresionDelPdf
 {
     private const string Comprimido = "/FlateDecode";

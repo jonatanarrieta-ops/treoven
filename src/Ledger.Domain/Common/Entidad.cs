@@ -1,6 +1,5 @@
 namespace Ledger.Domain.Common;
 
-// El Id lo asigna el dominio al crear la entidad (RF-GEN-02): Guid versión 7, ordenado por tiempo.
 public abstract class Entidad
 {
     private const int SecuenciaMaxima = 0xFFF;
@@ -11,14 +10,12 @@ public abstract class Entidad
 
     protected Entidad() => Id = NuevoId();
 
-    // Para las tablas de una sola fila, cuyo Id es fijo.
     protected Entidad(Guid id) => Id = id;
 
     public Guid Id { get; private set; }
 
-    // Dentro de un mismo milisegundo, Guid.CreateVersion7 es aleatorio, y el orden por Id desempata el orden de
-    // creación (líneas de una venta, movimientos del kardex). Por eso los 12 bits que siguen a la versión llevan una
-    // secuencia dentro del milisegundo (RFC 9562, método 1); solo si se agota se pasa al milisegundo siguiente.
+    // Dentro de un milisegundo Guid.CreateVersion7 es aleatorio, y el Id desempata el orden de creación (líneas, kardex).
+    // Por eso los 12 bits que siguen a la versión llevan una secuencia (RFC 9562, método 1).
     private static Guid NuevoId()
     {
         long ahora = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();

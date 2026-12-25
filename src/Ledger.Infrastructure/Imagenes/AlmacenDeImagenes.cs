@@ -8,8 +8,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Ledger.Infrastructure.Imagenes;
 
-// Cada imagen se guarda en dos tamaños (RF-PRO-03): detalle y miniatura, en JPEG, con la proporción original,
-// la orientación EXIF corregida y la transparencia sobre fondo blanco. La original no se conserva.
 public sealed partial class AlmacenDeImagenes(RutasDeDatos rutas, ILogger<AlmacenDeImagenes> logger) : IAlmacenDeImagenes
 {
     public const int LadoDetalle = 1280;

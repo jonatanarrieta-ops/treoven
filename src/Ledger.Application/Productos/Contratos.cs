@@ -23,7 +23,6 @@ public sealed record ProductoResumen(
     public bool PorReponer => StockBajo || StockActual <= 0;
 }
 
-// Lo que se ve de un producto en una fila de Ventas o de Compras.
 public sealed record ProductoDeMuestra(string Nombre, string? ImagenId);
 
 public sealed record ProductoDetalle(
@@ -55,7 +54,6 @@ public sealed record OpcionDeLista(Guid Id, string Nombre);
 
 public interface IProductoRepository
 {
-    // Por nombre.
     Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken);
 
     Task<ProductoDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken);
@@ -64,7 +62,7 @@ public interface IProductoRepository
 
     Task<bool> ExisteCodigoAsync(string codigo, Guid? exceptoId, CancellationToken cancellationToken);
 
-    // Historial = ventas, compras o ajustes de unidades. El stock inicial y los cambios de precio real no cuentan.
+    // El stock inicial y los cambios de precio real no cuentan como historial.
     Task<bool> TieneHistorialAsync(Guid id, CancellationToken cancellationToken);
 
     Task AgregarAsync(Producto producto, MovimientoInventario? stockInicial, CancellationToken cancellationToken);
@@ -75,7 +73,6 @@ public interface IProductoRepository
 
     Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasActivasAsync(CancellationToken cancellationToken);
 
-    // Todas, también las desactivadas, para no crear una categoría repetida.
     Task<IReadOnlyList<Categoria>> ListarTodasLasCategoriasAsync(CancellationToken cancellationToken);
 
     Task AgregarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken);

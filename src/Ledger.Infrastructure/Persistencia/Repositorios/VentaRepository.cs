@@ -70,14 +70,12 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
 
-        // Cliente y productos ya existentes se marcan antes de agregar la venta,
-        // para que EF no intente insertarlos de nuevo al recorrer las relaciones.
+        // El cliente y los productos van antes que la venta: si no, EF intenta insertarlos de nuevo al recorrer las relaciones.
         if (venta.Cliente is { } cliente)
         {
             await contexto.AgregarOActualizarAsync(cliente, cancellationToken);
         }
 
-        // El número que ve la persona usuaria: uno más que el mayor, dentro de la misma transacción.
         venta.AsignarNumero((await contexto.Ventas.MaxAsync(v => (int?)v.Numero, cancellationToken) ?? 0) + 1);
         contexto.Productos.UpdateRange(productos);
         contexto.Ventas.Add(venta);
@@ -105,7 +103,6 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
 
-        // Update recorre la venta y marca todo como modificado; lo nuevo (cliente, abonos) se inserta.
         if (venta.Cliente is { } cliente)
         {
             await contexto.AgregarOActualizarAsync(cliente, cancellationToken);

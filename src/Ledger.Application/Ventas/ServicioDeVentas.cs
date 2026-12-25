@@ -6,14 +6,12 @@ using Ledger.Domain.Ventas;
 
 namespace Ledger.Application.Ventas;
 
-// Numero es el que se le muestra a la persona usuaria.
 public sealed record VentaRegistrada(Guid Id, int Numero);
 
 public interface IServicioDeVentas
 {
     Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default);
 
-    // Dice lo mismo que rechazaría RegistrarAsync, sin guardar nada.
     Task<Resultado> RevisarAsync(NuevaVenta datos, CancellationToken cancellationToken = default);
 
     Task<Resultado<VentaRegistrada>> RegistrarAsync(NuevaVenta datos, CancellationToken cancellationToken = default);
@@ -27,7 +25,6 @@ public interface IServicioDeVentas
 
 public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider reloj) : IServicioDeVentas
 {
-    // La pantalla lo dice igual cuando todavía no hay un canal elegido.
     public const string FaltaElCanal = "Elija el canal de venta.";
 
     public async Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
@@ -137,7 +134,6 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         return resultado;
     }
 
-    // La venta armada y revisada, todavía sin guardar.
     private async Task<Resultado<VentaPreparada>> PrepararAsync(NuevaVenta datos, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(datos);
@@ -188,7 +184,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         return canales.All(c => c.Id != datos.CanalVentaId) ? Resultado.Fallo(FaltaElCanal) : Resultado.Exito();
     }
 
-    // Nula si no se eligió método: el dominio decide si hacía falta.
+    // Sin método no falla aquí: el dominio decide si hacía falta.
     private async Task<Resultado<FormaDePago?>> ElegirFormaDePagoAsync(Guid? metodoPagoId, CancellationToken cancellationToken)
     {
         if (metodoPagoId is not Guid id)
@@ -211,8 +207,6 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         [.. datos.Lineas.Select(l => new LineaDeVenta(productos[l.ProductoId], l.Cantidad, Money.De(l.PrecioUnitario)))],
         datos.FechaAcordada);
 
-    // Nulo si no se escribió ninguno. "laura", "Laura" y "LAURA " son el mismo cliente. Si ya existe y se escribe un
-    // contacto, se actualiza; vacío no cambia nada, salvo que se pida borrarlo.
     private async Task<Resultado<Cliente?>> ElegirClienteAsync(
         string? nombre, string? contacto, bool borrarContacto, DateTime ahora, CancellationToken cancellationToken)
     {

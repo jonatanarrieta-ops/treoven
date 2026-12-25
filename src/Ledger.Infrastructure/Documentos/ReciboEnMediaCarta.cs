@@ -6,7 +6,6 @@ using PdfSharp.Drawing;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// Para imprimir. Si no cabe sigue en otra hoja, que dice de qué recibo es y repite el encabezado de la tabla y el pie.
 internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, IdentidadEnPdf identidad)
 {
     private const double AnchoDeLasCuentas = 191;
@@ -48,7 +47,7 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
         return [.. datos.OfType<string>().Where(d => d.Length > 0)];
     }
 
-    // El del negocio en la primera hoja; en las demás, de qué recibo son. MigraDoc deja el mismo margen en todas: el del más alto.
+    // MigraDoc deja el mismo margen en todas las hojas: el del encabezado más alto.
     private void ReservarEncabezado(Section seccion, EncabezadoDelNegocio encabezado, double ancho)
     {
         encabezado.Agregar(seccion.Headers.FirstPage.Elements, ancho);
@@ -64,7 +63,6 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
         hoja.TopMargin = hoja.TopMargin.Point + Medir(elementos => encabezado.Agregar(elementos, ancho));
     }
 
-    // Abajo en cada hoja: el margen crece con el largo del mensaje.
     private void ReservarPie(Section seccion, double ancho)
     {
         double alto = Medir(elementos => AgregarPie(elementos, ancho));
@@ -88,7 +86,6 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
     private void AgregarPie(DocumentElements elementos, double ancho) =>
         new PiezasDeRecibo(elementos, ancho, Tamanos).AgregarPie(negocio.Mensaje, ParagraphAlignment.Left);
 
-    // El título y el cliente a la izquierda; el número y la fecha, a la derecha.
     private void AgregarTitulo(PiezasDeRecibo piezas, Section seccion, double ancho)
     {
         var grande = PiezasDeRecibo.Letra(14.75, negrilla: true);
@@ -128,7 +125,6 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
         var letra = PiezasDeRecibo.Letra(Tamanos.Normal);
         var letraDelTitulo = PiezasDeRecibo.LetraMedia(Tamanos.Pequeno);
 
-        // Cada cifra ocupa lo que mide la más larga de su columna; el nombre, todo lo demás.
         double Columna(int i) => EntreColumnas
             + Math.Max(TextoDelPdf.Medir(titulos[i], letraDelTitulo), filas.Max(f => TextoDelPdf.Medir(f[i], letra)));
         double[] cifras = [Columna(1), Columna(2), Columna(3)];

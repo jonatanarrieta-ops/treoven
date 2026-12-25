@@ -130,7 +130,6 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
             m => m.Presentacion.ProductoId == id && m.Tipo != TipoMovimiento.StockInicial && m.Tipo != TipoMovimiento.AjusteDeCosto,
             cancellationToken);
 
-    // Por nombre. La presentación y la fecha las necesita la bodega, para cruzarlos con sus ventas.
     internal static async Task<List<(Guid PresentacionId, DateTime Creado, ProductoResumen Resumen)>> LeerAsync(
         LedgerDbContext contexto, IQueryable<Producto> productos, CancellationToken cancellationToken)
     {

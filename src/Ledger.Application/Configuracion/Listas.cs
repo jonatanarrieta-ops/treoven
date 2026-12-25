@@ -11,7 +11,6 @@ public enum TipoDeLista
 }
 
 // Marcado: "virtual" en un canal y "va al cajón" en un método de pago; las categorías no llevan marca.
-// Usos: en cuántas ventas, pagos o productos aparece. Un elemento usado no se borra, solo se desactiva (RF-CFG-02).
 public sealed record ElementoDeLista(Guid Id, string Nombre, bool Activo, bool Marcado, int Orden, int Usos);
 
 public interface IListasRepository
@@ -39,7 +38,7 @@ public interface IServicioDeListas
 
     Task<Resultado> CambiarMarcaAsync(TipoDeLista tipo, Guid id, bool marcado, CancellationToken cancellationToken = default);
 
-    // Sube (-1) o baja (+1) el elemento en el orden en que aparece al vender.
+    // -1 sube, +1 baja.
     Task<Resultado> MoverAsync(TipoDeLista tipo, Guid id, int direccion, CancellationToken cancellationToken = default);
 
     Task<Resultado> EliminarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default);

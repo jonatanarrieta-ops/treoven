@@ -10,7 +10,6 @@ using PdfSharp.Drawing;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// El cierre de un día en media carta vertical, con los mismos nombres y cifras de la pantalla.
 public sealed class DocumentoDeCaja(
     IServicioDeConfiguracion configuracion, IColorDeLaPaleta colores, ILogger<DocumentoDeCaja> logger) : IDocumentoDeCaja
 {
@@ -28,7 +27,6 @@ public sealed class DocumentoDeCaja(
 
         var identidad = await configuracion.ObtenerIdentidadAsync(cancellationToken);
 
-        // Dibujar la página ocupa el procesador: fuera del hilo de la ventana, para no congelarla.
         await Task.Run(
             () => ArchivoCompleto.Escribir(ruta, archivo => Dibujar(caja, contado, diferencia, identidad, archivo), cancellationToken),
             cancellationToken);
@@ -56,7 +54,6 @@ public sealed class DocumentoDeCaja(
         titulo.Format.Font.Bold = true;
         titulo.Format.SpaceBefore = 20;
 
-        // Con el año: un papel guardado se lee mucho después.
         string fecha = dia.ToString("dddd d 'de' MMMM 'de' yyyy", Colombia);
         var subtitulo = seccion.AddParagraph(char.ToUpper(fecha[0], Colombia) + fecha[1..]);
         subtitulo.Format.Font.Name = TipografiaDelPdf.Media;

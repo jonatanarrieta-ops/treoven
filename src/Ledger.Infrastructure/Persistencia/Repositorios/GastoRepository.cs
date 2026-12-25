@@ -123,7 +123,6 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
         await contexto.SaveChangesAsync(cancellationToken);
     }
 
-    // El proveedor nuevo se inserta; uno existente conserva sus datos.
     private static async Task MarcarProveedorAsync(
         LedgerDbContext contexto, Gasto gasto, CancellationToken cancellationToken)
     {

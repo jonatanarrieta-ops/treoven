@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
-// Lecturas de "Ventas": listado con filtros, totales y detalle.
 public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica) : IConsultaDeVentas
 {
     public async Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken)
@@ -134,7 +133,6 @@ public sealed class ConsultaDeVentas(IDbContextFactory<LedgerDbContext> fabrica)
             ventas = ventas.Where(v => v.Fecha >= inicio);
         }
 
-        // El día "hasta" se incluye completo.
         if (filtro.Hasta is DateOnly hasta)
         {
             var fin = hasta.AddDays(1).ToDateTime(TimeOnly.MinValue);

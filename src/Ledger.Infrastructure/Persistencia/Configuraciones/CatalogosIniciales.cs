@@ -1,6 +1,6 @@
 namespace Ledger.Infrastructure.Persistencia.Configuraciones;
 
-// Id fijos de los datos iniciales de cada lista. Se declaran una sola vez: las pruebas y el código los toman de aquí.
+// EF Core necesita que los Id sean fijos para mantener estos datos entre migraciones.
 public static class CatalogosIniciales
 {
     public static readonly Guid Efectivo = new("019b4000-0000-7000-8000-000000000001");

@@ -5,7 +5,6 @@ namespace Ledger.Application.Ventas;
 
 internal static class BusquedaDeFormaDePago
 {
-    // Solo entre los métodos activos, con la marca de efectivo que tienen ahora.
     public static async Task<Resultado<FormaDePago>> BuscarFormaDePagoAsync(
         this IVentaRepository repositorio, Guid metodoPagoId, CancellationToken cancellationToken)
     {

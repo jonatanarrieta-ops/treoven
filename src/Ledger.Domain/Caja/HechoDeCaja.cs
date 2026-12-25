@@ -12,6 +12,6 @@ public enum RubroDeCaja
     Devoluciones = 6,
 }
 
-// Algo que movió el cajón. El valor ya trae su signo: lo que sale es negativo. Detalle: cliente, concepto o motivo.
+// El valor ya trae su signo: lo que sale es negativo.
 public sealed record HechoDeCaja(
     DateTime Momento, RubroDeCaja Rubro, Money Valor, bool EsAnulacion = false, int? NumeroDeVenta = null, string? Detalle = null);

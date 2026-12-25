@@ -14,8 +14,7 @@ public static class TextoDelPdf
     // Las tres de IBM Plex traen los mismos signos: con una se sabe de todas.
     private static readonly XFont Muestra = CrearMuestra();
 
-    // MigraDoc pasa al otro renglón entre un texto y el siguiente, pero no parte una palabra: la que no cabe en uno se saldría del
-    // papel. Se mide con la letra con que se va a escribir. Lo que no se puede dibujar queda por fuera.
+    // MigraDoc no parte una palabra, pero sí pasa de renglón entre un texto y el siguiente: la que no cabe va en trozos.
     public static void AgregarTexto(this Paragraph parrafo, string texto, XFont letra, Unit ancho)
     {
         ArgumentNullException.ThrowIfNull(parrafo);
@@ -34,8 +33,7 @@ public static class TextoDelPdf
         }
     }
 
-    // El texto sin lo que la letra no tiene, como un emoji: saldría un cuadro vacío. También se va el espacio que ese signo deja de
-    // más. Nulo si no queda nada que leer.
+    // Lo que la letra no tiene, como un emoji, saldría como un cuadro vacío.
     public static string? Dibujable(string? texto)
     {
         var limpio = new StringBuilder();
@@ -64,7 +62,6 @@ public static class TextoDelPdf
         return medida.MeasureString(texto, letra).Width;
     }
 
-    // De a uno como se ven: una letra con su tilde, o un emoji hecho de varios.
     private static IEnumerable<string> SignosDe(string texto)
     {
         var signos = StringInfo.GetTextElementEnumerator(texto);
@@ -97,7 +94,6 @@ public static class TextoDelPdf
         return new XFont(TipografiaDelPdf.Normal, 10);
     }
 
-    // El tamaño del lienzo no cambia lo que mide un texto.
     private static XGraphics CrearMedida() =>
         XGraphics.CreateMeasureContext(new XSize(1, 1), XGraphicsUnit.Point, XPageDirection.Downwards);
 }

@@ -14,7 +14,6 @@ public sealed class ConfiguracionNegocio : Entidad
 
     public const int LongitudMaximaMensaje = 200;
 
-    // Hay una sola configuración por base: su Id es fijo y la base no admite otra.
     public static readonly Guid IdUnico = new("019b4000-0000-7000-8000-000000000102");
 
     private ConfiguracionNegocio(string nombreNegocio)
@@ -34,10 +33,8 @@ public sealed class ConfiguracionNegocio : Entidad
 
     public Paleta Paleta { get; private set; } = Paleta.Petroleo;
 
-    // Falso mientras falte terminar el asistente de primer uso; así se retoma si se cierra a la mitad.
     public bool AsistenteCompletado { get; private set; }
 
-    // Nombre del archivo del logo propio; null = se muestran las iniciales del negocio.
     public string? Logo { get; private set; }
 
     public static Resultado<ConfiguracionNegocio> Crear(string? nombreNegocio)

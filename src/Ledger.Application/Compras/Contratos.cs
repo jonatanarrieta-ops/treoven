@@ -15,11 +15,9 @@ public sealed record NuevaCompra(
     decimal CargosAdicionales,
     IReadOnlyList<LineaNueva> Lineas);
 
-// Texto: parte del proveedor o de un producto, sin tildes ni mayúsculas.
 public sealed record FiltroCompras(
     DateOnly? Desde = null, DateOnly? Hasta = null, string? Texto = null, bool IncluirAnuladas = false);
 
-// Productos: el resumen en una línea. Muestra: los primeros, con su foto.
 public sealed record CompraResumen(
     Guid Id,
     int Numero,
@@ -66,11 +64,9 @@ public interface ICompraRepository
     Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosAsync(
         IEnumerable<Guid> ids, CancellationToken cancellationToken);
 
-    // Los productos de las líneas ya guardadas, por el Id de la presentación de cada línea.
     Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosPorPresentacionAsync(
         IEnumerable<Guid> presentacionIds, CancellationToken cancellationToken);
 
-    // Compra, proveedor, productos y movimientos en una sola transacción.
     Task RegistrarAsync(
         Compra compra,
         IReadOnlyCollection<Producto> productos,
@@ -79,7 +75,6 @@ public interface ICompraRepository
 
     Task<IReadOnlyList<CompraResumen>> BuscarAsync(FiltroCompras filtro, CancellationToken cancellationToken);
 
-    // También cuentan las anuladas.
     Task<bool> HayComprasAsync(CancellationToken cancellationToken);
 
     Task<CompraDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken);

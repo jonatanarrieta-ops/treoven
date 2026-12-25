@@ -67,7 +67,6 @@ public sealed class CajaRepository(IDbContextFactory<LedgerDbContext> fabrica) :
         contexto.Entry(guardada).CurrentValues.SetValues(caja);
         contexto.Entry(guardada).Reference(c => c.Cierre).CurrentValue = caja.Cierre;
 
-        // Un movimiento no se edita ni se borra: solo hay que insertar los nuevos.
         contexto.AddRange(caja.Movimientos.ExceptBy(guardada.Movimientos.Select(m => m.Id), m => m.Id).ToList());
         await contexto.SaveChangesAsync(cancellationToken);
     }

@@ -5,7 +5,6 @@ namespace Ledger.Application.Configuracion;
 
 public sealed record DatosNegocio(string NombreNegocio, DatosDelRecibo Recibo);
 
-// Lo que distingue a un negocio en pantalla. Sin nombre mientras no se haya hecho el primer uso.
 public sealed record IdentidadDelNegocio(string? NombreNegocio, string? RutaDelLogo, Paleta Paleta);
 
 public interface IConfiguracionNegocioRepository
@@ -26,12 +25,11 @@ public interface IAlmacenDeLogo
 
 public interface IServicioDeConfiguracion
 {
-    // La ruta del logo es null si no hay uno propio o falta su archivo.
     Task<IdentidadDelNegocio> ObtenerIdentidadAsync(CancellationToken cancellationToken = default);
 
     Task<Resultado> CambiarPaletaAsync(Paleta paleta, CancellationToken cancellationToken = default);
 
-    // Con ruta null quita el logo propio.
+    // Con ruta nula quita el logo propio.
     Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default);
 
     Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default);
@@ -44,7 +42,6 @@ public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repo
 {
     public async Task<IdentidadDelNegocio> ObtenerIdentidadAsync(CancellationToken cancellationToken = default)
     {
-        // Antes del primer uso todavía no hay configuración: se usa la identidad por defecto.
         var configuracion = await repositorio.ObtenerAsync(cancellationToken);
         if (configuracion is null)
         {
@@ -85,8 +82,7 @@ public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repo
         string? anterior;
         try
         {
-            // Se lee después de procesar la imagen, que demora: se guarda completa, y lo leído antes desharía otro
-            // ajuste cambiado mientras tanto.
+            // Se lee después de procesar la imagen, que demora: lo leído antes desharía otro ajuste cambiado mientras tanto.
             var configuracion = await ObtenerConfiguracionAsync(cancellationToken);
             anterior = configuracion.Logo;
             configuracion.CambiarLogo(nuevo);

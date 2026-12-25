@@ -1,6 +1,5 @@
 namespace Ledger.Application.Configuracion;
 
-// Solo sirve para proponer categorías en el primer uso; no se guarda.
 public enum TipoDeTienda
 {
     Ropa = 1,

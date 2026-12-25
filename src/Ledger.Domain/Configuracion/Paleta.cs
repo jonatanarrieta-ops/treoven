@@ -1,6 +1,5 @@
 namespace Ledger.Domain.Configuracion;
 
-// El dominio solo guarda cuál se eligió; los colores de cada una los pone la interfaz.
 public enum Paleta
 {
     Petroleo = 1,

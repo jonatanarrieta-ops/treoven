@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
-// Lo que movió el cajón, por el momento en que se registró o se anuló y no por la fecha del documento (RF-CAJ-03).
+// Por el momento en que se registró o se anuló, y no por la fecha del documento (RF-CAJ-03).
 public sealed class ConsultaDeCaja(IDbContextFactory<LedgerDbContext> fabrica) : IConsultaDeCaja
 {
     public async Task<IReadOnlyList<HechoDeCaja>> LeerHechosAsync(

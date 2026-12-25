@@ -61,7 +61,6 @@ public sealed class InventarioRepository(IDbContextFactory<LedgerDbContext> fabr
         return [.. leidos.Take(cantidad)];
     }
 
-    // Del más reciente al más antiguo.
     private static IQueryable<MovimientoInventario> DelProducto(LedgerDbContext contexto, Guid productoId) =>
         contexto.MovimientosInventario.AsNoTracking()
             .Where(m => m.Presentacion.ProductoId == productoId)

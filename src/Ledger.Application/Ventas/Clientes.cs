@@ -5,7 +5,7 @@ namespace Ledger.Application.Ventas;
 
 public sealed record FiltroClientes(string? Texto = null, bool SoloQueDeben = false);
 
-// TotalDeLoQueDebe es el total de las ventas que aún tienen saldo; FechaAcordada, la más próxima de ellas.
+// TotalDeLoQueDebe es el total de las ventas que aún tienen saldo, no el saldo.
 public sealed record DeudaDeCliente(
     decimal Saldo, decimal TotalDeLoQueDebe, int DiasSinAbonar, DateTime? UltimoAbono, DateOnly? FechaAcordada)
 {
@@ -14,7 +14,6 @@ public sealed record DeudaDeCliente(
     public bool Vencida => Cartera.EstaVencida(DiasSinAbonar);
 }
 
-// Deuda nula = no debe.
 public sealed record ClienteConSaldo(
     Guid Id,
     string Nombre,
@@ -30,7 +29,6 @@ public sealed record ResultadoDeClientes(
 
 public interface IConsultaDeClientes
 {
-    // Las ventas anuladas no cuentan ni en lo comprado ni en lo que se debe.
     Task<ResultadoDeClientes> BuscarAsync(FiltroClientes filtro, DateOnly hoy, CancellationToken cancellationToken);
 }
 
@@ -110,7 +108,6 @@ public sealed class ServicioDeClientes(
         return Resultado.Exito();
     }
 
-    // Solo se borra un cliente sin ventas (por ejemplo, uno creado por error); el historial nunca se pierde.
     public async Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var cliente = await repositorio.ObtenerAsync(id, cancellationToken);

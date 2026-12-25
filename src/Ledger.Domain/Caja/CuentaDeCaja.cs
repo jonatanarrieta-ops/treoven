@@ -2,14 +2,12 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Domain.Caja;
 
-// Lo que debe haber en el cajón, por rubro. Cada rubro conserva el signo de sus hechos.
 public sealed record CuentaDeCaja(
     Money Base, Money Ventas, Money Abonos, Money Gastos, Money Entradas, Money Retiros, Money Devoluciones)
 {
     public Money Esperado => Base + Ventas + Abonos + Gastos + Entradas + Retiros + Devoluciones;
 
-    // Negativa si falta plata; positiva si sobra. En el cajón no hay centavos: se compara en pesos enteros, como se ve en
-    // pantalla.
+    // Negativa si falta plata. En el cajón no hay centavos: se compara en pesos enteros.
     public Money DiferenciaCon(Money contado) => contado.EnPesos() - Esperado.EnPesos();
 
     public static CuentaDeCaja De(Money baseInicial, IEnumerable<HechoDeCaja> hechos)

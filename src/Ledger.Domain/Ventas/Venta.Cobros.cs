@@ -2,7 +2,7 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Domain.Ventas;
 
-// Abonos de las ventas a crédito (RF-CRE-01 a 03, 07 y 08). El saldo siempre es bruto − pagos vigentes.
+// El saldo siempre es el total bruto menos los pagos vigentes.
 public sealed partial class Venta
 {
     public Resultado<Pago> RegistrarAbono(Money monto, FormaDePago forma, DateOnly fecha, DateTime ahora)
@@ -39,7 +39,6 @@ public sealed partial class Venta
             return Resultado.Fallo<Pago>("La fecha del abono no puede ser futura.");
         }
 
-        // Un abono de hoy guarda la hora real; uno de otro día, el inicio de ese día.
         var momento = fecha == DateOnly.FromDateTime(ahora) ? ahora : fecha.ToDateTime(TimeOnly.MinValue);
         var pago = new Pago(monto, forma, momento, ahora);
         _pagos.Add(pago);
@@ -47,7 +46,6 @@ public sealed partial class Venta
         return Resultado.Exito(pago);
     }
 
-    // Registra de una vez lo que falta (la venta queda pagada).
     public Resultado<Pago> Saldar(FormaDePago forma, DateOnly fecha, DateTime ahora) =>
         RegistrarAbono(Saldo, forma, fecha, ahora);
 

@@ -1,10 +1,8 @@
 namespace Ledger.Domain.Common;
 
-// Cada cifra puede caber por su lado y no el resultado: ni una línea ni el total pasan de Money.MaximoRegistrable. Es la
-// misma regla para una compra y para una venta.
+// Cada cifra puede caber por su lado y no el resultado.
 internal static class TopeDeRegistro
 {
-    // Operacion es "compra" o "venta"; lo que hay que revisar cierra el error del total.
     public static Resultado Validar(
         string operacion, IReadOnlyList<(string Producto, Money Valor)> lineas, Money cargos, string queRevisar)
     {

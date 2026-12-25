@@ -6,7 +6,6 @@ namespace Ledger.Application.Inicio;
 
 public sealed record ProductoPorReponer(Guid Id, string Nombre, string? ImagenId, int Stock, int? Minimo);
 
-// Hoy: el día con el que se calculó todo lo demás. El mes va completo, como en Balance. Ganancia anterior nula = el mes pasado no tuvo ventas ni gastos.
 public sealed record ResumenDeInicio(
     DateOnly Hoy,
     decimal VendidoHoy,
@@ -34,7 +33,7 @@ public sealed class ServicioDeInicio(
 {
     private const int DiasRecientes = 14;
 
-    // Cada cifra sale de la misma consulta que usa su pantalla (Ventas, Clientes, Balance, Productos): así coinciden.
+    // Cada cifra sale de la misma consulta que usa su pantalla: así coinciden.
     public async Task<ResumenDeInicio> ObtenerAsync(CancellationToken cancellationToken = default)
     {
         var hoy = DateOnly.FromDateTime(reloj.GetLocalNow().DateTime);
@@ -79,7 +78,6 @@ public sealed class ServicioDeInicio(
             .Select(p => new ProductoPorReponer(p.Id, p.Nombre, p.ImagenId, p.StockActual, p.StockMinimo)),
     ];
 
-    // Lo que queda frente a su mínimo: 1 de 10 urge más que 1 de 2. Lo agotado es cero, tenga mínimo o no.
     private static decimal ParteDelMinimo(ProductoResumen producto) =>
         producto.StockActual > 0 && producto.StockMinimo is > 0 and int minimo ? (decimal)producto.StockActual / minimo : 0;
 }

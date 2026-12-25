@@ -8,8 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Respaldos;
 
-// La base se copia con la API de respaldo de SQLite, que da una copia consistente aunque el programa esté abierto.
-// Las fotos van tal cual: ya son JPEG y no ganan nada comprimiéndolas otra vez.
+// La API de respaldo de SQLite da una copia consistente aunque el programa esté abierto.
 public sealed class AlmacenDeRespaldos(
     RutasDeDatos rutas,
     IDbContextFactory<LedgerDbContext> fabrica,
@@ -127,7 +126,6 @@ public sealed class AlmacenDeRespaldos(
             Directory.Move(imagenesNuevas, carpetaImagenes);
             try
             {
-                // La base se copia encima de la actual con la misma API de respaldo: no hace falta cerrar el archivo.
                 SqliteConnection.ClearAllPools();
                 CopiarBase(temporal, rutas.ArchivoBaseDeDatos);
             }

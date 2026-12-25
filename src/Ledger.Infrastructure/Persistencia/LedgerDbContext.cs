@@ -61,9 +61,7 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
         AplicarConvencionesDelProyecto(modelBuilder);
     }
 
-    // Reglas para todas las tablas: nombre en singular, clave asignada por el dominio (EF nunca la genera), sufijo
-    // Centavos / PuntosBasicos en las columnas de dinero y porcentaje, y nada se borra en cascada (el historial
-    // contable no se pierde). Una columna que ya trae nombre en su configuración lo conserva.
+    // Nada se borra en cascada: el historial contable no se pierde.
     private static void AplicarConvencionesDelProyecto(ModelBuilder modelBuilder)
     {
         foreach (var entidad in modelBuilder.Model.GetEntityTypes())
@@ -73,8 +71,7 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
             {
                 entidad.SetTableName(entidad.ClrType.Name);
 
-                // Aquí aún aparecen tipos sin clave (SecretoProtegido) que EF termina guardando como propiedades
-                // compuestas.
+                // Aquí aún aparecen tipos sin clave (SecretoProtegido) que EF termina guardando como propiedades compuestas.
                 if (entidad.FindPrimaryKey() is { } clave)
                 {
                     clave.Properties.Single().ValueGenerated = ValueGenerated.Never;

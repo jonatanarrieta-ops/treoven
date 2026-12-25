@@ -22,7 +22,6 @@ public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepos
     {
         var datos = await consulta.CalcularAsync(desde, hasta, cancellationToken);
 
-        // La utilidad del periodo anterior se calcula, no se lee de un balance guardado.
         var (desdeAnterior, hastaAnterior) = PeriodoAnterior(desde, hasta);
         var anterior = await consulta.CalcularIndicadoresAsync(desdeAnterior, hastaAnterior, cancellationToken);
 
@@ -63,8 +62,6 @@ public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepos
             ? Resultado.Exito()
             : Resultado.Fallo("Ese balance guardado ya no existe.");
 
-    // Un mes completo se compara con el mes anterior completo y un año con el anterior; cualquier otro rango, con los
-    // mismos días justo antes.
     public static (DateOnly Desde, DateOnly Hasta) PeriodoAnterior(DateOnly desde, DateOnly hasta)
     {
         bool empiezaElPrimero = desde.Day == 1;

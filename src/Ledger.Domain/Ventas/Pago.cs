@@ -2,7 +2,6 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Domain.Ventas;
 
-// Unifica el pago de contado y los abonos de una venta a crédito.
 // Un abono registrado por error no se borra: se anula con motivo (RF-CRE-08).
 public sealed class Pago : Entidad
 {
@@ -26,7 +25,7 @@ public sealed class Pago : Entidad
 
     public DateTime Fecha { get; private set; }
 
-    // El momento real en que se anotó, aunque Fecha sea de otro día. En el pago hecho al vender es la fecha de la venta.
+    // El momento real en que se anotó, aunque Fecha sea de otro día.
     public DateTime Registrado { get; private set; }
 
     public Money Monto { get; private set; }

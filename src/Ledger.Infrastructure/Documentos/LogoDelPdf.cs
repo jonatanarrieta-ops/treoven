@@ -6,7 +6,7 @@ namespace Ledger.Infrastructure.Documentos;
 
 public static class LogoDelPdf
 {
-    // En un PNG corriente: PDFsharp no lee todos los que Windows sí. Lanza EsIlegible si no es una imagen.
+    // En un PNG corriente: PDFsharp no lee todos los que Windows sí.
     public static MemoryStream Leer(string ruta)
     {
         var marco = BitmapFrame.Create(

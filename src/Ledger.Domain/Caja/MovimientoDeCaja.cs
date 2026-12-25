@@ -8,7 +8,7 @@ public enum TipoDeMovimientoDeCaja
     Retiro = 2,
 }
 
-// Plata que se mete o se saca a mano. No se edita ni se borra: un error se corrige registrando el contrario.
+// No se edita ni se borra: un error se corrige registrando el contrario.
 public sealed class MovimientoDeCaja : Entidad
 {
     public const int LongitudMaximaMotivo = 120;

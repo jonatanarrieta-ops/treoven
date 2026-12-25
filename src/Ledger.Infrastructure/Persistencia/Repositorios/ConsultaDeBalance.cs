@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
-// Suma lo de un periodo para el balance (RF-BAL-02 y 03). Las ventas, compras y abonos anulados no cuentan.
 public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica) : IConsultaDeBalance
 {
     private const string SinCategoria = "Sin categoría";
@@ -136,8 +135,7 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
         ];
     }
 
-    // Lo que se debía al cierre (RF-BAL-05): ventas a crédito hechas hasta esa fecha y no anuladas todavía, menos los
-    // pagos recibidos hasta esa fecha y no anulados todavía. Una venta de contado nunca tiene saldo.
+    // RF-BAL-05: lo que se anuló después de esa fecha todavía contaba ese día.
     private static async Task<List<Money>> SaldosAlCierreAsync(
         LedgerDbContext contexto, DateTime fin, CancellationToken cancellationToken)
     {
@@ -155,9 +153,8 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
         return [.. ventas.Select(v => v.TotalBruto - Sumar(v.Pagos))];
     }
 
-    // El inventario al cierre sale del último movimiento del kardex de cada presentación antes de esa fecha: su stock
-    // y su precio real promedio. Si no se ha movido después, es lo que hay ahora: si el reloj se atrasó, el último por
-    // fecha no es el último que se hizo. El precio de venta, que es del producto, solo se conoce el de hoy.
+    // Si no se ha movido después, vale lo que hay ahora: con el reloj atrasado, el último por fecha no es el último que se hizo.
+    // El precio de venta solo se conoce el de hoy.
     private static async Task<List<(int Unidades, Money Costo, Money PrecioVenta)>> InventarioAlCierreAsync(
         LedgerDbContext contexto, DateTime fin, CancellationToken cancellationToken)
     {

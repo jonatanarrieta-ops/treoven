@@ -8,8 +8,7 @@ public interface IServicioDeRespaldos
 {
     string CarpetaPropia { get; }
 
-    // RF-RES-01: uno por día, al abrir el programa. Devuelve false si ya existía el de hoy, y un fallo si el respaldo
-    // nuevo no pasó la revisión: en ese caso no se borra ninguno de los anteriores.
+    // Falso si ya existía el de hoy. Si el nuevo no pasa la revisión, no se borra ninguno de los anteriores.
     Task<Resultado<bool>> CrearAutomaticoSiFaltaAsync(CancellationToken cancellationToken = default);
 
     Task<Resultado<string>> CrearManualAsync(string? carpeta, CancellationToken cancellationToken = default);
@@ -123,7 +122,6 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
             return validacion;
         }
 
-        // Si el respaldo elegido no era lo que se quería, lo de antes se puede recuperar.
         string copia = Path.Combine(
             almacen.CarpetaPropia,
             Prefijo(TipoDeRespaldo.AntesDeRestaurar) + Ahora().ToString(FormatoMomento, CultureInfo.InvariantCulture) + Extension);

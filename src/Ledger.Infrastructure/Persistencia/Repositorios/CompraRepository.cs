@@ -51,12 +51,10 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
 
-        // El orden importa: proveedor y productos ya existentes se marcan antes de agregar la compra,
-        // para que EF no intente insertarlos de nuevo al recorrer las relaciones.
+        // El proveedor y los productos van antes que la compra: si no, EF intenta insertarlos de nuevo al recorrer las relaciones.
         await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
         await contexto.AgregarOActualizarAsync(compra.Proveedor, cancellationToken);
 
-        // El número que ve la persona usuaria: uno más que el mayor, dentro de la misma transacción.
         compra.AsignarNumero((await contexto.Compras.MaxAsync(c => (int?)c.Numero, cancellationToken) ?? 0) + 1);
         contexto.Productos.UpdateRange(productos);
         contexto.Compras.Add(compra);

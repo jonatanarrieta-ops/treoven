@@ -4,13 +4,11 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Application.Caja;
 
-// Un renglón de la cuenta de una caja. Rubro: nulo en la plata con la que se empezó.
+// Rubro nulo: la plata con la que se empezó.
 public sealed record RenglonDeCuenta(RubroDeCaja? Rubro, string Nombre, string Valor, string Detalle = "");
 
-// Lo que se lee de la cuenta de un día, igual en la pantalla y en el PDF. Las cifras, en pesos enteros.
 public static class CuentaEnTexto
 {
-    // Los rubros en cero no salen; la base, siempre.
     public static IReadOnlyList<RenglonDeCuenta> Renglones(CuentaDeCaja cuenta)
     {
         ArgumentNullException.ThrowIfNull(cuenta);
@@ -34,7 +32,6 @@ public static class CuentaEnTexto
 
     public static string EnPesos(Money valor) => PesosEnTexto.Formatear(valor.EnPesos().Valor);
 
-    // Negativa si falta plata.
     public static string Rotulo(decimal diferencia) => diferencia switch
     {
         < 0m => "Faltaron",
@@ -42,8 +39,6 @@ public static class CuentaEnTexto
         _ => "Cuadró",
     };
 
-    // Vacío si nada cambió después de cerrar. Puede cambiar un rubro, o solo los centavos, y seguir debiendo haber lo mismo: ahí
-    // no se da otra cifra.
     public static string LoQueCambio(DiaDeCaja dia)
     {
         ArgumentNullException.ThrowIfNull(dia);

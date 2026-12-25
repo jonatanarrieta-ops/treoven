@@ -3,7 +3,6 @@ using System.Text;
 
 namespace Ledger.Domain.Configuracion;
 
-// Lo que se muestra cuando el negocio no tiene logo propio.
 public static class Iniciales
 {
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-CO");

@@ -3,8 +3,7 @@ using System.Text;
 
 namespace Ledger.Domain.Common;
 
-// SQLite no ignora tildes ni mayúsculas fuera de ASCII, así que se guarda y se busca una versión normalizada:
-// "Libreta Rosá" -> "libreta rosa".
+// SQLite no ignora tildes ni mayúsculas fuera de ASCII, así que se guarda y se busca una versión normalizada.
 public static class TextoDeBusqueda
 {
     public static string Normalizar(string? texto)

@@ -12,7 +12,6 @@ public enum CondicionDePago
 
 public sealed record LineaDeVenta(Producto Producto, int Cantidad, Money PrecioUnitario);
 
-// Comision nula = la casilla "Aplicar comisión" no está marcada.
 public sealed record DatosDeVenta(
     Cliente? Cliente,
     Guid CanalVentaId,
@@ -34,7 +33,6 @@ public sealed partial class Venta : Entidad
     {
     }
 
-    // 0 mientras no se ha guardado.
     public int Numero { get; private set; }
 
     public DateTime Fecha { get; private set; }
@@ -47,7 +45,7 @@ public sealed partial class Venta : Entidad
 
     public CondicionDePago Condicion { get; private set; }
 
-    // Lo que el cliente paga por los productos: la comisión no lo cambia.
+    // Lo que paga el cliente: la comisión no lo cambia.
     public Money TotalBruto { get; private set; }
 
     public Percentage PorcentajeComision { get; private set; }
@@ -56,7 +54,6 @@ public sealed partial class Venta : Entidad
 
     public Money Saldo { get; private set; }
 
-    // Cuándo quedó de pagar; solo en ventas a crédito.
     public DateOnly? FechaAcordada { get; private set; }
 
     public bool Anulada { get; private set; }
@@ -71,8 +68,6 @@ public sealed partial class Venta : Entidad
 
     public IReadOnlyList<Pago> Pagos => _pagos;
 
-    // El número que ve la persona usuaria (nunca el Id). Lo da la base al guardar por primera vez:
-    // no cambia al editar ni al anular.
     public void AsignarNumero(int numero)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(numero);

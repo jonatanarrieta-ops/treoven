@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
-// Lecturas de "Productos": cada producto con su última venta y lo vendido, sin contar ventas anuladas.
 public sealed class ConsultaDeBodega(IDbContextFactory<LedgerDbContext> fabrica) : IConsultaDeBodega
 {
     public async Task<IReadOnlyList<ProductoEnBodega>> ListarAsync(DateOnly hoy, CancellationToken cancellationToken)
@@ -24,7 +23,6 @@ public sealed class ConsultaDeBodega(IDbContextFactory<LedgerDbContext> fabrica)
         ];
     }
 
-    // Por presentación, que es lo que guarda cada línea de venta.
     private static Task<Dictionary<Guid, Vendido>> LeerVentasAsync(
         LedgerDbContext contexto, DateOnly hoy, CancellationToken cancellationToken)
     {

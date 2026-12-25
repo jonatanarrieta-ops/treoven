@@ -2,7 +2,7 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Domain.Configuracion;
 
-// Un elemento en uso no se borra: se desactiva y deja de ofrecerse.
+// RF-CFG-02: un elemento en uso no se borra, solo se desactiva.
 public abstract class ElementoDeCatalogo : Entidad
 {
     public const int LongitudMaximaNombre = 60;
@@ -20,7 +20,6 @@ public abstract class ElementoDeCatalogo : Entidad
 
     public int Orden { get; private set; }
 
-    // Validación compartida por todo lo que crea o renombra elementos (Ajustes y el + del producto).
     public static Resultado ValidarNombre(string? nombre)
     {
         if (string.IsNullOrWhiteSpace(nombre))

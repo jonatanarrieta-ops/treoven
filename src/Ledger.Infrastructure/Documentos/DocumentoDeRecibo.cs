@@ -6,7 +6,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// El recibo de una venta o de un abono, en la carpeta de recibos. Se reescribe cada vez que se pide.
 public sealed class DocumentoDeRecibo(
     IServicioDeConfiguracion configuracion, IColorDeLaPaleta colores, RutasDeDatos rutas, ILogger<DocumentoDeRecibo> logger)
     : IDocumentoDeRecibo
@@ -21,7 +20,6 @@ public sealed class DocumentoDeRecibo(
         var identidad = await configuracion.ObtenerIdentidadAsync(cancellationToken);
         string ruta = Path.Combine(rutas.CarpetaRecibos, NombreDelArchivo(recibo, formato));
 
-        // Dibujar las páginas ocupa el procesador: fuera del hilo de la ventana, para no congelarla.
         await Task.Run(
             () =>
             {

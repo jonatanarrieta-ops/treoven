@@ -5,16 +5,13 @@ using PdfSharp.Pdf;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// Arriba de cada documento: el logo, o las iniciales sobre el color de la paleta, y al lado el nombre del negocio con sus datos.
-// Centrado, van debajo. MigraDoc no redondea esquinas: el emblema se dibuja sobre la página ya terminada, en el sitio que el
-// encabezado le guarda.
+// MigraDoc no redondea esquinas: el emblema se dibuja sobre la página ya terminada, en el sitio que se le guarda aquí.
 public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
 {
     private const double Lado = 40;
     private const double AnchoDelEmblema = Lado + 12;
     private const double BajoElEmblema = 6;
 
-    // Centrado, un logo ancho tiene sitio a los lados: en el cuadro saldría diminuto.
     private const double AnchoMaximoCentrado = 120;
     private const double TamanoDelNombre = 13;
     private const double TamanoDeLosDatos = 8.5;
@@ -23,7 +20,6 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
     private const double Redondeo = 0.55 * Lado;
     private const double TamanoDeIniciales = 0.4 * Lado;
 
-    // Cada uno en su renglón.
     public IReadOnlyList<string> Datos { get; init; } = [];
 
     public bool Centrado { get; init; }
@@ -105,7 +101,6 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
         lienzo.DrawImage(identidad.Logo, cuadro);
     }
 
-    // Un logo conserva sus proporciones; las iniciales van en el cuadro.
     private XSize MedirEmblema()
     {
         if (identidad.Logo is not { } logo)

@@ -7,7 +7,6 @@ namespace Ledger.Application.Productos;
 
 public interface IServicioDeProductos
 {
-    // La bodega completa, también los inactivos, con lo vendido de cada producto.
     Task<IReadOnlyList<ProductoEnBodega>> ListarBodegaAsync(CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken = default);
@@ -23,11 +22,10 @@ public interface IServicioDeProductos
 
     Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default);
 
-    // Si ya existe (sin importar tildes ni mayúsculas) devuelve esa, y la reactiva si estaba desactivada.
+    // Si ya existe devuelve esa, y la reactiva si estaba desactivada.
     Task<Resultado<OpcionDeLista>> CrearCategoriaAsync(string? nombre, CancellationToken cancellationToken = default);
 
-    // La imagen se procesa apenas se elige: la vista previa muestra cómo quedará y un archivo inválido se avisa
-    // de inmediato. Si al final no se guarda el producto, hay que descartarla.
+    // Si al final no se guarda el producto, hay que llamar a DescartarImagen.
     Task<Resultado<string>> PrepararImagenAsync(string rutaOrigen, CancellationToken cancellationToken = default);
 
     void DescartarImagen(string imagenId);
@@ -212,7 +210,6 @@ public sealed class ServicioDeProductos(
             ? Resultado.Fallo($"Ya existe otro producto con el código {codigo}.")
             : Resultado.Exito();
 
-    // Si la base falla, la imagen nueva se borra para no dejar archivos huérfanos.
     private async Task GuardarOLimpiarImagenAsync(Func<Task> guardar, string? imagenNueva)
     {
         try

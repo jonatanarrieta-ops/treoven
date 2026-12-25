@@ -6,8 +6,7 @@ public sealed record AnulacionDeRecibo(DateTime Fecha, string Motivo);
 
 public sealed record AbonoDelRecibo(DateTime FechaDeLaVenta, int NumeroDeVenta, decimal YaPagado);
 
-// Lo que dice un recibo, con las cuentas de ese momento (ADR-0014). Lineas vacía y Abono con valor: es un recibo de abono.
-// PagoAnulado: cuándo se anuló el pago hecho al vender, si se anuló después; solo en el recibo de venta.
+// Con las cuentas de ese momento, no las de hoy (ADR-0014).
 public sealed record Recibo(
     string Numero,
     DateTime Fecha,
@@ -73,7 +72,7 @@ public sealed record Recibo(
             abono.Anulado ? new AnulacionDeRecibo(abono.FechaAnulacion!.Value, abono.MotivoAnulacion!) : AnulacionDe(venta));
     }
 
-    // Nulo en el pago hecho al vender. Los anulados también cuentan: así un número nunca cambia ni se repite.
+    // Los anulados también cuentan: así un número nunca cambia ni se repite.
     public static string? NumeroDelAbono(VentaDetalle venta, Guid pagoId)
     {
         ArgumentNullException.ThrowIfNull(venta);

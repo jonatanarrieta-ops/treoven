@@ -4,7 +4,6 @@ using MigraDoc.DocumentObjectModel;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// De 80 mm de ancho y tan larga como su contenido: en el celular se lee sin ampliar.
 internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, IdentidadEnPdf identidad)
 {
     // Un PDF no admite hojas de más de 14.400 puntos; de ahí en adelante sigue en otra página.

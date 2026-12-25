@@ -1,12 +1,10 @@
 namespace Ledger.Domain.Ventas;
 
-// Lo que debe un cliente: cuánto ha pagado y desde cuándo no abona.
 public static class Cartera
 {
     public const int DiasDeVencimiento = 30;
 
-    // Un abono anterior a la venta con saldo más antigua es de una deuda ya cerrada. Se comparan los días: el abono que se
-    // anota después, con la fecha de la venta, se guarda a medianoche.
+    // Se comparan los días: el abono que se anota después, con la fecha de la venta, se guarda a medianoche.
     public static DateTime? AbonoDeLaDeuda(DateTime ventaConSaldoMasAntigua, DateTime? ultimoAbono) =>
         ultimoAbono?.Date >= ventaConSaldoMasAntigua.Date ? ultimoAbono : null;
 

@@ -8,9 +8,7 @@ namespace Ledger.Domain.Productos;
 public sealed record DatosDeProducto(
     string? Codigo, string? Nombre, Guid? CategoriaId, Money Costo, Money PrecioVenta, int? StockMinimo);
 
-// Un producto es un modelo con sus presentaciones (RF-PRO-05). En la primera versión tiene exactamente una, creada con
-// él y oculta en pantalla: su código, su stock y su precio real son los del producto.
-// El stock solo cambia con movimientos de inventario; nunca se edita directamente.
+// RF-PRO-05: en la primera versión cada producto tiene una sola presentación, oculta en pantalla.
 public sealed class Producto : Entidad
 {
     public const int LongitudMaximaCodigo = 30;
@@ -40,7 +38,7 @@ public sealed class Producto : Entidad
 
     public Guid? CategoriaId { get; private set; }
 
-    // En pantalla se llama "Precio real": lo que le cuesta el producto al negocio.
+    // En pantalla se llama "Precio real".
     public Money Costo => PresentacionUnica.Costo;
 
     public Money PrecioVenta { get; private set; }
@@ -72,8 +70,7 @@ public sealed class Producto : Entidad
         return resultado.EsExitoso ? Resultado.Exito(producto) : Resultado.Fallo<Producto>(resultado.Error!);
     }
 
-    // Con unidades en la tienda, cambiar el precio real a mano cambia lo que vale el inventario: queda en el kardex
-    // como un movimiento sin unidades, en vez de cambiar en silencio (RF-PRO-04).
+    // RF-PRO-04: con unidades en la tienda, cambiar el precio real cambia lo que vale el inventario y queda en el kardex.
     public Resultado<MovimientoInventario?> Actualizar(DatosDeProducto datos, DateTime fecha)
     {
         ArgumentNullException.ThrowIfNull(datos);
@@ -115,7 +112,6 @@ public sealed class Producto : Entidad
         return Resultado.Exito(Mover(PresentacionUnica, TipoMovimiento.StockInicial, cantidad, Costo, fecha, null));
     }
 
-    // Corrección manual del stock (daño, pérdida, conteo físico...). Positivo entra, negativo sale.
     public Resultado<MovimientoInventario> Ajustar(int cantidad, string? motivo, DateTime fecha)
     {
         if (cantidad == 0)
@@ -144,7 +140,6 @@ public sealed class Producto : Entidad
         return Resultado.Exito(Mover(PresentacionUnica, tipo, cantidad, Costo, fecha, motivo.Trim()));
     }
 
-    // El precio real queda en el costo promedio ponderado de la presentación (RF-COM-02).
     internal MovimientoInventario RegistrarEntradaDeCompra(int cantidad, Money costoUnitario, Compra compra, DateTime fecha)
     {
         var presentacion = PresentacionUnica;
@@ -165,11 +160,9 @@ public sealed class Producto : Entidad
             compra);
     }
 
-    // Sale al precio real del momento: es el costo de lo vendido que usa el balance.
     internal MovimientoInventario RegistrarSalidaDeVenta(int cantidad, Venta venta, DateTime fecha) =>
         Mover(PresentacionUnica, TipoMovimiento.SalidaVenta, -cantidad, Costo, fecha, null, venta: venta);
 
-    // Al anular una venta las unidades vuelven con el costo con que salieron, promediado con el stock actual.
     internal MovimientoInventario RegistrarDevolucionDeVenta(VentaLinea linea, Venta venta, DateTime fecha, string motivo)
     {
         var presentacion = PresentacionDe(linea.PresentacionId);

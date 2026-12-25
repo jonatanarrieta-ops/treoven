@@ -10,11 +10,10 @@ public enum EstadoVenta
     Anulada = 3,
 }
 
-// Estado nulo = todas, también las anuladas (los totales nunca las cuentan). Texto = número de venta o parte del nombre del cliente.
+// Con Estado nulo salen también las anuladas, pero los totales nunca las cuentan.
 public sealed record FiltroVentas(
     string? Texto = null, EstadoVenta? Estado = null, DateOnly? Desde = null, DateOnly? Hasta = null, Guid? ClienteId = null);
 
-// Muestra: los primeros productos de la venta, para sus fotos. Son tres como máximo.
 public sealed record VentaResumen(
     Guid Id,
     int Numero,
@@ -43,7 +42,6 @@ public sealed record LineaVendida(Guid ProductoId, string Producto, int Cantidad
     public decimal Subtotal => PrecioUnitario * Cantidad;
 }
 
-// Registrado: el momento real en que se anotó, aunque Fecha sea de otro día.
 public sealed record PagoRegistrado(
     Guid Id,
     DateTime Fecha,
@@ -99,7 +97,6 @@ public interface IConsultaDeVentas
 {
     Task<ResultadoDeVentas> BuscarAsync(FiltroVentas filtro, CancellationToken cancellationToken);
 
-    // Si el negocio ha vendido algo alguna vez, sin contar lo anulado.
     Task<bool> HayVentasAsync(CancellationToken cancellationToken);
 
     Task<VentaDetalle?> ObtenerDetalleAsync(Guid id, CancellationToken cancellationToken);

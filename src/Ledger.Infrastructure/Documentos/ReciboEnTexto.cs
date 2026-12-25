@@ -13,10 +13,8 @@ internal enum TipoDeCuenta
     Deuda,
 }
 
-// Un renglón de las cuentas. Nota: lo que se aclara debajo, en pequeño.
 internal sealed record CuentaDelRecibo(TipoDeCuenta Tipo, string Nombre, string Valor, string? Nota = null);
 
-// Las palabras del recibo, iguales en los dos formatos.
 internal static class ReciboEnTexto
 {
     public const string NoEsFactura = "Este documento no es una factura electrónica.";
@@ -41,7 +39,6 @@ internal static class ReciboEnTexto
 
     public static string? Cliente(Recibo recibo) => TextoDelPdf.Dibujable(recibo.Cliente) is { } cliente ? $"Cliente: {cliente}" : null;
 
-    // Los montos exactos, y el signo siempre junto a su cifra.
     public static string Pesos(decimal valor) => PesosEnTexto.SinPartir(PesosEnTexto.Formatear(valor));
 
     public static string? Documento(DatosDelRecibo negocio) => ConRotulo("NIT o cédula", negocio.Documento);
@@ -83,7 +80,6 @@ internal static class ReciboEnTexto
     private static string ConMetodo(string pago, string metodo) =>
         TextoDelPdf.Dibujable(metodo) is { } nombre ? $"{pago} {FormaDePagoEnTexto.ConQue(nombre)}" : pago;
 
-    // Con el año solo si no es el del abono, que ya está escrito arriba.
     private static string Compra(AbonoDelRecibo abono, DateTime fecha)
     {
         string dia = abono.FechaDeLaVenta.Year == fecha.Year

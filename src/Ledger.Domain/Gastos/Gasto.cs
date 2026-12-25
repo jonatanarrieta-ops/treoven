@@ -12,8 +12,7 @@ public enum TipoGasto
 public sealed record DatosDeGasto(
     TipoGasto Tipo, string? Concepto, DateOnly Fecha, Money Valor, Proveedor? Proveedor, string? Nota, bool DeCaja);
 
-// Fijos (arriendo, luz...) y otros (bolsas, empaques...) en una sola tabla. Las compras de mercancía no son gastos
-// (RF-GAS-05): van al módulo de Compras porque además suben el stock.
+// RF-GAS-05: la mercancía no es un gasto; va en Compras porque además sube el stock.
 public sealed class Gasto : Entidad
 {
     public const int LongitudMaximaConcepto = 120;
@@ -30,7 +29,6 @@ public sealed class Gasto : Entidad
 
     public DateOnly Fecha { get; private set; }
 
-    // El momento real en que se anotó, aunque Fecha sea de otro día.
     public DateTime Registrado { get; private set; }
 
     public Money Valor { get; private set; }
@@ -41,7 +39,6 @@ public sealed class Gasto : Entidad
 
     public string? Nota { get; private set; }
 
-    // Se pagó con la plata del cajón.
     public bool DeCaja { get; private set; }
 
     public static Resultado<Gasto> Crear(DatosDeGasto datos, DateTime ahora)
@@ -51,7 +48,6 @@ public sealed class Gasto : Entidad
         return resultado.EsExitoso ? Resultado.Exito(gasto) : Resultado.Fallo<Gasto>(resultado.Error!);
     }
 
-    // Cada dato por aparte, para que la pantalla pueda señalar cuál es el que está mal.
     public static Resultado RevisarConcepto(string? concepto) =>
         string.IsNullOrWhiteSpace(concepto) ? Resultado.Fallo("Escriba el concepto del gasto, por ejemplo Arriendo o Bolsas.")
         : concepto.Trim().Length > LongitudMaximaConcepto
@@ -93,7 +89,6 @@ public sealed class Gasto : Entidad
         return Resultado.Exito();
     }
 
-    // RF-GAS-04: el mismo día en otro mes, o el último si ese mes es más corto.
     public DateOnly FechaEnMes(int anio, int mes) =>
         new(anio, mes, Math.Min(Fecha.Day, DateTime.DaysInMonth(anio, mes)));
 }

@@ -5,7 +5,6 @@ public sealed class RutasDeDatos
 {
     private const string NombreCarpetaRaiz = "Ledger";
 
-    // Permite abrir la aplicación con otra carpeta de datos (pruebas o desarrollo) sin tocar la real.
     public const string VariableCarpetaDatos = "LEDGER_CARPETA_DATOS";
 
     public RutasDeDatos(string carpetaRaiz)

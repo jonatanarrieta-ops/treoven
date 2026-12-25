@@ -3,11 +3,9 @@ using PdfSharp.Fonts;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// IBM Plex Sans, incrustada en el programa. Cualquier otra es un error: la buscaría en Windows y el PDF saldría distinto en cada
-// computador.
+// Cualquier otra letra es un error: PDFsharp la buscaría en Windows y el PDF saldría distinto en cada computador.
 public sealed class TipografiaDelPdf : IFontResolver
 {
-    // En negrilla es la SemiBold.
     public const string Normal = "IBM Plex Sans";
 
     public const string Media = "IBM Plex Sans Medium";

@@ -4,7 +4,6 @@ using PdfSharp.Drawing;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// Lo que distingue al negocio en cualquier documento: su nombre y el logo, o las iniciales sobre el color de la paleta.
 public sealed partial class IdentidadEnPdf : IDisposable
 {
     private IdentidadEnPdf(string nombre, XColor color, XImage? logo) => (Nombre, Color, Logo) = (nombre, color, logo);
@@ -15,7 +14,6 @@ public sealed partial class IdentidadEnPdf : IDisposable
 
     public XColor Color { get; }
 
-    // Nulo si no hay uno o no se pudo leer.
     public XImage? Logo { get; }
 
     public static IdentidadEnPdf Leer(IdentidadDelNegocio identidad, IColorDeLaPaleta colores, ILogger logger)
@@ -31,7 +29,6 @@ public sealed partial class IdentidadEnPdf : IDisposable
 
     public void Dispose() => Logo?.Dispose();
 
-    // Uno dañado no impide guardar el documento: van las iniciales, como en el programa.
     private static XImage? LeerLogo(string? ruta, ILogger logger)
     {
         try

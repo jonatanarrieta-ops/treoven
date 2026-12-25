@@ -21,14 +21,12 @@ public sealed record IndicadoresDeBalance(
 
     public Money Gastos => GastosFijos + GastosVariables;
 
-    // RF-BAL-02: las compras no se restan (son inventario); lo que se resta es el costo de lo que se vendió.
+    // RF-BAL-02: las compras no se restan porque son inventario.
     public Money UtilidadNeta => UtilidadBruta - Gastos;
 
-    // Sin ventas ni gastos no hay nada que comparar (por ejemplo, el mes anterior a empezar a usar el programa).
     public bool TieneMovimientos => VentasBrutas > Money.Cero || Gastos > Money.Cero;
 
-    // Para mostrar. Los costos promedio traen centavos: se redondea cada componente y los subtotales salen de ahí, así lo
-    // que se ve suma exacto.
+    // Se redondea cada componente y los subtotales salen de ahí, así lo que se ve suma exacto.
     public IndicadoresDeBalance EnPesos() => new(
         VentasBrutas.EnPesos(),
         Comisiones.EnPesos(),
@@ -43,7 +41,7 @@ public sealed record IndicadoresDeBalance(
         InventarioAPrecioDeVenta.EnPesos());
 }
 
-// RF-BAL-04: copia de los indicadores de un periodo para el historial. No cierra nada: los datos se pueden corregir.
+// RF-BAL-04: es una copia, no un cierre; los datos del periodo se pueden seguir corrigiendo.
 public sealed class BalanceGuardado : Entidad
 {
     private BalanceGuardado()

@@ -6,20 +6,16 @@ using PdfSharp.Drawing;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// Los tamaños de letra de un formato, en puntos.
 internal sealed record TamanosDeRecibo(double Normal, double Pequeno, double Principal, double Deuda);
 
-// Lo que se dibuja igual en los dos formatos, a todo el ancho de la hoja. En un recibo anulado las cuentas y sus notas van en gris.
 internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, TamanosDeRecibo tamanos, bool anulado = false)
 {
     public const double EntreNombreYValor = 9;
 
     public Color Tinta => anulado ? Colors.DimGray : Colors.Black;
 
-    // Lo que aclara un renglón: nunca más oscuro que él.
     public Color TintaDeLaNota => anulado ? Tinta : HojaDelPdf.GrisSecundario;
 
-    // Hasta dónde llega lo dibujado en la primera página, desde el borde de arriba.
     public static double MedirAlto(Document documento)
     {
         var medidor = new DocumentRenderer(documento);
@@ -63,8 +59,8 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
         Escribir(celda.AddParagraph(), ReciboEnTexto.Anulacion(anulacion), Letra(tamanos.Normal), libre);
     }
 
-    // Pegadas a la derecha, en un bloque de este ancho y siempre en una sola hoja: MigraDoc solo mantiene juntas las filas de una
-    // misma tabla. Las columnas son los cortes de todos los renglones, para que cada nombre use lo que su cifra le deja.
+    // En una sola tabla: MigraDoc solo mantiene juntas en una hoja las filas de una misma tabla.
+    // Las columnas son los cortes de todos los renglones, para que cada nombre use lo que su cifra le deja.
     public void AgregarCuentas(Recibo recibo, double anchoDelBloque)
     {
         var cuentas = ReciboEnTexto.Cuentas(recibo)
@@ -157,7 +153,6 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
         }
     }
 
-    // Una sola celda desde esa columna hasta el final.
     private static Cell Unir(Row fila, int desde)
     {
         var celda = fila[desde];

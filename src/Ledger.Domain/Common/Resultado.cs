@@ -1,6 +1,6 @@
 namespace Ledger.Domain.Common;
 
-// Para errores esperados del negocio (validaciones). Las excepciones quedan para fallos inesperados.
+// Para errores esperados del negocio. Las excepciones quedan para fallos inesperados.
 public class Resultado
 {
     private protected Resultado(string? error) => Error = error;

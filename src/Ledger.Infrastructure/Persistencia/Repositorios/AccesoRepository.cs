@@ -33,7 +33,6 @@ public sealed class AccesoRepository(IDbContextFactory<LedgerDbContext> fabrica)
         contexto.Accesos.Add(acceso);
         contexto.ConfiguracionesNegocio.Add(configuracion);
 
-        // Un solo SaveChanges es una sola transacción: o se guardan los dos o ninguno.
         await contexto.SaveChangesAsync(cancellationToken);
     }
 }

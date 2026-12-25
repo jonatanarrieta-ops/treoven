@@ -4,7 +4,7 @@ using Ledger.Domain.Seguridad;
 
 namespace Ledger.Infrastructure.Seguridad;
 
-// Parámetros recomendados por OWASP. Corre en Task.Run porque tarda a propósito (fuerza bruta lenta).
+// Parámetros recomendados por OWASP.
 public sealed class ProtectorPbkdf2 : IProtectorDeSecretos
 {
     public const int IteracionesRecomendadas = 600_000;
