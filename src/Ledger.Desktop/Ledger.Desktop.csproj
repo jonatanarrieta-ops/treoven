@@ -9,6 +9,8 @@
     <ApplicationIcon>Tema\Ledger.ico</ApplicationIcon>
     <!-- LibraryImport (InstanciaUnica) genera código no seguro; el código propio no usa "unsafe". -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Contar cómo se usa el código para optimizarlo después no se alcanza a pagar en un programa que se abre y se cierra. -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
   <ItemGroup>
