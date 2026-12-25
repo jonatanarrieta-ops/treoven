@@ -14,7 +14,10 @@ public static class ConfirmacionDeCierre
             ventana,
             () => !Omitir && debePreguntar?.Invoke() != false,
             () => dialogos.ConfirmarAsync(
-                "Cerrar Ledger", advertencia?.Invoke() is { } aviso ? $"{aviso}\n\n{Pregunta}" : Pregunta, "Cerrar"));
+                "Cerrar Ledger",
+                advertencia?.Invoke() is { } aviso ? $"{aviso}\n\n{Pregunta}" : Pregunta,
+                "Cerrar",
+                conSonido: true));
 
     public static void Activar(Window ventana, Func<bool> debePreguntar, Func<Task<bool>> preguntar)
     {

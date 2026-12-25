@@ -1,4 +1,5 @@
 using System.IO;
+using System.Media;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -15,7 +16,7 @@ public interface IDialogos
 {
     string? ElegirImagen();
 
-    Task<bool> ConfirmarAsync(string titulo, string mensaje, string textoAceptar);
+    Task<bool> ConfirmarAsync(string titulo, string mensaje, string textoAceptar, bool conSonido = false);
 
     Task AvisarAsync(string titulo, string mensaje);
 
@@ -44,7 +45,7 @@ public sealed class Dialogos : IDialogos
         return dialogo.ShowDialog() == true ? dialogo.FileName : null;
     }
 
-    public async Task<bool> ConfirmarAsync(string titulo, string mensaje, string textoAceptar)
+    public async Task<bool> ConfirmarAsync(string titulo, string mensaje, string textoAceptar, bool conSonido = false)
     {
         var caja = new MessageBox
         {
@@ -53,6 +54,12 @@ public sealed class Dialogos : IDialogos
             PrimaryButtonText = textoAceptar,
             CloseButtonText = "Cancelar",
         };
+        if (conSonido)
+        {
+            // El de "Pregunta" viene vacío en Windows 10 y 11.
+            SystemSounds.Exclamation.Play();
+        }
+
         return await caja.ShowDialogAsync() == MessageBoxResult.Primary;
     }
 

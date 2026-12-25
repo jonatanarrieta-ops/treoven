@@ -120,6 +120,37 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         }
     });
 
+    [Fact]
+    public void Cerrar_SuenaUnaVezPorPregunta() => aplicacion.Ejecutar(() =>
+    {
+        var respuesta = new TaskCompletionSource();
+        var dialogos = new DialogosFalsos { Confirmar = false, Respuesta = respuesta.Task };
+        var ventana = new MainWindow(MenuDePrueba(), new PaginasFalsas(), dialogos, VenderDePrueba(), new BloqueoDelPrograma());
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+            dialogos.PreguntasConSonido.ShouldBe(1);
+
+            respuesta.SetResult();
+            AplicacionDePrueba.Esperar();
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+            dialogos.PreguntasConSonido.ShouldBe(2);
+        }
+        finally
+        {
+            respuesta.TrySetResult();
+            AplicacionDePrueba.Esperar();
+            dialogos.Confirmar = true;
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+        }
+    });
+
     // La respuesta al lector de pantalla no puede esperar a la persona, o no alcanzaría a leerle la pregunta.
     [Fact]
     public void ElegirConElLectorDePantalla_RespondeAntesDePreguntar() => ConLaVentanaAbierta((ventana, menu, _) =>
@@ -144,6 +175,7 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         {
             Elegir(ventana, "Vender");
             dialogos.UltimoMensaje.ShouldBe("Falta anotar el código.");
+            dialogos.PreguntasConSonido.ShouldBe(0);
             Marcadas(ventana).ShouldBe(["Inicio"]);
 
             ventana.Close();

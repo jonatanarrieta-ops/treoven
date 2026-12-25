@@ -18,18 +18,25 @@ internal sealed class DialogosFalsos : IDialogos
 
     public int Preguntas { get; private set; }
 
+    public int PreguntasConSonido { get; private set; }
+
+    // Mientras no se complete, la pregunta sigue en pantalla.
+    public Task Respuesta { get; set; } = Task.CompletedTask;
+
     public string? UltimoMensaje { get; private set; }
 
     public string? UltimoAviso { get; private set; }
 
     public string? ElegirImagen() => Archivo;
 
-    public Task<bool> ConfirmarAsync(string titulo, string mensaje, string textoAceptar)
+    public async Task<bool> ConfirmarAsync(string titulo, string mensaje, string textoAceptar, bool conSonido = false)
     {
         Preguntas++;
+        PreguntasConSonido += conSonido ? 1 : 0;
         UltimoMensaje = mensaje;
         AlPreguntar?.Invoke();
-        return Task.FromResult(Confirmar);
+        await Respuesta;
+        return Confirmar;
     }
 
     public Task AvisarAsync(string titulo, string mensaje)

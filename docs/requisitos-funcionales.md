@@ -32,7 +32,7 @@ Lo que queda para la segunda versión está en la sección final.
 | RF-SEG-02 | Cada vez que se abre el programa se pide la contraseña. La contraseña y el código nunca se guardan como se escribieron, así que no se pueden leer en los archivos. | Hecho |
 | RF-SEG-03 | Con el código de recuperación se puede definir una contraseña nueva. | Hecho |
 | RF-SEG-04 | Desde Ajustes se cambia la contraseña y se genera un código de recuperación nuevo. | Hecho |
-| RF-SEG-05 | Al cerrar la ventana con la X se pide confirmación y se avisa lo que se perdería: una venta sin cobrar, un cliente o un gasto sin guardar, o el código de recuperación sin anotar. Menos la venta, que sigue ahí al volver, también se pregunta al cambiar de página. | Hecho |
+| RF-SEG-05 | Al cerrar la ventana con la X se pide confirmación, con el sonido de aviso de Windows, y se avisa lo que se perdería: una venta sin cobrar, un cliente o un gasto sin guardar, o el código de recuperación sin anotar. Menos la venta, que sigue ahí al volver, también se pregunta al cambiar de página. | Hecho |
 | RF-SEG-06 | El acceso y la recuperación toman el estilo y la identidad del negocio. | Hecho |
 
 ## 3. Productos e inventario
