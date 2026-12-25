@@ -34,6 +34,8 @@ internal sealed class BalanceFalso : IServicioDeBalance
 
     public bool Retener { get; set; }
 
+    public bool FallaAlListar { get; set; }
+
     public (DateOnly, DateOnly)? Calculado { get; private set; }
 
     public (DateOnly, DateOnly)? Guardado { get; private set; }
@@ -76,7 +78,9 @@ internal sealed class BalanceFalso : IServicioDeBalance
     }
 
     public Task<IReadOnlyList<BalanceResumen>> ListarGuardadosAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult<IReadOnlyList<BalanceResumen>>([.. Guardados]);
+        FallaAlListar
+            ? Task.FromException<IReadOnlyList<BalanceResumen>>(new InvalidOperationException("Sin disco"))
+            : Task.FromResult<IReadOnlyList<BalanceResumen>>([.. Guardados]);
 
     public Task<Resultado> EliminarGuardadoAsync(Guid id, CancellationToken cancellationToken = default)
     {

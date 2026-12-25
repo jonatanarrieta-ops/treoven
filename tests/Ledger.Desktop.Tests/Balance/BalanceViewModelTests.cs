@@ -153,6 +153,32 @@ public sealed class BalanceViewModelTests
     }
 
     [Fact]
+    public async Task Guardar_SiFallaLaRelectura_DiceQueSeGuardoYNoLoPideOtraVez()
+    {
+        await _vm.CargarAsync();
+        _servicio.FallaAlListar = true;
+
+        await Should.ThrowAsync<InvalidOperationException>(() => _vm.GuardarCommand.ExecuteAsync(null));
+
+        (_vm.Aviso.EstaVisible, _vm.Aviso.Mensaje).ShouldBe((true, "Balance del 1 al 31 de diciembre de 2026 guardado."));
+        _vm.YaGuardado.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Eliminar_AunqueNoSePuedaReleer_DiceQueSeElimino()
+    {
+        await _vm.CargarAsync();
+        await _vm.GuardarCommand.ExecuteAsync(null);
+        _servicio.FallaAlListar = true;
+
+        await _vm.Guardados.EliminarCommand.ExecuteAsync(_vm.Guardados.Filas[0]);
+
+        _vm.Aviso.Mensaje.ShouldBe("Balance guardado eliminado.");
+        _vm.YaGuardado.ShouldBeFalse();
+        _vm.Guardados.SinGuardados.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task EliminarElQueSeVe_DejaGuardarloDeNuevo()
     {
         await _vm.CargarAsync();

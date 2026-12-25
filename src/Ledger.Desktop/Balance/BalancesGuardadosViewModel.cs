@@ -67,7 +67,9 @@ public sealed partial class BalancesGuardadosViewModel(IServicioDeBalance servic
         }
 
         var resultado = await servicio.EliminarGuardadoAsync(fila.Balance.Id);
-        await CargarAsync();
+
+        // Solo falla si ya no existía, así que en los dos casos sobra en la lista.
+        Filas = [.. Filas.Where(f => f != fila)];
         EliminacionTerminada?.Invoke(this, resultado);
     }
 }

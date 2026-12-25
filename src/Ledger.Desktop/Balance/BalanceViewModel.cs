@@ -115,14 +115,19 @@ public sealed partial class BalanceViewModel : ObservableObject
         }
 
         var resultado = await _servicio.GuardarAsync(balance.Desde, balance.Hasta);
-        await RefrescarGuardadosAsync();
-        if (!resultado.EsExitoso)
+        if (resultado.EsExitoso)
+        {
+            // Ya está guardado, aunque falle la lectura que sigue.
+            YaGuardado |= _balance == balance;
+            Aviso.MostrarExito($"Balance del {TextosDeBalance.Rango(balance.Desde, balance.Hasta)} guardado.");
+        }
+        else
         {
             Aviso.MostrarAdvertencia(resultado.Error!);
-            return;
         }
 
-        Aviso.MostrarExito($"Balance del {TextosDeBalance.Rango(balance.Desde, balance.Hasta)} guardado.");
+        await Guardados.CargarAsync();
+        MarcarSiEstaGuardado();
     }
 
     private Task VerAsync(BalanceResumen guardado)
@@ -142,12 +147,6 @@ public sealed partial class BalanceViewModel : ObservableObject
         {
             Aviso.MostrarError(resultado.Error!);
         }
-    }
-
-    private async Task RefrescarGuardadosAsync()
-    {
-        await Guardados.CargarAsync();
-        MarcarSiEstaGuardado();
     }
 
     private void MarcarSiEstaGuardado() => YaGuardado = _balance is { } b && Guardados.Contiene(b.Desde, b.Hasta);
