@@ -13,6 +13,7 @@ Contenido:
   3. Dominio público
   4. Letras (SIL Open Font License 1.1)
   5. Avisos que traen las propias bibliotecas
+  6. Archivos de .NET con licencias propias de Microsoft
 
 ==============================================================================
 1. LICENCIA MIT
@@ -26,8 +27,9 @@ Derechos: .NET Foundation and Contributors; Microsoft Corporation.
 Sitio: https://github.com/dotnet/dotnet
 
 El programa instalado incluye también .NET y Windows Desktop (WPF), con esta
-misma licencia. Los archivos LICENSE.TXT y THIRD-PARTY-NOTICES.TXT de esta
-carpeta son los de la versión de .NET que se instaló.
+misma licencia, salvo los archivos de la sección 6. LICENSE.TXT y
+THIRD-PARTY-NOTICES.TXT, en esta carpeta, son los de la versión de .NET que se
+instaló.
 
 Versión 10.0.15
 - Microsoft.Data.Sqlite.Core
@@ -2183,3 +2185,40 @@ NIST-developed software is provided by NIST as a public service. You may use, co
 NIST-developed software is expressly provided "AS IS." NIST MAKES NO WARRANTY OF ANY KIND, EXPRESS, IMPLIED, IN FACT, OR ARISING BY OPERATION OF LAW, INCLUDING, WITHOUT LIMITATION, THE IMPLIED WARRANTY OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, AND DATA ACCURACY. NIST NEITHER REPRESENTS NOR WARRANTS THAT THE OPERATION OF THE SOFTWARE WILL BE UNINTERRUPTED OR ERROR-FREE, OR THAT ANY DEFECTS WILL BE CORRECTED. NIST DOES NOT WARRANT OR MAKE ANY REPRESENTATIONS REGARDING THE USE OF THE SOFTWARE OR THE RESULTS THEREOF, INCLUDING BUT NOT LIMITED TO THE CORRECTNESS, ACCURACY, RELIABILITY, OR USEFULNESS OF THE SOFTWARE.
 
 You are solely responsible for determining the appropriateness of using and distributing the software and you assume all risks associated with its use, including but not limited to the risks and costs of program errors, compliance with applicable laws, damage to or loss of data, programs or equipment, and the unavailability or interruption of operation. This software is not intended to be used in any situation where a failure could cause risk of injury or damage to property. The software developed by NIST employees is not subject to copyright protection within the United States.
+
+==============================================================================
+6. ARCHIVOS DE .NET CON LICENCIAS PROPIAS DE MICROSOFT
+==============================================================================
+
+Derechos: Microsoft Corporation. Todos los derechos reservados.
+
+En Windows, algunos archivos de .NET y de WPF no van con la licencia MIT.
+Microsoft los nombra en:
+https://github.com/dotnet/core/blob/main/license-information-windows.md
+
+Con la licencia de la biblioteca de .NET (.NET Library License):
+https://dotnet.microsoft.com/dotnet_library_license.htm
+
+  coreclr.dll
+  Microsoft.DiaSymReader.Native.amd64.dll (en la versión de 64 bits)
+  Microsoft.DiaSymReader.Native.x86.dll (en la versión de 32 bits)
+  PresentationNative_cor3.dll
+  vcruntime140_cor3.dll
+  wpfgfx_cor3.dll
+
+Con la licencia del SDK de Windows (Windows SDK License):
+https://learn.microsoft.com/legal/windows-sdk/license
+
+  D3DCompiler_47_cor3.dll
+
+Ledger los reparte sin cambios y solo como parte del programa. Esas licencias
+no permiten:
+
+  repartirlos o usarlos por separado, fuera del programa;
+  descompilarlos ni investigar cómo están hechos por dentro, salvo donde la
+  ley o las licencias de sus partes abiertas lo permitan;
+  quitar o cambiar sus avisos de derechos;
+  usar las marcas de Microsoft como si Ledger fuera suyo o lo respaldara.
+
+Microsoft los entrega como están, sin garantía, y limita su responsabilidad.
+El texto que vale es el de cada licencia, en las direcciones de arriba.
