@@ -256,9 +256,28 @@ public sealed class CorreccionDeVentaViewModelTests
     }
 
     [Fact]
+    public void CanalDesactivado_SeVeSoloEnSuVentaYNoCuentaComoCambio()
+    {
+        var whatsApp = Guid.CreateVersion7();
+        var opciones = new OpcionesDeVenta([new CanalResumen(Tienda, "Tienda física", false)], [], []);
+
+        _correccion.Empezar(DeLaura with { CanalId = whatsApp, Canal = "WhatsApp" });
+        _correccion.MostrarOpciones(opciones);
+
+        _correccion.Canal!.Nombre.ShouldBe("WhatsApp");
+        _correccion.ArmarDatos().Valor.CanalVentaId.ShouldBe(whatsApp);
+        _correccion.TieneCambios.ShouldBeFalse();
+
+        _correccion.Empezar(DeLaura);
+        _correccion.Canales.Select(c => c.Nombre).ShouldBe(["Tienda física"]);
+        _correccion.Canal!.Id.ShouldBe(Tienda);
+    }
+
+    [Fact]
     public void SinCanal_Avisa()
     {
-        _correccion.Empezar(DeLaura with { CanalId = Guid.CreateVersion7() });
+        _correccion.Empezar(DeLaura);
+        _correccion.Canal = null;
 
         _correccion.ArmarDatos().Error.ShouldBe("Elija el canal de venta.");
     }

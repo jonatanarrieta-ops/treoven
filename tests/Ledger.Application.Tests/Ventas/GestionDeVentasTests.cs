@@ -130,6 +130,23 @@ public sealed class GestionDeVentasTests
     }
 
     [Fact]
+    public async Task Editar_ConElCanalDesactivado_CorrigeElClienteYConservaElCanal()
+    {
+        Guid id = await VenderACreditoAsync();
+        var otroDesactivado = Guid.CreateVersion7();
+        _repositorio.Canales.Clear();
+
+        var datos = new DatosDeVentaEditados("Marta", null, VentasEnMemoria.TiendaFisica, null, null);
+        (await _ventas.EditarAsync(id, datos, Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _ventas.EditarAsync(id, datos with { CanalVentaId = otroDesactivado }, Cancelacion)).Error
+            .ShouldBe("Elija el canal de venta.");
+
+        var venta = _repositorio.Ventas.Single();
+        venta.Cliente!.Nombre.ShouldBe("Marta");
+        venta.CanalVentaId.ShouldBe(VentasEnMemoria.TiendaFisica);
+    }
+
+    [Fact]
     public async Task Editar_ElMetodo_TomaSuMarcaYConElMismoLaConserva()
     {
         var datos = new DatosDeVentaEditados(null, null, VentasEnMemoria.TiendaFisica, VentasEnMemoria.Transferencia, null);

@@ -100,7 +100,13 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
     {
         ArgumentNullException.ThrowIfNull(datos);
 
-        if ((await repositorio.ListarCanalesActivosAsync(cancellationToken)).All(c => c.Id != datos.CanalVentaId))
+        var venta = await repositorio.ObtenerAsync(id, cancellationToken);
+        if (venta is null)
+        {
+            return Resultado.Fallo("La venta no existe.");
+        }
+
+        if (datos.CanalVentaId != venta.CanalVentaId && !await EsCanalActivoAsync(datos.CanalVentaId, cancellationToken))
         {
             return Resultado.Fallo(FaltaElCanal);
         }
@@ -109,12 +115,6 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         if (!forma.EsExitoso)
         {
             return Resultado.Fallo(forma.Error!);
-        }
-
-        var venta = await repositorio.ObtenerAsync(id, cancellationToken);
-        if (venta is null)
-        {
-            return Resultado.Fallo("La venta no existe.");
         }
 
         var ahora = reloj.GetLocalNow().DateTime;
@@ -180,9 +180,13 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
             return Resultado.Fallo("La comisión debe estar entre 0 % y 100 %.");
         }
 
-        var canales = await repositorio.ListarCanalesActivosAsync(cancellationToken);
-        return canales.All(c => c.Id != datos.CanalVentaId) ? Resultado.Fallo(FaltaElCanal) : Resultado.Exito();
+        return await EsCanalActivoAsync(datos.CanalVentaId, cancellationToken)
+            ? Resultado.Exito()
+            : Resultado.Fallo(FaltaElCanal);
     }
+
+    private async Task<bool> EsCanalActivoAsync(Guid canalId, CancellationToken cancellationToken) =>
+        (await repositorio.ListarCanalesActivosAsync(cancellationToken)).Any(c => c.Id == canalId);
 
     // Sin método no falla aquí, porque el dominio decide si hacía falta.
     private async Task<Resultado<FormaDePago?>> ElegirFormaDePagoAsync(Guid? metodoPagoId, CancellationToken cancellationToken)

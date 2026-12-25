@@ -35,8 +35,10 @@ internal sealed class VentasEnMemoria : IVentaRepository
         return producto.Id;
     }
 
+    public List<CanalResumen> Canales { get; } = [new(TiendaFisica, "Tienda física", false)];
+
     public Task<IReadOnlyList<CanalResumen>> ListarCanalesActivosAsync(CancellationToken cancellationToken) =>
-        Task.FromResult<IReadOnlyList<CanalResumen>>([new CanalResumen(TiendaFisica, "Tienda física", false)]);
+        Task.FromResult<IReadOnlyList<CanalResumen>>([.. Canales]);
 
     public Task<IReadOnlyList<MetodoPagoResumen>> ListarMetodosPagoActivosAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<MetodoPagoResumen>>([.. MetodosPago]);

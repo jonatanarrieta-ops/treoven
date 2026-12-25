@@ -15,6 +15,8 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
 {
     private DatosDeVentaEditados _datosGuardados = new(null, null, Guid.Empty, null, null);
     private ComisionEscrita _comisionGuardada = new(false, string.Empty);
+    private IReadOnlyList<CanalResumen> _canalesActivos = [];
+    private CanalResumen? _canalDeLaVenta;
     private bool _fechaNoEntendida;
 
     public ObservableCollection<CanalResumen> Canales { get; } = [];
@@ -51,7 +53,8 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
 
         var canal = Canal?.Id;
         var metodo = MetodoContado?.Id;
-        Canales.Reemplazar(opciones.Canales);
+        _canalesActivos = opciones.Canales;
+        MostrarCanales();
         MetodosPago.Reemplazar(opciones.MetodosPago);
 
         // Si al cliente le cambiaron el nombre, eso no es corregir la venta.
@@ -71,6 +74,8 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
 
         EsCredito = venta.Condicion == CondicionDePago.Credito;
         EmpezarConCliente(venta.Cliente ?? string.Empty);
+        _canalDeLaVenta = new CanalResumen(venta.CanalId, venta.Canal, EsVirtual: false);
+        MostrarCanales();
         ElegirCanalYMetodo(venta.CanalId, venta.Pagos.FirstOrDefault(p => !p.Anulado)?.MetodoId);
         FechaAcordada = venta.FechaAcordada?.ToDateTime(TimeOnly.MinValue);
         _fechaNoEntendida = false;
@@ -139,6 +144,12 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
             BorrarContacto = _datosGuardados.BorrarContacto,
         } != _datosGuardados;
     }
+
+    // Un canal desactivado se sigue ofreciendo en la venta que ya lo tenía, para no obligar a cambiárselo.
+    private void MostrarCanales() =>
+        Canales.Reemplazar(_canalDeLaVenta is { } propio && _canalesActivos.All(c => c.Id != propio.Id)
+            ? [.. _canalesActivos, propio]
+            : _canalesActivos);
 
     private void ElegirCanalYMetodo(Guid? canal, Guid? metodo)
     {
