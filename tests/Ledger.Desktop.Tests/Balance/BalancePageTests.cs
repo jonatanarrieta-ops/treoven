@@ -8,6 +8,7 @@ using Ledger.Desktop.Tests.Dobles;
 using Ledger.Domain.Common;
 using static Ledger.Desktop.Tests.Balance.PantallaDeBalance;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 
 namespace Ledger.Desktop.Tests.Balance;
 
@@ -24,12 +25,12 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
 
     public static TheoryData<double, double> Tamanos => new()
     {
-        { Pequena.Width, Pequena.Height },
-        { Mediana.Width, Mediana.Height },
+        { AnchoChico, AltoChico },
+        { AnchoGrande, AltoGrande },
     };
 
     [Fact]
-    public void DespuesDeVolverALeer_LosLectoresVenCadaBarraUnaSolaVez() => Abrir(aplicacion, new Size(1018, 1500), _ => { }, balance =>
+    public void DespuesDeVolverALeer_LosLectoresVenCadaBarraUnaSolaVez() => Abrir(aplicacion, new Size(AnchoGrande, 1500), _ => { }, balance =>
     {
         LectorDePantalla.Leer(balance.Ventana, "Contenido").ShouldNotBeEmpty();
         balance.ViewModel.CargarAsync().IsCompletedSuccessfully.ShouldBeTrue();
@@ -62,10 +63,10 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
         });
 
     [Theory]
-    [InlineData(818, false)]
-    [InlineData(1018, true)]
+    [InlineData(AnchoChico, false)]
+    [InlineData(AnchoGrande, true)]
     public void LosTresPaneles_EnLaVentanaPequenaQuedanEnDosColumnas(double ancho, bool alLado) =>
-        Abrir(aplicacion, new Size(ancho, 662), _ => { }, balance =>
+        Abrir(aplicacion, new Size(ancho, AltoGrande), _ => { }, balance =>
         {
             var pagina = balance.Con<ScrollViewer>("Contenido");
             var (vendido, pagado, canales) = (Rectangulo("Vendido"), Rectangulo("Pagado"), Rectangulo("PorCanal"));
@@ -88,7 +89,7 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
         });
 
     [Fact]
-    public void LosDiasDelMes_SeLeenEnterosAunqueLaBarraSeaAngosta() => Abrir(aplicacion, Pequena, _ => { }, balance =>
+    public void LosDiasDelMes_SeLeenEnterosAunqueLaBarraSeaAngosta() => Abrir(aplicacion, Chica, _ => { }, balance =>
     {
         var grafico = balance.Con<GraficoDeBarras>("PorDia");
         var dias = Descendientes<TextBlock>(grafico).Where(t => t.Text.Length > 0).ToList();
@@ -100,7 +101,7 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void ConPerdida_LoDiceConPalabrasYSigno() => Abrir(
         aplicacion,
-        Mediana,
+        Grande,
         s =>
         {
             s.Indicadores = BalanceFalso.ConGanancia with { GastosFijos = Money.De(740_000m) };
@@ -116,7 +117,7 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
         });
 
     [Fact]
-    public void SinVentas_LoDiceEnVezDeDibujar() => Abrir(aplicacion, Mediana, s => s.Vaciar(), balance =>
+    public void SinVentas_LoDiceEnVezDeDibujar() => Abrir(aplicacion, Grande, s => s.Vaciar(), balance =>
     {
         balance.Con<FrameworkElement>("CadaCien").IsVisible.ShouldBeFalse();
         balance.Con<GraficoDeBarras>("PorDia").IsVisible.ShouldBeFalse();
@@ -125,7 +126,7 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
-    public void ConElTeclado_SeLlegaAlFinalDeLaPagina() => Abrir(aplicacion, Pequena, _ => { }, balance =>
+    public void ConElTeclado_SeLlegaAlFinalDeLaPagina() => Abrir(aplicacion, Chica, _ => { }, balance =>
     {
         var contenido = balance.Con<ScrollViewer>("Contenido");
         contenido.ScrollableHeight.ShouldBeGreaterThan(0);
@@ -141,7 +142,7 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
 
     // Sin ventas no hay barras que reciban el foco.
     [Fact]
-    public void Tab_DespuesDeGuardar_LlegaALaZonaQueSeDesliza() => Abrir(aplicacion, Pequena, s => s.Vaciar(), balance =>
+    public void Tab_DespuesDeGuardar_LlegaALaZonaQueSeDesliza() => Abrir(aplicacion, Chica, s => s.Vaciar(), balance =>
     {
         balance.Con<Button>("Guardar").Focus().ShouldBeTrue();
 
@@ -151,7 +152,7 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
-    public void ElMarcoDelFoco_NoTapaLosPaneles_YEllosSiguenAlineadosConElTitulo() => Abrir(aplicacion, Mediana, _ => { }, balance =>
+    public void ElMarcoDelFoco_NoTapaLosPaneles_YEllosSiguenAlineadosConElTitulo() => Abrir(aplicacion, Grande, _ => { }, balance =>
     {
         var contenido = balance.Con<ScrollViewer>("Contenido");
         var primero = Descendientes<Border>(balance.Con<FrameworkElement>("Cascada")).First(b => b.BorderThickness.Left > 0);
@@ -164,7 +165,7 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
-    public void Guardar_ConElTeclado_DejaElFocoEnGuardados() => Abrir(aplicacion, Mediana, _ => { }, balance =>
+    public void Guardar_ConElTeclado_DejaElFocoEnGuardados() => Abrir(aplicacion, Grande, _ => { }, balance =>
     {
         balance.Con<Button>("Guardar").Focus().ShouldBeTrue();
 

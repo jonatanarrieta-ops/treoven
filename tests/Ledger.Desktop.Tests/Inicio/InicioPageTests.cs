@@ -17,6 +17,7 @@ using Ledger.Desktop.Ventas.Vender;
 using Microsoft.Extensions.Logging.Abstractions;
 using Wpf.Ui.Controls;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Inicio.InicioFalso;
 using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 
@@ -25,10 +26,7 @@ namespace Ledger.Desktop.Tests.Inicio;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
 {
-    private static readonly Size Grande = new(1018, 662);
-    private static readonly Size Chica = new(818, 562);
-
-    private static readonly double[] AltosDeLaPagina = [662, 900, 662];
+    private static readonly double[] AltosDeLaPagina = [AltoGrande, 900, AltoGrande];
     private static readonly string[] Paneles = ["PanelDeVentas", "PanelPorReponer"];
 
     private readonly InicioFalso _inicio = new();

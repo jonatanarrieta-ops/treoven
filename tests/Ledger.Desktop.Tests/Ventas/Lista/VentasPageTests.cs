@@ -10,6 +10,7 @@ using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Lista;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
@@ -126,8 +127,8 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818)]
-    [InlineData(1018)]
+    [InlineData(AnchoChico)]
+    [InlineData(AnchoGrande)]
     public void Fila_ConTodoLleno_MuestraCompletosElTotalLaHoraYElEstado(double ancho)
     {
         _consulta.Ventas =
@@ -160,8 +161,8 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
 
     // El alto es el que tenía la lista cuando las fechas estaban dentro de la página.
     [Theory]
-    [InlineData(818, 562, 400)]
-    [InlineData(1018, 662, 500)]
+    [InlineData(AnchoChico, AltoChico, 400)]
+    [InlineData(AnchoGrande, AltoGrande, 500)]
     public void ElegirFechas_LasDosVanJuntas_YLaListaConservaSuAlto(double ancho, double alto, double lista) => ConLaPagina((marco, vm) =>
     {
         Window.GetWindow(marco).Height = alto + 60;
@@ -223,7 +224,7 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         {
             Lista(marco).SelectedIndex = 6;
             AplicacionDePrueba.Esperar();
-            foreach (double ancho in new double[] { 818, 1018, 700, 818 })
+            foreach (double ancho in new double[] { AnchoChico, AnchoGrande, 700, AnchoChico })
             {
                 marco.Width = ancho;
                 AplicacionDePrueba.Esperar();
@@ -231,13 +232,13 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
                 Descendientes<ListBoxItem>(marco).Select(f => f.ActualWidth).Distinct()
                     .ShouldHaveSingleItem().ShouldBe(Lista(marco).ActualWidth - 14, 1, $"{ancho}");
             }
-        }, 1018);
+        }, AnchoGrande);
     }
 
     [Fact]
     public void TrasUnError_ElBotonDeGuardarSigueALaVista() => ConLaPagina((marco, vm) =>
     {
-        marco.Height = 562;
+        marco.Height = AltoChico;
         _cobros.Error = "El abono no puede ser mayor que lo que se debe.";
         Lista(marco).SelectedIndex = 0;
         vm.Detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
@@ -265,7 +266,7 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
     private static List<VentaResumen> MilVentas() =>
         [.. Enumerable.Range(0, 1000).Select(i => Venta(new DateTime(2026, 12, 15, 9, 0, 0).AddHours(-i), 1_250_000m, numero: 1000 - i))];
 
-    private void ConLaPagina(Action<Frame, VentasViewModel> prueba, double ancho = 818) => aplicacion.Ejecutar(() =>
+    private void ConLaPagina(Action<Frame, VentasViewModel> prueba, double ancho = AnchoChico) => aplicacion.Ejecutar(() =>
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var reloj = new RelojFijo(Ahora);

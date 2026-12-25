@@ -8,6 +8,7 @@ using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Domain.Inventario;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 using static Ledger.Desktop.Tests.Inventario.InventarioFalso;
 
@@ -26,8 +27,8 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void ConMillonesYNombreLargo_NoCortaCifras_YElFormularioSeVe(double ancho, double alto) => ConLaPagina(
         kardex =>
         {
@@ -247,8 +248,8 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
     private void ConLaPagina(
         Action<KardexDePrueba> preparar,
         Action<Frame, KardexDePrueba> prueba,
-        double ancho = 1018,
-        double alto = 662,
+        double ancho = AnchoGrande,
+        double alto = AltoGrande,
         bool ajustar = false) => aplicacion.Ejecutar(() =>
     {
         var kardex = new KardexDePrueba(ajustar);

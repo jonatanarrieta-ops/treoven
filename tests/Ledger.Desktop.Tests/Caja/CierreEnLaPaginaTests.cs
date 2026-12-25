@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 using static Ledger.Desktop.Tests.Caja.PantallaDeCaja;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Caja;
@@ -54,8 +55,8 @@ public sealed class CierreEnLaPaginaTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void LosBotones_CabenEnteros(double ancho, double alto) => Abrir(
         aplicacion,
         Abierta(),

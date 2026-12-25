@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Gastos.PantallaDeGastos;
 
 namespace Ledger.Desktop.Tests.Gastos;
@@ -40,5 +41,5 @@ public sealed class TecladoDelFormularioTests(AplicacionDePrueba aplicacion)
     private static RadioButton Opcion(DependencyObject raiz, string texto) =>
         Descendientes<RadioButton>(raiz).Single(r => Equals(r.Content, texto));
 
-    private void ConLaPagina(Action<Frame, GastosDePrueba> prueba) => Abrir(aplicacion, prueba, 1018, 662, preparar: null);
+    private void ConLaPagina(Action<Frame, GastosDePrueba> prueba) => Abrir(aplicacion, prueba, AnchoGrande, AltoGrande, preparar: null);
 }

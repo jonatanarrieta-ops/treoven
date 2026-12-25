@@ -6,6 +6,7 @@ using Ledger.Desktop.Common;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 using static Ledger.Desktop.Tests.Gastos.GastosFalsos;
 using static Ledger.Desktop.Tests.Gastos.PantallaDeGastos;
@@ -16,8 +17,8 @@ namespace Ledger.Desktop.Tests.Gastos;
 public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
 {
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void ConMillones_NoCortaNingunaCifra(double ancho, double alto) => ConLaPagina(
         (marco, gastos) =>
         {
@@ -48,8 +49,8 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
         });
 
     [Theory]
-    [InlineData(818, 562, true)]
-    [InlineData(1018, 662, false)]
+    [InlineData(AnchoChico, AltoChico, true)]
+    [InlineData(AnchoGrande, AltoGrande, false)]
     public void LosDosPaneles_SeApilanEnLaVentanaPequena(double ancho, double alto, bool apilados) => ConLaPagina(
         (marco, _) =>
         {
@@ -68,8 +69,8 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
         alto);
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void ElegirFechas_NoMueveElPeriodoNiElBuscador(double ancho, double alto) => ConLaPagina(
         (marco, gastos) =>
         {
@@ -264,8 +265,8 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
             ultimo.Command.ShouldBe(gastos.ViewModel.RegistrarCommand);
             Lugar(lista, ultimo).Y.ShouldBeLessThan(lista.ActualHeight);
         },
-        818,
-        562,
+        AnchoChico,
+        AltoChico,
         gastos =>
         {
             gastos.Servicio.Gastos.AddRange(Enumerable.Range(0, 30).Select(i => Fijo($"Fijo {i}", 3, 1_000m)));
@@ -322,6 +323,6 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
     });
 
     private void ConLaPagina(
-        Action<Frame, GastosDePrueba> prueba, double ancho = 1018, double alto = 662, Action<GastosDePrueba>? preparar = null) =>
+        Action<Frame, GastosDePrueba> prueba, double ancho = AnchoGrande, double alto = AltoGrande, Action<GastosDePrueba>? preparar = null) =>
         PantallaDeGastos.Abrir(aplicacion, prueba, ancho, alto, preparar);
 }

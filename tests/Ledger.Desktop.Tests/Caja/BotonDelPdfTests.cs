@@ -14,6 +14,7 @@ using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 using static Ledger.Desktop.Tests.Caja.DiasDePrueba;
 using static Ledger.Desktop.Tests.Caja.PantallaDeCaja;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Caja;
@@ -25,8 +26,8 @@ public sealed class BotonDelPdfTests(AplicacionDePrueba aplicacion)
     private const decimal Millones = 12_500_000m;
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void EnLaCajaCerrada_SeUsaConElTeclado_SinPerderElFoco(double ancho, double alto) => Abrir(
         aplicacion,
         CerradaHoy(),
@@ -72,8 +73,8 @@ public sealed class BotonDelPdfTests(AplicacionDePrueba aplicacion)
         });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void EnLosDiasAnteriores_SeUsaConElTeclado_YSiFallaLoDice(double ancho, double alto) => ConLosDias(
         DeLaMaqueta,
         (marco, dias) =>
@@ -93,8 +94,8 @@ public sealed class BotonDelPdfTests(AplicacionDePrueba aplicacion)
         alto);
 
     [Theory]
-    [InlineData(818, 480)]
-    [InlineData(818, 562)]
+    [InlineData(AnchoChico, 480)]
+    [InlineData(AnchoChico, AltoChico)]
     public void LaCuentaLarga_NoTapaElBoton_YSuMarcoDeFocoSaleEntero(double ancho, double alto) => ConLosDias(
         new([Completa(21, Millones, -Millones, new string('n', 200)) with { CuentaCorregida = Dia(21, Millones).Cuenta }], []),
         (marco, _) =>
@@ -126,7 +127,7 @@ public sealed class BotonDelPdfTests(AplicacionDePrueba aplicacion)
     private static List<Button> Botones(DependencyObject raiz) =>
         [.. Descendientes<Button>(raiz).Where(b => b.IsVisible && b.Content as string == Texto)];
 
-    private void ConLosDias(HistorialDeCaja historial, Action<Frame, DiasDePrueba> prueba, double ancho = 1018, double alto = 662) =>
+    private void ConLosDias(HistorialDeCaja historial, Action<Frame, DiasDePrueba> prueba, double ancho = AnchoGrande, double alto = AltoGrande) =>
         aplicacion.Ejecutar(() =>
         {
             var dias = new DiasDePrueba(historial);

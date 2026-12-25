@@ -13,10 +13,6 @@ namespace Ledger.Desktop.Tests.Balance;
 
 internal sealed class PantallaDeBalance
 {
-    // Lo que le queda a la página en una ventana de 900 × 600 y en una de 1100 × 700.
-    public static readonly Size Pequena = new(818, 562);
-    public static readonly Size Mediana = new(1018, 662);
-
     private PantallaDeBalance(Window ventana, BalanceViewModel viewModel, DialogosFalsos dialogos) =>
         (Ventana, ViewModel, Dialogos) = (ventana, viewModel, dialogos);
 

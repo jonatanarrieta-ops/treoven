@@ -14,6 +14,7 @@ using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 using static Ledger.Desktop.Tests.Caja.DiasDePrueba;
 using static Ledger.Desktop.Tests.Caja.PantallaDeCaja;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Caja;
@@ -53,8 +54,8 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
             Presionar(Key.Enter);
             caja.Navegador.Pagina.ShouldBe(typeof(DiasDeCajaPage));
         },
-        818,
-        562);
+        AnchoChico,
+        AltoChico);
 
     [Fact]
     public void CuatrocientosDias_SoloDibujaLosQueSeVen() => ConLaPagina(CuatrocientosDias(), (marco, dias) =>
@@ -65,8 +66,8 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void ConMillones_NoCortaNingunaCifra(double ancho, double alto) => ConLaPagina(
         new(
             [
@@ -119,8 +120,8 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void Lista_UnaSolaParadaDeTab_YLasFlechasCambianElPanel(double ancho, double alto) => ConLaPagina(
         DosMeses(),
         (marco, dias) =>
@@ -206,7 +207,7 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
             AplicacionDePrueba.Esperar();
             zona.VerticalOffset.ShouldBe(0);
         },
-        818,
+        AnchoChico,
         480);
 
     [Fact]
@@ -219,8 +220,8 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void ElegirFechas_NoTapaElTitulo(double ancho, double alto) => ConLaPagina(
         DeLaMaqueta,
         (marco, dias) =>
@@ -279,7 +280,7 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
         [.. Descendientes<TextBlock>(raiz).Where(t => t.IsVisible && t.Text.Length > 0).Select(t => t.Text)];
 
     private void ConLaPagina(
-        HistorialDeCaja historial, Action<Frame, DiasDePrueba> prueba, double ancho = 1018, double alto = 662) =>
+        HistorialDeCaja historial, Action<Frame, DiasDePrueba> prueba, double ancho = AnchoGrande, double alto = AltoGrande) =>
         aplicacion.Ejecutar(() =>
         {
             var dias = new DiasDePrueba(historial);

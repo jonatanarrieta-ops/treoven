@@ -1,6 +1,7 @@
 using System.Windows.Controls;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Tests.Dobles;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 
 namespace Ledger.Desktop.Tests.Gastos;
 
@@ -31,8 +32,8 @@ public sealed class SalirDeGastosTests(AplicacionDePrueba aplicacion)
             otro.IsKeyboardFocused.ShouldBeTrue();
             otro.SelectedText.ShouldBeEmpty();
         },
-        818,
-        562,
+        AnchoChico,
+        AltoChico,
         gastos =>
         {
             gastos.PorRegistrar.Pedir();

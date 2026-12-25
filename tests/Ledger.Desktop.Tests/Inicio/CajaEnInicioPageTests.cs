@@ -14,6 +14,7 @@ using Ledger.Domain.Common;
 using Microsoft.Extensions.Logging.Abstractions;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 using static Ledger.Desktop.Tests.Caja.PantallaDeCaja;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Inicio;
@@ -21,9 +22,6 @@ namespace Ledger.Desktop.Tests.Inicio;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class CajaEnInicioPageTests(AplicacionDePrueba aplicacion)
 {
-    private static readonly Size Grande = new(1018, 662);
-    private static readonly Size Chica = new(818, 562);
-
     private readonly CajaFalsa _caja = new() { Estado = Abierta() };
     private readonly NavegadorFalso _navegador = new();
     private readonly RelojFijo _reloj = new(new DateTimeOffset(Hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.FromHours(-5)));

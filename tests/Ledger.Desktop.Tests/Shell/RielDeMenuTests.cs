@@ -7,6 +7,7 @@ using Ledger.Desktop.Tests.Dobles;
 using Microsoft.Extensions.Logging.Abstractions;
 using Wpf.Ui.Controls;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using TextBlock = System.Windows.Controls.TextBlock;
 
 namespace Ledger.Desktop.Tests.Shell;
@@ -25,8 +26,8 @@ public sealed class RielDeMenuTests(AplicacionDePrueba aplicacion)
     }
 
     [Theory]
-    [InlineData(562)]
-    [InlineData(662)]
+    [InlineData(AltoChico)]
+    [InlineData(AltoGrande)]
     public void LasDiezOpciones_CabenEnterasSinDeslizar(double alto) => aplicacion.Ejecutar(() =>
     {
         var riel = new RielDeMenu { DataContext = Menu(), Height = alto };

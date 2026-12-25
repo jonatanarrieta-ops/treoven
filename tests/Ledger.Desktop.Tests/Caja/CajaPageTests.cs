@@ -10,6 +10,7 @@ using Ledger.Domain.Common;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 using static Ledger.Desktop.Tests.Caja.PantallaDeCaja;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Caja;
@@ -20,8 +21,8 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
     private const decimal Millones = 12_500_000m;
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void SinCerrar_NoCortaNingunaCifra(double ancho, double alto) => Abrir(
         aplicacion,
         SinCerrar() with { SinCerrar = Dia(21, Millones) },
@@ -38,8 +39,8 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
         alto);
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void SinAbrir_NoCortaNingunaCifra(double ancho, double alto) => Abrir(
         aplicacion,
         SinAbrir(new HechoDeCaja(A(8, 0), RubroDeCaja.Ventas, Money.De(Millones), NumeroDeVenta: 1)) with { BaseSugerida = Millones },
@@ -58,8 +59,8 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
         alto);
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void Abierta_NoCortaNingunaCifra(double ancho, double alto) => Abrir(
         aplicacion,
         Abierta([.. Hechos.Select(h => h with { Valor = Money.De(h.Valor < Money.Cero ? -Millones : Millones) })], Millones)
@@ -79,8 +80,8 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
         alto);
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void Cerrada_NoCortaNingunaCifra(double ancho, double alto)
     {
         var estado = CerradaHoy(0m, new string('n', 60) + " " + new string('m', 60));
@@ -152,8 +153,8 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void Lista_TieneUnaSolaParadaDeTab_YCadaFilaSuLectura(double ancho, double alto) => Abrir(
         aplicacion,
         Abierta(),
@@ -197,8 +198,8 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
             Presionar(Key.PageDown);
             columna.VerticalOffset.ShouldBeGreaterThan(0);
         },
-        818,
-        562);
+        AnchoChico,
+        AltoChico);
 
     [Fact]
     public void AlReactivarLaVentanaOtroDia_LaCajaApareceSinCerrar() => Abrir(aplicacion, Abierta(), (marco, caja) =>

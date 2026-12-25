@@ -5,6 +5,7 @@ using System.Windows.Input;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Clientes;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Ventas.Clientes.DatosDeClientes;
 using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 
@@ -179,5 +180,5 @@ public sealed class HistorialDelClienteTests(AplicacionDePrueba aplicacion)
         {
             Tocar(Tarjetas(marco)[0]);
             prueba(marco, vm);
-        }, 818, 660);
+        }, AnchoChico, AltoGrande);
 }

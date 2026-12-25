@@ -8,6 +8,7 @@ using Ledger.Desktop.Compras;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Compras.ComprasDePrueba;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Compras;
@@ -38,8 +39,8 @@ public sealed class ComprasPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void ConMillones_NoSeCortaNingunaCifra(double ancho, double alto) => ConLaPagina(
         tienda => tienda.Servicio.Guardadas.Add(Compra(12, new(2026, 12, 21), NombreLargo, 1_250_000m,
             Linea("Tenis edición limitada coleccionista con caja firmada", 1_250, 12_500_000m, 12_501_000m),
@@ -66,8 +67,8 @@ public sealed class ComprasPageTests(AplicacionDePrueba aplicacion)
         alto);
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void Anular_SiempreALaVista_AunqueLaCompraSeaLarga(double ancho, double alto) => ConLaPagina(CompraLarga, (marco, _) =>
     {
         Lista(marco).SelectedIndex = 0;
@@ -173,8 +174,8 @@ public sealed class ComprasPageTests(AplicacionDePrueba aplicacion)
         });
 
     [Theory]
-    [InlineData(818, 562, 260)]
-    [InlineData(1018, 662, 380)]
+    [InlineData(AnchoChico, AltoChico, 260)]
+    [InlineData(AnchoGrande, AltoGrande, 380)]
     public void ElegirFechas_TodoCabe_YLaListaConservaSuAlto(double ancho, double alto, double lista) => ConLaPagina(DeLaPlantilla, (marco, tienda) =>
     {
         var periodo = Descendientes<ComboBox>(marco).Single(c => c.IsVisible && c.ItemsSource == Periodos.Opciones);
@@ -286,7 +287,7 @@ public sealed class ComprasPageTests(AplicacionDePrueba aplicacion)
     }
 
     private void ConLaPagina(
-        Action<ComprasDePrueba> preparar, Action<Frame, ComprasDePrueba> prueba, double ancho = 1018, double alto = 662) => aplicacion.Ejecutar(() =>
+        Action<ComprasDePrueba> preparar, Action<Frame, ComprasDePrueba> prueba, double ancho = AnchoGrande, double alto = AltoGrande) => aplicacion.Ejecutar(() =>
     {
         var tienda = new ComprasDePrueba();
         preparar(tienda);

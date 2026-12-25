@@ -8,13 +8,14 @@ using Ledger.Application.Caja;
 using Ledger.Desktop.Caja;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 
 namespace Ledger.Desktop.Tests.Caja;
 
 internal static class PantallaDeCaja
 {
     public static void Abrir(
-        AplicacionDePrueba aplicacion, EstadoDeCaja estado, Action<Frame, CajaDePrueba> prueba, double ancho = 1018, double alto = 662) =>
+        AplicacionDePrueba aplicacion, EstadoDeCaja estado, Action<Frame, CajaDePrueba> prueba, double ancho = AnchoGrande, double alto = AltoGrande) =>
         aplicacion.Ejecutar(() =>
         {
             var caja = new CajaDePrueba(estado);

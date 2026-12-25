@@ -8,6 +8,7 @@ using Ledger.Desktop.Productos;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Domain.Inventario;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 using static Ledger.Desktop.Tests.Productos.BodegaDePrueba;
 using static Ledger.Desktop.Tests.Productos.MovimientosFalsos;
@@ -27,8 +28,8 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562, false)]
-    [InlineData(1018, 662, true)]
+    [InlineData(AnchoChico, AltoChico, false)]
+    [InlineData(AnchoGrande, AltoGrande, true)]
     public void Fila_ConPrecioDeMillones_NoCortaCifras_YAngostaEscondeLaUltimaVenta(double ancho, double alto, bool conUltimaVenta) =>
         ConLaPagina(
             bodega => bodega.Agregar(Producto(
@@ -51,8 +52,8 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
             alto);
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void Ficha_ConPreciosDeMillones_NoCortaCifras_YLosBotonesSeVen(double ancho, double alto) => ConLaPagina(
         bodega =>
         {
@@ -77,10 +78,10 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
 
     // A 900 x 600, "Precio de venta" no cabe en un tercio de la ficha y toma un poco más que las otras dos.
     [Theory]
-    [InlineData(818, 562, 40_000, 1, false)]
-    [InlineData(1018, 662, 40_000, 1, true)]
-    [InlineData(1018, 662, 12_500_000, 1, false)]
-    [InlineData(818, 562, 12_500_000, 2, false)]
+    [InlineData(AnchoChico, AltoChico, 40_000, 1, false)]
+    [InlineData(AnchoGrande, AltoGrande, 40_000, 1, true)]
+    [InlineData(AnchoGrande, AltoGrande, 12_500_000, 1, false)]
+    [InlineData(AnchoChico, AltoChico, 12_500_000, 2, false)]
     public void Ficha_LasTresCifrasLlenanElAncho(double ancho, double alto, int precio, int lineas, bool iguales) => ConLaPagina(
         bodega => bodega.Agregar(Producto("Bota", costo: precio * 0.76m, precio: precio)),
         (marco, _) =>
@@ -120,8 +121,8 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
         });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void MasVendidos_LaFilaDiceLasVendidasCompletas(double ancho, double alto) => ConLaPagina(
         bodega => bodega.Agregar(Producto("Bota", codigo: "7701234567890-AZUL-TALLA-42", vendidas: 1_250)),
         (marco, bodega) =>
@@ -275,8 +276,8 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void Encabezado_ConCifrasGrandes_NoSeCorta(double ancho, double alto) => ConLaPagina(
         bodega => bodega.Agregar(Producto("Bota", "Zapatos", stock: 1_250, costo: 1_000_000m)),
         (marco, _) => EstanCompletos(marco, "Inventario a precio real $ 1.250.000.000 · 1.250 unidades", "$ 1.250.000.000"),
@@ -284,8 +285,8 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
         alto);
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void Encabezado_ConInactivos_SeLeeCompleto(double ancho, double alto) => ConLaPagina(
         bodega => bodega.Productos.Bodega.AddRange(
             [Producto("Bota", stock: 1_250, costo: 12_500_000m), Producto("Gorra", stock: 1_250, costo: 12_500_000m, activo: false)]),
@@ -309,7 +310,7 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
     ]);
 
     private void ConLaPagina(
-        Action<BodegaDePrueba> preparar, Action<Frame, BodegaDePrueba> prueba, double ancho = 1018, double alto = 662) => aplicacion.Ejecutar(() =>
+        Action<BodegaDePrueba> preparar, Action<Frame, BodegaDePrueba> prueba, double ancho = AnchoGrande, double alto = AltoGrande) => aplicacion.Ejecutar(() =>
     {
         var bodega = new BodegaDePrueba();
         preparar(bodega);

@@ -8,6 +8,7 @@ using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Clientes;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Ventas.Clientes.DatosDeClientes;
 using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 
@@ -39,9 +40,9 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
     // 528: dos tarjetas en el tamaño mínimo, 250 cada una con su separación.
     [Theory]
     [InlineData(528, false)]
-    [InlineData(818, false)]
-    [InlineData(818, true)]
-    [InlineData(1018, true)]
+    [InlineData(AnchoChico, false)]
+    [InlineData(AnchoChico, true)]
+    [InlineData(AnchoGrande, true)]
     public void UnaDeudaEnorme_SeVeCompletaYNadaSeSaleDeLaTarjeta(double ancho, bool conPanel)
     {
         _clientes.Todos[0] = Cliente(Laura, "Luisa Fernanda Pérez Castañeda de la Hoz", Deuda(125_250_000m, 126_000_000m, 1234), 1234);
@@ -218,7 +219,7 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
 
         ConLaPagina((marco, vm) =>
         {
-            marco.Height = 562;
+            marco.Height = AltoChico;
             Tocar(Tarjetas(marco)[0]);
             _clientes.Error = "Ya existe un cliente llamado \"Marta\". Agregue el apellido o una seña para distinguirlos.";
             vm.Editor.GuardarCommand.Execute(null);
@@ -250,6 +251,6 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         });
     }
 
-    private void ConLaPagina(Action<Frame, ClientesViewModel> prueba, double ancho = 818, double alto = 660) =>
+    private void ConLaPagina(Action<Frame, ClientesViewModel> prueba, double ancho = AnchoChico, double alto = AltoGrande) =>
         Abrir(aplicacion, _clientes, _historial, prueba, ancho, alto);
 }

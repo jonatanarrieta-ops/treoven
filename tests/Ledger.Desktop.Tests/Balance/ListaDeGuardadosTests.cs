@@ -7,6 +7,7 @@ using System.Windows.Input;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Balance.PantallaDeBalance;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using Button = System.Windows.Controls.Button;
 
 namespace Ledger.Desktop.Tests.Balance;
@@ -81,7 +82,7 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
-    public void SinGuardados_LoDiceYEscTambienCierra() => PantallaDeBalance.Abrir(aplicacion, Pequena, _ => { }, balance =>
+    public void SinGuardados_LoDiceYEscTambienCierra() => PantallaDeBalance.Abrir(aplicacion, Chica, _ => { }, balance =>
     {
         var boton = AbrirLista(balance);
         Descendientes<TextBlock>(Lista(balance).Child).ShouldContain(t => t.IsVisible && t.Text.StartsWith("Todavía no", StringComparison.Ordinal));
@@ -149,7 +150,7 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
 
     private void ConOnceGuardados(Action<PantallaDeBalance> prueba) => PantallaDeBalance.Abrir(
         aplicacion,
-        Pequena,
+        Chica,
         s => s.Guardados.AddRange(Enumerable.Range(1, 11)
             .Select(mes => new DateOnly(2026, mes, 1))
             .Select(inicio => BalanceFalso.Resumen(inicio, inicio.AddMonths(1).AddDays(-1)))),
@@ -157,7 +158,7 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
 
     private void ConDosGuardados(Action<PantallaDeBalance> prueba) => PantallaDeBalance.Abrir(
         aplicacion,
-        Pequena,
+        Chica,
         s => s.Guardados.AddRange(
         [
             BalanceFalso.Resumen(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30)),

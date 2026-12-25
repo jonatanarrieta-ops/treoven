@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
@@ -21,7 +22,7 @@ internal static class PantallaDeVender
             ventas, productos, new ImagenesFalsas(), caja ?? new VentanasDeCajaFalsas(),
             (recibos ?? new RecibosFalsos()).ViewModel(), new RegistroFalso<VenderViewModel>());
         var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden };
-        var ventana = new Window { Content = marco, Width = 1016, Height = 660 };
+        var ventana = new Window { Content = marco, Width = AnchoGrande, Height = AltoGrande };
         marco.Navigated += (_, _) =>
         {
             while (marco.CanGoBack)

@@ -2,6 +2,7 @@ using System.Windows.Controls;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Clientes;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
@@ -62,7 +63,7 @@ public sealed class ClientesPageDesplazamientoTests(AplicacionDePrueba aplicacio
             var cliente = (TarjetaDeCliente)elegida.DataContext;
             Tocar(elegida);
 
-            marco.Width = 818;
+            marco.Width = AnchoChico;
             AplicacionDePrueba.Esperar();
             LaElegida(marco, cliente);
 
@@ -87,7 +88,7 @@ public sealed class ClientesPageDesplazamientoTests(AplicacionDePrueba aplicacio
             var cliente = (TarjetaDeCliente)elegida.DataContext;
             Tocar(elegida);
 
-            marco.Height = 562;
+            marco.Height = AltoChico;
             AplicacionDePrueba.Esperar();
 
             LaElegida(marco, cliente);
@@ -146,6 +147,6 @@ public sealed class ClientesPageDesplazamientoTests(AplicacionDePrueba aplicacio
         });
     }
 
-    private void ConLaPagina(Action<Frame, ClientesViewModel> prueba, double ancho = 818, double alto = 660) =>
+    private void ConLaPagina(Action<Frame, ClientesViewModel> prueba, double ancho = AnchoChico, double alto = AltoGrande) =>
         Abrir(aplicacion, _clientes, new HistorialFalso(), prueba, ancho, alto);
 }

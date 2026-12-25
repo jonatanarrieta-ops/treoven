@@ -6,6 +6,7 @@ using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Ventas.Vender.PantallaDeVender;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
@@ -22,7 +23,7 @@ public sealed class VenderPageCategoriasTests(AplicacionDePrueba aplicacion)
 
         ConLaPagina((marco, _) =>
         {
-            (marco.Width, marco.Height) = (818, 562);
+            (marco.Width, marco.Height) = (AnchoChico, AltoChico);
             AplicacionDePrueba.Esperar();
 
             var filtros = Filtros(marco);
@@ -38,13 +39,13 @@ public sealed class VenderPageCategoriasTests(AplicacionDePrueba aplicacion)
 
         ConLaPagina((marco, vm) =>
         {
-            (marco.Width, marco.Height) = (1018, 562);
+            (marco.Width, marco.Height) = (AnchoGrande, AltoChico);
             AplicacionDePrueba.Esperar();
             vm.Categorias[25].EsElegida = true;
             AplicacionDePrueba.Esperar();
             SeVeEntera(Elegida(marco)).ShouldBeTrue("Al elegirla.");
 
-            marco.Width = 818;
+            marco.Width = AnchoChico;
             AplicacionDePrueba.Esperar();
             SeVeEntera(Elegida(marco)).ShouldBeTrue("Al achicar la ventana.");
 

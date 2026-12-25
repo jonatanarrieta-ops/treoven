@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 using static Ledger.Desktop.Tests.Gastos.GastosFalsos;
 using static Ledger.Desktop.Tests.Gastos.PantallaDeGastos;
@@ -28,8 +29,8 @@ public sealed class PlataDeLaCajaEnGastosTests(AplicacionDePrueba aplicacion)
     });
 
     [Theory]
-    [InlineData(818, 562)]
-    [InlineData(1018, 662)]
+    [InlineData(AnchoChico, AltoChico)]
+    [InlineData(AnchoGrande, AltoGrande)]
     public void LaCasillaDeLaCaja_SeVeSinDeslizarNiTaparGuardar(double ancho, double alto) => Abrir(
         aplicacion,
         (marco, _) =>
@@ -58,10 +59,10 @@ public sealed class PlataDeLaCajaEnGastosTests(AplicacionDePrueba aplicacion)
         gastos => gastos.Servicio.Gastos[1] = Bolsas with { DeCaja = true, Proveedor = null });
 
     [Theory]
-    [InlineData(818, 562, false)]
-    [InlineData(818, 562, true)]
-    [InlineData(1018, 662, false)]
-    [InlineData(1018, 662, true)]
+    [InlineData(AnchoChico, AltoChico, false)]
+    [InlineData(AnchoChico, AltoChico, true)]
+    [InlineData(AnchoGrande, AltoGrande, false)]
+    [InlineData(AnchoGrande, AltoGrande, true)]
     public void ElMarcoDeFocoDeLaCasilla_SeVeCompletoYNoTocaLaPista(double ancho, double alto, bool corrigiendo) => Abrir(
         aplicacion,
         (marco, gastos) =>

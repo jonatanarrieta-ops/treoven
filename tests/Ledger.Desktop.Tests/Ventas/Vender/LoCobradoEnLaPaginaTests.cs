@@ -7,6 +7,7 @@ using Ledger.Application.Productos;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas.Vender;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
+using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
 using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 using static Ledger.Desktop.Tests.Ventas.Vender.PantallaDeVender;
 
@@ -15,11 +16,6 @@ namespace Ledger.Desktop.Tests.Ventas.Vender;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class LoCobradoEnLaPaginaTests(AplicacionDePrueba aplicacion)
 {
-    private const double AnchoGrande = 1016;
-    private const double AltoGrande = 660;
-    private const double AnchoChico = 816;
-    private const double AltoChico = 560;
-
     private static readonly string MetodoDeSesenta = "Transferencia a la cuenta de ahorros del negocio principal 01".PadRight(60)[..60];
 
     private readonly VentasFalsas _ventas = new();
