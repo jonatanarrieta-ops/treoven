@@ -81,9 +81,11 @@ public sealed partial class AlmacenDeRespaldos(
                     {
                         return trabajo();
                     }
-                    catch (SqliteException ex) when (ArchivoSqlite.EsProblemaDeDisco(ex))
+                    catch (SqliteException ex)
                     {
-                        throw new IOException(ex.Message, ex);
+                        throw ArchivoSqlite.EsProblemaDeDisco(ex)
+                            ? new IOException(ex.Message, ex)
+                            : new InvalidDataException(ex.Message, ex);
                     }
                 }
             },

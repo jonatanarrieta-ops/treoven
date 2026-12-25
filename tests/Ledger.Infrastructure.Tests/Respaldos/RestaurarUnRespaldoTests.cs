@@ -92,7 +92,7 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Restaurar_SiLaBaseNoSePuedeReemplazar_ConservaLosRecibos()
+    public async Task Restaurar_ConUnaBaseQueNoSirve_DiceQueEstaDanadaYConservaLosRecibos()
     {
         using (var zip = ZipFile.Open(Zip, ZipArchiveMode.Create))
         {
@@ -102,7 +102,7 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
 
         string recibo = await GuardarReciboAsync("Recibo 1.pdf");
 
-        await Should.ThrowAsync<SqliteException>(() => _almacen.RestaurarAsync(Zip, Cancelacion));
+        await Should.ThrowAsync<InvalidDataException>(() => _almacen.RestaurarAsync(Zip, Cancelacion));
 
         File.Exists(recibo).ShouldBeTrue();
     }

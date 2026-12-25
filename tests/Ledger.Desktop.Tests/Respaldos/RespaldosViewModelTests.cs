@@ -76,6 +76,7 @@ public sealed class RespaldosViewModelTests
 
         await _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]);
 
+        _dialogos.UltimoMensaje!.ShouldNotContain("..");
         _dialogos.UltimoMensaje!.ShouldEndWith(
             "Después entrará con la contraseña que tenía el día de ese respaldo; el código de recuperación también será el de ese día.");
     }
@@ -83,7 +84,7 @@ public sealed class RespaldosViewModelTests
     [Fact]
     public async Task Restaurar_BloqueaElProgramaHastaQueSeReinicia()
     {
-        var pendiente = new TaskCompletionSource<Resultado<FinDeLaRestauracion>>();
+        var pendiente = new TaskCompletionSource<FinDeLaRestauracion>();
         _servicio.Restauracion = pendiente.Task;
         _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
         _dialogos.AlPreguntar = () => _bloqueo.EstaActivo.ShouldBeFalse();
@@ -92,7 +93,7 @@ public sealed class RespaldosViewModelTests
         var restauracion = _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]);
         _bloqueo.Mensaje.ShouldBe("Restaurando el respaldo…");
         _sistema.Reiniciado.ShouldBeFalse();
-        pendiente.SetResult(Resultado.Exito(FinDeLaRestauracion.Completa));
+        pendiente.SetResult(FinDeLaRestauracion.Completa);
         await restauracion;
 
         _sistema.Reiniciado.ShouldBeTrue();
@@ -102,7 +103,7 @@ public sealed class RespaldosViewModelTests
     [Fact]
     public async Task Restaurar_SiFalla_DejaSeguirUsandoElPrograma()
     {
-        _servicio.Restauracion = Task.FromResult(Resultado.Fallo<FinDeLaRestauracion>("No se pudo restaurar."));
+        _servicio.Restauracion = Task.FromResult(FinDeLaRestauracion.Fallo("No se pudo restaurar."));
         _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
         await _vm.CargarAsync();
 
@@ -116,7 +117,7 @@ public sealed class RespaldosViewModelTests
     [Fact]
     public async Task Restaurar_ConUnErrorInesperado_DejaSeguirUsandoElPrograma()
     {
-        _servicio.Restauracion = Task.FromException<Resultado<FinDeLaRestauracion>>(new InvalidOperationException());
+        _servicio.Restauracion = Task.FromException<FinDeLaRestauracion>(new InvalidOperationException());
         _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
         await _vm.CargarAsync();
 
@@ -128,13 +129,13 @@ public sealed class RespaldosViewModelTests
     [Fact]
     public async Task Restaurar_SiFaltaDevolverLasFotos_LoDiceYReinicia()
     {
-        _servicio.Restauracion = Task.FromResult(Resultado.Exito(FinDeLaRestauracion.FaltaDevolverLasFotos));
+        _servicio.Restauracion = Task.FromResult(FinDeLaRestauracion.FalloYHayQueReiniciar("No se pudo restaurar el respaldo."));
         _dialogos.ContrasenaEscrita = RespaldosFalsos.Correcta;
         await _vm.CargarAsync();
 
         await _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]);
 
-        _dialogos.UltimoAviso!.ShouldStartWith("No se pudo restaurar el respaldo.");
+        _dialogos.UltimoAviso.ShouldBe("No se pudo restaurar el respaldo.");
         _sistema.Reiniciado.ShouldBeTrue();
         _bloqueo.EstaActivo.ShouldBeTrue();
     }

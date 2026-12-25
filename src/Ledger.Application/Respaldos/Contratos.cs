@@ -14,12 +14,24 @@ public sealed record ArchivoDeRespaldo(string Ruta, DateTime Fecha, long Bytes);
 
 public sealed record RespaldoResumen(string Ruta, string Nombre, DateTime Fecha, TipoDeRespaldo Tipo, long Bytes);
 
-public enum FinDeLaRestauracion
+// No es un Resultado porque una restauración puede fallar y aun así obligar a reiniciar.
+public sealed record FinDeLaRestauracion
 {
-    Completa = 1,
+    private FinDeLaRestauracion(string? error, bool hayQueReiniciar)
+    {
+        Error = error;
+        HayQueReiniciar = hayQueReiniciar;
+    }
 
-    // La base no cambió, pero las fotos solo vuelven a su sitio al abrir el programa otra vez.
-    FaltaDevolverLasFotos = 2,
+    public static FinDeLaRestauracion Completa { get; } = new(null, hayQueReiniciar: true);
+
+    public string? Error { get; }
+
+    public bool HayQueReiniciar { get; }
+
+    public static FinDeLaRestauracion Fallo(string error) => new(error, hayQueReiniciar: false);
+
+    public static FinDeLaRestauracion FalloYHayQueReiniciar(string error) => new(error, hayQueReiniciar: true);
 }
 
 public sealed class RestauracionAMediasException(Exception causa)
@@ -41,5 +53,6 @@ public interface IAlmacenDeRespaldos
     // Si falla con cualquier error que no sea RestauracionAMediasException, los datos quedan como estaban.
     Task RestaurarAsync(string archivoZip, CancellationToken cancellationToken);
 
+    // Si no se puede borrar, solo lo registra.
     void Eliminar(string archivoZip);
 }

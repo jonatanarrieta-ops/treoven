@@ -49,15 +49,15 @@ internal sealed class RespaldosFalsos : IServicioDeRespaldos
     }
 
     // Mientras no se complete, la restauración sigue en curso.
-    public Task<Resultado<FinDeLaRestauracion>> Restauracion { get; set; } =
-        Task.FromResult(Resultado.Exito(FinDeLaRestauracion.Completa));
+    public Task<FinDeLaRestauracion> Restauracion { get; set; } =
+        Task.FromResult(FinDeLaRestauracion.Completa);
 
-    public async Task<Resultado<FinDeLaRestauracion>> RestaurarAsync(
+    public async Task<FinDeLaRestauracion> RestaurarAsync(
         string? archivo, string? contrasena, CancellationToken cancellationToken = default)
     {
         if (contrasena != Correcta)
         {
-            return Resultado.Fallo<FinDeLaRestauracion>("La contraseña no es correcta.");
+            return FinDeLaRestauracion.Fallo("La contraseña no es correcta.");
         }
 
         Restaurado = archivo;

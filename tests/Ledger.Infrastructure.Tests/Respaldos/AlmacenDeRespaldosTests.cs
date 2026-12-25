@@ -152,6 +152,33 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Crear_ConLaBaseDanada_LoDiceSinHablarDelDisco()
+    {
+        SqliteConnection.ClearAllPools();
+        foreach (string sufijo in (string[])["-wal", "-shm"])
+        {
+            File.Delete(_rutas.ArchivoBaseDeDatos + sufijo);
+        }
+
+        await File.WriteAllTextAsync(_rutas.ArchivoBaseDeDatos, new string('x', 8192), Cancelacion);
+
+        await Should.ThrowAsync<InvalidDataException>(() => _almacen.CrearAsync(Zip, Cancelacion));
+    }
+
+    [Fact]
+    public async Task Eliminar_UnRespaldoEnUso_NoFalla()
+    {
+        await _almacen.CrearAsync(Zip, Cancelacion);
+
+        await using (new FileStream(Zip, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Should.NotThrow(() => _almacen.Eliminar(Zip));
+        }
+
+        File.Exists(Zip).ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Crear_ConUnTemporalDeUnIntentoCortado_LoReemplaza()
     {
         await File.WriteAllTextAsync(Zip + ".tmp", "a medias", Cancelacion);

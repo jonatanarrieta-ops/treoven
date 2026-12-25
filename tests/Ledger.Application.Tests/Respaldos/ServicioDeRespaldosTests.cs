@@ -62,6 +62,19 @@ public sealed class ServicioDeRespaldosTests : IDisposable
         (await _servicio.ListarAsync(Cancelacion)).Count.ShouldBe(12);
     }
 
+    [Theory]
+    [MemberData(nameof(ProblemasDeDisco))]
+    public async Task Automatico_SiElDiscoNoDejaRevisarlo_LoBorraYSeVuelveAHacer(Exception problema)
+    {
+        _almacen.FallaAlValidar = problema;
+
+        (await Should.ThrowAsync<Exception>(() => _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion))).ShouldBeSameAs(problema);
+        (await _servicio.ListarAsync(Cancelacion)).ShouldBeEmpty();
+
+        _almacen.FallaAlValidar = null;
+        (await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion)).Valor.ShouldBeTrue();
+    }
+
     [Fact]
     public async Task Automatico_BorraLasCopiasDeSeguridadViejasYNuncaLasManuales()
     {
@@ -111,7 +124,8 @@ public sealed class ServicioDeRespaldosTests : IDisposable
 
         var resultado = await _servicio.RestaurarAsync(archivo, "otra", Cancelacion);
 
-        resultado.EsExitoso.ShouldBeFalse();
+        resultado.Error.ShouldBe("La contraseña no es correcta.");
+        resultado.HayQueReiniciar.ShouldBeFalse();
         _almacen.Restaurado.ShouldBeNull();
         _almacen.Creados.ShouldBeEmpty();
     }
@@ -121,7 +135,7 @@ public sealed class ServicioDeRespaldosTests : IDisposable
     {
         string archivo = await CrearArchivoAsync();
 
-        (await _servicio.RestaurarAsync(archivo, AccesoFalso.Correcta, Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _servicio.RestaurarAsync(archivo, AccesoFalso.Correcta, Cancelacion)).ShouldBe(FinDeLaRestauracion.Completa);
 
         _almacen.Creados.Single().ShouldEndWith("respaldo-antes-de-restaurar-2026-12-02_1530.zip");
         _almacen.Restaurado.ShouldBe(archivo);
@@ -179,6 +193,19 @@ public sealed class ServicioDeRespaldosTests : IDisposable
     }
 
     [Fact]
+    public async Task Restaurar_SiLaBaseDeAhoraNoSePuedeCopiar_NoCulpaAlRespaldo()
+    {
+        _almacen.FallaAlCrear = new InvalidDataException("database disk image is malformed");
+
+        var resultado = await _servicio.RestaurarAsync(await CrearArchivoAsync(), AccesoFalso.Correcta, Cancelacion);
+
+        resultado.Error.ShouldBe(
+            "No se pudo restaurar porque no se pudo guardar antes una copia de lo actual. Sus datos siguen como estaban. " +
+            "Pida ayuda técnica.");
+        _almacen.Restaurado.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Restaurar_ConFotosDanadasEnElRespaldo_DiceQueNadaCambio()
     {
         _almacen.FallaAlRestaurar = new InvalidDataException("Block length does not match with its complement.");
@@ -195,7 +222,8 @@ public sealed class ServicioDeRespaldosTests : IDisposable
 
         var resultado = await _servicio.RestaurarAsync(await CrearArchivoAsync(), AccesoFalso.Correcta, Cancelacion);
 
-        resultado.Valor.ShouldBe(FinDeLaRestauracion.FaltaDevolverLasFotos);
+        resultado.HayQueReiniciar.ShouldBeTrue();
+        resultado.Error!.ShouldContain("otro programa no dejó devolver las fotos a su sitio");
     }
 
     [Theory]
@@ -244,65 +272,6 @@ public sealed class ServicioDeRespaldosTests : IDisposable
         string archivo = Path.Combine(_carpeta, "copia.zip");
         await File.WriteAllTextAsync(archivo, "respaldo", Cancelacion);
         return archivo;
-    }
-
-    private sealed class AlmacenFalso(string carpeta) : IAlmacenDeRespaldos
-    {
-        private readonly Dictionary<string, DateTime> _archivos = [];
-
-        public List<string> Creados { get; } = [];
-
-        public string? Restaurado { get; private set; }
-
-        public bool CreadoAntesDeRestaurar { get; private set; }
-
-        public string CarpetaPropia => carpeta;
-
-        public Task<string> CrearAsync(string archivoZip, CancellationToken cancellationToken)
-        {
-            if (FallaAlCrear is not null)
-            {
-                throw FallaAlCrear;
-            }
-
-            Creados.Add(archivoZip);
-            string momento = System.Text.RegularExpressions.Regex.Match(Path.GetFileName(archivoZip), @"\d{4}-\d{2}-\d{2}(_\d{4})?").Value;
-            _archivos[archivoZip] = DateTime.ParseExact(
-                momento, ["yyyy-MM-dd", "yyyy-MM-dd_HHmm"], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None);
-            return Task.FromResult(archivoZip);
-        }
-
-        public bool Danado { get; set; }
-
-        public Exception? FallaAlCrear { get; set; }
-
-        public Exception? FallaAlValidar { get; set; }
-
-        public Exception? FallaAlRestaurar { get; set; }
-
-        public Task<IReadOnlyList<ArchivoDeRespaldo>> ListarAsync(string carpetaDeRespaldos, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<ArchivoDeRespaldo>>(
-                [.. _archivos.Where(a => a.Key.StartsWith(carpetaDeRespaldos, StringComparison.Ordinal))
-                    .Select(a => new ArchivoDeRespaldo(a.Key, a.Value, 100))]);
-
-        public Task<Resultado> ValidarAsync(string archivoZip, CancellationToken cancellationToken) =>
-            FallaAlValidar is not null
-                ? Task.FromException<Resultado>(FallaAlValidar)
-                : Task.FromResult(Danado ? Resultado.Fallo("Ese archivo no es un respaldo de Ledger o está dañado.") : Resultado.Exito());
-
-        public Task RestaurarAsync(string archivoZip, CancellationToken cancellationToken)
-        {
-            if (FallaAlRestaurar is not null)
-            {
-                throw FallaAlRestaurar;
-            }
-
-            CreadoAntesDeRestaurar = Creados.Count > 0;
-            Restaurado = archivoZip;
-            return Task.CompletedTask;
-        }
-
-        public void Eliminar(string archivoZip) => _archivos.Remove(archivoZip);
     }
 
     private sealed class AccesoFalso : IServicioDeAcceso

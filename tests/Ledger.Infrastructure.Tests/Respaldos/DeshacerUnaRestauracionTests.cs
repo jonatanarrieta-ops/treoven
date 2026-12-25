@@ -46,10 +46,10 @@ public sealed class DeshacerUnaRestauracionTests : IAsyncLifetime
         string viejo = (await _servicio.CrearManualAsync(_rutas.CarpetaRespaldos, Cancelacion)).Valor;
         await AgregarMetodoAsync("Venta de hoy");
 
-        (await _servicio.RestaurarAsync(viejo, "clave", Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _servicio.RestaurarAsync(viejo, "clave", Cancelacion)).ShouldBe(FinDeLaRestauracion.Completa);
         (await TieneAsync("Venta de hoy")).ShouldBeFalse();
         string copia = Path.Combine(_rutas.CarpetaRespaldos, AntesDeRestaurar + ".zip");
-        (await _servicio.RestaurarAsync(copia, "clave", Cancelacion)).EsExitoso.ShouldBeTrue();
+        (await _servicio.RestaurarAsync(copia, "clave", Cancelacion)).ShouldBe(FinDeLaRestauracion.Completa);
 
         (await TieneAsync("Venta de hoy")).ShouldBeTrue();
         (await _servicio.ListarAsync(Cancelacion)).Where(r => r.Tipo == TipoDeRespaldo.AntesDeRestaurar)

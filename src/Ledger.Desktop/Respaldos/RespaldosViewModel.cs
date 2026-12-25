@@ -17,10 +17,6 @@ public sealed partial class RespaldosViewModel(
     TimeProvider reloj)
     : ObservableObject, ISeccionDeAjustes
 {
-    private const string FaltaDevolverLasFotos =
-        "No se pudo restaurar el respaldo. Las ventas y los demás datos siguen como estaban, pero otro programa no dejó " +
-        "devolver las fotos a su sitio.\n\nLedger se va a reiniciar para devolverlas.";
-
     public ObservableCollection<FilaDeRespaldo> Respaldos { get; } = [];
 
     public Aviso Aviso { get; } = new();
@@ -98,7 +94,7 @@ public sealed partial class RespaldosViewModel(
     {
         if (fila is not null)
         {
-            await RestaurarArchivoAsync(fila.Ruta, $"del {fila.Fecha}");
+            await RestaurarArchivoAsync(fila.Ruta, $"del {fila.Fecha.TrimEnd('.')}");
         }
     }
 
@@ -146,38 +142,34 @@ public sealed partial class RespaldosViewModel(
         {
             await TrabajarAsync(async () =>
             {
-                var resultado = await respaldos.RestaurarAsync(archivo, contrasena);
-                if (resultado.EsExitoso)
+                fin = await respaldos.RestaurarAsync(archivo, contrasena);
+                if (!fin.HayQueReiniciar)
                 {
-                    fin = resultado.Valor;
-                }
-                else
-                {
-                    Aviso.MostrarError(resultado.Error!);
+                    Aviso.MostrarError(fin.Error!);
                 }
             });
         }
         finally
         {
-            if (fin is null)
+            if (fin is { HayQueReiniciar: true })
             {
-                bloqueo.Quitar();
+                await ReiniciarAsync(fin.Error);
             }
             else
             {
-                await ReiniciarAsync(fin.Value);
+                bloqueo.Quitar();
             }
         }
     }
 
     // El programa sigue bloqueado hasta que se cierra: lo que hay en pantalla es de la base anterior.
-    private async Task ReiniciarAsync(FinDeLaRestauracion fin)
+    private async Task ReiniciarAsync(string? error)
     {
         try
         {
-            if (fin == FinDeLaRestauracion.FaltaDevolverLasFotos)
+            if (error is not null)
             {
-                await dialogos.AvisarAsync("Restaurar respaldo", FaltaDevolverLasFotos);
+                await dialogos.AvisarAsync("Restaurar respaldo", error);
             }
         }
         finally
