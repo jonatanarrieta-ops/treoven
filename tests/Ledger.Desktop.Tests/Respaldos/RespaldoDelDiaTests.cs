@@ -82,9 +82,9 @@ public sealed class RespaldoDelDiaTests
         var primero = HacerAsync();
         _reloj.Ahora = _reloj.Ahora.AddDays(1);
 
-        await HacerAsync();
+        var segundo = HacerAsync();
         termina.Set();
-        await primero;
+        await Task.WhenAll(primero, segundo);
         _servicio.AutomaticosPedidos.ShouldBe(1);
 
         await HacerAsync();
@@ -114,7 +114,7 @@ public sealed class RespaldoDelDiaTests
         SpinWait.SpinUntil(() => _dialogos.Avisos == 1, TimeSpan.FromSeconds(10)).ShouldBeTrue();
 
         _reloj.Ahora = _reloj.Ahora.AddDays(1);
-        await HacerAsync();
+        await HacerAsync().WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         (_servicio.AutomaticosPedidos, _dialogos.Avisos).ShouldBe((2, 1));
         cierraElAviso.SetResult();
