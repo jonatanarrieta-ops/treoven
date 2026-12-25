@@ -32,7 +32,7 @@ Lo que queda para la segunda versión está en la sección final.
 | RF-SEG-02 | Cada vez que se abre el programa se pide la contraseña. La contraseña y el código nunca se guardan como se escribieron, así que no se pueden leer en los archivos. | Hecho |
 | RF-SEG-03 | Con el código de recuperación se puede definir una contraseña nueva. | Hecho |
 | RF-SEG-04 | Desde Ajustes se cambia la contraseña y se genera un código de recuperación nuevo. | Hecho |
-| RF-SEG-05 | Al cerrar la ventana con la X se pide confirmación; si hay una venta sin cobrar, se avisa que se perderá. | Hecho |
+| RF-SEG-05 | Al cerrar la ventana con la X se pide confirmación y se avisa lo que se perdería: una venta sin cobrar, un cliente o un gasto sin guardar, o el código de recuperación sin anotar. Menos la venta, que sigue ahí al volver, también se pregunta al cambiar de página. | Hecho |
 | RF-SEG-06 | El acceso y la recuperación toman el estilo y la identidad del negocio. | Hecho |
 
 ## 3. Productos e inventario
@@ -54,9 +54,9 @@ Lo que queda para la segunda versión está en la sección final.
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-COM-01 | Registrar una compra de mercancía con proveedor, fecha, líneas (producto, cantidad, costo por unidad) y cargos adicionales (envío, impuestos). Sube el stock y deja movimientos en el kardex; se guarda todo o nada. | Hecho |
+| RF-COM-01 | Registrar una compra de mercancía con proveedor, fecha, líneas (producto, cantidad, costo por unidad) y cargos adicionales (envío, impuestos). Sube el stock y deja movimientos en el kardex; se guarda todo o nada. La fecha no puede ser posterior al mes actual. | Hecho |
 | RF-COM-02 | El precio real del producto pasa a ser el costo promedio ponderado: (stock × costo actual + entra × costo que entra) ÷ stock nuevo. Los cargos adicionales se reparten en proporción al valor de cada línea y la última línea recibe el sobrante del redondeo. | Hecho |
-| RF-COM-03 | Anular una compra saca del stock lo que entró y devuelve el precio real al de antes. Si alguna parte ya se vendió o se ajustó, no se anula nada. | Hecho |
+| RF-COM-03 | Anular una compra saca del stock lo que entró y devuelve el precio real al de antes; si después hubo otra compra o cambió el precio real, se descuenta del promedio lo que se anula. Si alguna parte ya se vendió o se ajustó, no se anula nada. | Hecho |
 | RF-COM-04 | Los proveedores se guardan una vez (sin importar tildes ni mayúsculas) y se comparten entre compras y gastos; si se escribe un contacto nuevo, se actualiza. | Hecho |
 | RF-COM-05 | Lista de compras con filtro por fecha, búsqueda por proveedor o producto y detalle de cada una. Las anuladas se muestran solo si se piden y no suman en los totales. | Hecho |
 | RF-COM-06 | Compras agrupadas por mes, con las fotos de lo que llegó y el detalle al lado. | Hecho |
@@ -142,7 +142,7 @@ Lo que queda para la segunda versión está en la sección final.
 | RF-RES-01 | Un respaldo automático por día al abrir el programa, conservado por niveles (diario, semanal, mensual) para poder volver a cualquier mes del último año. Los manuales nunca se borran solos. Si el respaldo nuevo no pasa la revisión, no se borra ninguno anterior. | Hecho |
 | RF-RES-02 | Un respaldo es un `.zip` con la base de datos y las fotos de los productos. | Hecho |
 | RF-RES-03 | Hacer un respaldo manual en una carpeta elegida. | Hecho |
-| RF-RES-04 | Restaurar desde un respaldo, pidiendo la contraseña: se revisa que sea de Ledger y que este programa sepa abrirlo, y se reemplazan la base y las fotos. Antes se guarda una copia para poder deshacerlo. | Hecho |
+| RF-RES-04 | Restaurar desde un respaldo, pidiendo la contraseña: se revisa que sea de Ledger y que este programa sepa abrirlo, y se reemplazan la base y las fotos. Antes se guarda una copia para poder deshacerlo. El programa se bloquea mientras tanto y al terminar se reinicia. Vuelven también la contraseña y el código de recuperación de ese día, y se borran los PDF de `recibos`, que se vuelven a crear desde cada venta. | Hecho |
 | RF-RES-05 | Las copias de antes de restaurar o de actualizar se guardan aparte y se conservan solo un tiempo corto: sirven para deshacer algo reciente. | Hecho |
 
 ## 12. Instalación

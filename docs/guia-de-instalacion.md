@@ -61,8 +61,8 @@ Sirve para volver a un día anterior o para pasar Ledger a otro computador.
 4. Ledger se reinicia solo.
 
 Todo lo de ahora se cambia por lo del respaldo. También vuelven **la contraseña y el código de recuperación de ese día**:
-entre con esa contraseña. Antes de restaurar, Ledger guarda una copia de lo que había, que aparece en la lista como "Antes
-de restaurar".
+entre con esa contraseña. Los recibos en PDF se borran, pero puede volver a sacarlos desde cada venta. Antes de restaurar,
+Ledger guarda una copia de lo que había, que aparece en la lista como "Antes de restaurar".
 
 **En un computador nuevo,** instale Ledger, complete el asistente y use **Restaurar desde un archivo...** con el respaldo de
 la USB. No use los de la lista: Ledger acaba de guardar ahí uno de hoy, vacío. La contraseña que pide para restaurar es la
