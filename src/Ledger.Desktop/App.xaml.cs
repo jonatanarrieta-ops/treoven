@@ -254,9 +254,14 @@ public partial class App : System.Windows.Application
     private void AlOcurrirErrorEnInterfaz(object sender, DispatcherUnhandledExceptionEventArgs args)
     {
         LogErrorEnInterfaz(_logger, args.Exception);
-        MostrarError(AvisosDeArranque.ErrorInesperado);
+        MostrarError(AvisoPara(args.Exception));
         args.Handled = true;
     }
+
+    public static string AvisoPara(Exception excepcion) =>
+        FalloDelDisco.EsAlGuardar(excepcion) ? AvisosDeArranque.NoSeGuardo
+        : FalloDelDisco.Es(excepcion) ? AvisosDeArranque.FalloElDisco
+        : AvisosDeArranque.ErrorInesperado;
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Ledger iniciado")]
     private static partial void LogIniciado(ILogger logger);

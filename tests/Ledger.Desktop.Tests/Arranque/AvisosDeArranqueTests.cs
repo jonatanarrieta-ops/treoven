@@ -1,6 +1,8 @@
 using System.IO;
 using System.Reflection;
 using Ledger.Desktop.Arranque;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Desktop.Tests.Arranque;
 
@@ -29,6 +31,26 @@ public sealed class AvisosDeArranqueTests : IDisposable
     // También sale cuando ya se aplicó una migración o se terminó una restauración.
     [Fact]
     public void NoAbrio_NoPrometeQueLosDatosSiguenIguales() => AvisosDeArranque.NoAbrio.ShouldNotContain("no se modificaron");
+
+    [Fact]
+    public void SiElDiscoNoDejaGuardar_LoDiceSinPedirQueCierren()
+    {
+        var lleno = new SqliteException("database or disk is full", 13);
+
+        string alGuardar = App.AvisoPara(new DbUpdateException("No se guardó", lleno));
+        string sinSaber = App.AvisoPara(lleno);
+
+        alGuardar.ShouldContain("no quedó guardado");
+        sinSaber.ShouldContain("revise si quedó");
+        sinSaber.ShouldNotContain("no quedó guardado");
+        new[] { alGuardar, sinSaber }.ShouldAllBe(t => t.Contains("espacio") && t.Contains("No cierre Ledger"));
+    }
+
+    [Fact]
+    public void OtroError_SoloPideCerrarSinUnaVentaEnPantalla() =>
+        App.AvisoPara(new InvalidOperationException()).ShouldBe(
+            "Ocurrió un error inesperado.\n\n" +
+            "Si el problema continúa, cierre y vuelva a abrir Ledger cuando no tenga una venta en pantalla.");
 
     [Fact]
     public void Ninguno_PrometeUnRegistroQueTalVezNoExiste()

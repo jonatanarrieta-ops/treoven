@@ -6,7 +6,19 @@ namespace Ledger.Desktop.Arranque;
 public static class AvisosDeArranque
 {
     public const string ErrorInesperado =
-        "Ocurrió un error inesperado.\n\nSi el problema continúa, cierre y vuelva a abrir Ledger.";
+        "Ocurrió un error inesperado.\n\n" +
+        "Si el problema continúa, cierre y vuelva a abrir Ledger cuando no tenga una venta en pantalla.";
+
+    public const string NoSeGuardo =
+        "No se pudo guardar: lo último que hizo no quedó guardado." + QueHacerConElDisco;
+
+    public const string FalloElDisco =
+        "Ledger no pudo leer o guardar sus datos en el disco. Antes de repetir lo último que hizo, revise si quedó guardado." +
+        QueHacerConElDisco;
+
+    private const string QueHacerConElDisco =
+        "\n\nNo cierre Ledger: lo que tenga en pantalla se perdería. Revise que el computador tenga espacio y vuelva a " +
+        "intentarlo. Si sigue igual, pida ayuda técnica.";
 
     public const string NoAbrio =
         "Ledger no pudo abrirse por un error inesperado, así que se cerrará.\n\n" +

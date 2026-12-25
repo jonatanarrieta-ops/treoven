@@ -101,6 +101,12 @@ presione Entrar.
 
 Si pide ayuda técnica, diga qué estaba haciendo y qué decía el mensaje, y envíe el archivo más reciente de `logs`.
 
+### Si dice que no se pudo guardar
+
+No cierre Ledger: lo que está en pantalla se perdería. Libere espacio en el disco, por ejemplo vaciando la papelera, y vuelva
+a intentarlo. No borre nada de la carpeta de Ledger. Si el mensaje no asegura que faltó guardar, busque primero lo último que
+hizo, para no registrarlo dos veces.
+
 ### Si no puede entrar después de restaurar
 
 Pasa si no recuerda la contraseña del día de ese respaldo ni tiene el código de entonces. **Sus datos no se perdieron:**
