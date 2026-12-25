@@ -14,6 +14,11 @@ public sealed partial class LineaEnVenta : ObservableObject
         TextoPrecio = PrecioDeLista;
     }
 
+    public event EventHandler? CambioRechazado;
+
+    // Lo que se escriba en la cantidad o el precio se devuelve.
+    internal bool Fija { get; set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(
         nameof(PrecioDeLista), nameof(Precio), nameof(Subtotal), nameof(Error), nameof(Advertencia), nameof(PuedeSumar))]
@@ -91,6 +96,21 @@ public sealed partial class LineaEnVenta : ObservableObject
         if (esElDeLista)
         {
             TextoPrecio = PrecioDeLista;
+        }
+    }
+
+    partial void OnTextoCantidadChanged(string oldValue, string newValue) => DevolverSiEstaFija(() => TextoCantidad = oldValue);
+
+    partial void OnTextoPrecioChanged(string oldValue, string newValue) => DevolverSiEstaFija(() => TextoPrecio = oldValue);
+
+    private void DevolverSiEstaFija(Action devolver)
+    {
+        if (Fija)
+        {
+            Fija = false;
+            devolver();
+            Fija = true;
+            CambioRechazado?.Invoke(this, EventArgs.Empty);
         }
     }
 

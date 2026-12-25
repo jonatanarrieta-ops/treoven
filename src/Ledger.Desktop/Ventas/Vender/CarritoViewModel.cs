@@ -12,6 +12,22 @@ public sealed partial class CarritoViewModel : ObservableObject
 {
     public event EventHandler? Cambio;
 
+    public event EventHandler? CambioRechazado;
+
+    // La venta que se cobra ya se armó: lo que se cambiara aquí se perdería con ella sin haberse vendido.
+    public bool Cobrando
+    {
+        get;
+        set
+        {
+            field = value;
+            foreach (var linea in Lineas)
+            {
+                linea.Fija = value;
+            }
+        }
+    }
+
     public ObservableCollection<LineaEnVenta> Lineas { get; } = [];
 
     public decimal Total => Lineas.Sum(l => l.Subtotal);
@@ -31,6 +47,7 @@ public sealed partial class CarritoViewModel : ObservableObject
         {
             linea = new LineaEnVenta(producto);
             linea.PropertyChanged += AlCambiarUnaLinea;
+            linea.CambioRechazado += AlRechazarUnCambio;
             Lineas.Add(linea);
             AvisarCambio();
             return Resultado.Exito();
@@ -50,7 +67,9 @@ public sealed partial class CarritoViewModel : ObservableObject
     {
         foreach (var linea in Lineas)
         {
+            linea.Fija = false;
             linea.Actualizar(vigentes.FirstOrDefault(p => p.Producto.Id == linea.Producto.Producto.Id));
+            linea.Fija = Cobrando;
         }
     }
 
@@ -76,9 +95,13 @@ public sealed partial class CarritoViewModel : ObservableObject
     [RelayCommand]
     private void Quitar(LineaEnVenta? linea)
     {
-        if (linea is not null && Lineas.Remove(linea))
+        if (Cobrando)
         {
-            linea.PropertyChanged -= AlCambiarUnaLinea;
+            CambioRechazado?.Invoke(this, EventArgs.Empty);
+        }
+        else if (linea is not null && Lineas.Remove(linea))
+        {
+            Soltar(linea);
             AvisarCambio();
         }
     }
@@ -88,12 +111,20 @@ public sealed partial class CarritoViewModel : ObservableObject
     {
         foreach (var linea in Lineas)
         {
-            linea.PropertyChanged -= AlCambiarUnaLinea;
+            Soltar(linea);
         }
 
         Lineas.Clear();
         AvisarCambio();
     }
+
+    private void Soltar(LineaEnVenta linea)
+    {
+        linea.PropertyChanged -= AlCambiarUnaLinea;
+        linea.CambioRechazado -= AlRechazarUnCambio;
+    }
+
+    private void AlRechazarUnCambio(object? sender, EventArgs e) => CambioRechazado?.Invoke(this, e);
 
     // Todo lo que cambia una línea cambia o vuelve a anunciar su subtotal.
     private void AlCambiarUnaLinea(object? sender, PropertyChangedEventArgs e)

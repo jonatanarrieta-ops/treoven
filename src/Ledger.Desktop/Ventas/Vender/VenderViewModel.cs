@@ -18,10 +18,9 @@ public sealed partial class VenderViewModel : ObservableObject
     private readonly IVentanasDeCaja _caja;
     private readonly ILogger<VenderViewModel> _logger;
     private readonly TurnoDeConsulta _turno = new();
+    private readonly CategoriasDeLaVitrina _categorias;
     private IReadOnlyList<ProductoEnVitrina> _todos = [];
-    private OpcionDeFiltro<Guid?>? _categoria;
     private bool _leidos;
-    private bool _cobrando;
     private bool _buscoMientrasCobraba;
 
     // Lo que se lee de fondo cambia las líneas, pero no debe quitar un error que todavía no se ha leído.
@@ -41,7 +40,9 @@ public sealed partial class VenderViewModel : ObservableObject
         _caja = caja;
         Recibo = recibo;
         _logger = logger;
+        _categorias = new CategoriasDeLaVitrina(Filtrar);
         Carrito.Cambio += (_, _) => AlCambiarElCarrito();
+        Carrito.CambioRechazado += (_, _) => AvisarQueEspere();
     }
 
     public event EventHandler? VentaRegistrada;
@@ -54,7 +55,7 @@ public sealed partial class VenderViewModel : ObservableObject
 
     public ReciboViewModel Recibo { get; }
 
-    public ObservableCollection<OpcionDeFiltro<Guid?>> Categorias { get; } = [];
+    public ObservableCollection<OpcionDeFiltro<Guid?>> Categorias => _categorias.Opciones;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SinProductos), nameof(MensajeSinProductos))]
@@ -98,7 +99,7 @@ public sealed partial class VenderViewModel : ObservableObject
 
     partial void OnTextoChanged(string value)
     {
-        _buscoMientrasCobraba = _cobrando;
+        _buscoMientrasCobraba = Carrito.Cobrando;
         Filtrar();
     }
 
@@ -106,8 +107,14 @@ public sealed partial class VenderViewModel : ObservableObject
     [RelayCommand]
     private void Agregar(ProductoEnVitrina? producto)
     {
-        if (producto is null || _cobrando)
+        if (producto is null)
         {
+            return;
+        }
+
+        if (Carrito.Cobrando)
+        {
+            AvisarQueEspere();
             return;
         }
 
@@ -127,9 +134,10 @@ public sealed partial class VenderViewModel : ObservableObject
             return;
         }
 
-        if (_cobrando)
+        if (Carrito.Cobrando)
         {
             _buscoMientrasCobraba = true;
+            AvisarQueEspere();
             return;
         }
 
@@ -142,9 +150,20 @@ public sealed partial class VenderViewModel : ObservableObject
         }
     }
 
-    // Sin limpiar el cobro, el cliente o el crédito de la venta descartada quedarían puestos para la siguiente.
     [RelayCommand]
     private void Vaciar()
+    {
+        if (Carrito.Cobrando)
+        {
+            AvisarQueEspere();
+            return;
+        }
+
+        EmpezarOtra();
+    }
+
+    // Sin limpiar el cobro, el cliente o el crédito de la venta descartada quedarían puestos para la siguiente.
+    private void EmpezarOtra()
     {
         Carrito.VaciarCommand.Execute(null);
         Cobro.Limpiar();
@@ -155,13 +174,13 @@ public sealed partial class VenderViewModel : ObservableObject
     private async Task CobrarAsync()
     {
         // Si se presiona F12 otra vez tras vender, pedir productos haría creer que la venta falló.
-        if (_cobrando || HayCobrada)
+        if (Carrito.Cobrando || HayCobrada)
         {
             return;
         }
 
         VentaRegistrada? guardada = null;
-        (_cobrando, _buscoMientrasCobraba) = (true, false);
+        (Carrito.Cobrando, _buscoMientrasCobraba) = (true, false);
         try
         {
             if (Armar() is { } venta && await _caja.PreguntarPorLaCajaAsync(() => RevisarAsync(venta)) == AntesDeCobrar.Cobrar)
@@ -171,7 +190,11 @@ public sealed partial class VenderViewModel : ObservableObject
         }
         finally
         {
-            _cobrando = false;
+            Carrito.Cobrando = false;
+            if (Aviso.Mensaje == MensajesDeVenta.EspereAQueSeGuarde)
+            {
+                Aviso.Ocultar();
+            }
         }
 
         // Aquí ya se puede cobrar otra vez, para que la venta siguiente no espere a estas lecturas.
@@ -227,7 +250,8 @@ public sealed partial class VenderViewModel : ObservableObject
 
         // La venta ya está guardada. Se limpia antes de releer para que un error al leer no deje cobrarla dos veces.
         var cobrada = VentaCobrada.De(resultado.Valor.Numero, venta, metodo);
-        Vaciar();
+        EmpezarOtra();
+        Aviso.Ocultar();
         if (!_buscoMientrasCobraba)
         {
             Texto = string.Empty;
@@ -282,45 +306,24 @@ public sealed partial class VenderViewModel : ObservableObject
             _releyendo = false;
         }
 
-        MostrarCategorias(categorias);
-        Filtrar();
-    }
-
-    private void MostrarCategorias(IReadOnlyList<OpcionDeLista> categorias)
-    {
-        var elegida = _categoria?.Valor;
-        OpcionDeFiltro<Guid?>[] nuevas =
-        [
-            new(null, "Todo", AlElegirCategoria),
-            .. categorias.Select(c => new OpcionDeFiltro<Guid?>(c.Id, c.Nombre, AlElegirCategoria)),
-        ];
-        Categorias.Reemplazar(nuevas);
-        (nuevas.FirstOrDefault(c => c.Valor == elegida) ?? nuevas[0]).EsElegida = true;
-    }
-
-    private void AlElegirCategoria(OpcionDeFiltro<Guid?> elegida)
-    {
-        _categoria = elegida;
-        foreach (var otra in Categorias.Where(c => c != elegida))
-        {
-            otra.EsElegida = false;
-        }
-
+        _categorias.Mostrar(categorias);
         Filtrar();
     }
 
     private void Filtrar()
     {
-        string? categoria = _categoria?.Valor is null ? null : _categoria.Nombre;
+        string? categoria = _categorias.Elegida;
         Productos = BusquedaDeProductos.Buscar(
             _todos.Where(p => categoria is null || p.Producto.Categoria == categoria), p => p.Producto, Texto);
     }
+
+    private void AvisarQueEspere() => Aviso.MostrarAdvertencia(MensajesDeVenta.EspereAQueSeGuarde);
 
     private void AlCambiarElCarrito()
     {
         Cobro.MostrarTotal(Carrito.Total);
         OnPropertyChanged(nameof(SinLineas));
-        if (!_releyendo)
+        if (!_releyendo && !Carrito.Cobrando)
         {
             Aviso.Ocultar();
         }

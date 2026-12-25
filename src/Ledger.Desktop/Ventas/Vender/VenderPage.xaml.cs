@@ -11,6 +11,7 @@ public partial class VenderPage
 
     private readonly VenderViewModel _viewModel;
     private Window? _ventana;
+    private bool _codigoEnEspera;
 
     public VenderPage(VenderViewModel viewModel)
     {
@@ -59,6 +60,7 @@ public partial class VenderPage
 
     private void AlRegistrarVenta(object? sender, EventArgs e)
     {
+        _codigoEnEspera = false;
         ZonaDeCobro.ScrollToTop();
         Buscador.Focus();
     }
@@ -102,6 +104,13 @@ public partial class VenderPage
     // sumaría otra unidad de ese producto en vez del que se leyó.
     private void AlEscribir(object sender, TextCompositionEventArgs e)
     {
+        // Otro código se pegaría al que quedó esperando a que se guarde la venta, y se perderían los dos.
+        if (_codigoEnEspera && _viewModel.Carrito.Cobrando && (Buscador.IsFocused || Keyboard.FocusedElement is ButtonBase or Window))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (Keyboard.FocusedElement is ButtonBase or Window && !string.IsNullOrWhiteSpace(e.Text) && !char.IsControl(e.Text[0]))
         {
             // Lo seleccionado se reemplaza, como en cualquier campo. Se mira antes porque al recibir el foco se suelta.
@@ -121,8 +130,12 @@ public partial class VenderPage
         {
             if (!e.IsRepeat)
             {
+                _codigoEnEspera = _viewModel.Carrito.Cobrando;
                 _viewModel.AgregarBuscadoCommand.Execute(null);
-                Buscador.SelectAll();
+                if (!_codigoEnEspera)
+                {
+                    Buscador.SelectAll();
+                }
             }
 
             e.Handled = true;
@@ -142,7 +155,13 @@ public partial class VenderPage
     private void AlMostrarLinea(object sender, RoutedEventArgs e) => ((FrameworkElement)sender).BringIntoView();
 
     // Al quitar una línea o todas se va el botón que tiene el foco.
-    private void AlQuitarLasLineas(object sender, RoutedEventArgs e) => Buscador.Focus();
+    private void AlQuitarLasLineas(object sender, RoutedEventArgs e)
+    {
+        if (!_viewModel.Carrito.Cobrando)
+        {
+            Buscador.Focus();
+        }
+    }
 
     private void AlCambiarElAlto(object sender, SizeChangedEventArgs e) =>
         ZonaDeCobro.MaxHeight = Math.Max(0, e.NewSize.Height - AltoMinimoDeLasLineas);
