@@ -1,6 +1,9 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
@@ -35,6 +38,33 @@ public sealed class SelectorDePeriodoTests(AplicacionDePrueba aplicacion)
 
         donde.X.ShouldBe(alLado ? lista.ActualWidth + 12 : 0, 0.5);
         donde.Y.ShouldBe(alLado ? 0 : lista.ActualHeight + 8, 0.5);
+    });
+
+    [Theory]
+    [InlineData("15/01/0202")]
+    [InlineData("31/12/9999")]
+    [InlineData("no es fecha")]
+    public void FechaQueNoSeEntiende_VuelveLaAnteriorSeVeElAvisoYElLectorLoDice(string escrita) => ConElSelector(Periodo.Rango, 900, selector =>
+    {
+        var campo = (DatePicker)Con(selector, "Desde");
+        var antes = campo.SelectedDate.ShouldNotBeNull();
+        var texto = Descendientes<DatePickerTextBox>(campo).Single();
+        texto.Focus().ShouldBeTrue();
+
+        for (int vez = 0; vez < 2; vez++)
+        {
+            LectorDePantalla.LoQueAvisa(Window.GetWindow(selector), FechasEnTexto.NoEntendida, () =>
+            {
+                texto.Text = escrita;
+                Teclado.Presionar(Key.Enter);
+                AplicacionDePrueba.Esperar();
+            }).ShouldContain(FechasEnTexto.NoEntendida);
+
+            campo.SelectedDate.ShouldBe(antes);
+            texto.Text.ShouldBe(antes.ToString("d", CultureInfo.CurrentCulture));
+        }
+
+        Descendientes<TextBlock>(selector).Single(t => t.Text == FechasEnTexto.NoEntendida).IsVisible.ShouldBeTrue();
     });
 
     private static Control Con(SelectorDePeriodo selector, string nombre) =>

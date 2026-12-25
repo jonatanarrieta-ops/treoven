@@ -27,20 +27,44 @@
       Visibility="{Binding EligeFechas, Converter={StaticResource BoolAVisibilidad}}">
       <Label VerticalAlignment="Center" Content="Desde" FontSize="13" />
       <DatePicker
+        x:Name="FechaDesde"
         Width="140"
         Margin="8,0,12,0"
         AutomationProperties.Name="Desde"
         FontSize="13"
+        DateValidationError="AlNoEntenderLaFecha"
         SelectedDate="{Binding Desde}"
         SelectedDateFormat="Short" />
       <Label VerticalAlignment="Center" Content="Hasta" FontSize="13" />
       <DatePicker
+        x:Name="FechaHasta"
         Width="140"
         Margin="8,0,0,0"
         AutomationProperties.Name="Hasta"
         FontSize="13"
+        DateValidationError="AlNoEntenderLaFecha"
         SelectedDate="{Binding Hasta}"
         SelectedDateFormat="Short" />
     </StackPanel>
+    <TextBlock
+      MaxWidth="330"
+      Margin="0,0,12,8"
+      VerticalAlignment="Center"
+      AutomationProperties.LiveSetting="Polite"
+      FontSize="12"
+      TargetUpdated="AlCambiarLaAdvertencia"
+      Text="{Binding Advertencia, NotifyOnTargetUpdated=True}"
+      TextWrapping="Wrap">
+      <TextBlock.Style>
+        <Style TargetType="TextBlock">
+          <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Advertencia}" Value="">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </TextBlock.Style>
+    </TextBlock>
   </WrapPanel>
 </UserControl>

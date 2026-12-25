@@ -4,6 +4,9 @@ namespace Ledger.Desktop.Common;
 
 public sealed partial class PeriodoElegido : ObservableObject
 {
+    private const int PrimerAnio = 2000;
+    private const int UltimoAnio = 2100;
+
     private readonly TimeProvider _reloj;
     private (DateOnly? Desde, DateOnly? Hasta) _rangoAnterior;
     private bool _sinAvisar;
@@ -33,6 +36,9 @@ public sealed partial class PeriodoElegido : ObservableObject
     [ObservableProperty]
     public partial DateTime? Hasta { get; set; }
 
+    [ObservableProperty]
+    public partial string Advertencia { get; private set; } = string.Empty;
+
     // Va aparte de Seleccionado, que la lista desplegable deja nulo al soltarse de la pantalla.
     public Periodo Periodo { get; private set; }
 
@@ -49,6 +55,13 @@ public sealed partial class PeriodoElegido : ObservableObject
 
     private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
 
+    // Se quita antes para que la segunda equivocación también avise.
+    public void AvisarFechaNoEntendida()
+    {
+        Advertencia = string.Empty;
+        Advertencia = FechasEnTexto.NoEntendida;
+    }
+
     public void Elegir(Periodo periodo) =>
         SinAvisar(() => Seleccionado = Opciones.First(o => o.Periodo == periodo));
 
@@ -64,12 +77,15 @@ public sealed partial class PeriodoElegido : ObservableObject
     partial void OnSeleccionadoChanged(OpcionDePeriodo? value)
     {
         Periodo = value?.Periodo ?? Periodo;
+        Advertencia = string.Empty;
         AvisarSiCambio();
     }
 
-    partial void OnDesdeChanged(DateTime? value) => AvisarSiCambio();
+    partial void OnDesdeChanged(DateTime? oldValue, DateTime? newValue) =>
+        AceptarODevolver(newValue, () => Desde = oldValue);
 
-    partial void OnHastaChanged(DateTime? value) => AvisarSiCambio();
+    partial void OnHastaChanged(DateTime? oldValue, DateTime? newValue) =>
+        AceptarODevolver(newValue, () => Hasta = oldValue);
 
     private static DateOnly? Dia(DateTime? fecha) => fecha is DateTime f ? DateOnly.FromDateTime(f) : null;
 
@@ -79,6 +95,20 @@ public sealed partial class PeriodoElegido : ObservableObject
         Hasta = hasta.ToDateTime(TimeOnly.MinValue);
         Elegir(periodo);
     });
+
+    // Un año mal escrito, como 0202, rompería los cálculos o pediría miles de barras en las gráficas.
+    private void AceptarODevolver(DateTime? fecha, Action devolver)
+    {
+        if (fecha is { Year: < PrimerAnio or > UltimoAnio })
+        {
+            SinAvisar(devolver);
+            AvisarFechaNoEntendida();
+            return;
+        }
+
+        Advertencia = string.Empty;
+        AvisarSiCambio();
+    }
 
     private void SinAvisar(Action cambio)
     {

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Tests.Common;
@@ -65,6 +66,43 @@ public sealed class PeriodoElegidoTests
 
         _periodo.Hasta = null;
         _periodo.Rango.ShouldBe((new DateOnly(2026, 12, 20), null));
+    }
+
+    [Theory]
+    [InlineData("0202-01-15")]
+    [InlineData("1202-01-15")]
+    [InlineData("1999-12-31")]
+    [InlineData("2101-01-01")]
+    [InlineData("9999-12-31")]
+    public void Fecha_FueraDe2000A2100_NoSeEntiendeYQuedaLaAnterior(string escrita)
+    {
+        _periodo.ElegirRango(new DateOnly(2026, 12, 5), new DateOnly(2026, 12, 20));
+        var fecha = DateTime.Parse(escrita, CultureInfo.InvariantCulture);
+
+        _periodo.Desde = fecha;
+        _periodo.Hasta = fecha;
+
+        _periodo.Advertencia.ShouldBe(FechasEnTexto.NoEntendida);
+        _periodo.Rango.ShouldBe((new DateOnly(2026, 12, 5), new DateOnly(2026, 12, 20)));
+        _avisos.ShouldBe(0);
+
+        _periodo.Desde = new DateTime(2000, 1, 1);
+        _periodo.Advertencia.ShouldBeEmpty();
+        _periodo.Hasta = new DateTime(2100, 12, 31);
+        _periodo.Rango.ShouldBe((new DateOnly(2000, 1, 1), new DateOnly(2100, 12, 31)));
+        _avisos.ShouldBe(2);
+    }
+
+    [Fact]
+    public void Advertencia_SeQuitaAlElegirOtroPeriodo()
+    {
+        _periodo.ElegirRango(new DateOnly(2026, 12, 5), new DateOnly(2026, 12, 20));
+        _periodo.AvisarFechaNoEntendida();
+        _periodo.Advertencia.ShouldBe(FechasEnTexto.NoEntendida);
+
+        _periodo.Seleccionado = Opcion(Periodo.Hoy);
+
+        _periodo.Advertencia.ShouldBeEmpty();
     }
 
     [Fact]
