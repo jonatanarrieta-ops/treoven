@@ -7,7 +7,7 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Compras;
 
-public sealed record LineaComprada(LineaDetalle Linea, string? ConCargos, string? RutaMiniatura, string? RutaImagen)
+public sealed record LineaComprada(LineaDetalle Linea, string? CostoConCargos, string? RutaMiniatura, string? RutaImagen)
 {
     public string Cuenta => $"{Linea.Cantidad:N0} × {FormatoMoneda.Formatear(Linea.CostoUnitario)}";
 }

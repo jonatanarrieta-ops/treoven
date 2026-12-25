@@ -66,7 +66,7 @@
             Style="{StaticResource TextoDelDetalle}"
             Text="{Binding Linea.Subtotal, Converter={StaticResource Moneda}, Mode=OneWay}" />
           <Border
-            x:Name="ConCargos"
+            x:Name="CostoConCargos"
             Grid.Row="1"
             Grid.Column="1"
             Grid.ColumnSpan="2"
@@ -78,14 +78,14 @@
             <TextBlock
               FontSize="11.5"
               Foreground="{DynamicResource BrochaMarcaOscuro}"
-              Text="{Binding ConCargos}"
+              Text="{Binding CostoConCargos}"
               TextWrapping="Wrap" />
           </Border>
         </Grid>
       </Border>
       <DataTemplate.Triggers>
-        <DataTrigger Binding="{Binding ConCargos}" Value="{x:Null}">
-          <Setter TargetName="ConCargos" Property="Visibility" Value="Collapsed" />
+        <DataTrigger Binding="{Binding CostoConCargos}" Value="{x:Null}">
+          <Setter TargetName="CostoConCargos" Property="Visibility" Value="Collapsed" />
         </DataTrigger>
       </DataTemplate.Triggers>
     </DataTemplate>

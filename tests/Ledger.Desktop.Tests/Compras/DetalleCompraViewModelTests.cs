@@ -14,7 +14,7 @@ public sealed class DetalleCompraViewModelTests
     private DetalleCompraViewModel Detalle => _tienda.Detalle;
 
     [Fact]
-    public async Task ConCargos_DiceEnCuantoSaleCadaUnaYSumaExacto()
+    public async Task CostoConCargos_DiceEnCuantoSaleCadaUnaYSumaExacto()
     {
         await Detalle.CargarAsync(_tienda.Numero(12).Id);
 
@@ -35,7 +35,7 @@ public sealed class DetalleCompraViewModelTests
     {
         await Detalle.CargarAsync(_tienda.Numero(11).Id);
 
-        Detalle.Lineas.Select(l => l.ConCargos).ShouldBe([null, null]);
+        Detalle.Lineas.Select(l => l.CostoConCargos).ShouldBe([null, null]);
         Detalle.HayCargos.ShouldBeFalse();
     }
 
