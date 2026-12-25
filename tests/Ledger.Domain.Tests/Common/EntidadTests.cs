@@ -36,17 +36,23 @@ public sealed class EntidadTests
     }
 
     // EF crea una entidad por cada fila que lee: eso no debe adelantar la hora guardada en los Id nuevos.
+    // En cada milisegundo caben 4.096 Id. Aunque el reloj no avanzara, el adelanto no pasaría de los que hagan falta.
     [Fact]
     public void Crear_muchas_entidades_no_adelanta_la_hora_del_Id()
     {
-        for (int i = 0; i < 20_000; i++)
+        const int Productos = 20_000;
+        const int IdsPorProducto = 2;
+        const int IdsPorMilisegundo = 4_096;
+        long antes = MilisegundoDe(Producto.Crear(DatosValidos(), Ahora).Valor!.Id);
+
+        for (int i = 0; i < Productos; i++)
         {
             Producto.Crear(DatosValidos(), Ahora);
         }
 
-        var id = Producto.Crear(DatosValidos(), Ahora).Valor!.Id;
-
-        MilisegundoDe(id).ShouldBeLessThanOrEqualTo(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 1_000);
+        long despues = MilisegundoDe(Producto.Crear(DatosValidos(), Ahora).Valor!.Id);
+        long reloj = Math.Max(antes, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        despues.ShouldBeLessThanOrEqualTo(reloj + (Productos + 2) * IdsPorProducto / IdsPorMilisegundo + 1);
     }
 
     private static long MilisegundoDe(Guid id)
