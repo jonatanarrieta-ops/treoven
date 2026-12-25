@@ -79,6 +79,31 @@ public sealed class BalanceTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task CalcularIndicadores_DaLoMismoQueCalcular_SinLeerMetodosCanalesNiCategorias()
+    {
+        await VenderAsync(new DateTime(2026, 12, 3, 10, 0, 0), Tienda, contado: true, comision: null, (_libreta, 2));
+        await VenderAsync(new DateTime(2026, 12, 4, 15, 0, 0), WhatsApp, contado: false, comision: 10m, (_termo, 1), (_libreta, 1));
+        await AnularAsync(await VenderAsync(new DateTime(2026, 12, 5, 9, 0, 0), Tienda, contado: true, comision: null, (_termo, 1)));
+        var gastos = new ServicioDeGastos(new GastoRepository(_baseDeDatos.ComoFabrica()), TimeProvider.System);
+        await gastos.CrearAsync(new GastoEditado(TipoGasto.Fijo, "Arriendo", Inicio, 100_000m, null, null, DeCaja: false), Cancelacion);
+        await gastos.CrearAsync(new GastoEditado(TipoGasto.Variable, "Bolsas", Fin, 10_000m, null, null, DeCaja: false), Cancelacion);
+        await ComprarAsync(new DateOnly(2026, 12, 2), 5, 14_000m);
+        var consulta = new ConsultaDeBalance(_baseDeDatos.ComoFabrica());
+        var esperados = (await consulta.CalcularAsync(Inicio, Fin, Cancelacion)).Indicadores;
+        _baseDeDatos.Consultas.Clear();
+
+        var indicadores = await consulta.CalcularIndicadoresAsync(Inicio, Fin, Cancelacion);
+
+        indicadores.ShouldBe(esperados);
+        indicadores.DineroRecibido.ShouldBe(Money.De(96_000m));
+        _baseDeDatos.Consultas.ShouldNotBeEmpty();
+        foreach (string tabla in new[] { "MetodoPago", "CanalVenta", "Categoria" })
+        {
+            _baseDeDatos.Consultas.ShouldNotContain(c => c.Contains($"FROM \"{tabla}\"", StringComparison.Ordinal));
+        }
+    }
+
+    [Fact]
     public async Task Inventario_AlCierreACostoYAPrecioDeVenta()
     {
         var i = (await _balance.CalcularAsync(Inicio, Fin, Cancelacion)).Datos.Indicadores;

@@ -12,18 +12,16 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
     private const string SinCategoria = "Sin categoría";
 
     public async Task<IndicadoresDeBalance> CalcularIndicadoresAsync(
-        DateOnly desde, DateOnly hasta, CancellationToken cancellationToken) =>
-        (await CalcularAsync(desde, hasta, cancellationToken)).Indicadores;
+        DateOnly desde, DateOnly hasta, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return (await LeerAsync(contexto, desde, hasta, cancellationToken)).Indicadores;
+    }
 
     public async Task<DatosDelPeriodo> CalcularAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-        var inicio = desde.ToDateTime(TimeOnly.MinValue);
-        var fin = hasta.AddDays(1).ToDateTime(TimeOnly.MinValue);
-
-        var ventas = await VentasDelPeriodoAsync(contexto, inicio, fin, cancellationToken);
-        var pagos = await PagosDelPeriodoAsync(contexto, inicio, fin, cancellationToken);
-        var indicadores = await ResumirAsync(contexto, desde, hasta, ventas, pagos, cancellationToken);
+        var (indicadores, ventas, pagos) = await LeerAsync(contexto, desde, hasta, cancellationToken);
         return new DatosDelPeriodo(
             indicadores,
             await PorMetodoAsync(contexto, pagos, cancellationToken),
@@ -32,6 +30,17 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
                 .Select(g => new VentasDelDia(g.Key, Sumar(g.Select(v => v.TotalBruto)).Valor))
                 .OrderBy(d => d.Dia)],
             await PorCategoriaAsync(contexto, [.. ventas.SelectMany(v => v.Lineas)], cancellationToken));
+    }
+
+    private static async Task<(IndicadoresDeBalance Indicadores, List<VentaLeida> Ventas, List<PagoLeido> Pagos)> LeerAsync(
+        LedgerDbContext contexto, DateOnly desde, DateOnly hasta, CancellationToken cancellationToken)
+    {
+        var inicio = desde.ToDateTime(TimeOnly.MinValue);
+        var fin = hasta.AddDays(1).ToDateTime(TimeOnly.MinValue);
+
+        var ventas = await VentasDelPeriodoAsync(contexto, inicio, fin, cancellationToken);
+        var pagos = await PagosDelPeriodoAsync(contexto, inicio, fin, cancellationToken);
+        return (await ResumirAsync(contexto, desde, hasta, ventas, pagos, cancellationToken), ventas, pagos);
     }
 
     private static Task<List<VentaLeida>> VentasDelPeriodoAsync(

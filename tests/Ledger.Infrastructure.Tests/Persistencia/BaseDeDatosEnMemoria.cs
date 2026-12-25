@@ -2,6 +2,7 @@ using Ledger.Domain.Configuracion;
 using Ledger.Infrastructure.Persistencia;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
 
@@ -14,8 +15,11 @@ internal sealed class BaseDeDatosEnMemoria : IAsyncDisposable
     private BaseDeDatosEnMemoria(SqliteConnection conexion)
     {
         _conexion = conexion;
-        _opciones = new DbContextOptionsBuilder<LedgerDbContext>().UseSqlite(conexion).Options;
+        _opciones = new DbContextOptionsBuilder<LedgerDbContext>().UseSqlite(conexion).LogTo(
+            Consultas.Add, (evento, _) => evento == RelationalEventId.CommandExecuted).Options;
     }
+
+    public List<string> Consultas { get; } = [];
 
     public static async Task<BaseDeDatosEnMemoria> CrearAsync()
     {
