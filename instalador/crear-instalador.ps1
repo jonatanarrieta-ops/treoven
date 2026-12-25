@@ -15,12 +15,29 @@ if (-not $iscc) { throw 'No se encontró Inno Setup 6. Instálelo con: winget in
 [xml]$propiedades = Get-Content (Join-Path $raiz 'Directory.Build.props')
 $version = ($propiedades.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
 
+function Copy-LicenciaDeDotnet([string] $Carpeta, [string] $Rid) {
+    $paquete = "Microsoft.NETCore.App.Runtime.$Rid"
+    $dependencias = Get-Content (Join-Path $Carpeta 'Ledger.deps.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $publicada = $dependencias.libraries.PSObject.Properties.Name | Where-Object { $_ -like "runtimepack.$paquete/*" }
+    if (-not $publicada) { throw "No se encontró la versión de .NET publicada para $Rid" }
+
+    $paquetes = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
+    if ($LASTEXITCODE -ne 0) { throw 'No se encontró la carpeta de paquetes de NuGet' }
+    $origen = Join-Path $paquetes "$($paquete.ToLowerInvariant())\$(($publicada -split '/')[1])"
+    foreach ($archivo in 'LICENSE.TXT', 'THIRD-PARTY-NOTICES.TXT') {
+        $ruta = Join-Path $origen $archivo
+        if (-not (Test-Path $ruta)) { throw "Falta la licencia de .NET: $ruta" }
+        Copy-Item $ruta (Join-Path $Carpeta 'licencias')
+    }
+}
+
 foreach ($rid in 'win-x64', 'win-x86') {
     $destino = Join-Path $publicado $rid
     if (Test-Path $destino) { Remove-Item $destino -Recurse -Force }
     # ReadyToRun precompila el código: el programa abre más rápido en equipos modestos.
     dotnet publish $proyecto -c Release -r $rid --self-contained true -p:PublishReadyToRun=true -o $destino -nologo -v q
     if ($LASTEXITCODE -ne 0) { throw "Falló la publicación para $rid" }
+    Copy-LicenciaDeDotnet $destino $rid
 }
 
 & $iscc "/DVersion=$version" (Join-Path $PSScriptRoot 'Ledger.iss')

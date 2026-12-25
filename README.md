@@ -25,7 +25,9 @@ paletas de color; un asistente guía el primer uso. El detalle, con lo que ya ha
 El programa lleva embebidas las tipografías [IBM Plex](https://github.com/IBM/plex) Sans y Mono, bajo la licencia
 [SIL Open Font License 1.1](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-IBM-Plex.txt), y
 [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), bajo la
-[misma licencia](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-Bricolage-Grotesque.txt).
+[misma licencia](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-Bricolage-Grotesque.txt). Los avisos de todas las bibliotecas
+están en [licencias/AVISOS-DE-TERCEROS.txt](licencias/AVISOS-DE-TERCEROS.txt) y se instalan con el programa, en la
+carpeta `licencias`.
 
 ## Compilar y probar
 

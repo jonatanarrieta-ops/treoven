@@ -22,8 +22,9 @@
   <ItemGroup>
     <Resource Include="Tema\Ledger.ico" />
     <Resource Include="Tema\Fuentes\*.ttf" />
-    <!-- La licencia OFL exige que acompañe a las fuentes. -->
-    <Content Include="Tema\Fuentes\LICENCIA-*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Las licencias exigen que su texto acompañe al programa. -->
+    <Content Include="Tema\Fuentes\LICENCIA-*.txt;..\..\licencias\AVISOS-DE-TERCEROS.txt"
+             Link="licencias\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
