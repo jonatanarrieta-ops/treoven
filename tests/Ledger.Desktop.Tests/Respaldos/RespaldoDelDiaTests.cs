@@ -1,6 +1,8 @@
 using System.IO;
 using Ledger.Desktop.Respaldos;
+using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Tests.Respaldos;
@@ -10,6 +12,11 @@ public sealed class RespaldoDelDiaTests
     private readonly RespaldosFalsos _servicio = new();
     private readonly DialogosFalsos _dialogos = new();
     private readonly RegistroFalso<RespaldoDelDia> _registro = new();
+    private readonly RelojFijo _reloj = new(new DateTimeOffset(2026, 12, 15, 18, 0, 0, TimeSpan.FromHours(-5)));
+    private readonly BloqueoDelPrograma _bloqueo = new();
+    private readonly RespaldoDelDia _respaldo;
+
+    public RespaldoDelDiaTests() => _respaldo = new RespaldoDelDia(_servicio, _dialogos, _bloqueo, _reloj, _registro);
 
     [Theory]
     [InlineData(true)]
@@ -48,5 +55,71 @@ public sealed class RespaldoDelDiaTests
         _registro.Errores.Count.ShouldBe(1);
     }
 
-    private Task HacerAsync() => new RespaldoDelDia(_servicio, _dialogos, _registro).HacerAsync();
+    [Fact]
+    public async Task ConElProgramaAbiertoVariosDias_HaceUnoCadaDia()
+    {
+        await HacerAsync();
+        _reloj.Ahora = _reloj.Ahora.AddHours(5);
+        await HacerAsync();
+        _servicio.AutomaticosPedidos.ShouldBe(1);
+
+        _reloj.Ahora = _reloj.Ahora.AddHours(1);
+        await HacerAsync();
+        await HacerAsync();
+
+        _servicio.AutomaticosPedidos.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task SiElAnteriorNoHaTerminado_NoEmpiezaOtro()
+    {
+        using var termina = new ManualResetEventSlim();
+        _servicio.Automatico = () =>
+        {
+            termina.Wait(TestContext.Current.CancellationToken);
+            return Resultado.Exito(true);
+        };
+        var primero = HacerAsync();
+        _reloj.Ahora = _reloj.Ahora.AddDays(1);
+
+        await HacerAsync();
+        termina.Set();
+        await primero;
+        _servicio.AutomaticosPedidos.ShouldBe(1);
+
+        await HacerAsync();
+        _servicio.AutomaticosPedidos.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task MientrasSeRestaura_EsperaYLoHaceDespues()
+    {
+        _bloqueo.Activar("Restaurando el respaldo…");
+        await HacerAsync();
+        _servicio.AutomaticosPedidos.ShouldBe(0);
+
+        _bloqueo.Quitar();
+        await HacerAsync();
+
+        _servicio.AutomaticosPedidos.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task SiNadieHaCerradoElAviso_SigueHaciendoRespaldosSinAmontonarAvisos()
+    {
+        var cierraElAviso = new TaskCompletionSource();
+        _dialogos.Respuesta = cierraElAviso.Task;
+        _servicio.Automatico = () => throw new IOException();
+        var primero = HacerAsync();
+        SpinWait.SpinUntil(() => _dialogos.Avisos == 1, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+
+        _reloj.Ahora = _reloj.Ahora.AddDays(1);
+        await HacerAsync();
+
+        (_servicio.AutomaticosPedidos, _dialogos.Avisos).ShouldBe((2, 1));
+        cierraElAviso.SetResult();
+        await primero;
+    }
+
+    private Task HacerAsync() => _respaldo.HacerSiCambioElDiaAsync();
 }

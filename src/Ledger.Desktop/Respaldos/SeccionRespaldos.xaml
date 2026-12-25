@@ -179,7 +179,7 @@
         <comun:EstadoVacio
           Margin="0,20"
           Visibility="{Binding Respaldos.Count, Converter={StaticResource CeroAVisible}}"
-          Mensaje="Todavía no hay respaldos. Se hace uno solo cada día al abrir el programa, o puede hacerlo ahora." />
+          Mensaje="Todavía no hay respaldos. Se hace uno solo cada día, o puede hacerlo ahora." />
       </StackPanel>
     </Border>
   </StackPanel>

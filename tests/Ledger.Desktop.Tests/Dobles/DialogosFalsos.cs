@@ -20,7 +20,9 @@ internal sealed class DialogosFalsos : IDialogos
 
     public int PreguntasConSonido { get; private set; }
 
-    // Mientras no se complete, la pregunta sigue en pantalla.
+    public int Avisos { get; private set; }
+
+    // Mientras no se complete, la pregunta o el aviso sigue en pantalla.
     public Task Respuesta { get; set; } = Task.CompletedTask;
 
     public string? UltimoMensaje { get; private set; }
@@ -42,7 +44,8 @@ internal sealed class DialogosFalsos : IDialogos
     public Task AvisarAsync(string titulo, string mensaje)
     {
         UltimoAviso = mensaje;
-        return Task.CompletedTask;
+        Avisos++;
+        return Respuesta;
     }
 
     public Task<string?> PedirTextoAsync(string titulo, string mensaje, string textoAceptar)

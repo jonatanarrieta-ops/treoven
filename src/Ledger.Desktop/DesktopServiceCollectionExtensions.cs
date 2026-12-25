@@ -69,7 +69,7 @@ public static class DesktopServiceCollectionExtensions
         services.AddTransient<ListasViewModel>();
         services.AddTransient<SeguridadViewModel>();
         services.AddTransient<RespaldosViewModel>();
-        services.AddTransient<RespaldoDelDia>();
+        services.AddSingleton<RespaldoDelDia>();
         return services;
     }
 

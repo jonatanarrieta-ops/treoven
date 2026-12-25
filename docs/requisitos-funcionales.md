@@ -139,7 +139,7 @@ Lo que queda para la segunda versión está en la sección final.
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-RES-01 | Un respaldo automático por día al abrir el programa, conservado por niveles (diario, semanal, mensual) para poder volver a cualquier mes del último año. Los manuales nunca se borran solos. Si el respaldo nuevo no pasa la revisión, no se borra ninguno anterior. | Hecho |
+| RF-RES-01 | Un respaldo automático por día, al abrir el programa o al cambiar el día si se quedó abierto, conservado por niveles (diario, semanal, mensual) para poder volver a cualquier mes del último año. Los manuales nunca se borran solos. Si el respaldo nuevo no pasa la revisión, no se borra ninguno anterior. | Hecho |
 | RF-RES-02 | Un respaldo es un `.zip` con la base de datos y las fotos de los productos. | Hecho |
 | RF-RES-03 | Hacer un respaldo manual en una carpeta elegida. | Hecho |
 | RF-RES-04 | Restaurar desde un respaldo, pidiendo la contraseña: se revisa que sea de Ledger y que este programa sepa abrirlo, y se reemplazan la base y las fotos. Antes se guarda una copia para poder deshacerlo. El programa se bloquea mientras tanto y al terminar se reinicia. Vuelven también la contraseña y el código de recuperación de ese día, y se borran los PDF de `recibos`, que se vuelven a crear desde cada venta. | Hecho |

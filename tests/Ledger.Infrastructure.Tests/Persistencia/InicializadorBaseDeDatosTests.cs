@@ -1,3 +1,4 @@
+using Ledger.Domain.Ventas;
 using Ledger.Infrastructure.Almacenamiento;
 using Ledger.Infrastructure.Persistencia;
 using Ledger.Infrastructure.Respaldos;
@@ -77,6 +78,27 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
         SqliteConnection.ClearAllPools();
         (await File.ReadAllBytesAsync(_rutas.ArchivoBaseDeDatos, TestContext.Current.CancellationToken)).ShouldBe(antes);
         Directory.Exists(_rutas.CarpetaRespaldos).ShouldBeFalse();
+    }
+
+    // El respaldo del día puede coincidir con un cobro.
+    [Fact]
+    public async Task MientrasElRespaldoLeeLaBase_SePuedeGuardarSinEsperar()
+    {
+        var cancelacion = TestContext.Current.CancellationToken;
+        var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
+        await new InicializadorBaseDeDatos(fabrica, _rutas, Cambio()).InicializarAsync(cancelacion);
+        await using var lector = new SqliteConnection(ConexionSqlite.CadenaPara(_rutas.ArchivoBaseDeDatos));
+        await lector.OpenAsync(cancelacion);
+        await using var lectura = lector.BeginTransaction(deferred: true);
+        await using var comando = lector.CreateCommand();
+        comando.CommandText = "SELECT COUNT(*) FROM MetodoPago";
+        await comando.ExecuteScalarAsync(cancelacion);
+
+        await using var contexto = fabrica.CreateDbContext();
+        contexto.Database.SetCommandTimeout(1);
+        contexto.Clientes.Add(Cliente.Crear("Ana", null, DateTime.Now).Valor);
+
+        (await contexto.SaveChangesAsync(cancelacion)).ShouldBe(1);
     }
 
     // Con una carpeta en el lugar de la base, SQLite no la puede abrir, igual que sin permisos.

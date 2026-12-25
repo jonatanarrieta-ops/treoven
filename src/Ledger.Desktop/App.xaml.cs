@@ -32,6 +32,8 @@ public partial class App : System.Windows.Application
 
     private const int CodigoSalidaErrorAlIniciar = 1;
 
+    private static readonly TimeSpan CadaCuantoSeMiraElDia = TimeSpan.FromMinutes(1);
+
     private readonly RutasDeDatos _rutas;
     private ILogger _logger = NullLogger.Instance;
     private IHost? _host;
@@ -197,7 +199,17 @@ public partial class App : System.Windows.Application
         MainWindow = ventana;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         ventana.Show();
-        _ = Servicios.GetRequiredService<RespaldoDelDia>().HacerAsync();
+        RespaldarCadaDia();
+    }
+
+    // En muchas tiendas el programa se queda abierto días enteros.
+    private void RespaldarCadaDia()
+    {
+        var respaldo = Servicios.GetRequiredService<RespaldoDelDia>();
+        var reloj = new DispatcherTimer { Interval = CadaCuantoSeMiraElDia };
+        reloj.Tick += async (_, _) => await respaldo.HacerSiCambioElDiaAsync();
+        reloj.Start();
+        _ = respaldo.HacerSiCambioElDiaAsync();
     }
 
     private async Task<bool> PrepararBaseDeDatosAsync()

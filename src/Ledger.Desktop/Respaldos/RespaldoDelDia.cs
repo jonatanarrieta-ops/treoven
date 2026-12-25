@@ -1,11 +1,16 @@
 using Ledger.Application.Respaldos;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Shell;
 using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Respaldos;
 
 public sealed partial class RespaldoDelDia(
-    IServicioDeRespaldos respaldos, IDialogos dialogos, ILogger<RespaldoDelDia> logger)
+    IServicioDeRespaldos respaldos,
+    IDialogos dialogos,
+    BloqueoDelPrograma bloqueo,
+    TimeProvider reloj,
+    ILogger<RespaldoDelDia> logger)
 {
     private const string Titulo = "Respaldo de hoy";
 
@@ -13,11 +18,52 @@ public sealed partial class RespaldoDelDia(
         "La revisión del respaldo de hoy encontró daños en la base de datos de Ledger.\n\n" +
         "Los respaldos anteriores se conservaron. Pida ayuda técnica antes de seguir registrando datos.";
 
-    public async Task HacerAsync()
+    private DateOnly? _ultimoDia;
+    private bool _haciendo;
+    private bool _avisando;
+
+    // Un día que falla no se reintenta, para no repetir el aviso a cada rato.
+    public async Task HacerSiCambioElDiaAsync()
     {
-        if (await CrearAsync() is { } aviso)
+        var hoy = DateOnly.FromDateTime(reloj.GetLocalNow().DateTime);
+        if (_haciendo || bloqueo.EstaActivo || hoy == _ultimoDia)
+        {
+            return;
+        }
+
+        (_haciendo, _ultimoDia) = (true, hoy);
+        string? aviso;
+        try
+        {
+            aviso = await CrearAsync();
+        }
+        finally
+        {
+            _haciendo = false;
+        }
+
+        if (aviso is not null)
+        {
+            await AvisarAsync(aviso);
+        }
+    }
+
+    // Si el computador pasa varios días solo, los avisos se amontonarían.
+    private async Task AvisarAsync(string aviso)
+    {
+        if (_avisando)
+        {
+            return;
+        }
+
+        _avisando = true;
+        try
         {
             await dialogos.AvisarAsync(Titulo, aviso);
+        }
+        finally
+        {
+            _avisando = false;
         }
     }
 

@@ -37,8 +37,8 @@ de restaurar un respaldo: vea [Si no puede entrar después de restaurar](#si-no-
 
 ## Copiar un respaldo a una USB
 
-Ledger guarda un respaldo cada día, al abrirlo, pero en el mismo computador. Si el computador se daña o se lo roban, esos
-respaldos se van con él. Una vez por semana:
+Ledger guarda un respaldo cada día, aunque se quede abierto, pero en el mismo computador. Si el computador se daña o se lo
+roban, esos respaldos se van con él. Una vez por semana:
 
 1. Conecte la memoria USB.
 2. Vaya a **Ajustes**, **Respaldos** y toque **Guardar en USB o carpeta...**
