@@ -75,6 +75,18 @@ public sealed class ServicioDeRespaldosTests : IDisposable
         (await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion)).Valor.ShouldBeTrue();
     }
 
+    [Theory]
+    [MemberData(nameof(ProblemasDeDisco))]
+    public async Task Automatico_SiFallaUnaVez_LoVuelveAIntentar(Exception problema)
+    {
+        _almacen.FallaAlCrear = problema;
+        _almacen.FallasAlCrear = 1;
+
+        (await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion)).Valor.ShouldBeTrue();
+
+        _almacen.Creados.ShouldHaveSingleItem();
+    }
+
     [Fact]
     public async Task Automatico_BorraLasCopiasDeSeguridadViejasYNuncaLasManuales()
     {

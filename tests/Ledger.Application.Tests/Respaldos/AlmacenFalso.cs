@@ -19,7 +19,7 @@ internal sealed class AlmacenFalso(string carpeta) : IAlmacenDeRespaldos
 
     public Task<string> CrearAsync(string archivoZip, CancellationToken cancellationToken)
     {
-        if (FallaAlCrear is not null)
+        if (FallaAlCrear is not null && FallasAlCrear-- > 0)
         {
             throw FallaAlCrear;
         }
@@ -34,6 +34,8 @@ internal sealed class AlmacenFalso(string carpeta) : IAlmacenDeRespaldos
     public bool Danado { get; set; }
 
     public Exception? FallaAlCrear { get; set; }
+
+    public int FallasAlCrear { get; set; } = int.MaxValue;
 
     public Exception? FallaAlValidar { get; set; }
 

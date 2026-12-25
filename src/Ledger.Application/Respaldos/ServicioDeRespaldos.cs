@@ -78,7 +78,7 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
             return Resultado.Exito(false);
         }
 
-        string creado = await almacen.CrearAsync(ruta, cancellationToken);
+        string creado = await CrearConOtroIntentoAsync(ruta, cancellationToken);
         Resultado revision;
         try
         {
@@ -104,6 +104,19 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
         }
 
         return Resultado.Exito(true);
+    }
+
+    // Mientras tanto se puede cambiar o borrar una foto, y la copia falla si justo iba por ella.
+    private async Task<string> CrearConOtroIntentoAsync(string ruta, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await almacen.CrearAsync(ruta, cancellationToken);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return await almacen.CrearAsync(ruta, cancellationToken);
+        }
     }
 
     public async Task<Resultado<string>> CrearManualAsync(string? carpeta, CancellationToken cancellationToken = default)
