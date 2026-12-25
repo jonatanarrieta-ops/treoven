@@ -46,15 +46,11 @@ public sealed partial class FormulariosDeVentaViewModel(ReciboViewModel recibo, 
         return Recibo.MostrarAsync(venta.Id, pagoId, textos.Titulo, textos.Detalle);
     }
 
-    public Task MostrarElUltimoAbonoAsync(VentaDetalle venta)
-    {
-        ArgumentNullException.ThrowIfNull(venta);
-
-        var ultimo = venta.Pagos.Where(p => !p.EsDeLaVenta(venta)).MaxBy(p => p.Registrado);
-        return ultimo is null || Abierto != FormularioDeVenta.Ninguno
-            ? Task.CompletedTask
-            : AlternarReciboAsync(venta, ultimo.Id);
-    }
+    // Mientras se guardaba el abono se pudo empezar otro formulario, y el recibo no lo reemplaza.
+    public Task MostrarAbonoAsync(VentaDetalle venta, Guid pagoId) =>
+        Abierto == FormularioDeVenta.Ninguno && venta.Pagos.Any(p => p.Id == pagoId)
+            ? AlternarReciboAsync(venta, pagoId)
+            : Task.CompletedTask;
 
     public void Cerrar(VentaDetalle? venta)
     {

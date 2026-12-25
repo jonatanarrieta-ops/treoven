@@ -184,30 +184,38 @@ internal sealed class CobrosFalsos : IServicioDeCobros
 
     public string? Error { get; set; }
 
+    public Guid PagoCreado { get; set; } = Guid.CreateVersion7();
+
     public TaskCompletionSource<Resultado>? Pendiente { get; set; }
 
-    public Task<Resultado> RegistrarAbonoAsync(
+    public Task<Resultado<Guid>> RegistrarAbonoAsync(
         Guid ventaId, decimal monto, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default)
     {
         if (Error is not null)
         {
-            return Task.FromResult(Resultado.Fallo(Error));
+            return Task.FromResult(Resultado.Fallo<Guid>(Error));
         }
 
         Abono = (ventaId, monto, metodoPagoId, fecha);
-        return Responder();
+        return CobrarAsync();
     }
 
-    public Task<Resultado> SaldarAsync(Guid ventaId, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default)
+    public Task<Resultado<Guid>> SaldarAsync(Guid ventaId, Guid metodoPagoId, DateOnly fecha, CancellationToken cancellationToken = default)
     {
         Saldada = ventaId;
-        return Responder();
+        return CobrarAsync();
     }
 
     public Task<Resultado> AnularAbonoAsync(Guid ventaId, Guid pagoId, string? motivo, CancellationToken cancellationToken = default)
     {
         AbonoAnulado = (ventaId, pagoId, motivo);
         return Responder();
+    }
+
+    private async Task<Resultado<Guid>> CobrarAsync()
+    {
+        var respuesta = await Responder();
+        return respuesta.EsExitoso ? Resultado.Exito(PagoCreado) : Resultado.Fallo<Guid>(respuesta.Error!);
     }
 
     private Task<Resultado> Responder()

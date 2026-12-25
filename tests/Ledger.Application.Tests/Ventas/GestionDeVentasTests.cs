@@ -45,6 +45,26 @@ public sealed class GestionDeVentasTests
     }
 
     [Fact]
+    public async Task RegistrarAbono_DevuelveElPagoCreado()
+    {
+        Guid id = await VenderACreditoAsync(abono: 10_000m);
+
+        var resultado = await _cobros.RegistrarAbonoAsync(id, 20_000m, VentasEnMemoria.Transferencia, _hoy, Cancelacion);
+
+        resultado.Valor.ShouldBe(_repositorio.Ventas.Single().Pagos.Single(p => p.Monto == Money.De(20_000m)).Id);
+    }
+
+    [Fact]
+    public async Task Saldar_DevuelveElPagoCreado()
+    {
+        Guid id = await VenderACreditoAsync(abono: 10_000m);
+
+        var resultado = await _cobros.SaldarAsync(id, VentasEnMemoria.Efectivo, _hoy, Cancelacion);
+
+        resultado.Valor.ShouldBe(_repositorio.Ventas.Single().Pagos.Single(p => p.Monto == Money.De(80_000m)).Id);
+    }
+
+    [Fact]
     public async Task Abonar_ConMetodoInexistenteOVentaInexistente_Falla()
     {
         Guid id = await VenderACreditoAsync();

@@ -91,6 +91,21 @@ public sealed class DetalleVentaReciboTests
         _recibos.Pedidos.Single().Pago.ShouldBe(Abono.Id);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task TrasAbonar_ConElRelojAtrasado_AbreElReciboDeEseAbono(bool saldar)
+    {
+        await ElegirAsync(VentaDos);
+        var deAntes = Abono with { Id = Guid.CreateVersion7(), Registrado = Abono.Registrado.AddHours(1) };
+
+        await CobrarAsync(saldar, Abono, deAntes);
+
+        _detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Recibo);
+        await Recibo.CopiarCommand.ExecuteAsync(null);
+        _recibos.Pedidos.Single().Pago.ShouldBe(Abono.Id);
+    }
+
     [Fact]
     public async Task RegistrarAbono_SinPoderLeerAjustes_AbreSuReciboYSePuedeCopiar()
     {
@@ -267,11 +282,12 @@ public sealed class DetalleVentaReciboTests
 
     private void Elegir(Guid venta) => _vm.VentaSeleccionada = _vm.Ventas.Single(f => f.Venta.Id == venta);
 
-    private Task CobrarAsync(bool saldar, params PagoRegistrado[] nuevos)
+    private Task CobrarAsync(bool saldar, PagoRegistrado creado, params PagoRegistrado[] otros)
     {
+        _cobros.PagoCreado = creado.Id;
         _detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);
         _detalle.Formularios.Abono.Monto = "20.000";
-        _consulta.Pagos = [.. _consulta.Pagos, .. nuevos];
+        _consulta.Pagos = [.. _consulta.Pagos, creado, .. otros];
         return saldar ? _detalle.SaldarCommand.ExecuteAsync(null) : _detalle.RegistrarAbonoCommand.ExecuteAsync(null);
     }
 }

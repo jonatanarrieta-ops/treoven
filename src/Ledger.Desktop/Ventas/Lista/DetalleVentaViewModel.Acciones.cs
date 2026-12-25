@@ -8,18 +8,16 @@ namespace Ledger.Desktop.Ventas.Lista;
 public sealed partial class DetalleVentaViewModel
 {
     [RelayCommand(CanExecute = nameof(PuedeAbonar))]
-    private Task RegistrarAbonoAsync() => GuardarAsync(
+    private Task RegistrarAbonoAsync() => CobrarAsync(
         Formularios.Abono.Armar,
         (venta, abono) => _cobros.RegistrarAbonoAsync(venta, abono.Monto, abono.Pago.Metodo, abono.Pago.Fecha),
-        "Abono registrado.",
-        alReleer: Formularios.MostrarElUltimoAbonoAsync);
+        "Abono registrado.");
 
     [RelayCommand(CanExecute = nameof(PuedeAbonar))]
-    private Task SaldarAsync() => GuardarAsync(
+    private Task SaldarAsync() => CobrarAsync(
         Formularios.Abono.ArmarPago,
         (venta, pago) => _cobros.SaldarAsync(venta, pago.Metodo, pago.Fecha),
-        "Venta saldada: ya no debe nada.",
-        alReleer: Formularios.MostrarElUltimoAbonoAsync);
+        "Venta saldada: ya no debe nada.");
 
     [RelayCommand(CanExecute = nameof(PuedeActuar))]
     private async Task AnularAbonoAsync(PagoRegistrado? pago)
@@ -80,6 +78,25 @@ public sealed partial class DetalleVentaViewModel
         }
 
         await AplicarAsync(venta, () => _ventas.AnularAsync(venta.Id, motivo), "Venta anulada. El stock volvió al inventario.");
+    }
+
+    private Task CobrarAsync<T>(Func<Resultado<T>> armar, Func<Guid, T, Task<Resultado<Guid>>> cobrar, string exito)
+    {
+        Guid pagoId = Guid.Empty;
+        return GuardarAsync(
+            armar,
+            async (venta, escrito) =>
+            {
+                var cobro = await cobrar(venta, escrito);
+                if (cobro.EsExitoso)
+                {
+                    pagoId = cobro.Valor;
+                }
+
+                return cobro;
+            },
+            exito,
+            alReleer: venta => Formularios.MostrarAbonoAsync(venta, pagoId));
     }
 
     private async Task GuardarAsync<T>(
