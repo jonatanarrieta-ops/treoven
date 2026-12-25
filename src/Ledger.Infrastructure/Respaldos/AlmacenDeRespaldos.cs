@@ -33,21 +33,7 @@ public sealed class AlmacenDeRespaldos(
             await Task.Run(
                 () =>
                 {
-                    using (var zip = ZipFile.Open(zipTemporal, ZipArchiveMode.Create))
-                    {
-                        zip.CreateEntryFromFile(temporal, EntradaBase, CompressionLevel.Optimal);
-                        string carpetaImagenes = Path.GetDirectoryName(rutas.CarpetaImagenesProductos)!;
-                        if (Directory.Exists(carpetaImagenes))
-                        {
-                            foreach (string archivo in Directory.EnumerateFiles(carpetaImagenes, "*", SearchOption.AllDirectories))
-                            {
-                                cancellationToken.ThrowIfCancellationRequested();
-                                string relativa = Path.GetRelativePath(carpetaImagenes, archivo).Replace('\\', '/');
-                                zip.CreateEntryFromFile(archivo, PrefijoImagenes + relativa, CompressionLevel.NoCompression);
-                            }
-                        }
-                    }
-
+                    EscribirZip(temporal, zipTemporal, cancellationToken);
                     File.Move(zipTemporal, archivoZip, overwrite: true);
                 },
                 cancellationToken);
@@ -105,7 +91,6 @@ public sealed class AlmacenDeRespaldos(
         string temporal = NuevoTemporal();
         string carpetaImagenes = Path.GetDirectoryName(rutas.CarpetaImagenesProductos)!;
         string imagenesNuevas = carpetaImagenes + ".restaurando";
-        string imagenesViejas = carpetaImagenes + ".anteriores";
         try
         {
             if (!ExtraerBase(archivoZip, temporal))
@@ -114,33 +99,7 @@ public sealed class AlmacenDeRespaldos(
             }
 
             await Task.Run(() => ExtraerImagenes(archivoZip, imagenesNuevas), cancellationToken);
-
-            // Primero las fotos: si alguna está en uso falla aquí, antes de tocar la base.
-            BorrarCarpetaSiExiste(imagenesViejas);
-            bool habiaImagenes = Directory.Exists(carpetaImagenes);
-            if (habiaImagenes)
-            {
-                Directory.Move(carpetaImagenes, imagenesViejas);
-            }
-
-            Directory.Move(imagenesNuevas, carpetaImagenes);
-            try
-            {
-                SqliteConnection.ClearAllPools();
-                CopiarBase(temporal, rutas.ArchivoBaseDeDatos);
-            }
-            catch
-            {
-                Directory.Delete(carpetaImagenes, recursive: true);
-                if (habiaImagenes)
-                {
-                    Directory.Move(imagenesViejas, carpetaImagenes);
-                }
-
-                throw;
-            }
-
-            BorrarCarpetaSiExiste(imagenesViejas);
+            ReemplazarImagenesYBase(carpetaImagenes, imagenesNuevas, temporal);
         }
         finally
         {
@@ -148,6 +107,56 @@ public sealed class AlmacenDeRespaldos(
             BorrarBaseTemporal(temporal);
             BorrarCarpetaSiExiste(imagenesNuevas);
         }
+    }
+
+    private void EscribirZip(string copiaDeLaBase, string destino, CancellationToken cancellationToken)
+    {
+        using var zip = ZipFile.Open(destino, ZipArchiveMode.Create);
+        zip.CreateEntryFromFile(copiaDeLaBase, EntradaBase, CompressionLevel.Optimal);
+        string carpetaImagenes = Path.GetDirectoryName(rutas.CarpetaImagenesProductos)!;
+        if (!Directory.Exists(carpetaImagenes))
+        {
+            return;
+        }
+
+        foreach (string archivo in Directory.EnumerateFiles(carpetaImagenes, "*", SearchOption.AllDirectories))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            string relativa = Path.GetRelativePath(carpetaImagenes, archivo).Replace('\\', '/');
+            zip.CreateEntryFromFile(archivo, PrefijoImagenes + relativa, CompressionLevel.NoCompression);
+        }
+    }
+
+    private void ReemplazarImagenesYBase(string carpetaImagenes, string imagenesNuevas, string baseNueva)
+    {
+        string imagenesViejas = carpetaImagenes + ".anteriores";
+
+        // Primero las fotos: si alguna está en uso falla aquí, antes de tocar la base.
+        BorrarCarpetaSiExiste(imagenesViejas);
+        bool habiaImagenes = Directory.Exists(carpetaImagenes);
+        if (habiaImagenes)
+        {
+            Directory.Move(carpetaImagenes, imagenesViejas);
+        }
+
+        Directory.Move(imagenesNuevas, carpetaImagenes);
+        try
+        {
+            SqliteConnection.ClearAllPools();
+            CopiarBase(baseNueva, rutas.ArchivoBaseDeDatos);
+        }
+        catch
+        {
+            Directory.Delete(carpetaImagenes, recursive: true);
+            if (habiaImagenes)
+            {
+                Directory.Move(imagenesViejas, carpetaImagenes);
+            }
+
+            throw;
+        }
+
+        BorrarCarpetaSiExiste(imagenesViejas);
     }
 
     private string NuevoTemporal() => Path.Combine(_carpetaTemporal, $"ledger-{Guid.NewGuid():N}.db");
