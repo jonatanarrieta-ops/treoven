@@ -22,10 +22,10 @@ public sealed class VenderConLaCajaTests
         _vm = new VenderViewModel(
             _ventas, new ProductosFalsos(), new ImagenesFalsas(), _ventanas,
             new RecibosFalsos().ViewModel(), new RegistroFalso<VenderViewModel>());
-        _ventanas.AlPreguntar = revisar =>
+        _ventanas.AlPreguntar = sePuedeVender =>
         {
             var pregunta = new AbrirAntesDeCobrarViewModel(_caja, NullLogger<AbrirAntesDeCobrarViewModel>.Instance);
-            return pregunta.PreguntarAsync(revisar, () =>
+            return pregunta.PreguntarAsync(sePuedeVender, () =>
             {
                 _mostrada = pregunta;
                 _ventas.Llamadas.ShouldBe(0, "La venta se registró antes de preguntar.");

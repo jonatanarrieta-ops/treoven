@@ -28,16 +28,16 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
 
     public AntesDeCobrar Decision { get; private set; } = AntesDeCobrar.Cancelar;
 
-    public async Task<AntesDeCobrar> PreguntarAsync(Func<Task<bool>> revisar, Action mostrar)
+    public async Task<AntesDeCobrar> PreguntarAsync(Func<Task<bool>> sePuedeVender, Action mostrar)
     {
-        ArgumentNullException.ThrowIfNull(revisar);
+        ArgumentNullException.ThrowIfNull(sePuedeVender);
         ArgumentNullException.ThrowIfNull(mostrar);
         if (!await HayQuePreguntarAsync())
         {
             return AntesDeCobrar.Cobrar;
         }
 
-        return await revisar() ? await MostrarAsync(mostrar) : AntesDeCobrar.Cancelar;
+        return await sePuedeVender() ? await MostrarAsync(mostrar) : AntesDeCobrar.Cancelar;
     }
 
     public void AlCerrar() => _seCerro = true;
@@ -60,6 +60,14 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
             return;
         }
 
+        if (await AbrirAsync(baseInicial))
+        {
+            Cobrar();
+        }
+    }
+
+    private async Task<bool> AbrirAsync(decimal baseInicial)
+    {
         bool abierta = false;
         Abriendo = true;
         try
@@ -81,10 +89,7 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
             }
         }
 
-        if (abierta)
-        {
-            Cobrar();
-        }
+        return abierta;
     }
 
     [RelayCommand]

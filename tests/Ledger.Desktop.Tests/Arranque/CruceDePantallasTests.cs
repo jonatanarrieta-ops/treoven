@@ -87,10 +87,10 @@ public sealed class CruceDePantallasTests
         return ConElProgramaAsync(
             async (servicios, cancelacion) =>
             {
-                ventanas.AlPreguntar = revisar =>
+                ventanas.AlPreguntar = sePuedeVender =>
                 {
                     var pregunta = servicios.GetRequiredService<AbrirAntesDeCobrarViewModel>();
-                    return pregunta.PreguntarAsync(revisar, () =>
+                    return pregunta.PreguntarAsync(sePuedeVender, () =>
                     {
                         pregunta.Base = "100.000";
                         pregunta.AbrirYCobrarCommand.ExecuteAsync(null).IsCompletedSuccessfully.ShouldBeTrue();

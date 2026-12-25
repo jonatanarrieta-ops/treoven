@@ -93,12 +93,12 @@ public sealed class VenderPageConLaCajaTests(AplicacionDePrueba aplicacion)
     }
 
     // Cede el hilo como el programa mientras lee la caja.
-    private void Responder(params Key[] teclas) => _ventanas.AlPreguntar = async revisar =>
+    private void Responder(params Key[] teclas) => _ventanas.AlPreguntar = async sePuedeVender =>
     {
         await Dispatcher.Yield(DispatcherPriority.Background);
         var pregunta = new AbrirAntesDeCobrarViewModel(
             new CajaFalsa { Estado = SinAbrir() }, NullLogger<AbrirAntesDeCobrarViewModel>.Instance);
-        return await pregunta.PreguntarAsync(revisar, () =>
+        return await pregunta.PreguntarAsync(sePuedeVender, () =>
         {
             var ventana = new VentanaAbrirAntesDeCobrar(pregunta);
             AplicacionDePrueba.SacarDeLaPantalla(ventana);

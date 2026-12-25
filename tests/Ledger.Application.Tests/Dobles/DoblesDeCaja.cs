@@ -74,6 +74,6 @@ internal sealed class HechosEnMemoria : IConsultaDeCaja
         return Task.FromResult<IReadOnlyList<OtroPago>>([]);
     }
 
-    public Task<bool> HayVentasAsync(DateOnly dia, CancellationToken cancellationToken) =>
+    public Task<bool> HuboVentasAsync(DateOnly dia, CancellationToken cancellationToken) =>
         Task.FromResult(Hechos.Any(h => h.Rubro == RubroDeCaja.Ventas && DateOnly.FromDateTime(h.Momento) == dia));
 }

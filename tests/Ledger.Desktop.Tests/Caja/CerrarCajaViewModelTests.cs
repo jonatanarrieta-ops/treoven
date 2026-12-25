@@ -106,7 +106,7 @@ public sealed class CerrarCajaViewModelTests : PruebasDeCierre
     [InlineData(89_000, 0, "")]
     public void CajaDeOtroDia_AvisaDeLaPlataQueEntroDespues(int deHoy, int despues, string aviso)
     {
-        _cierre.Mostrar(Dia(21, 512_000m), SinAbrir(Venta(deHoy)) with { EfectivoDespues = despues });
+        _cierre.Mostrar(Dia(21, 512_000m), SinAbrir(Venta(deHoy)) with { EfectivoDespuesDeSinCerrar = despues });
 
         _cierre.EfectivoDespues.ShouldBe(aviso);
         (_cierre.Dia, _cierre.Debe).ShouldBe(("Lunes 21 de diciembre", "$ 512.000"));
@@ -163,7 +163,7 @@ public sealed class CerrarCajaViewModelTests : PruebasDeCierre
         Contar(4, 0, 1, 1);
         _reloj.Ahora = _reloj.Ahora.AddHours(6);
         _servicio.Estado = SinAbrir(Venta(89_000m))
-            with { Hoy = Hoy.AddDays(1), SinCerrar = _servicio.Estado.DeHoy, EfectivoDespues = 89_000m };
+            with { Hoy = Hoy.AddDays(1), SinCerrar = _servicio.Estado.DeHoy, EfectivoDespuesDeSinCerrar = 89_000m };
 
         await _cierre.CerrarCommand.ExecuteAsync(null);
 
@@ -181,11 +181,11 @@ public sealed class CerrarCajaViewModelTests : PruebasDeCierre
     [Fact]
     public async Task SiCambioLoEsperadoDeUnaPasada_ActualizaLoQueEntroDespues()
     {
-        _servicio.Estado = SinCerrar() with { EfectivoDespues = 150_000m };
+        _servicio.Estado = SinCerrar() with { EfectivoDespuesDeSinCerrar = 150_000m };
         _cierre.Mostrar(_servicio.Estado.SinCerrar!, _servicio.Estado);
         (_cierre.SoloElTotal, _cierre.Total) = (true, "512.000");
         _servicio.Error = ServicioDeCaja.CambioLoEsperado;
-        _servicio.Estado = _servicio.Estado with { EfectivoDespues = 170_000m };
+        _servicio.Estado = _servicio.Estado with { EfectivoDespuesDeSinCerrar = 170_000m };
 
         await _cierre.CerrarCommand.ExecuteAsync(null);
 

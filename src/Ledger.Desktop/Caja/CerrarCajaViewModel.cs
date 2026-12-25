@@ -121,7 +121,8 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         EfectivoDespues = _comoLaDeHoy
             ? string.Empty
             : FormatoMoneda.SinPartir(ContarElEfectivoDespues(
-                FormatoMoneda.EnPesos(estado.EfectivoDespues), soloDeHoy: estado.EfectivoDespues == estado.EfectivoDeHoy));
+                FormatoMoneda.EnPesos(estado.EfectivoDespuesDeSinCerrar),
+                soloDeHoy: estado.EfectivoDespuesDeSinCerrar == estado.EfectivoDeHoy));
         AlContar();
     }
 
@@ -168,7 +169,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         Cerrando = true;
         try
         {
-            error = await CerrarAsync(caja, ValorContado!.Value, NotaPorGuardar);
+            error = await IntentarCerrarAsync(caja, ValorContado!.Value, NotaPorGuardar);
         }
         finally
         {
@@ -191,7 +192,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
     }
 
     // Con la cuenta o el día cambiados no se cierra: primero hay que verlos.
-    private async Task<string?> CerrarAsync(DiaDeCaja caja, decimal contado, string? nota)
+    private async Task<string?> IntentarCerrarAsync(DiaDeCaja caja, decimal contado, string? nota)
     {
         if (_comoLaDeHoy && caja.Dia != Hoy)
         {

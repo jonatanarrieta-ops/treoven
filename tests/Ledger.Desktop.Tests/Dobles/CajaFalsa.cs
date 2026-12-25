@@ -121,9 +121,9 @@ internal sealed class VentanasDeCajaFalsas : IVentanasDeCaja
 
     public int Preguntas { get; private set; }
 
-    public Task<AntesDeCobrar> PreguntarPorLaCajaAsync(Func<Task<bool>> revisar)
+    public Task<AntesDeCobrar> PreguntarPorLaCajaAsync(Func<Task<bool>> sePuedeVender)
     {
         Preguntas++;
-        return AlPreguntar(revisar);
+        return AlPreguntar(sePuedeVender);
     }
 }

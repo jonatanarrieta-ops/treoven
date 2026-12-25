@@ -42,8 +42,7 @@ public sealed record EstadoDeCaja(
 
     public decimal? EnElCajon => DeHoy?.Contado + EfectivoTrasElCierre;
 
-    // Lo que movió el cajón después del día de SinCerrar: está en el cajón, pero no es de esa caja.
-    public decimal EfectivoDespues { get; init; }
+    public decimal EfectivoDespuesDeSinCerrar { get; init; }
 }
 
 public interface ICajaRepository
@@ -73,5 +72,5 @@ public interface IConsultaDeCaja
     Task<IReadOnlyList<OtroPago>> LeerOtrosPagosAsync(DateOnly dia, CancellationToken cancellationToken);
 
     // También cuentan las anuladas.
-    Task<bool> HayVentasAsync(DateOnly dia, CancellationToken cancellationToken);
+    Task<bool> HuboVentasAsync(DateOnly dia, CancellationToken cancellationToken);
 }

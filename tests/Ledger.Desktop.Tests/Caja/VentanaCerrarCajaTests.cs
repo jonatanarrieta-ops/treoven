@@ -31,7 +31,7 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
     public void CabeEntera(double anchoDelPrograma, double altoDelPrograma, double ancho, double alto) => ConLaVentana(
         (ventana, cierre, _) =>
         {
-            cierre.Mostrar(Dia(21, Millones), SinCerrar() with { EfectivoDespues = Millones });
+            cierre.Mostrar(Dia(21, Millones), SinCerrar() with { EfectivoDespuesDeSinCerrar = Millones });
             cierre.Billetes[0].Cantidad = "125";
             cierre.Billetes[1].Cantidad = "99999";
             cierre.Billetes[2].Cantidad = "1234";

@@ -45,7 +45,7 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
             await consulta.LeerOtrosPagosAsync(hoy, cancellationToken),
             (await repositorio.UltimaAsync(cancellationToken))?.Base.Valor)
         {
-            EfectivoDespues = sinCerrar is null ? 0m
+            EfectivoDespuesDeSinCerrar = sinCerrar is null ? 0m
                 : hechos.Concat(await consulta.LeerHechosAsync(sinCerrar.Dia.AddDays(1), hoy.AddDays(-1), cancellationToken))
                     .Sum(h => h.Valor.Valor),
         };
@@ -56,7 +56,7 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
         var hoy = DateOnly.FromDateTime(Ahora());
         return await repositorio.DelDiaAsync(hoy, cancellationToken) is null
             && await repositorio.SinCerrarAntesDeAsync(hoy, cancellationToken) is null
-            && !await consulta.HayVentasAsync(hoy, cancellationToken);
+            && !await consulta.HuboVentasAsync(hoy, cancellationToken);
     }
 
     public async Task<HistorialDeCaja> ListarAsync(

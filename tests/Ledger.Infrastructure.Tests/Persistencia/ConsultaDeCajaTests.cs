@@ -214,8 +214,8 @@ public sealed class ConsultaDeCajaTests : IAsyncLifetime
         Guid id = await VenderAsync(AyerALas10, 50_000m, FormasDePrueba.Nequi);
         await AnularAsync(id, HoyALas10);
 
-        (await _consulta.HayVentasAsync(Ayer, Cancelacion)).ShouldBeTrue();
-        (await _consulta.HayVentasAsync(Hoy, Cancelacion)).ShouldBeFalse();
+        (await _consulta.HuboVentasAsync(Ayer, Cancelacion)).ShouldBeTrue();
+        (await _consulta.HuboVentasAsync(Hoy, Cancelacion)).ShouldBeFalse();
     }
 
     private Task<IReadOnlyList<HechoDeCaja>> HechosDelAsync(DateOnly dia) => _consulta.LeerHechosAsync(dia, dia, Cancelacion);

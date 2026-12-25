@@ -91,18 +91,14 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
             return;
         }
 
-        if (ValorEscrito is not decimal valor)
+        if (RevisarLoEscrito() is var (error, campo))
         {
-            Avisar("Escriba el valor, por ejemplo 50.000.", CampoDeMover.Valor);
+            Aviso.MostrarError(error);
+            CampoPorEnfocar?.Invoke(this, campo);
             return;
         }
 
-        if (MovimientoDeCaja.RevisarMotivo(Motivo).Error is { } delMotivo)
-        {
-            Avisar(delMotivo, CampoDeMover.Motivo);
-            return;
-        }
-
+        decimal valor = ValorEscrito!.Value;
         Registrando = true;
         try
         {
@@ -130,9 +126,8 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
         }
     }
 
-    private void Avisar(string error, CampoDeMover campo)
-    {
-        Aviso.MostrarError(error);
-        CampoPorEnfocar?.Invoke(this, campo);
-    }
+    private (string Error, CampoDeMover Campo)? RevisarLoEscrito() =>
+        ValorEscrito is null ? ("Escriba el valor, por ejemplo 50.000.", CampoDeMover.Valor)
+        : MovimientoDeCaja.RevisarMotivo(Motivo).Error is { } delMotivo ? (delMotivo, CampoDeMover.Motivo)
+        : null;
 }

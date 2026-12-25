@@ -58,7 +58,7 @@ public sealed class ConsultaDeCaja(IDbContextFactory<LedgerDbContext> fabrica) :
         ];
     }
 
-    public async Task<bool> HayVentasAsync(DateOnly dia, CancellationToken cancellationToken)
+    public async Task<bool> HuboVentasAsync(DateOnly dia, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         var inicio = Inicio(dia);

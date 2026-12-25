@@ -25,7 +25,7 @@ public sealed class CierreDeCajaTests : PruebasDeCaja
     }
 
     [Fact]
-    public async Task EfectivoDespues_SumaTodosLosDiasQueSiguenALaSinCerrar()
+    public async Task EfectivoDespuesDeSinCerrar_SumaTodosLosDiasQueSiguenALaSinCerrar()
     {
         var lunes = Ayer.AddDays(-2);
         await AbrirElAsync(lunes);
@@ -39,28 +39,28 @@ public sealed class CierreDeCajaTests : PruebasDeCaja
 
         var estado = await EstadoAsync();
 
-        (estado.EfectivoDespues, estado.EfectivoDeHoy).ShouldBe((122_000m, 25_000m));
+        (estado.EfectivoDespuesDeSinCerrar, estado.EfectivoDeHoy).ShouldBe((122_000m, 25_000m));
         estado.SinCerrar!.Cuenta.Esperado.ShouldBe(Money.De(140_000m));
     }
 
     [Fact]
-    public async Task EfectivoDespues_DeLaDeAyer_EsElDeHoy()
+    public async Task EfectivoDespuesDeSinCerrar_DeLaDeAyer_EsElDeHoy()
     {
         await AbrirElAsync(Ayer);
         Cobrar(Ayer, 40_000m);
         Cobrar(Hoy, 25_000m);
 
-        (await EstadoAsync()).EfectivoDespues.ShouldBe(25_000m);
+        (await EstadoAsync()).EfectivoDespuesDeSinCerrar.ShouldBe(25_000m);
     }
 
     [Fact]
-    public async Task EfectivoDespues_SinCajaSinCerrar_EsCero()
+    public async Task EfectivoDespuesDeSinCerrar_SinCajaSinCerrar_EsCero()
     {
         Cobrar(Ayer, 40_000m);
         await AbrirAsync(100_000m);
         Cobrar(Hoy, 25_000m);
 
-        (await EstadoAsync()).EfectivoDespues.ShouldBe(0m);
+        (await EstadoAsync()).EfectivoDespuesDeSinCerrar.ShouldBe(0m);
     }
 
     [Fact]

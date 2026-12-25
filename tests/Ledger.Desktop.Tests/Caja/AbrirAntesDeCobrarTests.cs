@@ -151,7 +151,7 @@ public sealed class AbrirAntesDeCobrarTests
         _servicio.Estado = Abierta();
         int revisadas = 0;
 
-        await PreguntarAsync(revisar: () =>
+        await PreguntarAsync(sePuedeVender: () =>
         {
             revisadas++;
             return true;
@@ -163,7 +163,7 @@ public sealed class AbrirAntesDeCobrarTests
     [Fact]
     public async Task SiLaVentaNoPasaLaRevision_NoPreguntaNiCobra()
     {
-        (await PreguntarAsync(revisar: () => false)).ShouldBe(AntesDeCobrar.Cancelar);
+        (await PreguntarAsync(sePuedeVender: () => false)).ShouldBe(AntesDeCobrar.Cancelar);
 
         (_mostradas, _servicio.Lecturas).ShouldBe((0, 0));
     }
@@ -173,7 +173,7 @@ public sealed class AbrirAntesDeCobrarTests
     {
         var falla = new InvalidOperationException("base dañada");
 
-        var decision = await PreguntarAsync(revisar: () =>
+        var decision = await PreguntarAsync(sePuedeVender: () =>
         {
             _servicio.ErrorAlLeer = falla;
             return true;
@@ -199,13 +199,13 @@ public sealed class AbrirAntesDeCobrarTests
     {
         var falla = new InvalidOperationException("base dañada");
 
-        (await Should.ThrowAsync<InvalidOperationException>(() => PreguntarAsync(revisar: () => throw falla))).ShouldBe(falla);
+        (await Should.ThrowAsync<InvalidOperationException>(() => PreguntarAsync(sePuedeVender: () => throw falla))).ShouldBe(falla);
 
         _registro.Errores.ShouldBeEmpty();
     }
 
-    private Task<AntesDeCobrar> PreguntarAsync(Action? responder = null, Func<bool>? revisar = null) => _pregunta.PreguntarAsync(
-        () => Task.FromResult(revisar?.Invoke() ?? true),
+    private Task<AntesDeCobrar> PreguntarAsync(Action? responder = null, Func<bool>? sePuedeVender = null) => _pregunta.PreguntarAsync(
+        () => Task.FromResult(sePuedeVender?.Invoke() ?? true),
         () =>
         {
             _mostradas++;
