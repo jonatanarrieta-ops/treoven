@@ -141,6 +141,20 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
             .SingleOrDefaultAsync(c => c.Id == id, cancellationToken);
     }
 
+    public async Task<IReadOnlySet<Guid>> ObtenerPresentacionesConCompraPosteriorAsync(
+        Compra compra, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(compra);
+        var presentaciones = compra.Lineas.Select(l => l.PresentacionId).ToList();
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Compras.AsNoTracking()
+            .Where(c => !c.Anulada && c.Numero > compra.Numero)
+            .SelectMany(c => c.Lineas)
+            .Select(l => l.PresentacionId)
+            .Where(id => presentaciones.Contains(id))
+            .ToHashSetAsync(cancellationToken);
+    }
+
     public async Task AnularAsync(
         Compra compra,
         IReadOnlyCollection<Producto> productos,

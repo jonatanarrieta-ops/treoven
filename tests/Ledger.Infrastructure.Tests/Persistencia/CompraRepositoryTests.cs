@@ -154,6 +154,21 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task CompraPosterior_SoloCuentaLasDelMismoProductoQueSiguenVigentes()
+    {
+        Guid primera = await RegistrarAsync("Temu", new DateOnly(2026, 12, 3), 0m, (_libreta, 10, 42_000m), (_termo, 1, 8_000m));
+        // Se escribe después aunque tenga una fecha anterior.
+        Guid segunda = await RegistrarAsync("Temu", new DateOnly(2026, 12, 1), 0m, (_libreta, 10, 42_000m));
+
+        var presentacionDeLibreta = (await _compras.ObtenerAsync(segunda, Cancelacion))!.Lineas.Single().PresentacionId;
+        (await PosterioresAsync(primera)).ShouldBe([presentacionDeLibreta]);
+        (await PosterioresAsync(segunda)).ShouldBeEmpty();
+
+        await AnularAsync(segunda);
+        (await PosterioresAsync(primera)).ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Numero_EsConsecutivoSeVeEnLaConsultaYNoCambiaAlAnular()
     {
         Guid primera = await RegistrarAsync("Temu", new DateOnly(2026, 12, 1), 0m, (_libreta, 4, 15_000m));
@@ -202,9 +217,13 @@ public sealed class CompraRepositoryTests : IAsyncLifetime
         var compra = (await _compras.ObtenerAsync(id, Cancelacion))!;
         var productos = await _compras.ObtenerProductosPorPresentacionAsync(
             compra.Lineas.Select(l => l.PresentacionId), Cancelacion);
+        var posteriores = await _compras.ObtenerPresentacionesConCompraPosteriorAsync(compra, Cancelacion);
         await _compras.AnularAsync(
-            compra, [.. productos.Values], compra.Anular(motivo, productos, Ahora).Valor, Cancelacion);
+            compra, [.. productos.Values], compra.Anular(motivo, productos, posteriores, Ahora).Valor, Cancelacion);
     }
+
+    private async Task<IReadOnlySet<Guid>> PosterioresAsync(Guid id) =>
+        await _compras.ObtenerPresentacionesConCompraPosteriorAsync((await _compras.ObtenerAsync(id, Cancelacion))!, Cancelacion);
 
     private async Task PonerFotoAsync(Guid producto, string imagen)
     {

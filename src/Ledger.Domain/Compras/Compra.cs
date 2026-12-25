@@ -134,9 +134,13 @@ public sealed class Compra : Entidad
     }
 
     public Resultado<IReadOnlyList<MovimientoInventario>> Anular(
-        string? motivo, IReadOnlyDictionary<Guid, Producto> productosPorPresentacion, DateTime ahora)
+        string? motivo,
+        IReadOnlyDictionary<Guid, Producto> productosPorPresentacion,
+        IReadOnlySet<Guid> presentacionesConCompraPosterior,
+        DateTime ahora)
     {
         ArgumentNullException.ThrowIfNull(productosPorPresentacion);
+        ArgumentNullException.ThrowIfNull(presentacionesConCompraPosterior);
 
         if (Anulada)
         {
@@ -163,7 +167,7 @@ public sealed class Compra : Entidad
         string motivoLimpio = motivo!.Trim();
         var movimientos = _lineas
             .Select(l => productosPorPresentacion[l.PresentacionId].RevertirEntradaDeCompra(
-                l, this, ahora, $"Compra anulada: {motivoLimpio}"))
+                l, presentacionesConCompraPosterior.Contains(l.PresentacionId), this, ahora, $"Compra anulada: {motivoLimpio}"))
             .ToList();
 
         Anulada = true;

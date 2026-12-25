@@ -102,6 +102,22 @@ public sealed class ServicioDeComprasTests
     }
 
     [Fact]
+    public async Task Anular_ConOtraIgualVigente_ConservaElCostoDeLaQueQueda()
+    {
+        _producto = _repositorio.AgregarProducto(costo: 30_000m);
+        var repetida = new LineaNueva(_producto, 10, 42_000m);
+        await _servicio.RegistrarAsync(Compra(lineas: repetida), Cancelacion);
+        await _servicio.RegistrarAsync(Compra(lineas: repetida), Cancelacion);
+        await _servicio.RegistrarAsync(Compra(lineas: repetida), Cancelacion);
+
+        await _servicio.AnularAsync(_repositorio.Compras[2].Id, "Repetida", Cancelacion);
+        await _servicio.AnularAsync(_repositorio.Compras[0].Id, "Repetida", Cancelacion);
+
+        _repositorio.Productos[_producto].StockActual.ShouldBe(10);
+        _repositorio.Productos[_producto].Costo.ShouldBe(Money.De(42_000m));
+    }
+
+    [Fact]
     public async Task Anular_CompraInexistente_Falla()
     {
         (await _servicio.AnularAsync(Guid.CreateVersion7(), "x", Cancelacion)).Error.ShouldBe("La compra no existe.");
@@ -167,6 +183,14 @@ public sealed class ServicioDeComprasTests
 
         public Task<Compra?> ObtenerAsync(Guid id, CancellationToken cancellationToken) =>
             Task.FromResult(Compras.FirstOrDefault(c => c.Id == id));
+
+        public Task<IReadOnlySet<Guid>> ObtenerPresentacionesConCompraPosteriorAsync(
+            Compra compra, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlySet<Guid>>(Compras
+                .Where(c => !c.Anulada && c.Numero > compra.Numero)
+                .SelectMany(c => c.Lineas)
+                .Select(l => l.PresentacionId)
+                .ToHashSet());
 
         public Task AnularAsync(
             Compra compra, IReadOnlyCollection<Producto> productos, IReadOnlyList<MovimientoInventario> movimientos,

@@ -163,7 +163,7 @@ public sealed class CompraTests
         var producto = Producto(1, 2_000m, stock: 10);
         var compra = Registrar(0, new LineaDeCompra(producto, 10, Money.De(2_400m)));
 
-        var movimientos = compra.Anular(" Pedido duplicado ", Diccionario(producto), Ahora.AddDays(1)).Valor;
+        var movimientos = compra.Anular(" Pedido duplicado ", Diccionario(producto), SinPosteriores, Ahora.AddDays(1)).Valor;
 
         producto.StockActual.ShouldBe(10);
         producto.Costo.ShouldBe(Money.De(2_000m));
@@ -183,7 +183,7 @@ public sealed class CompraTests
         var compra = Registrar(0, new LineaDeCompra(producto, 5, Money.De(8_800m)));
         producto.Costo.ShouldBe(Money.De(8_285.71m));
 
-        compra.Anular("Error", Diccionario(producto), Ahora);
+        compra.Anular("Error", Diccionario(producto), SinPosteriores, Ahora);
 
         producto.Costo.ShouldBe(Money.De(7_000m));
         producto.StockActual.ShouldBe(2);
@@ -195,7 +195,7 @@ public sealed class CompraTests
         var producto = Producto(1, 14_900m);
         var compra = Registrar(0, new LineaDeCompra(producto, 4, Money.De(16_500m)));
 
-        compra.Anular("Error", Diccionario(producto), Ahora);
+        compra.Anular("Error", Diccionario(producto), SinPosteriores, Ahora);
 
         producto.Costo.ShouldBe(Money.De(14_900m));
         producto.StockActual.ShouldBe(0);
@@ -210,10 +210,51 @@ public sealed class CompraTests
         var primera = Registrar(0, new LineaDeCompra(producto, 10, Money.De(2_400m)));
         Registrar(0, new LineaDeCompra(producto, 10, Money.De(2_600m)));
 
-        primera.Anular("Error", Diccionario(producto), Ahora);
+        primera.Anular("Error", Diccionario(producto), ConPosterior(producto), Ahora);
 
         producto.StockActual.ShouldBe(20);
         producto.Costo.ShouldBe(Money.De(2_300m));
+    }
+
+    [Fact]
+    public void Anular_LaPrimeraDeDosIguales_SinStockPrevio_ConservaElCostoDeLaQueQueda()
+    {
+        var producto = Producto(1, 30_000m);
+        var primera = Registrar(0, new LineaDeCompra(producto, 10, Money.De(42_000m)));
+        Registrar(0, new LineaDeCompra(producto, 10, Money.De(42_000m)));
+
+        primera.Anular("Repetida", Diccionario(producto), ConPosterior(producto), Ahora);
+
+        producto.StockActual.ShouldBe(10);
+        producto.Costo.ShouldBe(Money.De(42_000m));
+    }
+
+    [Fact]
+    public void Anular_ConOtraCompraAlCostoPromedio_DescuentaSoloLaAnulada()
+    {
+        // 10 a $20.000 + 10 a $24.000 (promedio $22.000) + 10 a $22.000. Quedan 20: (30 × 22.000 − 10 × 24.000) ÷ 20 = $21.000.
+        var producto = Producto(1, 20_000m, stock: 10);
+        var primera = Registrar(0, new LineaDeCompra(producto, 10, Money.De(24_000m)));
+        Registrar(0, new LineaDeCompra(producto, 10, Money.De(22_000m)));
+
+        primera.Anular("Error", Diccionario(producto), ConPosterior(producto), Ahora);
+
+        producto.Costo.ShouldBe(Money.De(21_000m));
+    }
+
+    [Fact]
+    public void Anular_LasDos_EmpezandoPorLaUltima_VuelveAlPrecioInicial()
+    {
+        var producto = Producto(1, 30_000m);
+        var primera = Registrar(0, new LineaDeCompra(producto, 10, Money.De(42_000m)));
+        var segunda = Registrar(0, new LineaDeCompra(producto, 10, Money.De(42_000m)));
+
+        segunda.Anular("Error", Diccionario(producto), SinPosteriores, Ahora);
+        producto.Costo.ShouldBe(Money.De(42_000m));
+        primera.Anular("Error", Diccionario(producto), SinPosteriores, Ahora);
+
+        producto.StockActual.ShouldBe(0);
+        producto.Costo.ShouldBe(Money.De(30_000m));
     }
 
     [Fact]
@@ -226,7 +267,7 @@ public sealed class CompraTests
             new LineaDeCompra(termo, 3, Money.De(2_000m)));
         termo.Ajustar(-1, "Vendido sin sistema", Ahora);
 
-        var resultado = compra.Anular("Error", Diccionario(libreta, termo), Ahora);
+        var resultado = compra.Anular("Error", Diccionario(libreta, termo), SinPosteriores, Ahora);
 
         resultado.Error!.ShouldContain("entraron 3 y solo quedan 2");
         libreta.StockActual.ShouldBe(5);
@@ -242,7 +283,7 @@ public sealed class CompraTests
         camiseta.Ajustar(-3, "Conteo", Ahora);
         AgregarPresentacion(camiseta);
 
-        var resultado = compra.Anular("Error", new Dictionary<Guid, Producto> { [compra.Lineas[0].PresentacionId] = camiseta }, Ahora);
+        var resultado = compra.Anular("Error", new Dictionary<Guid, Producto> { [compra.Lineas[0].PresentacionId] = camiseta }, SinPosteriores, Ahora);
 
         resultado.Error!.ShouldContain("entraron 5 y solo quedan 2");
     }
@@ -253,7 +294,7 @@ public sealed class CompraTests
         var producto = Producto(1, 2_000m);
         var compra = Registrar(0, new LineaDeCompra(producto, 1, Money.De(2_000m)));
 
-        compra.Anular(" ", Diccionario(producto), Ahora).Error.ShouldBe("Escriba el motivo de la anulación.");
+        compra.Anular(" ", Diccionario(producto), SinPosteriores, Ahora).Error.ShouldBe("Escriba el motivo de la anulación.");
     }
 
     [Fact]
@@ -261,9 +302,9 @@ public sealed class CompraTests
     {
         var producto = Producto(1, 2_000m);
         var compra = Registrar(0, new LineaDeCompra(producto, 1, Money.De(2_000m)));
-        compra.Anular("Error", Diccionario(producto), Ahora);
+        compra.Anular("Error", Diccionario(producto), SinPosteriores, Ahora);
 
-        compra.Anular("Otra vez", Diccionario(producto), Ahora).Error.ShouldBe("La compra ya está anulada.");
+        compra.Anular("Otra vez", Diccionario(producto), SinPosteriores, Ahora).Error.ShouldBe("La compra ya está anulada.");
     }
 
     [Fact]
@@ -283,6 +324,10 @@ public sealed class CompraTests
         var presentaciones = typeof(Producto).GetField("_presentaciones", BindingFlags.Instance | BindingFlags.NonPublic)!;
         ((List<Presentacion>)presentaciones.GetValue(producto)!).Add(otra);
     }
+
+    private static HashSet<Guid> SinPosteriores => [];
+
+    private static HashSet<Guid> ConPosterior(Producto producto) => [producto.PresentacionUnica.Id];
 
     private static Dictionary<Guid, Producto> Diccionario(params Producto[] productos) =>
         productos.ToDictionary(p => p.PresentacionUnica.Id);
