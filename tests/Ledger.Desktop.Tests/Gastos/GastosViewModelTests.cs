@@ -55,6 +55,34 @@ public sealed class GastosViewModelTests
     }
 
     [Fact]
+    public async Task GastoNuevoAMedias_AvisaAlSalirDeLaPagina()
+    {
+        var pagina = _vm.ShouldBeAssignableTo<IAvisaAlSalir>()!;
+        await _vm.CargarAsync();
+        _gastos.Formulario.EsFijo = true;
+        pagina.AdvertenciaAlSalir.ShouldBeNull();
+
+        _gastos.Formulario.Concepto = "Bolsas";
+        pagina.AdvertenciaAlSalir.ShouldBe("El gasto nuevo no se ha guardado. Si sigue, se pierde.");
+
+        _gastos.Formulario.Concepto = string.Empty;
+        pagina.AdvertenciaAlSalir.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task GastoQueSeCorrige_AvisaAlSalirSoloSiCambio()
+    {
+        var pagina = _vm.ShouldBeAssignableTo<IAvisaAlSalir>()!;
+        await _vm.CargarAsync();
+        await _gastos.Formulario.CorregirAsync(Bolsas);
+        pagina.AdvertenciaAlSalir.ShouldBeNull();
+
+        _gastos.Formulario.Concepto = "Bolsas grandes";
+
+        pagina.AdvertenciaAlSalir.ShouldBe("Los cambios de \"Bolsas\" no se han guardado. Si sigue, se pierden.");
+    }
+
+    [Fact]
     public async Task LosQueFaltan_VanAlFinalDeLosFijosYNoSuman()
     {
         await _vm.CargarAsync();

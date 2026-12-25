@@ -6,7 +6,7 @@ using Ledger.Domain.Gastos;
 
 namespace Ledger.Desktop.Gastos;
 
-public sealed partial class GastosViewModel : ObservableObject
+public sealed partial class GastosViewModel : ObservableObject, IAvisaAlSalir
 {
     private readonly IServicioDeGastos _servicio;
     private readonly GastoPorRegistrar _porRegistrar;
@@ -77,6 +77,8 @@ public sealed partial class GastosViewModel : ObservableObject
     public bool SinVariables => _cargado && Variables.Count == 0;
 
     public bool SinResultados => SinFijos && SinVariables;
+
+    public string? AdvertenciaAlSalir => Formulario.AdvertenciaAlSalir;
 
     private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
 

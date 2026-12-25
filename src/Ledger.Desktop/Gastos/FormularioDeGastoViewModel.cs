@@ -95,6 +95,11 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
     // En un gasto nuevo, cambiar solo el tipo, la fecha o la casilla de la caja no es haber escrito algo.
     public bool HayCambios => EnPantalla != _sinCambios && (Editando || !EnBlanco);
 
+    public string? AdvertenciaAlSalir =>
+        !HayCambios ? null
+        : Gasto is { } gasto ? MensajesDeDescarte.SinGuardar(gasto.Concepto)
+        : "El gasto nuevo no se ha guardado. Si sigue, se pierde.";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PuedeCancelar))]
     private partial bool EsPropuesto { get; set; }
@@ -302,12 +307,8 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
     }
 
     private async Task<bool> PuedeReemplazarseAsync() => !Ocupado
-        && (!HayCambios || await _dialogos.ConfirmarAsync(
-            "Descartar cambios",
-            Editando
-                ? MensajesDeDescarte.CambiosDe(Gasto!.Concepto)
-                : "¿Descartar el gasto que está escribiendo? Todavía no se ha guardado.",
-            "Descartar"));
+        && (AdvertenciaAlSalir is not { } advertencia
+            || await _dialogos.ConfirmarAsync("Descartar cambios", advertencia, "Descartar"));
 
     private void Vaciar() => Poner(Contenido.Nuevo(_reloj.GetLocalNow().Date), gasto: null);
 

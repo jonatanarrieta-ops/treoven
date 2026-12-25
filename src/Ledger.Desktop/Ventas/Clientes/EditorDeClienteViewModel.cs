@@ -70,7 +70,7 @@ public sealed partial class EditorDeClienteViewModel(
     public string? AdvertenciaAlSalir =>
         !TieneCambios ? null
         : CreandoCliente ? "El cliente nuevo no se ha guardado. Si sigue, se pierde."
-        : $"Los cambios de \"{Titulo}\" no se han guardado. Si sigue, se pierden.";
+        : MensajesDeDescarte.SinGuardar(Titulo);
 
     private bool TieneCambios => (Nombre, Contacto) != _sinCambios;
 
