@@ -229,6 +229,17 @@ public sealed class DocumentoDeCajaTests : IDisposable
             Caja(), Path.Combine(_carpeta, "no-existe", "Caja.pdf"), Cancelacion));
 
     [Fact]
+    public async Task Guardar_VariosALaVez_CadaUnoSaleComoSolo()
+    {
+        var solo = (await GuardarAsync(Caja())).Hojas[0].Textos;
+        string[] rutas = [.. Enumerable.Range(0, 60).Select(i => Path.Combine(_carpeta, $"{i}.pdf"))];
+
+        await Task.WhenAll(rutas.Select(ruta => Documento().GuardarAsync(Caja(), ruta, Cancelacion)));
+
+        rutas.ShouldAllBe(ruta => PdfLeido.Abrir(ruta).Hojas[0].Textos.SequenceEqual(solo));
+    }
+
+    [Fact]
     public async Task Guardar_UnaCajaSinCerrar_EsUnErrorDePrograma() =>
         await Should.ThrowAsync<ArgumentException>(() => GuardarAsync(Caja() with { Cerrada = null, Contado = null }));
 
