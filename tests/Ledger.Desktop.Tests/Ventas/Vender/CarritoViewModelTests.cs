@@ -174,7 +174,6 @@ public sealed class CarritoViewModelTests
     [InlineData("0")]
     [InlineData("1,5")]
     [InlineData("abc")]
-    [InlineData("99999999999")]
     public void LineasParaCobrar_ConTextoInvalido_FallaConElNombreDelProducto(string cantidad)
     {
         Agregar(EnVitrina.Crear("Termo"));
@@ -196,10 +195,12 @@ public sealed class CarritoViewModelTests
         _carrito.Total.ShouldBe(0m);
     }
 
-    [Fact]
-    public void LineasParaCobrar_ConMasQueElStock_Falla()
+    [Theory]
+    [InlineData("4")]
+    [InlineData("7701234567890")]
+    public void LineasParaCobrar_ConMasQueElStock_Falla(string cantidad)
     {
-        Agregar(EnVitrina.Crear(stock: 3)).TextoCantidad = "4";
+        Agregar(EnVitrina.Crear(stock: 3)).TextoCantidad = cantidad;
 
         _carrito.LineasParaCobrar().Error.ShouldBe("\"Libreta larga\": solo hay 3.");
     }

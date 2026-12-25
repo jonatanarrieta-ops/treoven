@@ -80,6 +80,7 @@ public sealed class ProductoViewModelTests
 
     [Theory]
     [InlineData("77012345", "", "\"Stock inicial\": la cantidad no puede pasar de 999.999.")]
+    [InlineData("7701234567890", "", "\"Stock inicial\": la cantidad no puede pasar de 999.999.")]
     [InlineData("1.000.000", "", "\"Stock inicial\": la cantidad no puede pasar de 999.999.")]
     [InlineData("0", "77012345", "\"Stock mínimo\": la cantidad no puede pasar de 999.999.")]
     [InlineData("1.00", "", "El stock inicial debe ser un número entero.")]

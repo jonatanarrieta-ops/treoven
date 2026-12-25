@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text.RegularExpressions;
 using Ledger.Application.Common;
 using Ledger.Domain.Common;
@@ -16,14 +17,15 @@ public static partial class TextoDeLinea
 
     public static int LeerCantidad(string? texto) => LeerEntero(texto) is int cantidad and > 0 ? cantidad : 0;
 
+    // El código de un producto no cabe en un entero. Se deja en el mayor posible para que pase del tope, y no por mal escrito.
     public static int? LeerEntero(string? texto)
     {
         string limpio = texto?.Trim() ?? string.Empty;
         return Entero().IsMatch(limpio)
-            && int.TryParse(
+            && BigInteger.TryParse(
                 limpio.Replace(".", string.Empty, StringComparison.Ordinal), NumberStyles.AllowLeadingSign,
-                CultureInfo.InvariantCulture, out int valor)
-            ? valor
+                CultureInfo.InvariantCulture, out var valor)
+            ? (int)BigInteger.Clamp(valor, int.MinValue, int.MaxValue)
             : null;
     }
 

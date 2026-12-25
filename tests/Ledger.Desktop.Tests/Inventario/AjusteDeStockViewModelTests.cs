@@ -51,6 +51,7 @@ public sealed class AjusteDeStockViewModelTests
     [Theory]
     [InlineData("1000000", true)]
     [InlineData("77012345", false)]
+    [InlineData("7701234567890", true)]
     public async Task Ajustar_MasUnidadesDeLasPosibles_AvisaSinLlamarAlServicio(string cantidad, bool entra)
     {
         await RegistrarAsync(cantidad, "Conteo físico", entra);

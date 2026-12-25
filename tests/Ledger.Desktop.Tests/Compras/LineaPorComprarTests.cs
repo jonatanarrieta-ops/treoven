@@ -45,7 +45,6 @@ public sealed class LineaPorComprarTests
     [InlineData("2,5")]
     [InlineData("1.00")]
     [InlineData("0.500")]
-    [InlineData("7701234567890")]
     public void CantidadMalEscrita_NoSumaYLoDice(string cantidad)
     {
         var linea = Escribir(cantidad, "52.000");
@@ -54,10 +53,10 @@ public sealed class LineaPorComprarTests
         linea.Error.ShouldBe("La cantidad debe ser un número entero mayor que cero.");
     }
 
-    // Un código de barras corto sí cabe en un entero.
     [Theory]
     [InlineData("1000000")]
     [InlineData("77012345")]
+    [InlineData("7701234567890")]
     public void CantidadEnorme_NoSumaYLoDice(string cantidad)
     {
         var linea = Escribir(cantidad, "52.000");
