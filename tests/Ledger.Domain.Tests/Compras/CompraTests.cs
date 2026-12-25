@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using Ledger.Domain.Common;
 using Ledger.Domain.Compras;
@@ -112,6 +113,23 @@ public sealed class CompraTests
     {
         Compra.Registrar(_temu, Hoy, null, Money.Cero, [], Ahora).Error
             .ShouldBe("Agregue al menos un producto a la compra.");
+    }
+
+    [Theory]
+    [InlineData("2062-12-24", "La fecha de la compra no puede ser posterior a este mes. Revísela.")]
+    [InlineData("2027-01-01", "La fecha de la compra no puede ser posterior a este mes. Revísela.")]
+    [InlineData("2026-12-31", null)]
+    [InlineData("2025-06-01", null)]
+    public void Registrar_ConFechaDeOtroMesQueNoHaLlegado_Falla(string fecha, string? error)
+    {
+        var producto = Producto(1, 1_000m);
+
+        var resultado = Compra.Registrar(
+            _temu, DateOnly.Parse(fecha, CultureInfo.InvariantCulture), null, Money.Cero,
+            [new LineaDeCompra(producto, 1, Money.De(1_000m))], Ahora);
+
+        resultado.Error.ShouldBe(error);
+        producto.StockActual.ShouldBe(error is null ? 1 : 0);
     }
 
     [Fact]

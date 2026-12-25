@@ -102,7 +102,7 @@ public sealed class Compra : Entidad
         ArgumentNullException.ThrowIfNull(proveedor);
         ArgumentNullException.ThrowIfNull(lineas);
 
-        var validacion = Validar(nota, cargosAdicionales, lineas);
+        var validacion = Validar(fecha, DateOnly.FromDateTime(ahora), nota, cargosAdicionales, lineas);
         if (!validacion.EsExitoso)
         {
             return Resultado.Fallo<(Compra, IReadOnlyList<MovimientoInventario>)>(validacion.Error!);
@@ -212,8 +212,14 @@ public sealed class Compra : Entidad
             : Resultado.Exito();
     }
 
-    private static Resultado Validar(string? nota, Money cargosAdicionales, IReadOnlyList<LineaDeCompra> lineas)
+    private static Resultado Validar(
+        DateOnly fecha, DateOnly hoy, string? nota, Money cargosAdicionales, IReadOnlyList<LineaDeCompra> lineas)
     {
+        if ((fecha.Year, fecha.Month).CompareTo((hoy.Year, hoy.Month)) > 0)
+        {
+            return Resultado.Fallo("La fecha de la compra no puede ser posterior a este mes. Revísela.");
+        }
+
         if (lineas.Count == 0)
         {
             return Resultado.Fallo("Agregue al menos un producto a la compra.");
