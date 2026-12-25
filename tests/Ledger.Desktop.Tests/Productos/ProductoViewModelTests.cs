@@ -258,6 +258,36 @@ public sealed class ProductoViewModelTests
     }
 
     [Fact]
+    public async Task AdvertenciaAlCerrar_SoloSiAlgoCambio()
+    {
+        await _viewModel.CargarAsync(null);
+        _viewModel.AdvertenciaAlCerrar.ShouldBeNull();
+
+        _viewModel.Nombre = "Lib";
+        _viewModel.AdvertenciaAlCerrar.ShouldBe("¿Descartar este producto? Lo que escribió no se guardará.");
+        _viewModel.Nombre = "";
+        _viewModel.AdvertenciaAlCerrar.ShouldBeNull();
+
+        _dialogos.Archivo = "foto1.jpg";
+        await _viewModel.Foto.ElegirCommand.ExecuteAsync(null);
+        _viewModel.AdvertenciaAlCerrar.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task AdvertenciaAlCerrar_AlEditar_DiceElProductoYDespuesDeGuardarNo()
+    {
+        await _viewModel.CargarAsync(Libreta);
+        _viewModel.AdvertenciaAlCerrar.ShouldBeNull();
+
+        _viewModel.Nombre = "Otra";
+        _viewModel.AdvertenciaAlCerrar.ShouldBe(
+            "¿Descartar los cambios de \"Libreta larga con pasta\"? Lo que escribió no se guardará.");
+
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+        _viewModel.AdvertenciaAlCerrar.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Eliminar_SiNoConfirma_NoElimina()
     {
         await _viewModel.CargarAsync(Libreta);

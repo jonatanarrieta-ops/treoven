@@ -156,7 +156,7 @@ public sealed class NombresEnLasVentanasTests(AplicacionDePrueba aplicacion)
     {
         var vm = new ProductoViewModel(new EnVender.ProductosFalsos(), new EnVender.ImagenesFalsas(), new DialogosFalsos());
         vm.CargarAsync(null).IsCompletedSuccessfully.ShouldBeTrue();
-        return (new VentanaProducto(vm),
+        return (new VentanaProducto(vm, new DialogosFalsos()),
             [() => vm.CargarAsync(EnVender.ProductosFalsos.Termo).IsCompletedSuccessfully.ShouldBeTrue()]);
     }
 

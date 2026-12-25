@@ -15,6 +15,7 @@ public sealed partial class ProductoViewModel : ObservableObject
     private readonly IServicioDeProductos _servicio;
     private readonly IDialogos _dialogos;
     private Guid? _id;
+    private Contenido? _sinCambios;
     private bool _guardado;
 
     public ProductoViewModel(IServicioDeProductos servicio, IAlmacenDeImagenes imagenes, IDialogos dialogos)
@@ -90,6 +91,14 @@ public sealed partial class ProductoViewModel : ObservableObject
         }
     }
 
+    public string? AdvertenciaAlCerrar =>
+        _guardado || (Escrito == _sinCambios && !Foto.Cambio) ? null
+        : EsNuevo ? "¿Descartar este producto? Lo que escribió no se guardará."
+        : $"¿Descartar los cambios de \"{_sinCambios?.Nombre}\"? Lo que escribió no se guardará.";
+
+    private Contenido Escrito =>
+        new(Codigo, Nombre, CategoriaSeleccionada?.Id, Costo, PrecioVenta, StockInicial, StockMinimo, Activo);
+
     public async Task<bool> CargarAsync(Guid? id)
     {
         var categorias = await _servicio.ListarCategoriasAsync();
@@ -101,7 +110,13 @@ public sealed partial class ProductoViewModel : ObservableObject
         }
 
         CategoriaSeleccionada = Categorias[0];
-        return id is not Guid productoId || await CargarProductoAsync(productoId);
+        if (id is Guid productoId && !await CargarProductoAsync(productoId))
+        {
+            return false;
+        }
+
+        _sinCambios = Escrito;
+        return true;
     }
 
     public void DescartarSiNoSeGuardo() => Foto.Cerrar(conservar: _guardado);
@@ -279,4 +294,8 @@ public sealed partial class ProductoViewModel : ObservableObject
         precio = 0m;
         return FormatoMoneda.TryInterpretar(Costo, out costo) && FormatoMoneda.TryInterpretar(PrecioVenta, out precio);
     }
+
+    private sealed record Contenido(
+        string Codigo, string Nombre, Guid? CategoriaId, string Costo, string PrecioVenta, string StockInicial, string StockMinimo,
+        bool Activo);
 }

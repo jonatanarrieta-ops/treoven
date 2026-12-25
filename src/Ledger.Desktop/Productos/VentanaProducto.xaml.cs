@@ -1,15 +1,27 @@
+using Ledger.Desktop.Common;
+
 namespace Ledger.Desktop.Productos;
 
 public partial class VentanaProducto
 {
     private readonly ProductoViewModel _viewModel;
 
-    public VentanaProducto(ProductoViewModel viewModel)
+    private bool _guardado;
+
+    public VentanaProducto(ProductoViewModel viewModel, IDialogos dialogos)
     {
         _viewModel = viewModel;
         DataContext = viewModel;
         InitializeComponent();
-        viewModel.CerrarSolicitado += (_, guardado) => DialogResult = guardado;
+        viewModel.CerrarSolicitado += (_, guardado) =>
+        {
+            _guardado = guardado;
+            Close();
+        };
+        ConfirmacionDeCierre.Activar(
+            this,
+            () => viewModel.AdvertenciaAlCerrar is not null,
+            () => dialogos.ConfirmarAsync("Descartar cambios", viewModel.AdvertenciaAlCerrar!, "Descartar"));
         Closed += (_, _) => viewModel.DescartarSiNoSeGuardo();
     }
 
@@ -22,6 +34,7 @@ public partial class VentanaProducto
         }
 
         Owner = System.Windows.Application.Current.MainWindow;
-        return ShowDialog() == true;
+        ShowDialog();
+        return _guardado;
     }
 }
