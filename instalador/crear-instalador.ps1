@@ -6,9 +6,15 @@ $proyecto = Join-Path $raiz 'src\Ledger.Desktop\Ledger.Desktop.csproj'
 $publicado = Join-Path $raiz 'artefactos\publicado'
 
 # Así cada instalador corresponde a un commit y se puede volver a armar.
-$cambios = git -C $raiz status --porcelain
-if ($LASTEXITCODE -ne 0) { throw 'No se pudo consultar el estado de Git' }
-if ($cambios) { throw "Hay cambios sin confirmar en Git:`n$($cambios -join "`n")" }
+function Get-CommitSinCambios {
+    $cambios = git -C $raiz status --porcelain
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo consultar el estado de Git' }
+    if ($cambios) { throw "Hay cambios sin confirmar en Git:`n$($cambios -join "`n")" }
+    $actual = git -C $raiz rev-parse HEAD
+    if ($LASTEXITCODE -ne 0) { throw 'No se pudo leer el commit de Git' }
+    $actual
+}
+$commit = Get-CommitSinCambios
 
 $iscc = @(
     "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
@@ -45,12 +51,15 @@ foreach ($rid in 'win-x64', 'win-x86') {
     Copy-LicenciaDeDotnet $destino $rid
 }
 
+if ((Get-CommitSinCambios) -ne $commit) { throw 'El commit cambió mientras se publicaba. Vuelva a armar el instalador.' }
+
 & $iscc "/DVersion=$version" (Join-Path $PSScriptRoot 'Ledger.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Falló Inno Setup' }
 $conVersion = Join-Path $raiz "artefactos\instalador\Ledger-Instalador-$version.exe"
 # Copia con nombre fijo: es la que se sube al Release, así un mismo enlace de descarga sirve para todas las versiones.
 $fijo = Join-Path $raiz 'artefactos\instalador\Ledger-Instalador.exe'
 Copy-Item $conVersion $fijo -Force
+"Commit: $commit"
 Get-Item $conVersion, $fijo |
     Select-Object Name, Length, @{ Name = 'SHA256'; Expression = { (Get-FileHash $_.FullName -Algorithm SHA256).Hash } } |
     Format-List
