@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.Globalization;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
@@ -36,6 +37,22 @@ public sealed class VentasViewModelTests
         _consulta.UltimoFiltro.ShouldBe(new FiltroVentas(string.Empty, null, new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 31)));
         _vm.Ventas.Count.ShouldBe(2);
         _vm.Resumen.ShouldBe("2 ventas por $ 144.000. Por cobrar: $ 70.000");
+    }
+
+    [Fact]
+    public async Task Cargar_CambiaTodasLasFilasConUnSoloAviso()
+    {
+        await _vm.CargarAsync();
+        var anteriores = _vm.Ventas.ToList();
+        var avisos = new List<NotifyCollectionChangedAction>();
+        _vm.Ventas.CollectionChanged += (_, e) => avisos.Add(e.Action);
+        _consulta.Ventas = [Venta(new DateTime(2026, 12, 15, 9, 0, 0), 30_000m), .. _consulta.Ventas];
+
+        await _vm.CargarAsync();
+
+        avisos.ShouldBe([NotifyCollectionChangedAction.Reset]);
+        _vm.Ventas.Count.ShouldBe(3);
+        _vm.Ventas.ShouldNotContain(f => anteriores.Any(a => ReferenceEquals(a, f)));
     }
 
     [Fact]

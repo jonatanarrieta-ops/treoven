@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ledger.Application.Productos;
 using Ledger.Application.Ventas;
@@ -44,7 +43,7 @@ public sealed partial class VentasViewModel : ObservableObject
 
     public DetalleVentaViewModel Detalle { get; }
 
-    public ObservableCollection<FilaDeVenta> Ventas { get; } = [];
+    public ListaQueSeReemplaza<FilaDeVenta> Ventas { get; } = [];
 
     public IReadOnlyList<OpcionDeFiltro<EstadoVenta?>> Estados { get; }
 
