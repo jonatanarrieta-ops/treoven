@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Tests.Caja;
 using Ledger.Desktop.Tests.Dobles;
 using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Lista;
@@ -27,6 +28,17 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
     private readonly ConsultaFalsa _consulta = new();
     private readonly CobrosFalsos _cobros = new();
     private readonly VentaPorAbrir _ventaPorAbrir = new();
+    private readonly RelojFijo _reloj = new(Ahora);
+
+    [Fact]
+    public void AlReactivarLaVentanaOtroDia_ElAbonoEnBlancoTomaLaFechaNueva() => ConLaPagina((marco, vm) =>
+    {
+        _reloj.Ahora = Ahora.AddDays(1);
+
+        PantallaDeCaja.Reactivar(Window.GetWindow(marco));
+
+        vm.Detalle.Formularios.Abono.Fecha.ShouldBe(new DateTime(2026, 12, 16));
+    });
 
     [Fact]
     public void LaLista_ConMilVentas_SoloDibujaLasQueSeVen()
@@ -269,10 +281,9 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
     private void ConLaPagina(Action<Frame, VentasViewModel> prueba, double ancho = AnchoChico) => aplicacion.Ejecutar(() =>
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
-        var reloj = new RelojFijo(Ahora);
         var detalle = new DetalleVentaViewModel(
-            _consulta, new VentasFalsas(), _cobros, new ImagenesFalsas(), new DialogosFalsos(), new RecibosFalsos().ViewModel(), reloj);
-        var vm = new VentasViewModel(_consulta, detalle, _ventaPorAbrir, new ImagenesFalsas(), reloj);
+            _consulta, new VentasFalsas(), _cobros, new ImagenesFalsas(), new DialogosFalsos(), new RecibosFalsos().ViewModel(), _reloj);
+        var vm = new VentasViewModel(_consulta, detalle, _ventaPorAbrir, new ImagenesFalsas(), _reloj);
         var marco = new Frame { NavigationUIVisibility = System.Windows.Navigation.NavigationUIVisibility.Hidden, Width = ancho };
         var ventana = new Window { Content = marco, Width = ancho + 40, Height = 600 };
         AplicacionDePrueba.Mostrar(ventana);

@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Ledger.Application.Gastos;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Tests.Caja;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
@@ -15,6 +16,16 @@ namespace Ledger.Desktop.Tests.Gastos;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
 {
+    [Fact]
+    public void AlReactivarLaVentanaOtroDia_ElGastoEnBlancoTomaLaFechaNueva() => ConLaPagina((marco, gastos) =>
+    {
+        gastos.Reloj.Ahora = gastos.Reloj.Ahora.AddDays(1);
+
+        PantallaDeCaja.Reactivar(Window.GetWindow(marco));
+
+        gastos.Formulario.Fecha.ShouldBe(new DateTime(2026, 12, 16));
+    });
+
     [Theory]
     [InlineData(AnchoChico, AltoChico)]
     [InlineData(AnchoGrande, AltoGrande)]

@@ -16,6 +16,7 @@ public sealed partial class AbonoViewModel(TimeProvider reloj) : ObservableObjec
         "La fecha del abono no se entendió. Escríbala como 15/01/2027 o elíjala en el calendario.";
 
     private bool _fechaNoEntendida;
+    private bool _fechaTocada;
 
     public ObservableCollection<OpcionDeLista> MetodosPago { get; } = [];
 
@@ -30,6 +31,16 @@ public sealed partial class AbonoViewModel(TimeProvider reloj) : ObservableObjec
 
     // El campo de fecha descarta lo que no entiende y vuelve a la anterior. Sin esto el abono quedaría con otra fecha.
     public void AvisarFechaNoEntendida() => _fechaNoEntendida = true;
+
+    // Pasada la medianoche, la fecha propuesta es la de ayer.
+    public void ProponerLaFechaDeHoy()
+    {
+        if (!_fechaTocada && !_fechaNoEntendida && string.IsNullOrWhiteSpace(Monto))
+        {
+            Fecha = reloj.GetLocalNow().Date;
+            _fechaTocada = false;
+        }
+    }
 
     public Resultado<AbonoEscrito> Armar()
     {
@@ -46,6 +57,7 @@ public sealed partial class AbonoViewModel(TimeProvider reloj) : ObservableObjec
 
     public Resultado<FormaDePago> ArmarPago()
     {
+        ProponerLaFechaDeHoy();
         if (_fechaNoEntendida)
         {
             _fechaNoEntendida = false;
@@ -63,7 +75,14 @@ public sealed partial class AbonoViewModel(TimeProvider reloj) : ObservableObjec
         Metodo = MetodosPago.FirstOrDefault();
         Fecha = reloj.GetLocalNow().Date;
         _fechaNoEntendida = false;
+        _fechaTocada = false;
     }
 
-    partial void OnFechaChanged(DateTime? value) => _fechaNoEntendida = false;
+    partial void OnMontoChanging(string value) => ProponerLaFechaDeHoy();
+
+    partial void OnFechaChanged(DateTime? value)
+    {
+        _fechaNoEntendida = false;
+        _fechaTocada = true;
+    }
 }

@@ -18,6 +18,11 @@ public partial class GastosPage
         DataContext = viewModel;
         InitializeComponent();
         TeclaDeBusqueda.Conectar(this, Buscador);
+        VolverALaPagina.Conectar(this, () =>
+        {
+            viewModel.Formulario.ProponerLaFechaDeHoy();
+            return Task.CompletedTask;
+        });
         SizeChanged += (_, e) => Apilados = e.NewSize.Width < AnchoParaDosColumnas;
         viewModel.Filtrados += (_, _) => VolverArriba();
         Loaded += async (_, _) =>

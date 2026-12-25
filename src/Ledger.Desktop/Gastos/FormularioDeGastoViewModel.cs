@@ -25,6 +25,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
     private readonly TimeProvider _reloj;
     private readonly SegundoToque _segundoToque;
     private Contenido _sinCambios;
+    private bool _fechaTocada;
 
     public FormularioDeGastoViewModel(IServicioDeGastos servicio, IDialogos dialogos, TimeProvider reloj)
     {
@@ -140,11 +141,26 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         }
     }
 
+    // Pasada la medianoche, la fecha propuesta es la de ayer.
+    public void ProponerLaFechaDeHoy()
+    {
+        if (!_fechaTocada && !Editando && !EsPropuesto && EnBlanco)
+        {
+            Fecha = _reloj.GetLocalNow().Date;
+            _sinCambios = _sinCambios with { Fecha = Fecha };
+            _fechaTocada = false;
+        }
+    }
+
     public void AvisarFechaNoEntendida()
     {
         Fecha = null;
         Aviso.MostrarError(FechasEnTexto.NoEntendida);
     }
+
+    partial void OnConceptoChanging(string value) => ProponerLaFechaDeHoy();
+
+    partial void OnValorChanging(string value) => ProponerLaFechaDeHoy();
 
     partial void OnEsFijoChanged(bool value) => Aviso.Ocultar();
 
@@ -152,7 +168,11 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
 
     partial void OnValorChanged(string value) => Aviso.Ocultar();
 
-    partial void OnFechaChanged(DateTime? value) => Aviso.Ocultar();
+    partial void OnFechaChanged(DateTime? value)
+    {
+        _fechaTocada = true;
+        Aviso.Ocultar();
+    }
 
     partial void OnProveedorChanged(string value) => Aviso.Ocultar();
 
@@ -294,6 +314,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         Gasto = gasto;
         EsPropuesto = propuesto;
         _sinCambios = contenido;
+        _fechaTocada = false;
         Aviso.Ocultar();
     }
 
