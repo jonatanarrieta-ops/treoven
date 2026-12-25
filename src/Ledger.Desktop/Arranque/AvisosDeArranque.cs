@@ -10,7 +10,7 @@ public static class AvisosDeArranque
 
     public const string NoAbrio =
         "Ledger no pudo abrirse por un error inesperado, así que se cerrará.\n\n" +
-        "Sus datos no se modificaron. Si vuelve a pasar, pida ayuda técnica.";
+        "Si vuelve a pasar, pida ayuda técnica.";
 
     public const string YaEstaAbierto = "Ledger ya está abierto. Búsquelo en la barra de tareas.";
 

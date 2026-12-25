@@ -26,6 +26,10 @@ public sealed class AvisosDeArranqueTests : IDisposable
         AvisosDeArranque.BaseQueNoAbre(Path.Combine(_carpeta, "no-existe")).ShouldNotContain("respaldos");
     }
 
+    // También sale cuando ya se aplicó una migración o se terminó una restauración.
+    [Fact]
+    public void NoAbrio_NoPrometeQueLosDatosSiguenIguales() => AvisosDeArranque.NoAbrio.ShouldNotContain("no se modificaron");
+
     [Fact]
     public void Ninguno_PrometeUnRegistroQueTalVezNoExiste()
     {
