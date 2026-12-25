@@ -68,17 +68,13 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
     public async Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-        return await contexto.Proveedores.AsNoTracking()
-            .OrderBy(p => p.NombreBusqueda)
-            .Select(p => new OpcionDeLista(p.Id, p.Nombre))
-            .ToListAsync(cancellationToken);
+        return await contexto.ListarProveedoresAsync(cancellationToken);
     }
 
     public async Task<Proveedor?> BuscarProveedorAsync(string nombreBusqueda, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-        return await contexto.Proveedores.AsNoTracking()
-            .SingleOrDefaultAsync(p => p.NombreBusqueda == nombreBusqueda, cancellationToken);
+        return await contexto.BuscarProveedorAsync(nombreBusqueda, cancellationToken);
     }
 
     public async Task<Gasto?> ObtenerAsync(Guid id, CancellationToken cancellationToken)
