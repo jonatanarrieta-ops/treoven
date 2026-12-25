@@ -1,9 +1,14 @@
 ﻿# Publica Ledger para Windows de 64 y 32 bits y arma el instalador con Inno Setup 6.
-# Uso: .\instalador\crear-instalador.ps1   ->   artefactos\instalador\Ledger-Instalador-<versión>.exe
+# Uso, sin cambios por confirmar: .\instalador\crear-instalador.ps1   ->   artefactos\instalador\Ledger-Instalador-<versión>.exe
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot -Parent
 $proyecto = Join-Path $raiz 'src\Ledger.Desktop\Ledger.Desktop.csproj'
 $publicado = Join-Path $raiz 'artefactos\publicado'
+
+# Así cada instalador corresponde a un commit y se puede volver a armar.
+$cambios = git -C $raiz status --porcelain
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo consultar el estado de Git' }
+if ($cambios) { throw "Hay cambios sin confirmar en Git:`n$($cambios -join "`n")" }
 
 $iscc = @(
     "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
@@ -46,4 +51,6 @@ $conVersion = Join-Path $raiz "artefactos\instalador\Ledger-Instalador-$version.
 # Copia con nombre fijo: es la que se sube al Release, así un mismo enlace de descarga sirve para todas las versiones.
 $fijo = Join-Path $raiz 'artefactos\instalador\Ledger-Instalador.exe'
 Copy-Item $conVersion $fijo -Force
-Get-Item $conVersion, $fijo
+Get-Item $conVersion, $fijo |
+    Select-Object Name, Length, @{ Name = 'SHA256'; Expression = { (Get-FileHash $_.FullName -Algorithm SHA256).Hash } } |
+    Format-List
