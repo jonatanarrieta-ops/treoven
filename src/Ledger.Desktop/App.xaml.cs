@@ -17,6 +17,7 @@ using Ledger.Infrastructure.Persistencia;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Serilog;
 using Serilog.Events;
 using ILogger = Microsoft.Extensions.Logging.ILogger;
@@ -39,6 +40,10 @@ public partial class App : System.Windows.Application
         "Ledger no pudo abrirse por un error inesperado, así que se cerrará.\n\n" +
         "El detalle quedó guardado en el registro. Sus datos no se modificaron.";
 
+    private const string MensajeErrorAlPreparar =
+        "Ledger no pudo abrirse por un error inesperado, así que se cerrará.\n\n" +
+        "Sus datos no se modificaron. Si vuelve a pasar, pida ayuda técnica.";
+
     private const string MensajeRespaldoConDanos =
         "La revisión del respaldo de hoy encontró daños en la base de datos de Ledger.\n\n" +
         "Los respaldos anteriores se conservaron. Pida ayuda técnica antes de seguir registrando datos.";
@@ -47,43 +52,34 @@ public partial class App : System.Windows.Application
 
     private const string MensajeYaEstaAbierto = "Ledger ya está abierto. Búsquelo en la barra de tareas.";
 
-    private readonly IHost _host;
-    private readonly ILogger<App> _logger;
     private readonly RutasDeDatos _rutas;
+    private ILogger _logger = NullLogger.Instance;
+    private IHost? _host;
     private InstanciaUnica? _instancia;
+
+    private IServiceProvider Servicios =>
+        _host?.Services ?? throw new InvalidOperationException("El programa todavía no se ha preparado.");
 
     public App()
     {
         AplicarCulturaDeColombia();
         _rutas = RutasDeDatos.PorDefecto();
-        _host = CrearConstructor(_rutas).Build();
-        _logger = _host.Services.GetRequiredService<ILogger<App>>();
     }
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if (!ReservarInstancia(e.Args))
-        {
-            Shutdown();
-            return;
-        }
-
-        // Va antes de cualquier ventana, porque los recursos de la paleta no existen hasta aplicar una.
-        _host.Services.GetRequiredService<IAplicadorDeTema>().Aplicar(Paleta.Petroleo);
-        RegistrarManejadoresDeErrores();
-        LogIniciado(_logger);
-
-        if (!await PrepararBaseDeDatosAsync())
-        {
-            Shutdown(CodigoSalidaErrorAlIniciar);
-            return;
-        }
 
         // Con OnExplicitShutdown, un error aquí dejaría el programa abierto sin ninguna ventana.
         try
         {
-            await AbrirProgramaAsync();
+            await IniciarAsync(e.Args);
+        }
+        catch (Exception) when (_host is null)
+        {
+            // Todavía no hay registro propio. Al relanzarla, el detalle queda en el Visor de eventos de Windows.
+            MessageBox.Show(MensajeErrorAlPreparar, "Ledger", MessageBoxButton.OK, MessageBoxImage.Error);
+            throw;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -98,7 +94,7 @@ public partial class App : System.Windows.Application
         LogCerrado(_logger, e.ApplicationExitCode);
 
         // Liberar el contenedor también vacía el registro de Serilog al archivo.
-        _host.Dispose();
+        _host?.Dispose();
         _instancia?.Dispose();
         base.OnExit(e);
     }
@@ -161,9 +157,34 @@ public partial class App : System.Windows.Application
         return false;
     }
 
+    private async Task IniciarAsync(string[] argumentos)
+    {
+        _host = CrearConstructor(_rutas).Build();
+        _logger = Servicios.GetRequiredService<ILogger<App>>();
+        if (!ReservarInstancia(argumentos))
+        {
+            Shutdown();
+            return;
+        }
+
+        // Va antes de cualquier ventana, porque los recursos de la paleta no existen hasta aplicar una.
+        Servicios.GetRequiredService<IAplicadorDeTema>().Aplicar(Paleta.Petroleo);
+        RegistrarManejadoresDeErrores();
+        LogIniciado(_logger);
+
+        if (await PrepararBaseDeDatosAsync())
+        {
+            await AbrirProgramaAsync();
+        }
+        else
+        {
+            Shutdown(CodigoSalidaErrorAlIniciar);
+        }
+    }
+
     private async Task AbrirProgramaAsync()
     {
-        var marca = _host.Services.GetRequiredService<MarcaDelNegocio>();
+        var marca = Servicios.GetRequiredService<MarcaDelNegocio>();
         await marca.CargarAsync();
         Resources["MarcaDelNegocio"] = marca;
         if (!await EntrarAsync())
@@ -178,17 +199,17 @@ public partial class App : System.Windows.Application
     // Las ventanas se piden al contenedor solo cuando hacen falta, para que usen la marca que se acaba de publicar.
     private async Task<bool> EntrarAsync()
     {
-        var estado = await _host.Services.GetRequiredService<IServicioDeAsistente>().ObtenerEstadoAsync();
+        var estado = await Servicios.GetRequiredService<IServicioDeAsistente>().ObtenerEstadoAsync();
         bool entro = estado == EstadoDelAsistente.SinEmpezar
-            || await _host.Services.GetRequiredService<VentanaAcceso>().SolicitarAccesoAsync();
+            || await Servicios.GetRequiredService<VentanaAcceso>().SolicitarAccesoAsync();
         return entro
             && (estado == EstadoDelAsistente.Completado
-                || await _host.Services.GetRequiredService<VentanaAsistente>().CompletarAsync(estado));
+                || await Servicios.GetRequiredService<VentanaAsistente>().CompletarAsync(estado));
     }
 
     private void AbrirVentanaPrincipal()
     {
-        var ventana = _host.Services.GetRequiredService<MainWindow>();
+        var ventana = Servicios.GetRequiredService<MainWindow>();
         MainWindow = ventana;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         ventana.Show();
@@ -199,7 +220,7 @@ public partial class App : System.Windows.Application
     {
         try
         {
-            var resultado = await _host.Services.GetRequiredService<IServicioDeRespaldos>().CrearAutomaticoSiFaltaAsync();
+            var resultado = await Servicios.GetRequiredService<IServicioDeRespaldos>().CrearAutomaticoSiFaltaAsync();
             if (!resultado.EsExitoso)
             {
                 LogRespaldoAutomaticoConDanos(_logger);
@@ -221,7 +242,7 @@ public partial class App : System.Windows.Application
     {
         try
         {
-            await _host.Services.GetRequiredService<InicializadorBaseDeDatos>().InicializarAsync();
+            await Servicios.GetRequiredService<InicializadorBaseDeDatos>().InicializarAsync();
             return true;
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
