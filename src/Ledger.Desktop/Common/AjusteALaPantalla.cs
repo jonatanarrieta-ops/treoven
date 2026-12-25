@@ -7,6 +7,9 @@ namespace Ledger.Desktop.Common;
 
 public static partial class AjusteALaPantalla
 {
+    // MONITOR_DEFAULTTONULL de Windows.
+    private const uint SinPantallaPorDefecto = 0;
+
     public static readonly DependencyProperty ActivoProperty = DependencyProperty.RegisterAttached(
         "Activo", typeof(bool), typeof(AjusteALaPantalla), new PropertyMetadata(false, AlActivar));
 
@@ -83,7 +86,7 @@ public static partial class AjusteALaPantalla
     private static void Acomodar(Window ventana)
     {
         var datos = new DatosDeLaPantalla { Tamano = Marshal.SizeOf<DatosDeLaPantalla>() };
-        if (GetMonitorInfo(MonitorFromWindow(new WindowInteropHelper(ventana).Handle, opciones: 0), ref datos))
+        if (GetMonitorInfo(MonitorFromWindow(new WindowInteropHelper(ventana).Handle, SinPantallaPorDefecto), ref datos))
         {
             var escala = VisualTreeHelper.GetDpi(ventana);
             var util = datos.Util;
