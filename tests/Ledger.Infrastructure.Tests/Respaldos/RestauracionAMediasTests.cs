@@ -1,3 +1,5 @@
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Ledger.Domain.Configuracion;
 using Ledger.Infrastructure.Almacenamiento;
 using Ledger.Infrastructure.Persistencia;
@@ -67,6 +69,7 @@ public sealed class RestauracionAMediasTests : IAsyncLifetime
         _cambio.Reemplazar(BaseNueva);
 
         await DebeQuedarAsync("nuevo");
+        Ejecutar(BaseNueva, "PRAGMA user_version").ShouldBe(1L);
     }
 
     [Fact]
@@ -184,6 +187,26 @@ public sealed class RestauracionAMediasTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Restaurar_SiNoSePuedeVerQueSobro_TerminaBien()
+    {
+        var carpeta = new DirectoryInfo(_rutas.CarpetaRaiz);
+        var sinPermiso = new FileSystemAccessRule(
+            WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory, AccessControlType.Deny);
+        CambiarPermisos(carpeta, p => p.AddAccessRule(sinPermiso));
+        try
+        {
+            _cambio.Reemplazar(BaseNueva);
+        }
+        finally
+        {
+            CambiarPermisos(carpeta, p => p.RemoveAccessRuleSpecific(sinPermiso));
+        }
+
+        await AbrirElProgramaAsync();
+        await DebeQuedarAsync("nuevo");
+    }
+
+    [Fact]
     public async Task Restaurar_ConOtraSinTerminarDeLimpiar_NoEmpieza()
     {
         PonerLaBaseNuevaConSuMarca();
@@ -191,6 +214,13 @@ public sealed class RestauracionAMediasTests : IAsyncLifetime
         Should.Throw<IOException>(() => _cambio.Reemplazar(BaseNueva));
 
         (await FotoAsync()).ShouldBe("viejo");
+    }
+
+    private static void CambiarPermisos(DirectoryInfo carpeta, Action<DirectorySecurity> cambio)
+    {
+        var permisos = carpeta.GetAccessControl();
+        cambio(permisos);
+        carpeta.SetAccessControl(permisos);
     }
 
     private Task AbrirElProgramaAsync()

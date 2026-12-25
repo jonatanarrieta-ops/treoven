@@ -60,7 +60,6 @@ public sealed partial class CambioDeDatos(RutasDeDatos rutas, ILogger<CambioDeDa
         BorrarSobrantes();
     }
 
-    // Devuelve si la base es la restaurada.
     public bool Recuperar()
     {
         bool restaurada = BaseMarcada();
@@ -85,14 +84,7 @@ public sealed partial class CambioDeDatos(RutasDeDatos rutas, ILogger<CambioDeDa
 
     public void BorrarSobrantes()
     {
-        string carpeta = Path.GetDirectoryName(_imagenes)!;
-        if (!Directory.Exists(carpeta))
-        {
-            return;
-        }
-
-        foreach (string sobrante in Directory.GetDirectories(carpeta, Path.GetFileName(PrefijoParaBorrar) + "*")
-                     .Append(CarpetaDeImagenesNuevas).Where(Directory.Exists))
+        foreach (string sobrante in BuscarSobrantes())
         {
             try
             {
@@ -102,6 +94,23 @@ public sealed partial class CambioDeDatos(RutasDeDatos rutas, ILogger<CambioDeDa
             {
                 LogSinBorrar(logger, ex, sobrante);
             }
+        }
+    }
+
+    private IEnumerable<string> BuscarSobrantes()
+    {
+        string carpeta = Path.GetDirectoryName(_imagenes)!;
+        try
+        {
+            return Directory.Exists(carpeta)
+                ? [.. Directory.GetDirectories(carpeta, Path.GetFileName(PrefijoParaBorrar) + "*")
+                    .Append(CarpetaDeImagenesNuevas).Where(Directory.Exists)]
+                : [];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogSinBorrar(logger, ex, carpeta);
+            return [];
         }
     }
 
@@ -186,6 +195,6 @@ public sealed partial class CambioDeDatos(RutasDeDatos rutas, ILogger<CambioDeDa
     [LoggerMessage(Level = LogLevel.Warning, Message = "Quedó algo por limpiar después de restaurar; se intentará al abrir")]
     private static partial void LogSinTerminar(ILogger logger, Exception excepcion);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo borrar {Ruta} después de restaurar")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo limpiar {Ruta} después de restaurar")]
     private static partial void LogSinBorrar(ILogger logger, Exception excepcion, string ruta);
 }

@@ -49,7 +49,7 @@ public sealed class InicializadorBaseDeDatos(
         RecuperarRestauracion();
 
         // EF Core anota aquí que está migrando y espera sin límite a que se borre. Si se fue la luz en ese momento, nadie la
-        // borra. InstanciaUnica garantiza que ningún otro Ledger está migrando esta base.
+        // borra. InstanciaUnica impide que otro Ledger de esta sesión de Windows esté migrando la misma base.
         await contexto.Database.ExecuteSqlRawAsync("DROP TABLE IF EXISTS \"__EFMigrationsLock\";", cancellationToken);
 
         if (yaExistia && respaldos is not null && aplicadas.Count > 0 && conocidas.Except(aplicadas).Any())
