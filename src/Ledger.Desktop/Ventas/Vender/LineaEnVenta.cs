@@ -2,7 +2,6 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ledger.Desktop.Common;
 using Ledger.Domain.Common;
-using Ledger.Domain.Productos;
 
 namespace Ledger.Desktop.Ventas.Vender;
 

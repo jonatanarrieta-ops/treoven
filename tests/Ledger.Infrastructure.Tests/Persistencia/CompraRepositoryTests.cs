@@ -1,5 +1,4 @@
 using Ledger.Application.Compras;
-using Ledger.Application.Inventario;
 using Ledger.Domain.Common;
 using Ledger.Domain.Compras;
 using Ledger.Domain.Inventario;

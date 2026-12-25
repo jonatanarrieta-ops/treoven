@@ -1,6 +1,5 @@
 using System.Globalization;
 using Ledger.Application.Compras;
-using Ledger.Application.Productos;
 using Ledger.Desktop.Compras;
 using Ledger.Desktop.Tests.Ventas.Lista;
 using ProductosFalsos = Ledger.Desktop.Tests.Ventas.Vender.ProductosFalsos;

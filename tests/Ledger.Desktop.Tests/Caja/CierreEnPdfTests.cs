@@ -1,8 +1,6 @@
 using System.ComponentModel;
 using System.IO;
-using Ledger.Desktop.Caja;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Tests.Dobles;
 using Wpf.Ui.Controls;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 

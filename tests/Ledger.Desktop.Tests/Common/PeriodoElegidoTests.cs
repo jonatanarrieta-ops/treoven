@@ -1,5 +1,4 @@
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Tests.Dobles;
 
 namespace Ledger.Desktop.Tests.Common;
 

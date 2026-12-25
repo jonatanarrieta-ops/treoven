@@ -2,8 +2,6 @@ using Ledger.Application.Tests.Dobles;
 using Ledger.Application.Ventas;
 using Ledger.Domain.Common;
 using Ledger.Domain.Inventario;
-using Ledger.Domain.Productos;
-using Ledger.Domain.Ventas;
 
 namespace Ledger.Application.Tests.Ventas;
 

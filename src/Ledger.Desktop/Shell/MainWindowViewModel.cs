@@ -8,7 +8,6 @@ using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Inicio;
 using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
-using Ledger.Desktop.Ventas;
 using Ledger.Desktop.Ventas.Clientes;
 using Ledger.Desktop.Ventas.Lista;
 using Ledger.Desktop.Ventas.Vender;

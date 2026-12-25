@@ -1,7 +1,6 @@
 using System.Globalization;
 using Ledger.Application.Balance;
 using Ledger.Desktop.Balance;
-using Ledger.Desktop.Common;
 using Ledger.Domain.Balance;
 using Ledger.Domain.Common;
 

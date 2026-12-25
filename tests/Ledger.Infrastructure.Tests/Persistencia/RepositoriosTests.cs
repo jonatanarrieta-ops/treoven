@@ -1,4 +1,3 @@
-using Ledger.Domain.Common;
 using Ledger.Domain.Configuracion;
 using Ledger.Domain.Seguridad;
 using Ledger.Infrastructure.Persistencia.Repositorios;

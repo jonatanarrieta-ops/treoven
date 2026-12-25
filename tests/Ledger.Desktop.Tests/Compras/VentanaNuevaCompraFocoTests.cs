@@ -1,9 +1,7 @@
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Compras.VentanaDeCompraAbierta;
-using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Compras;
 

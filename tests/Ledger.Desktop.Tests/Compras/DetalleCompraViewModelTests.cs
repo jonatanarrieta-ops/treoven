@@ -1,6 +1,5 @@
 using Ledger.Desktop.Compras;
 using Wpf.Ui.Controls;
-using static Ledger.Desktop.Tests.Compras.ComprasDePrueba;
 
 namespace Ledger.Desktop.Tests.Compras;
 

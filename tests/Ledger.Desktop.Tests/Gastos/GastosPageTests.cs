@@ -3,7 +3,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Ledger.Application.Gastos;
 using Ledger.Desktop.Common;
-using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Tests.Dobles;
 using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 using static Ledger.Desktop.Tests.Dobles.TamanoDePagina;
