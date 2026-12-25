@@ -5,22 +5,20 @@ using PdfSharp.Pdf;
 
 namespace Ledger.Infrastructure.Tests.Documentos;
 
-// Un texto y su sitio en la hoja, en puntos y desde abajo a la izquierda. Y es la línea sobre la que se apoyan las letras.
+// En puntos y desde abajo a la izquierda. Y es la línea sobre la que se apoyan las letras.
 internal sealed record TextoEscrito(string Texto, double X, double Y, double Ancho, double Tamano, string Color)
 {
     public double Derecha => X + Ancho;
 
-    // Lo que ocupan las letras, sin los bordes que solo usan las tildes y las colas: dos renglones seguidos no se tocan.
+    // Sin los bordes que solo usan las tildes y las colas: dos renglones seguidos no se tocan.
     private double Arriba => Y + (0.7 * Tamano);
 
     public bool Tapa(TextoEscrito otro) =>
         X < otro.Derecha - 0.5 && otro.X < Derecha - 0.5 && Y < otro.Arriba && otro.Y < Arriba;
 }
 
-// Desde abajo a la izquierda, en puntos.
 internal sealed record ImagenDibujada(double X, double Y, double Ancho, double Alto);
 
-// Lo que dice de verdad una hoja de un PDF ya escrito.
 internal sealed partial class HojaLeida
 {
     public HojaLeida(PdfPage pagina)
@@ -55,7 +53,6 @@ internal sealed partial class HojaLeida
     // En el orden en que se dibujaron: por lo general, cada uno es una palabra.
     public IReadOnlyList<TextoEscrito> Textos { get; }
 
-    // Todo seguido y sin espacios, como se lee: de arriba abajo y de izquierda a derecha.
     public string EnOrdenDeLectura => PdfLeido.SinEspacios(string.Concat(
         Textos.OrderByDescending(t => Math.Round(t.Y)).ThenBy(t => t.X).Select(t => t.Texto)));
 

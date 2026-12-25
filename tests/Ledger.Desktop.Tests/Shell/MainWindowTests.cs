@@ -71,7 +71,7 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         Marcadas(ventana).ShouldBe(["Productos"]);
     });
 
-    // De cada opción se leen el botón y su texto; el ícono es un símbolo de su fuente, sin letras.
+    // De cada opción se leen el botón y su texto; el ícono es un símbolo sin letras.
     [Fact]
     public void Riel_LosLectoresDePantallaLeenSoloElTexto() => ConLaVentanaAbierta((ventana, menu, _) =>
         LectorDePantalla.Leer(ventana, "Menu").Select(e => e.Nombre).Where(n => n.Any(char.IsLetter))
@@ -158,7 +158,6 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
     private static IEnumerable<string> Marcadas(MainWindow ventana) =>
         Descendientes<RadioButton>(ventana).Where(o => o.IsChecked == true).Select(o => ((OpcionDeMenu)o.DataContext).Texto);
 
-    // Entrega una página vacía por cada una que se pida y recuerda cuáles fueron.
     private sealed class PaginasFalsas : IServiceProvider
     {
         public List<Type> Pedidas { get; } = [];

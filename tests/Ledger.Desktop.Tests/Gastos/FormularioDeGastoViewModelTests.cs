@@ -119,7 +119,6 @@ public sealed class FormularioDeGastoViewModelTests
         _servicio.Creados.Count.ShouldBe(1);
     }
 
-    // El segundo toque llega con el formulario ya vacío: no es un error que falte el concepto.
     [Fact]
     public async Task Guardar_ConDobleClic_NoTapaElAvisoDeQueSeGuardo()
     {

@@ -233,7 +233,7 @@ public sealed class CompraTests
         compra.Anulada.ShouldBeFalse();
     }
 
-    // La primera versión nunca da dos presentaciones a un producto, pero el mensaje tiene que ser de la que se compró.
+    // Hoy ningún producto tiene dos presentaciones, pero el mensaje tiene que ser de la que se compró.
     [Fact]
     public void Anular_ConOtraPresentacion_DiceLasUnidadesDeLaQueSeCompro()
     {

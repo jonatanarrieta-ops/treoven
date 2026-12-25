@@ -38,7 +38,6 @@ public sealed class AbrirAntesDeCobrarTests
         (_pregunta.Base, _mostradas).ShouldBe((string.Empty, 1));
     }
 
-    // Un abono de la mañana ya está en el cajón: contarlo otra vez como plata para empezar descuadraría el día.
     [Fact]
     public async Task ConUnAbonoAntesDeLaPrimeraVenta_AvisaLoMismoQueLaPantallaDeCaja()
     {
@@ -132,7 +131,6 @@ public sealed class AbrirAntesDeCobrarTests
         (_pregunta.Decision, decididas).ShouldBe((AntesDeCobrar.Cobrar, 1));
     }
 
-    // El error inesperado lo dice el programa. La ventana sigue ahí y se puede volver a intentar.
     [Fact]
     public async Task ConUnaFallaInesperadaAlAbrir_NoCobraYSePuedeSeguir()
     {
@@ -147,7 +145,6 @@ public sealed class AbrirAntesDeCobrarTests
         _pregunta.Decision.ShouldBe(AntesDeCobrar.Cobrar);
     }
 
-    // Cada venta pasa por aquí: lo que tarda se deja para cuando sí se va a preguntar.
     [Fact]
     public async Task SiNoHayQuePreguntar_NoRevisaNiLeeLaCajaCompleta()
     {
@@ -197,7 +194,6 @@ public sealed class AbrirAntesDeCobrarTests
         _servicio.Abiertas.ShouldBeEmpty();
     }
 
-    // Lo que falla al revisar es de la venta, no de la caja: no se cobra.
     [Fact]
     public async Task SiRevisarFalla_NoSeCobraNiSeTomaComoFallaDeLaCaja()
     {

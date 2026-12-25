@@ -6,7 +6,6 @@ using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
 
-// Qué parte de una lista larga queda a la vista al elegir, filtrar o cambiar el tamaño de la ventana.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class ClientesPageDesplazamientoTests(AplicacionDePrueba aplicacion)
 {
@@ -51,7 +50,6 @@ public sealed class ClientesPageDesplazamientoTests(AplicacionDePrueba aplicacio
         });
     }
 
-    // Al cambiar el ancho cambian las columnas y la elegida pasa a otra fila.
     [Fact]
     public void CambiarElAnchoDeLaVentana_ConElPanelAbierto_NoPierdeLaElegida()
     {
@@ -74,7 +72,6 @@ public sealed class ClientesPageDesplazamientoTests(AplicacionDePrueba aplicacio
         }, 1500);
     }
 
-    // Con menos alto la fila de la elegida queda por debajo del borde, aunque las columnas no cambien.
     [Fact]
     public void CambiarSoloElAltoDeLaVentana_ConElPanelAbierto_NoPierdeLaElegida()
     {
@@ -97,7 +94,6 @@ public sealed class ClientesPageDesplazamientoTests(AplicacionDePrueba aplicacio
         }, alto: 900);
     }
 
-    // El aviso le quita alto a la lista, pero la ventana es la misma: lo que se estaba mirando no se mueve.
     [Fact]
     public void AlAparecerUnAviso_LaListaNoSeDesliza()
     {
@@ -134,7 +130,6 @@ public sealed class ClientesPageDesplazamientoTests(AplicacionDePrueba aplicacio
         });
     }
 
-    // Los que más deben van primero: quedarse a mitad de la lista los escondería.
     [Fact]
     public void AlCambiarElFiltro_LaListaVuelveArriba()
     {

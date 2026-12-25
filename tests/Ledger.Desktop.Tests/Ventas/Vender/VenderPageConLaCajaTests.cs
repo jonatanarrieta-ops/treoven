@@ -11,7 +11,6 @@ using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
-// La página de Vender con la ventana de la pregunta encima, las dos de verdad.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class VenderPageConLaCajaTests(AplicacionDePrueba aplicacion)
 {
@@ -44,7 +43,6 @@ public sealed class VenderPageConLaCajaTests(AplicacionDePrueba aplicacion)
         vm.SinLineas.ShouldBeFalse();
     });
 
-    // El error lo dice el programa. El cursor no se queda en el botón, donde lo puso la página y no la persona.
     [Fact]
     public void SiCobrarFalla_ElFocoVuelveALaFecha() => ConLaPagina((marco, vm) =>
     {
@@ -94,7 +92,7 @@ public sealed class VenderPageConLaCajaTests(AplicacionDePrueba aplicacion)
         AplicacionDePrueba.Esperar();
     }
 
-    // Abre la ventana como en el programa, después de lo que tarda leer la caja, y presiona estas teclas en ella.
+    // Cede el hilo como el programa mientras lee la caja.
     private void Responder(params Key[] teclas) => _ventanas.AlPreguntar = async revisar =>
     {
         await Dispatcher.Yield(DispatcherPriority.Background);

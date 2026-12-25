@@ -77,6 +77,5 @@ public sealed class FilaDeKardexTests
     private static FilaDeKardex Fila(MovimientoDeKardex movimiento, bool esElUltimo = false) =>
         new(movimiento, DiaDeKardex.De(movimiento.Fecha, Hoy), esElUltimo);
 
-    // "a. m." lleva un espacio de los que no se parten.
     private static string Normal(string texto) => texto.Replace('\u00A0', ' ');
 }

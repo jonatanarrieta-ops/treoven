@@ -53,7 +53,6 @@ public sealed class ClientesViewModelTests
         _vm.NombreDeVencidos.ShouldBe($"Más de {Cartera.DiasDeVencimiento} días");
     }
 
-    // El total, en pesos enteros como en Inicio y Balance; lo de cada cliente, exacto.
     [Fact]
     public async Task LeDeben_ConCentavos_VaEnPesosEnteros()
     {
@@ -156,7 +155,7 @@ public sealed class ClientesViewModelTests
         _vm.Editor.CreandoCliente.ShouldBeFalse();
         _vm.Editor.Aviso.Mensaje.ShouldBe("Cliente creado.");
 
-        // Quitar el texto no es una búsqueda de alguien: pasada la pausa del buscador, el aviso sigue.
+        // Quitar el texto no cuenta como una búsqueda: pasada la pausa del buscador, el aviso sigue.
         _reloj.TerminarPausas().ShouldBe(texto.Length > 0 ? 1 : 0);
         _vm.Editor.Aviso.EstaVisible.ShouldBeTrue();
         _vm.Editor.Cliente!.Cliente.Id.ShouldBe(Marta);
@@ -271,7 +270,6 @@ public sealed class ClientesViewModelTests
         _vm.Editor.Nombre.ShouldBe("Marta");
     }
 
-    // La lista no espera al historial: con la orden apagada mientras lee, el segundo toque se perdería.
     [Fact]
     public async Task ElegirOtro_MientrasSeLeeElHistorial_NoSeIgnora()
     {

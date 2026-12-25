@@ -14,7 +14,7 @@ public class FechasEnTextoTests
     public void Dia_DiceHoyAyerOLaFecha(int anio, int mes, int dia, string esperado) =>
         FechasEnTexto.Dia(new DateOnly(anio, mes, dia), Hoy).ShouldBe(esperado);
 
-    // El "p. m." de Colombia va con espacio de no separación: no se parte en dos líneas.
+    // El "p. m." de Colombia lleva un espacio de no separación.
     [Theory]
     [InlineData(2026, 12, 19, 15, 10, "Hoy, 3:10 p.\u00a0m.")]
     [InlineData(2026, 12, 18, 18, 5, "Ayer, 6:05 p.\u00a0m.")]

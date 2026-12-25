@@ -10,7 +10,6 @@ namespace Ledger.Desktop.Tests.Common;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class SelectorDePeriodoTests(AplicacionDePrueba aplicacion)
 {
-    // El espacio alrededor lo pone cada página.
     [Theory]
     [InlineData(Periodo.EsteMes, 900, "Periodo")]
     [InlineData(Periodo.Rango, 900, "Hasta")]

@@ -135,7 +135,6 @@ public sealed class ListasViewModelTests
         _vm.NuevoMarcado.ShouldBeFalse();
     }
 
-    // Lo marcado para una lista no puede llegar a otra, donde significa otra cosa o ni se ve.
     [Theory]
     [InlineData(TipoDeLista.CanalesDeVenta, TipoDeLista.MetodosDePago)]
     [InlineData(TipoDeLista.MetodosDePago, TipoDeLista.CanalesDeVenta)]

@@ -3,7 +3,6 @@ using Ledger.Domain.Ventas;
 
 namespace Ledger.Application.Tests.Ventas;
 
-// La venta 9 de la maqueta: 230.000 a crédito, con 50.000 al vender.
 public sealed class ReciboTests
 {
     private static readonly DateTime Vendida = new(2026, 12, 21, 15, 0, 0);
@@ -76,7 +75,6 @@ public sealed class ReciboTests
         Cuentas(venta, segundo).ShouldBe(("9-2", 130_000m, 70_000m));
     }
 
-    // Al computador le atrasaron la hora entre la venta y los abonos.
     [Fact]
     public void ConLaHoraAtrasada_ElPagoHechoAlVenderSigueSiendoElPrimero()
     {
@@ -88,7 +86,6 @@ public sealed class ReciboTests
         Cuentas(venta, segundo).ShouldBe(("9-2", 130_000m, 70_000m));
     }
 
-    // Se anotó de segundo, aunque su fecha sea la de la venta.
     [Fact]
     public void AbonoConFechaAnterior_SeNumeraPorCuandoSeRegistro()
     {

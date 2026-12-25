@@ -10,7 +10,6 @@ internal sealed class ConfiguracionFalsa : IServicioDeConfiguracion
 
     public FormatoDeRecibo Formato { get; set; } = FormatoDeRecibo.Tirilla;
 
-    // Lo que demora en leerse, o el error con que termina.
     public Task Lectura { get; set; } = Task.CompletedTask;
 
     public string? ErrorAlCambiarPaleta { get; set; }

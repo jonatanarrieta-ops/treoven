@@ -14,7 +14,6 @@ using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// 818 x 562 y 1018 x 662: lo que le queda a la página en ventanas de 900 x 600 y de 1100 x 700.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
 {
@@ -72,7 +71,7 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
             EstanCompletos(marco, "Abierta hoy a las 8:12 a.\u00a0m.", "$ 37.500.000", "+$ 50.000.000", "Devolución");
             CabeSinDeslizar(marco);
 
-            // Lo que va quedando no cabe en la ventana pequeña, y ahí tampoco lo tiene la maqueta.
+            // En la ventana pequeña no cabe, y la maqueta tampoco lo tiene ahí.
             Descendientes<TextBlock>(Lista(marco)).Any(t => t.IsVisible && t.Text.StartsWith("van $ ", StringComparison.Ordinal))
                 .ShouldBe(ancho > 1000);
         },
@@ -105,7 +104,6 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
             alto);
     }
 
-    // Lo que se atenúa deja de tener contraste: solo se admite en el campo desactivado.
     [Fact]
     public void SinCerrar_LaPreguntaNoSeAtenua() => Abrir(aplicacion, SinCerrar(), (marco, _) =>
     {
@@ -188,7 +186,6 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
             VirtualizingPanel.GetVirtualizationMode(Lista(marco)).ShouldBe(VirtualizationMode.Recycling);
         });
 
-    // Con muchas formas de pago la columna se desliza, y el teclado también puede bajar en ella.
     [Fact]
     public void ConMuchasFormasDePago_LaColumnaSeDeslizaConElTeclado() => Abrir(
         aplicacion,
@@ -214,7 +211,6 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
         caja.ViewModel.Vista.ShouldBe(VistaDeCaja.SinCerrar);
     });
 
-    // La ventana vive más que la página: una que ya no se ve no debe seguir leyendo.
     [Fact]
     public void AlSalirDeLaPagina_YaNoEscuchaALaVentana() => Abrir(aplicacion, Abierta(), (marco, caja) =>
     {
@@ -231,7 +227,6 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
     public void LosLectoresDePantalla_NoOyenDatosInternos() => Abrir(aplicacion, Abierta(), (marco, _) =>
         LectorDePantalla.Leer(Window.GetWindow(marco), "Marco").ShouldAllBe(e => !e.Nombre.Contains('{') && !e.Nombre.Contains("Ledger.")));
 
-    // El texto que contiene esa cifra puede ocupar varios renglones, pero se lee entero.
     private static void SeVeTodo(FrameworkElement marco, string parte) => SeLeeEntero(
         marco, Descendientes<TextBlock>(marco).Where(t => t.IsVisible && t.Text.Contains(parte)).ShouldHaveSingleItem());
 

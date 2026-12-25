@@ -89,7 +89,6 @@ public sealed class NuevaCompraViewModelTests
         _enfocadas.ShouldBe([linea]);
     }
 
-    // Un lector de barras escribe el código completo: no puede agregar otro que solo lo contiene.
     [Fact]
     public async Task Enter_ConElCodigoCompleto_AgregaEse()
     {
@@ -146,7 +145,6 @@ public sealed class NuevaCompraViewModelTests
         Totales().ShouldBe(("9 unidades", "$ 100.000", "$ 10.000", "$ 110.000"));
         cambios.ShouldBe(["Cargos", "ErrorDeCargos", "ValorDeCargos", "Total"], ignoreOrder: true);
 
-        // A medio escribir, esa línea no suma.
         cambios.Clear();
         libreta.TextoCantidad = "";
         Totales().ShouldBe(("5 unidades", "$ 40.000", "$ 10.000", "$ 50.000"));
@@ -177,7 +175,6 @@ public sealed class NuevaCompraViewModelTests
         (_nueva.NumeroRegistrado, _registradas, _nueva.Guardando).ShouldBe((13, 1, false));
     }
 
-    // El segundo toque puede llegar mientras se guarda o cuando ya se guardó.
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -249,7 +246,6 @@ public sealed class NuevaCompraViewModelTests
         (_nueva.Aviso.EstaVisible, _nueva.Aviso.Mensaje).ShouldBe((true, mensaje));
         _enfocadas.ShouldBe([mala]);
 
-        // Al corregirla ya no hay de qué avisar.
         mala.TextoCantidad = "7";
         _nueva.Aviso.EstaVisible.ShouldBeFalse();
     }
@@ -292,7 +288,6 @@ public sealed class NuevaCompraViewModelTests
         _compras.Registradas.ShouldBeEmpty();
     }
 
-    // Lo dice el dominio, sin llegar a registrar.
     [Theory]
     [InlineData("")]
     [InlineData("  ")]

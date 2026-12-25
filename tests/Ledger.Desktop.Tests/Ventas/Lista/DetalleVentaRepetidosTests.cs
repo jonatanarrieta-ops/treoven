@@ -7,7 +7,6 @@ using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
 
-// Lo ya guardado no se puede guardar otra vez, aunque la venta todavía no se haya vuelto a leer.
 public sealed class DetalleVentaRepetidosTests
 {
     private static readonly DateTimeOffset Ahora = new(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5));
@@ -131,7 +130,6 @@ public sealed class DetalleVentaRepetidosTests
         }.ShouldAllBe(puede => !puede);
     }
 
-    // Como si el segundo clic se adelantara a que el botón se apague: la orden no mira CanExecute.
     private Task HacerAsync(string accion)
     {
         _detalle.Formularios.Abono.Monto = "20.000";

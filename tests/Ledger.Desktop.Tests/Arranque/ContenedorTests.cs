@@ -13,7 +13,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Ledger.Desktop.Tests.Arranque;
 
-// Un servicio sin registrar no lo ve el compilador: la pantalla que lo necesita falla cuando alguien la abre.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class ContenedorTests(AplicacionDePrueba aplicacion)
 {
@@ -54,15 +53,14 @@ public sealed class ContenedorTests(AplicacionDePrueba aplicacion)
         ventana.Close();
     });
 
-    // Sus ventanas no: preguntan antes de cerrarse.
+    // Sus ventanas no se prueban: preguntan antes de cerrarse.
     [Theory]
     [InlineData(typeof(VentanaAccesoViewModel))]
     [InlineData(typeof(AsistenteViewModel))]
     public void LoQueSeUsaAntesDeEntrar_TambienEsta(Type tipo) => ConElContenedor(servicios =>
         servicios.GetRequiredService(tipo).ShouldNotBeNull());
 
-    // Con los registros del programa, pero sobre una carpeta que se borra: nunca la de los datos de quien prueba. Al
-    // armarlo se revisa además que a ningún registro le falte algo para construirse, lo abra o no una prueba.
+    // Al armarlo se revisa además que a ningún registro le falte algo para construirse, lo abra o no una prueba.
     private void ConElContenedor(Action<IServiceProvider> prueba) => aplicacion.Ejecutar(() =>
     {
         string carpeta = Directory.CreateTempSubdirectory("ledger-contenedor-").FullName;

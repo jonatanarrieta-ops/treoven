@@ -20,7 +20,6 @@ public sealed class AyudaDeTextoTests(AplicacionDePrueba aplicacion)
     public void SoloSiSeCorta_SaleSoloConElTextoRecortado(string texto, double ancho, bool sale) =>
         SaleLaAyuda(texto, ancho, soloSiSeCorta: true).ShouldBe(sale);
 
-    // Al ensanchar la ventana el mismo texto ya cabe.
     [Fact]
     public void SoloSiSeCorta_SeMiraCadaVez() => aplicacion.Ejecutar(() =>
     {

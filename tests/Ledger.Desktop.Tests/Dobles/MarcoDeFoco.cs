@@ -6,8 +6,7 @@ using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Dobles;
 
-// El marco que se dibuja alrededor del control al llegar con el teclado. Se arma como lo hace WPF, con el estilo de foco y el
-// tamaño del control: el de verdad solo aparece si lo último que se usó fue un teclado real.
+// Se arma como lo hace WPF: el de verdad solo aparece si lo último que se usó fue un teclado real.
 internal static class MarcoDeFoco
 {
     public static Rect De(FrameworkElement control, UIElement dentroDe)
@@ -20,7 +19,6 @@ internal static class MarcoDeFoco
         return control.TransformToVisual(dentroDe).TransformBounds(enElControl);
     }
 
-    // Entero y sin pegarse a donde se recorta.
     public static void EstaCompleto(FrameworkElement control, UIElement dentroDe)
     {
         const double Aire = 1;
@@ -29,7 +27,7 @@ internal static class MarcoDeFoco
         zona.Contains(marco).ShouldBeTrue($"El marco {marco} se sale de {zona}.");
     }
 
-    // Lo que deja ver la zona que se desliza: WPF recorta ahí también el marco.
+    // WPF recorta ahí también el marco.
     private static Rect ZonaVisible(DependencyObject control, UIElement dentroDe)
     {
         while (control is not ScrollContentPresenter)

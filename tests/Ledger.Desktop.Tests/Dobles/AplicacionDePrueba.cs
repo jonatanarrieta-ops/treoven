@@ -18,7 +18,7 @@ namespace Ledger.Desktop.Tests.Dobles;
 [CollectionDefinition(nameof(AplicacionDePrueba), DisableParallelization = true)]
 public sealed class PruebasConAplicacion : ICollectionFixture<AplicacionDePrueba>;
 
-// La única Application de las pruebas (WPF admite una por proceso), en su propio hilo y con los recursos de App.xaml.
+// WPF admite una sola Application por proceso.
 public sealed class AplicacionDePrueba : IDisposable
 {
     private static readonly TimeSpan Limite = TimeSpan.FromMinutes(1);
@@ -55,7 +55,6 @@ public sealed class AplicacionDePrueba : IDisposable
         Assembly.SetEntryAssembly(pruebas);
     }
 
-    // El error de la prueba sale igual que si hubiera ocurrido en su propio hilo.
     public void Ejecutar(Action prueba)
     {
         Exception? error = null;
@@ -77,7 +76,6 @@ public sealed class AplicacionDePrueba : IDisposable
         }
     }
 
-    // Abre la ventana fuera de la pantalla y sin quitarle el foco a nadie.
     public static void Mostrar(Window ventana)
     {
         SacarDeLaPantalla(ventana);
@@ -96,8 +94,7 @@ public sealed class AplicacionDePrueba : IDisposable
         ventana.ShowActivated = false;
     }
 
-    // Abre otra ventana encima de la página y comprueba que nadie intenta quitarle el foco mientras tanto. El intento se ve
-    // en el aviso previo de WPF: a una ventana deshabilitada, Windows no se lo da. Al cerrarla vuelve a donde estaba.
+    // El intento se ve en el aviso previo de WPF: a una ventana deshabilitada, Windows no le da el foco.
     public static void ConOtraVentanaEncima(FrameworkElement conElFoco, Action mientras)
     {
         conElFoco.Focus().ShouldBeTrue();

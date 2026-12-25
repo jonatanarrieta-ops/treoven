@@ -4,7 +4,6 @@ using System.Windows.Input;
 
 namespace Ledger.Desktop.Tests.Dobles;
 
-// WPF recuerda la última tecla presionada aunque cambie la ventana: si nadie la suelta, la siguiente prueba la recibe repetida.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class TecladoTests(AplicacionDePrueba aplicacion)
 {
@@ -17,7 +16,6 @@ public sealed class TecladoTests(AplicacionDePrueba aplicacion)
         repetidas.ShouldBe([false, false]);
     });
 
-    // La prueba anterior termina con la tecla que cierra su ventana.
     [Fact]
     public void Presionar_LaQueCerroOtraVentana_NoEsRepetida()
     {
@@ -60,7 +58,6 @@ public sealed class TecladoTests(AplicacionDePrueba aplicacion)
         repetidas.ShouldBe([false, true, false]);
     });
 
-    // Repetidas: si cada tecla que llegó a la ventana venía de una que seguía presionada.
     private void ConUnCampo(Action<Window, List<bool>> prueba) => aplicacion.Ejecutar(() =>
     {
         var campo = new TextBox();

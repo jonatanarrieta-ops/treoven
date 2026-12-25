@@ -95,7 +95,6 @@ public sealed class CorreccionDeVentaViewModelTests
         _correccion.ArmarDatos().Valor.BorrarContacto.ShouldBeTrue();
     }
 
-    // Lo borró cuando la venta era de Laura: el de Marta no lo ha tocado nadie.
     [Fact]
     public void BorrarElContactoYCambiarDeCliente_NoBorraElDelOtro()
     {
@@ -125,7 +124,6 @@ public sealed class CorreccionDeVentaViewModelTests
         _correccion.ArmarDatos().Valor.BorrarContacto.ShouldBeFalse();
     }
 
-    // Lo cambiaron en Clientes: lo propone el programa, no lo escribió quien corrige.
     [Fact]
     public void ContactoPropuestoPorElPrograma_NoEsUnCambio()
     {
@@ -138,7 +136,6 @@ public sealed class CorreccionDeVentaViewModelTests
         _correccion.TieneCambios.ShouldBeFalse();
     }
 
-    // Mientras se guardaba volvió a escribir el que había: ahora es lo guardado lo que cambió.
     [Theory]
     [InlineData("")]
     [InlineData("3225556677")]
@@ -185,7 +182,6 @@ public sealed class CorreccionDeVentaViewModelTests
         _correccion.TieneCambios.ShouldBeFalse();
     }
 
-    // El cliente se creó al guardar: todavía no estaba en la lista.
     [Fact]
     public void BorrarElContactoDeUnClienteNuevoMientrasSeGuarda_QuedaPorGuardar()
     {
@@ -232,7 +228,6 @@ public sealed class CorreccionDeVentaViewModelTests
         _correccion.ArmarDatos().Valor.ShouldBe(new DatosDeVentaEditados("Laura", "3001234567", Tienda, Efectivo, null));
     }
 
-    // Cambiar solo el cliente no puede cambiar también el método con que se pagó.
     [Fact]
     public void MetodoQueYaNoSeUsa_NoSeCambiaPorOtro()
     {

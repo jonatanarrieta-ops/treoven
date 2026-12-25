@@ -11,11 +11,9 @@ namespace Ledger.Desktop.Tests.Compras;
 
 internal sealed class ComprasFalsas : IServicioDeCompras
 {
-    // Las consultas de aquí no se responden hasta llamar a Responder, para poder cruzarlas.
     private readonly List<TaskCompletionSource<IReadOnlyList<CompraResumen>>> _busquedas = [];
     private readonly Dictionary<Guid, TaskCompletionSource> _esperas = [];
 
-    // Todas las guardadas, de la más reciente a la más antigua.
     public List<CompraDetalle> Guardadas { get; } = [];
 
     public bool Retener { get; set; }
@@ -28,7 +26,6 @@ internal sealed class ComprasFalsas : IServicioDeCompras
 
     public List<NuevaCompra> Registradas { get; } = [];
 
-    // Con una tarea pendiente, se sigue guardando hasta que la prueba la termine.
     public Task Registro { get; set; } = Task.CompletedTask;
 
     public List<(Guid Id, string? Motivo)> Anuladas { get; } = [];
@@ -36,7 +33,6 @@ internal sealed class ComprasFalsas : IServicioDeCompras
     public void Responder(int busqueda, params CompraDetalle[] compras) =>
         _busquedas[busqueda].SetResult([.. compras.Select(Resumir)]);
 
-    // El detalle de esa compra tarda hasta que se complete lo que devuelve.
     public TaskCompletionSource RetenerDetalle(CompraDetalle compra) => _esperas[compra.Id] = new TaskCompletionSource();
 
     public Task<IReadOnlyList<OpcionDeLista>> ListarProveedoresAsync(CancellationToken cancellationToken = default) =>
@@ -106,7 +102,6 @@ internal sealed class ComprasFalsas : IServicioDeCompras
 
 internal sealed class VentanasFalsas(ComprasFalsas compras) : IVentanasDeCompras
 {
-    // Lo que se guarda en la ventana; nulo = se cancela.
     public CompraDetalle? Nueva { get; set; }
 
     public int Abiertas { get; private set; }
@@ -123,7 +118,6 @@ internal sealed class VentanasFalsas(ComprasFalsas compras) : IVentanasDeCompras
     }
 }
 
-// La pantalla de Compras con todo lo que necesita, en la tienda de la plantilla: hoy es martes 22 de diciembre.
 internal sealed class ComprasDePrueba
 {
     private readonly RelojFijo _reloj = new(new DateTimeOffset(Ahora, TimeSpan.FromHours(-5)));
@@ -150,7 +144,6 @@ internal sealed class ComprasDePrueba
     public ComprasViewModel ViewModel =>
         _viewModel ??= new ComprasViewModel(Servicio, Detalle, Ventanas, new ImagenesFalsas(), _reloj);
 
-    // Las cinco de la plantilla: tres de diciembre y dos de noviembre, la última anulada.
     public ComprasDePrueba ConLasDeLaPlantilla()
     {
         Servicio.Guardadas.AddRange(

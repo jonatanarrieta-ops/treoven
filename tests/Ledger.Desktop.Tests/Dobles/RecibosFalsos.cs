@@ -21,7 +21,6 @@ internal sealed class RecibosFalsos : IServicioDeRecibos
 
     public Resultado<string> Respuesta { get; set; } = Resultado.Exito(Ruta);
 
-    // Lo que demora en crearse.
     public Task Demora { get; set; } = Task.CompletedTask;
 
     public ReciboViewModel ViewModel() => new(this, Configuracion, Sistema, Registro);

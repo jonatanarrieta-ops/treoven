@@ -49,7 +49,6 @@ public sealed class DocumentoDeCajaTests : IDisposable
             + "Nota: Di vueltas de más a un cliente ME"));
     }
 
-    // Un emoji saldría como un cuadro vacío.
     [Theory]
     [InlineData("Todo \U0001F389 bien \u2764\uFE0F", "Faltaron$5.000Nota:TodobienME")]
     [InlineData("\U0001F389", "Faltaron$5.000ME")]
@@ -119,7 +118,6 @@ public sealed class DocumentoDeCajaTests : IDisposable
         BordeDelNombre(pdf).ShouldBeInRange(pdf.Ancho / 2, pdf.Ancho - 14);
     }
 
-    // Corta en letras, pero más ancha que el renglón.
     [Fact]
     public async Task Guardar_ConUnNombreCortoDeLetrasAnchas_NoSeSaleDelMargen()
     {
@@ -131,7 +129,6 @@ public sealed class DocumentoDeCajaTests : IDisposable
         BordeDelNombre(pdf).ShouldBeInRange(pdf.Ancho / 2, pdf.Ancho - 14);
     }
 
-    // Una que cabe no se parte, aunque tenga muchas letras.
     [Fact]
     public async Task Guardar_ConUnaPalabraLargaQueCabe_NoLaParte()
     {
@@ -258,7 +255,6 @@ public sealed class DocumentoDeCajaTests : IDisposable
     private DocumentoDeCaja Documento() =>
         new(new ConfiguracionFija(_identidad), new ColorFijo(), NullLogger<DocumentoDeCaja>.Instance);
 
-    // El sábado de la maqueta, con todos los rubros.
     private static DiaDeCaja Caja(decimal contado = 538_000m, string? nota = null, decimal? cadaRubro = null)
     {
         Money Valor(decimal valor) => Money.De(cadaRubro is decimal otro ? otro * Math.Sign(valor) : valor);

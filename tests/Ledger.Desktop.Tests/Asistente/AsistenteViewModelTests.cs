@@ -180,7 +180,6 @@ public sealed class AsistenteViewModelTests
         _vm.Colores.Aviso.EstaVisible.ShouldBeFalse();
     }
 
-    // Si la marca no se puede leer, el código ya tiene que estar en pantalla: no se vuelve a mostrar.
     [Fact]
     public async Task CrearContrasena_SiFallaLaCargaDeLaMarca_IgualMuestraElCodigo()
     {
@@ -335,7 +334,6 @@ public sealed class AsistenteViewModelTests
         return ContinuarAsync();
     }
 
-    // Recorre el asistente como lo haría una persona, desde el nombre hasta el paso pedido.
     private async Task LlegarAsync(PasoDelAsistente destino)
     {
         await _vm.InicializarAsync(EstadoDelAsistente.SinEmpezar);

@@ -12,7 +12,6 @@ using RelojFijo = Ledger.Desktop.Tests.Ventas.Lista.RelojFijo;
 
 namespace Ledger.Desktop.Tests.Inventario;
 
-// La página de movimientos de un producto con sus dobles, para el ViewModel y para la página.
 internal sealed class KardexDePrueba
 {
     public static readonly DateTime Ahora = new(2026, 12, 22, 16, 30, 0);
@@ -43,13 +42,11 @@ internal sealed class KardexDePrueba
     public KardexViewModel ViewModel { get; }
 }
 
-// Un solo producto. Los ajustes pasan por las reglas del dominio, como en el servicio de verdad.
 internal sealed class InventarioFalso : IServicioDeInventario
 {
     public ProductoDetalle Producto { get; set; } = new(
         Guid.CreateVersion7(), "JE-001", "Jean clásico azul", null, "Jeans", 52_592m, 89_000m, 26, 6, null, true, false);
 
-    // Del más reciente al más antiguo; en principio, los de la plantilla aprobada.
     public List<MovimientoDeKardex> Movimientos { get; } =
     [
         De(TipoMovimiento.SalidaVenta, -2, 26, new DateTime(2026, 12, 22, 10, 14, 0), 52_592m, 52_592m, venta: 31, contraparte: "Laura"),
@@ -63,7 +60,6 @@ internal sealed class InventarioFalso : IServicioDeInventario
 
     public bool Existe { get; set; } = true;
 
-    // Con una tarea pendiente, el servicio sigue "trabajando" hasta que la prueba la termine.
     public Task Guardado { get; set; } = Task.CompletedTask;
 
     public Func<Task> AlConsultar { get; set; } = () => Task.CompletedTask;

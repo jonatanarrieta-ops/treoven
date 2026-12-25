@@ -12,7 +12,6 @@ using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
 
-// Lo que las pruebas tocan y miran en la pantalla de clientes.
 internal static class PantallaDeClientes
 {
     public static void Abrir(

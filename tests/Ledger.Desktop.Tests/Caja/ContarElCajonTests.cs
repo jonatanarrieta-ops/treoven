@@ -2,7 +2,6 @@ using Ledger.Desktop.Caja;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// Lo que se cuenta al cerrar: billete por billete o solo el total.
 public sealed class ContarElCajonTests : PruebasDeCierre
 {
     [Fact]
@@ -45,7 +44,6 @@ public sealed class ContarElCajonTests : PruebasDeCierre
         _cierre.Contado.ShouldBe("$ 250.000");
     }
 
-    // Sin billetes contados no hay nada que llevar: el total escrito se queda.
     [Fact]
     public void IrYVolverSinContarBilletes_ConservaElTotal()
     {

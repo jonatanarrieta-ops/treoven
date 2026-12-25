@@ -12,11 +12,9 @@ using static Ledger.Desktop.Tests.Ventas.Vender.PantallaDeVender;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
-// El sitio de la venta en curso después de cobrar, en la página de verdad.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class LoCobradoEnLaPaginaTests(AplicacionDePrueba aplicacion)
 {
-    // Lo que le queda a la página, sin el menú ni la barra, en las ventanas de 1100 x 700 y de 900 x 600.
     private const double AnchoGrande = 1016;
     private const double AltoGrande = 660;
     private const double AnchoChico = 816;
@@ -195,7 +193,6 @@ public sealed class LoCobradoEnLaPaginaTests(AplicacionDePrueba aplicacion)
         ancho,
         alto);
 
-    // El foco se queda en el buscador: sin este aviso, quien usa un lector de pantalla no sabría que quedó cobrada.
     [Fact]
     public void TrasCobrar_ElLectorDePantallaDiceQueSeCobroCuantoYComo() => ConLaPagina((marco, _) =>
     {
@@ -217,7 +214,6 @@ public sealed class LoCobradoEnLaPaginaTests(AplicacionDePrueba aplicacion)
         (carpeta.TranslatePoint(default, marco).X - Derecha(abrir)).ShouldBe(7, 0.5);
     });
 
-    // Un recibo que todavía se está creando no puede reemplazar lo copiado cuando ya se está en otra pantalla.
     [Fact]
     public void AlSalirDeVender_SeOlvidaYNoSeCopiaNada() => ConLaPagina((marco, vm) =>
     {
@@ -236,7 +232,6 @@ public sealed class LoCobradoEnLaPaginaTests(AplicacionDePrueba aplicacion)
         Texto(marco, "Esta venta").IsVisible.ShouldBeTrue();
     });
 
-    // Con el código en el buscador, Enter y F12: como con un lector de barras.
     private static void Vender(Frame marco, string codigo)
     {
         Buscador(marco).Focus();

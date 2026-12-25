@@ -51,7 +51,6 @@ internal sealed class HechosEnMemoria : IConsultaDeCaja
 {
     public List<HechoDeCaja> Hechos { get; } = [];
 
-    // Cuántas veces se leyó la plata, que es lo que tarda.
     public int Lecturas { get; private set; }
 
     public HechoDeCaja Agregar(DateTime momento, RubroDeCaja rubro, decimal valor, bool esAnulacion = false)

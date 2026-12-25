@@ -18,7 +18,6 @@ using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// "Guardar en PDF" en las dos páginas, a los tamaños de ventana de siempre.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class BotonDelPdfTests(AplicacionDePrueba aplicacion)
 {
@@ -93,7 +92,6 @@ public sealed class BotonDelPdfTests(AplicacionDePrueba aplicacion)
         ancho,
         alto);
 
-    // Lo que no cabe se desliza por encima del botón, y el marco del foco no se mete debajo de él.
     [Theory]
     [InlineData(818, 480)]
     [InlineData(818, 562)]

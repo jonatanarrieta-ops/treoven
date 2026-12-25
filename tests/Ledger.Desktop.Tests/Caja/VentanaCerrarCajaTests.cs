@@ -24,7 +24,6 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
 
     private readonly DialogosFalsos _dialogos = new();
 
-    // Con lo que más ocupa a la vez: la nota, el aviso más largo de la plata que entró después, un error y millones por todas partes.
     [Theory]
     [InlineData(900, 600, 876, 552)]
     [InlineData(1100, 700, 1010, 618)]
@@ -86,7 +85,6 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
         Presionar(Key.Down);
         cierre.Billetes[0].Cantidad.ShouldBe("2");
 
-        // Queda seleccionado: el número que se escriba lo reemplaza.
         ((TextBox)Keyboard.FocusedElement).SelectedText.ShouldBe("2");
         Presionar(Key.Tab);
         Presionar(Key.Down);
@@ -112,7 +110,7 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
         servicio.Cierres.ShouldBeEmpty();
     });
 
-    // Un código de barras leído en una casilla: cabe lo justo para ver que no es una cantidad, y no pasa por una.
+    // Un código de barras leído en una casilla.
     [Theory]
     [InlineData("7701234567890")]
     [InlineData("012345678905")]
@@ -126,7 +124,6 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
         SinCortar(casilla).ShouldBeTrue();
     });
 
-    // Como en la maqueta: al hacer clic en el 3 y escribir 5 queda 5. El segundo clic ya pone el cursor.
     [Fact]
     public void ClicEnUnaCasilla_SeleccionaLoQueTiene() => ConLaVentana((ventana, cierre, _) =>
     {
@@ -243,7 +240,6 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
         AutomationProperties.GetHelpText(Con<Button>(ventana, "Cerrar")).ShouldBe("Faltan $ 30.000");
     });
 
-    // La denominación se lee sobre su billete o moneda, contada o sin contar.
     [Theory]
     [InlineData("")]
     [InlineData("3")]
@@ -302,7 +298,6 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
         return new Rect(-0.5, -0.5, ventana.ActualWidth + 1, ventana.ActualHeight + 1).Contains(lugar);
     }
 
-    // Lo de arriba no pisa lo que va pegado abajo.
     private static void NadaSeMonta(Panel cuenta)
     {
         var lugares = cuenta.Children.OfType<FrameworkElement>().Where(e => e.IsVisible)

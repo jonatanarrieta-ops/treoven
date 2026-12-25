@@ -78,7 +78,6 @@ internal sealed class ProductosEnMemoria : IProductoRepository
     public Task<IReadOnlyList<Categoria>> ListarTodasLasCategoriasAsync(CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Categoria>>([.. Categorias]);
 
-    // Como la base: agregar una que ya está o actualizar una que no está falla.
     public Task AgregarCategoriaAsync(Categoria categoria, CancellationToken cancellationToken)
     {
         if (Categorias.Any(c => c.Id == categoria.Id))

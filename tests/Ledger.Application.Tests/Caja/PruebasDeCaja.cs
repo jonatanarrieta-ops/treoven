@@ -4,7 +4,6 @@ using Ledger.Domain.Caja;
 
 namespace Ledger.Application.Tests.Caja;
 
-// Un negocio con su caja, su reloj y lo que movió el cajón, para probar el servicio sin base de datos.
 public abstract class PruebasDeCaja
 {
     protected static readonly DateOnly Hoy = new(2026, 12, 22);
@@ -30,7 +29,6 @@ public abstract class PruebasDeCaja
     protected async Task MoverAsync(TipoDeMovimientoDeCaja tipo, decimal valor) =>
         (await Servicio.MoverAsync(tipo, valor, "Motivo", Cancelacion)).EsExitoso.ShouldBeTrue();
 
-    // La última caja, contando justo lo que debe haber.
     protected async Task CerrarAsync(decimal esperado) =>
         (await Servicio.CerrarAsync(Cajas.Cajas[^1].Id, esperado, esperado, null, Cancelacion)).EsExitoso.ShouldBeTrue();
 

@@ -11,7 +11,6 @@ using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// La página de Caja dibujada de verdad, con el servicio falso.
 internal static class PantallaDeCaja
 {
     public static void Abrir(

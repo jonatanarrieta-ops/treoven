@@ -18,7 +18,6 @@ internal sealed class InicioFalso : IServicioDeInicio
         ],
         HayVentas: true);
 
-    // Deja las lecturas sin responder hasta llamar a Responder, para cruzarlas.
     public bool Retener { get; set; }
 
     public static ProductoPorReponer Producto(string nombre, int stock, int? minimo, string? imagen = null) =>

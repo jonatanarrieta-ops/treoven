@@ -115,7 +115,6 @@ public sealed class GastosViewModelTests
         _vm.PorQueNoHay.ShouldBe("en estas fechas");
     }
 
-    // La consulta de antes puede responder después que la nueva.
     [Fact]
     public async Task BusquedasCruzadas_QuedaLaUltima()
     {
@@ -156,7 +155,6 @@ public sealed class GastosViewModelTests
         _gastos.Formulario.Gasto.ShouldBe(Bolsas);
     }
 
-    // Se eliminó por otro lado mientras seguía en la lista: insistir daría siempre el mismo error.
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

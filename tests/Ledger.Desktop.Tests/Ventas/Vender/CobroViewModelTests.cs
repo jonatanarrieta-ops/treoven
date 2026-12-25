@@ -173,7 +173,6 @@ public sealed class CobroViewModelTests
         _cobro.Contacto.ShouldBe(contacto);
     }
 
-    // Lo cambiaron en Clientes con la venta a medias: con el nombre de antes, la deuda quedaría en un cliente repetido.
     [Theory]
     [InlineData(null, "3225556677")]
     [InlineData("3110000000", "3110000000")]
@@ -209,7 +208,6 @@ public sealed class CobroViewModelTests
         _cobro.Contacto.ShouldBe("3001234567");
     }
 
-    // Queda como un nombre escrito a mano. El contacto lo había puesto el programa y se fue con él; el escrito se conserva.
     [Theory]
     [InlineData(null, "")]
     [InlineData("3110000000", "3110000000")]

@@ -40,7 +40,6 @@ public sealed class GraficoDeExistenciasTests(AplicacionDePrueba aplicacion)
     public void Dibujo_SinMinimo_NoLlevaSuLinea() => ConElDibujo(() => Grafico([15, 28, 26], null), (dibujo, _) =>
         Textos(dibujo).ShouldNotContain(t => t.StartsWith("Mínimo")));
 
-    // Con un mínimo por encima de todo lo que hubo, su línea también tiene que caber.
     [Theory]
     [InlineData(new[] { 15, 28, 26 }, 6)]
     [InlineData(new[] { 3, 0, 1 }, 1_250)]
@@ -54,7 +53,6 @@ public sealed class GraficoDeExistenciasTests(AplicacionDePrueba aplicacion)
         dibujo.Bounds.Bottom.ShouldBeLessThanOrEqualTo(grafico.ActualHeight);
     });
 
-    // Una compra al empezar el periodo sube justo por donde va el rótulo.
     [Theory]
     [InlineData(new[] { 15, 28, 26 }, 6)]
     [InlineData(new[] { 1_200, 12_500, 10_900 }, 1_200)]
@@ -83,7 +81,6 @@ public sealed class GraficoDeExistenciasTests(AplicacionDePrueba aplicacion)
         (dibujo, _) => Textos(dibujo).Where(t => t.Contains(':')).Select(t => t.Split('\u00A0', ' ')[0])
             .ShouldBe(["8:00", "11:00", "2:00", "5:00"], ignoreOrder: true));
 
-    // El último tramo llega hasta el borde aunque no haya más movimientos.
     [Fact]
     public void Dibujo_LaEscaleraBajaYSubeDondeToca() => ConElDibujo(() => Grafico([10, 20, 0], null), (dibujo, grafico) =>
     {
@@ -106,7 +103,6 @@ public sealed class GraficoDeExistenciasTests(AplicacionDePrueba aplicacion)
         VisualTreeHelper.GetDrawing(grafico).ShouldBeNull();
     });
 
-    // El rótulo va sobre el relleno, que cambia con la paleta.
     [Fact]
     public void Minimo_SeLeeEnLasSeisPaletas() => aplicacion.Ejecutar(() =>
     {
@@ -117,7 +113,6 @@ public sealed class GraficoDeExistenciasTests(AplicacionDePrueba aplicacion)
         }
     });
 
-    // Del 20 de noviembre hasta hoy.
     private static GraficoDeExistencias Grafico(int[] unidades, int? minimo, double diasEntreMovimientos = 10.5)
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");

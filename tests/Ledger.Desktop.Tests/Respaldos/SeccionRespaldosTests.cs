@@ -9,7 +9,6 @@ namespace Ledger.Desktop.Tests.Respaldos;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class SeccionRespaldosTests(AplicacionDePrueba aplicacion)
 {
-    // Volver a leer trae los mismos respaldos: con el envoltorio de WPF, el lector se quedaría con los que ya no están.
     [Fact]
     public void DespuesDeVolverALeer_LosLectoresVenElBotonDeCadaRespaldo() => aplicacion.Ejecutar(() =>
     {

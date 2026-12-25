@@ -42,7 +42,6 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void LaLista_AlAbrir_NoEligeNinguna() => ConLaPagina((marco, vm) =>
     {
-        // Otra página con las ventas ya leídas: ahí es donde la lista elegiría sola la primera.
         marco.Navigate(new VentasPage(vm));
         AplicacionDePrueba.Esperar();
 
@@ -159,8 +158,7 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         }, ancho);
     }
 
-    // Lo que le queda a la página en ventanas de 900 x 600 y 1100 x 700. El alto es el que tenía la lista cuando las fechas
-    // estaban escritas dentro de la página.
+    // El alto es el que tenía la lista cuando las fechas estaban dentro de la página.
     [Theory]
     [InlineData(818, 562, 400)]
     [InlineData(1018, 662, 500)]
@@ -236,7 +234,6 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
         }, 1018);
     }
 
-    // 818 x 562: lo que le queda a la página en una ventana de 900 x 600.
     [Fact]
     public void TrasUnError_ElBotonDeGuardarSigueALaVista() => ConLaPagina((marco, vm) =>
     {

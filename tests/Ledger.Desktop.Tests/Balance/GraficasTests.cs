@@ -53,7 +53,6 @@ public sealed class GraficasTests
         EstanDentro(pasos);
     }
 
-    // Costó más de lo que se vendió: ya va perdiendo antes de los gastos.
     [Fact]
     public void Cascada_VendiendoPorDebajoDelCosto_MarcaTambienElSubtotal()
     {
@@ -82,7 +81,6 @@ public sealed class GraficasTests
         pasos.ShouldAllBe(p => p.Ancho == 0 && p.Inicio == 0 && p.Monto == "$ 0");
     }
 
-    // Lo que se ve tiene que dar si alguien lo suma a mano.
     [Theory]
     [InlineData(1_000_000.50, 50_000.49, 300_000.50, 400_000.50, 30_000.50)]
     [InlineData(500_000.40, 0.50, 600_000.50, 1_000.50, 99.49)]
@@ -206,7 +204,6 @@ public sealed class GraficasTests
         barras[2].Valor.ShouldBe("$ 100");
     }
 
-    // Donde no está hoy no hay nada que resaltar: todas van del color del negocio.
     [Theory]
     [InlineData("2026-12-01", "2026-12-31", "Martes 15 de diciembre")]
     [InlineData("2026-01-01", "2026-12-31", "diciembre de 2026")]

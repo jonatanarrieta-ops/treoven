@@ -14,7 +14,6 @@ using static Ledger.Desktop.Tests.Productos.MovimientosFalsos;
 
 namespace Ledger.Desktop.Tests.Productos;
 
-// 818 x 562 y 1018 x 662: lo que le queda a la página en ventanas de 900 x 600 y de 1100 x 700.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
 {
@@ -76,7 +75,7 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
         ancho,
         alto);
 
-    // A 900 x 600, "Precio de venta" no cabe en un tercio de la ficha: ahí toma un poco más que las otras dos.
+    // A 900 x 600, "Precio de venta" no cabe en un tercio de la ficha y toma un poco más que las otras dos.
     [Theory]
     [InlineData(818, 562, 40_000, 1, false)]
     [InlineData(1018, 662, 40_000, 1, true)]
@@ -284,7 +283,6 @@ public sealed class ProductosPageTests(AplicacionDePrueba aplicacion)
         ancho,
         alto);
 
-    // Con los inactivos no cabe en un renglón: baja a otro, sin puntos suspensivos ni quedar debajo de los botones.
     [Theory]
     [InlineData(818, 562)]
     [InlineData(1018, 662)]

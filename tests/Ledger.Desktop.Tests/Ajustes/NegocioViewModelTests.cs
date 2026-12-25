@@ -8,7 +8,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Desktop.Tests.Ajustes;
 
-// Con el servicio de verdad: así se prueba el recorrido completo de lo que se escribe hasta lo que queda guardado.
 public sealed class NegocioViewModelTests
 {
     private readonly RepositorioEnMemoria _repositorio = new();

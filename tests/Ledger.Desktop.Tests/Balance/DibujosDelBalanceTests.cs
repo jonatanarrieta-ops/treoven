@@ -44,7 +44,6 @@ public sealed class DibujosDelBalanceTests(AplicacionDePrueba aplicacion)
         (barra.TranslatePoint(default, tramo).X, barra.ActualWidth).ShouldBe((x, largo));
     });
 
-    // El color del centro de cada punto, fila por fila.
     private static IEnumerable<Color> Centros(CienPuntos dibujo)
     {
         var imagen = new RenderTargetBitmap(257, 62, 96, 96, PixelFormats.Pbgra32);

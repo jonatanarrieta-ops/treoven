@@ -6,7 +6,6 @@ using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
 
-// La venta de la maqueta: N° 9, el lunes 21, por $ 230.000.
 public sealed class TextosDeReciboTests
 {
     private static readonly DateOnly Hoy = new(2026, 12, 24);
@@ -26,7 +25,6 @@ public sealed class TextosDeReciboTests
         TextosDeRecibo.De(Venta(100_000m, Inicial, DeHoy), DeHoy.Id, Hoy).ShouldBe(new TextosDeRecibo(
             "Recibo de abono N° 9-1", "El abono de hoy: pagó $ 80.000 y debe $ 100.000"));
 
-    // Después abonó más: lo que quedó debiendo ese día ya no es lo que debe.
     [Fact]
     public void DeUnAbonoAnteriorAOtro_DiceLoQueDebia()
     {
@@ -54,7 +52,6 @@ public sealed class TextosDeReciboTests
     public void DeUnaVentaSinAbono_SoloDiceLoQueDebia() =>
         TextosDeRecibo.De(Venta(150_000m, DeHoy), null, Hoy).Detalle.ShouldBe("Como quedó el lunes 21: debía $ 230.000");
 
-    // En una anulada ya no se debe nada.
     [Fact]
     public void DeUnAnulado_NoDiceQueDebe()
     {

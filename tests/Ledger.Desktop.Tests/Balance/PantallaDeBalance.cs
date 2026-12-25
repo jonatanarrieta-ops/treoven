@@ -11,7 +11,6 @@ using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Balance;
 
-// La página de Balance dibujada de verdad, con el servicio falso y el 15 de diciembre de 2026 como hoy.
 internal sealed class PantallaDeBalance
 {
     // Lo que le queda a la página en una ventana de 900 × 600 y en una de 1100 × 700.
@@ -63,7 +62,6 @@ internal sealed class PantallaDeBalance
         AplicacionDePrueba.Esperar();
     }
 
-    // Lo que tiene ese nombre en el XAML de la página o de una de sus piezas.
     public T Con<T>(string nombre)
         where T : FrameworkElement =>
         Descendientes<T>(Ventana).Where(e => e.Name == nombre).ShouldHaveSingleItem($"No está {nombre}.");

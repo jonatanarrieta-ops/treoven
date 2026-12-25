@@ -5,8 +5,8 @@ using PdfSharp.Pdf;
 
 namespace Ledger.Infrastructure.Tests.Documentos;
 
-// Una tipografía dentro de un PDF. Las letras corrientes van tal cual; un signo como el menos, con el número de su dibujo y una
-// tabla que dice cuál letra es. Los anchos, en milésimas del tamaño.
+// Las letras corrientes van tal cual; un signo como el menos, con el número de su dibujo y una tabla que dice cuál letra es.
+// Los anchos, en milésimas del tamaño.
 internal sealed partial class FuenteLeida
 {
     // El que da el formato PDF a un dibujo sin ancho propio: el del cuadro de una letra que la tipografía no tiene.

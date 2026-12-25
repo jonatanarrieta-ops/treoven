@@ -13,7 +13,6 @@ internal sealed class AccesoFalso : IServicioDeAcceso
 
     private const string Error = "La contraseña no es correcta.";
 
-    // Lo que responde el primer uso: nombre, contraseña y confirmación.
     public Func<string?, string?, string?, Task<Resultado<string>>>? AlConfigurar { get; set; }
 
     public Task<Resultado<string>> ConfigurarPrimerUsoAsync(

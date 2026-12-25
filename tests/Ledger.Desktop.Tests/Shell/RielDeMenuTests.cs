@@ -24,7 +24,6 @@ public sealed class RielDeMenuTests(AplicacionDePrueba aplicacion)
         (opciones[donde - 1].Texto, opciones[donde + 1].Texto).ShouldBe(("Gastos", "Balance"));
     }
 
-    // 562 es lo que queda bajo la barra de título en una ventana de 900 x 600; 662, en una de 1100 x 700.
     [Theory]
     [InlineData(562)]
     [InlineData(662)]

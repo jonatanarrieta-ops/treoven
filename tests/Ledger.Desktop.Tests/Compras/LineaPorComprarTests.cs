@@ -78,7 +78,6 @@ public sealed class LineaPorComprarTests
         linea.Error.ShouldBe("Escriba el precio de compra por unidad, por ejemplo 15.600.");
     }
 
-    // Cada cifra cabe por su lado; juntas no caben en la base.
     [Theory]
     [InlineData("999.999", "999.999.999.999")]
     [InlineData("2", "500.000.000.000")]

@@ -37,7 +37,6 @@ public sealed class TextosDeBalanceTests
     public void Nombre_ElMesYElAnioCompletosLlevanElSuyo(string desde, string hasta, string esperado) =>
         TextosDeBalance.Nombre(Fecha(desde), Fecha(hasta), Hoy).ShouldBe(esperado);
 
-    // Lo que va del periodo en curso se compara con uno entero: hay que decirlo.
     [Theory]
     [InlineData("2026-12-01", "2026-12-31", "Noviembre completo")]
     [InlineData("2026-11-01", "2026-11-30", "Octubre")]
@@ -47,7 +46,6 @@ public sealed class TextosDeBalanceTests
     public async Task NombreDelAnterior_DiceCompletoSiElQueSeVeEstaEnCurso(string desde, string hasta, string esperado) =>
         TextosDeBalance.NombreDelAnterior(await BalanceDe(desde, hasta), Hoy).ShouldBe(esperado);
 
-    // El nombre es del periodo con el que se comparó de verdad, no de uno vuelto a calcular.
     [Fact]
     public async Task NombreDelAnterior_EsElDelPeriodoQueTraeElBalance()
     {

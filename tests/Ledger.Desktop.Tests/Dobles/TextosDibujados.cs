@@ -9,7 +9,6 @@ internal static class TextosDibujados
     // Lo que WPF redondea al ubicar un texto que sí cabe.
     private const double Holgura = 0.5;
 
-    // Se ven enteros: sin puntos suspensivos y sin salirse de donde están.
     public static void EstanCompletos(FrameworkElement dentroDe, params string[] esperados)
     {
         foreach (string esperado in esperados)
@@ -19,7 +18,6 @@ internal static class TextosDibujados
         }
     }
 
-    // El que puede ocupar varios renglones: con el ancho que tiene, no le falta alto.
     public static void SeLeeEntero(FrameworkElement dentroDe, TextBlock texto)
     {
         var copia = new TextBlock

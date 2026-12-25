@@ -94,11 +94,9 @@ public sealed class DiasDeCajaViewModelTests
         var cuenta = dias.ViewModel.Elegido!.Cuenta;
         cuenta.LoQueCambio.ShouldBe("Con lo que cambió después de cerrar, debía haber $\u00a0531.000.");
 
-        // Lo guardado al cerrar no cambia.
         (cuenta.Debia, cuenta.Estado.Texto).ShouldBe(("$ 566.000", "Faltaron $ 5.000"));
     }
 
-    // Cambió un rubro por otro, o solo los centavos.
     [Theory]
     [InlineData(0)]
     [InlineData(0.4)]
@@ -138,7 +136,6 @@ public sealed class DiasDeCajaViewModelTests
         (fila.Cuenta.TieneCuenta, fila.Cuenta.Debia, fila.Cuenta.Contado).ShouldBe((true, "$ 512.000", ""));
     }
 
-    // La de ayer que se cerró esta mañana: "8:00 a. m. a 9:00 a. m." diría otra cosa.
     [Fact]
     public async Task CerradaOtroDia_DiceCual()
     {

@@ -28,7 +28,6 @@ public sealed class TarjetaDeClienteTests
         LaNota(TarjetaDeCliente.De(cliente, Hoy), esperada, enRojo: false);
     }
 
-    // Vencida manda sobre todo lo demás: también si prometió pagar más adelante o si ya había abonado.
     [Fact]
     public void Nota_ConMasDeTreintaDias_DiceCuantosEnRojo()
     {

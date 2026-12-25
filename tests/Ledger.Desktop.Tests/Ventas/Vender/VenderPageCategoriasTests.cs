@@ -10,13 +10,11 @@ using static Ledger.Desktop.Tests.Ventas.Vender.PantallaDeVender;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
-// Que ninguna categoría quede escondida sin que se note.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class VenderPageCategoriasTests(AplicacionDePrueba aplicacion)
 {
     private readonly ProductosFalsos _productos = new();
 
-    // 818 x 562: lo que le queda a la página en una ventana de 900 x 600.
     [Fact]
     public void EnLaVentanaMasPequena_SeVenTodasEnteras()
     {

@@ -54,7 +54,7 @@ public sealed class FormatoMonedaTests
         valor.ShouldBe(0m);
     }
 
-    // Leer 35 donde se quiso escribir 35.000 pesos cobra mal: un monto dudoso se rechaza.
+    // Leer 35 donde se quiso escribir 35.000 cobraría mal: un monto dudoso se rechaza.
     [Theory]
     [InlineData("35,000")]
     [InlineData("$ 35,000")]
@@ -81,7 +81,6 @@ public sealed class FormatoMonedaTests
         FormatoMoneda.Formatear((decimal)valor).ShouldBe(esperado);
     }
 
-    // Un promedio casi nunca da pesos justos, y sus centavos no le dicen nada a nadie.
     [Theory]
     [InlineData(52_857.14, "$ 52.857")]
     [InlineData(52_857.5, "$ 52.858")]

@@ -145,7 +145,6 @@ public sealed class InventarioRepositoryTests : IAsyncLifetime
             [(null, 2, null), ("Carolina Ríos", 1, null), ("Textiles del Norte", null, 1), (null, null, null)]);
     }
 
-    // Stock inicial 5 (día 1), entra 2 por conteo (día 2) y sale 1 por daño (día 3).
     private async Task<Guid> CrearConMovimientosAsync()
     {
         Guid id = await CrearProductoAsync("Libreta larga", 5);

@@ -6,7 +6,6 @@ using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// Una caja abierta con $ 430.000 en el cajón, a la que se le va a contar la plata.
 public abstract class PruebasDeCierre
 {
     private protected readonly RelojDeGastos _reloj = new() { Ahora = new(2026, 12, 22, 19, 0, 0, TimeSpan.FromHours(-5)) };

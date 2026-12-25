@@ -18,11 +18,9 @@ using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Inicio;
 
-// La celda "En caja ahora", dibujada de verdad.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class CajaEnInicioPageTests(AplicacionDePrueba aplicacion)
 {
-    // Lo que le queda a la página en ventanas de 1100 x 700 y 900 x 600, que son las que se prometen.
     private static readonly Size Grande = new(1018, 662);
     private static readonly Size Chica = new(818, 562);
 
@@ -115,7 +113,6 @@ public sealed class CajaEnInicioPageTests(AplicacionDePrueba aplicacion)
         _caja.Lecturas.ShouldBe(1);
     });
 
-    // La ventana vive más que la página: una que ya no se ve no debe seguir leyendo.
     [Fact]
     public void AlSalirDeLaPagina_YaNoEscuchaALaVentana() => ConLaPagina(Grande, (marco, _) =>
     {

@@ -4,14 +4,14 @@ using System.Windows.Input;
 
 namespace Ledger.Desktop.Tests.Dobles;
 
-// Teclas que recorren todo el camino de WPF, también el que mueve el foco con Tab. Lanzar solo el evento no lo mueve.
+// Recorren todo el camino de WPF: lanzar solo el evento no mueve el foco con Tab.
 internal static class Teclado
 {
     // La izquierda: WPF pregunta por cada una de las dos.
     private const int Mayus = 0xA0;
     private const byte Presionada = 0x80;
 
-    // La presiona y la suelta. WPF recuerda la última que quedó presionada, y la prueba siguiente la recibiría repetida.
+    // WPF recuerda la última que quedó presionada, y la prueba siguiente la recibiría repetida.
     public static void Presionar(Key tecla, bool mayus = false)
     {
         var origen = DondeEstaElFoco().ShouldNotBeNull("Ninguna ventana de la prueba tiene el foco.");
@@ -31,7 +31,6 @@ internal static class Teclado
         }
     }
 
-    // Queda presionada hasta Soltar: para WPF, sostenerla otra vez es una repetición.
     public static void Sostener(Key tecla) =>
         Mandar(tecla, Keyboard.PreviewKeyDownEvent, DondeEstaElFoco());
 

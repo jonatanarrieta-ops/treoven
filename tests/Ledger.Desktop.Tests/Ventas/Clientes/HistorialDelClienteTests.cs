@@ -10,7 +10,6 @@ using static Ledger.Desktop.Tests.Ventas.Clientes.PantallaDeClientes;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
 
-// Las compras del panel: solo se dibujan las que se ven, y con el teclado se recorren todas.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class HistorialDelClienteTests(AplicacionDePrueba aplicacion)
 {
@@ -33,7 +32,6 @@ public sealed class HistorialDelClienteTests(AplicacionDePrueba aplicacion)
             var ultima = Compras(marco).Single(b => Equals(b.DataContext, vm.Editor.Historial[^1]));
             ultima.TranslatePoint(new Point(0, ultima.ActualHeight), panel).Y.ShouldBeInRange(ultima.ActualHeight, panel.ActualHeight);
 
-            // El formulario salió de la vista, pero sigue siendo el mismo y con lo que se escribió.
             panel.ScrollToTop();
             AplicacionDePrueba.Esperar();
             vm.Editor.Nombre.ShouldBe("Laura Restrepo");
@@ -110,7 +108,6 @@ public sealed class HistorialDelClienteTests(AplicacionDePrueba aplicacion)
         AplicacionDePrueba.Esperar();
         SeVeEntera(marco, (FrameworkElement)Keyboard.FocusedElement);
 
-        // Al salir y volver se sigue en la misma compra.
         Teclado.Presionar(Key.Tab);
         Boton(marco, "Guardar").IsKeyboardFocused.ShouldBeTrue();
         Teclado.Presionar(Key.Tab, mayus: true);

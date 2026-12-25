@@ -6,7 +6,6 @@ using Ledger.Desktop.Ventas.Vender;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
-// Abre la pantalla de vender y busca en ella.
 internal static class PantallaDeVender
 {
     public static void Abrir(

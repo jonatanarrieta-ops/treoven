@@ -7,7 +7,6 @@ using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
-// Lo que el cobro comparte con otras pantallas: la pista de dos opciones y el campo con lista desplegable.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class TecladoDelCobroTests(AplicacionDePrueba aplicacion)
 {

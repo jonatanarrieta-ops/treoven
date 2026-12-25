@@ -19,14 +19,12 @@ public sealed class CajaViewModelTests
             "Debía haber $\u00a0512.000. Cuente el cajón y ciérrela para poder abrir la de hoy.");
         caja.ViewModel.Indicacion.ShouldBe("Primero cierre la caja del lunes 21. Mientras tanto puede seguir vendiendo.");
 
-        // Esa ya está arriba: entre los últimos días sobraría.
         caja.ViewModel.UltimosDias.ShouldNotContain(d => d.Dia == "Lunes 21");
 
         await caja.ViewModel.AbrirCommand.ExecuteAsync(null);
         caja.Servicio.Abiertas.ShouldBeEmpty();
     }
 
-    // Con más de cuatro semanas, "lunes 2" podría ser de cualquier mes.
     [Fact]
     public async Task ConUnaSinCerrarDeHaceMeses_DiceElMes()
     {
@@ -136,7 +134,6 @@ public sealed class CajaViewModelTests
         ]);
         caja.ViewModel.Hechos.Where(h => h.EsDevolucion).ShouldBe([caja.ViewModel.Hechos[0]]);
 
-        // Los días anteriores no se ven con la caja abierta: no hace falta leerlos.
         caja.Servicio.Historiales.ShouldBeEmpty();
     }
 
@@ -156,7 +153,7 @@ public sealed class CajaViewModelTests
         caja.ViewModel.Hechos[^1].Lectura.ShouldBe("8:12 a.\u00a0m., Abrió la caja, Plata para empezar, $ 100.000");
     }
 
-    // "4:45 p. m." debajo de "9:05 a. m." parecería un error. El subtítulo ya dice a qué hora se abrió.
+    // Debajo de una venta de las 9:05, "4:45 p. m." parecería un error.
     [Fact]
     public async Task AbiertaDespuesDeVender_LaAperturaNoDiceLaHora()
     {
@@ -213,7 +210,6 @@ public sealed class CajaViewModelTests
         caja.ViewModel.UltimosDias.Count.ShouldBe(5);
     }
 
-    // En el cajón no hay centavos: se compara en pesos enteros, como al cerrar.
     [Fact]
     public void EstadoDelDia_ComparaEnPesosEnteros()
     {

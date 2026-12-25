@@ -20,7 +20,6 @@ internal static class DatosDeVentas
         new(Guid.CreateVersion7(), numero, fecha, null, "Tienda física", CondicionDePago.Contado, "Termo", bruto, 0m, 0m, anulada,
             [new ProductoDeMuestra("Termo", null)]);
 
-    // Anotado el mismo día de su fecha.
     public static PagoRegistrado PagoVigente(Guid id, DateTime fecha, decimal monto, string metodo, Guid metodoId) =>
         new(id, fecha, fecha, monto, metodo, metodoId, false, null, null);
 }
@@ -37,19 +36,16 @@ internal sealed class ConsultaFalsa : IServicioDeConsultaDeVentas
 
     public int Detalles { get; private set; }
 
-    // Deja las búsquedas sin responder hasta llamar a Responder, para cruzarlas.
     public bool Retener { get; set; }
 
     public bool SinResultados { get; set; }
 
     public bool HayVentas { get; set; } = true;
 
-    // Deja los detalles sin responder hasta llamar a ResponderDetalle, para cruzarlos.
     public bool RetenerDetalles { get; set; }
 
     public int LecturasQueFallan { get; set; }
 
-    // Cambia la venta que se lee: de contado, anulada, sin saldo...
     public Func<VentaDetalle, VentaDetalle> AlLeer { get; set; } = venta => venta;
 
     public decimal TotalVendido { get; set; } = 144_000m;
@@ -134,7 +130,6 @@ internal sealed class VentasFalsas : IServicioDeVentas
     public IReadOnlyList<OpcionDeLista> MetodosPago { get; set; } =
         [new OpcionDeLista(Efectivo, "Efectivo"), new OpcionDeLista(Transferencia, "Transferencia")];
 
-    // Sin él, el servicio responde bien y al instante.
     public TaskCompletionSource<Resultado>? Pendiente { get; set; }
 
     public Task<OpcionesDeVenta> ObtenerOpcionesAsync(CancellationToken cancellationToken = default) =>
@@ -189,7 +184,6 @@ internal sealed class CobrosFalsos : IServicioDeCobros
 
     public string? Error { get; set; }
 
-    // Sin él, el servicio responde bien y al instante.
     public TaskCompletionSource<Resultado>? Pendiente { get; set; }
 
     public Task<Resultado> RegistrarAbonoAsync(

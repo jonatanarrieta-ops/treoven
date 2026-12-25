@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
 
-// Procesar la imagen demora: mientras tanto se puede guardar otro ajuste, o fallar el guardado.
 public sealed class CambioDeLogoTests : IAsyncLifetime
 {
     private readonly LogosConDemora _logos = new();
@@ -76,7 +75,6 @@ public sealed class CambioDeLogoTests : IAsyncLifetime
         _logos.Eliminados.ShouldBe([LogosConDemora.Nombre]);
     }
 
-    // No termina de guardar la imagen hasta que la prueba lo diga.
     private sealed class LogosConDemora : IAlmacenDeLogo
     {
         public const string Nombre = "logo-nuevo.png";

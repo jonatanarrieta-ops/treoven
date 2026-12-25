@@ -68,7 +68,6 @@ public sealed class GastoTests
     public void Crear_TipoInexistente_Falla() =>
         Gasto.Crear(Datos() with { Tipo = (TipoGasto)9 }, Ahora).Error.ShouldBe("Elija si el gasto es fijo o variable.");
 
-    // Uno más grande no cabría en la base o desbordaría los totales.
     [Fact]
     public void Crear_ValorQueNoSePuedeRegistrar_Falla()
     {

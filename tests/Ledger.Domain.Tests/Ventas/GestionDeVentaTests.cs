@@ -192,7 +192,7 @@ public sealed class GestionDeVentaTests
         venta.Pagos.Single().Registrado.ShouldBe(FechaVenta);
     }
 
-    // La marca del método pudo cambiar en Ajustes después de vender: el pago ya hecho no cambia.
+    // La marca del método pudo cambiar en Ajustes después de vender.
     [Fact]
     public void CambiarDatos_AlMismoMetodo_ConservaEnEfectivo()
     {

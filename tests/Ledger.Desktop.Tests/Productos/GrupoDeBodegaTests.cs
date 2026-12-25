@@ -6,7 +6,6 @@ namespace Ledger.Desktop.Tests.Productos;
 
 public sealed class GrupoDeBodegaTests
 {
-    // El costo es un promedio y casi nunca da justo.
     [Fact]
     public void ElInventarioAPrecioReal_VaEnPesosEnteros()
     {
@@ -17,7 +16,7 @@ public sealed class GrupoDeBodegaTests
         GrupoDeBodega.De("Jeans", productos).Valor.ShouldBe("$ 195.501");
     }
 
-    // Los inactivos no suman, pero lo que valen se dice aparte: así se entiende la cifra de Balance, que sí los cuenta.
+    // Los inactivos no suman aquí, pero sí en Balance: por eso se dice aparte lo que valen.
     [Theory]
     [InlineData(10, 1_000, " · más 10 unidades de inactivos por $\u00a010.000")]
     [InlineData(1, 1_000, " · más 1 unidad de inactivos por $\u00a01.000")]

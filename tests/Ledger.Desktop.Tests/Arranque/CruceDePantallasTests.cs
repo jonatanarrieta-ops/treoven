@@ -19,7 +19,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Ledger.Desktop.Tests.Arranque;
 
-// Lo que se hace en una pantalla y se nota en otra, con los servicios y la base de verdad.
 public sealed class CruceDePantallasTests
 {
     [Fact]
@@ -50,7 +49,6 @@ public sealed class CruceDePantallasTests
             (guardado.Nombre, guardado.Contacto, guardado.Deuda?.Saldo).ShouldBe(("Ana Ruiz", "300", 40_000m));
         });
 
-    // Al corregirlo deja de estar por reponer: sale de la lista, pero sigue siendo el elegido y con el stock nuevo.
     [Fact]
     public Task AjustarElStockDesdePorReponer_AlVolverSigueElAvisoYLaFichaDiceElStockNuevo() => ConElProgramaAsync(
         async (servicios, cancelacion) =>

@@ -11,7 +11,6 @@ public sealed class MigracionesTests
     [Fact]
     public async Task Modelo_NoTieneCambiosSinMigracion()
     {
-        // Si alguien cambia una entidad y olvida crear la migración, esta prueba falla.
         await using var baseDeDatos = await BaseDeDatosEnMemoria.CrearAsync();
         await using var contexto = baseDeDatos.NuevoContexto();
 

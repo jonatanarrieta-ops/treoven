@@ -26,7 +26,6 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBeSameAs(boton);
     });
 
-    // "Ver" calcula otra vez el periodo: si algo se corrigió después de guardar, su ganancia es otra.
     [Fact]
     public void LaLista_DiceQueLaGananciaEsLaDeCuandoSeGuardo() => ConDosGuardados(balance =>
     {
@@ -37,7 +36,6 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
         nota.Text.ShouldBe("Ganancia cuando lo guardó. «Ver» la calcula otra vez.");
     });
 
-    // Tab no se sale de la lista mientras está abierta: detrás no se ve a dónde fue.
     [Fact]
     public void Tab_RecorreCadaBotonYVuelveAlPrimero() => ConDosGuardados(balance =>
     {
@@ -66,7 +64,6 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
         balance.ViewModel.TextoPeriodo.ShouldBe("Del 1 al 30 de noviembre de 2026");
     });
 
-    // Al cerrarse la pregunta, el foco vuelve a donde estaba al abrirla: tiene que ser un sitio que siga existiendo.
     [Fact]
     public void Eliminar_PreguntaConLaListaCerradaYElFocoEnElBoton() => ConDosGuardados(balance =>
     {
@@ -168,8 +165,7 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
         ]),
         prueba);
 
-    // Windows cierra una lista así cuando otro programa pasa al frente, también a mitad de una prueba. Aquí solo la cierra
-    // la página.
+    // Windows cierra la lista cuando otro programa pasa al frente, también a mitad de una prueba.
     private static Button AbrirLista(PantallaDeBalance balance)
     {
         Lista(balance).StaysOpen = true;
@@ -182,7 +178,6 @@ public sealed class ListaDeGuardadosTests(AplicacionDePrueba aplicacion)
 
     private static Popup Lista(PantallaDeBalance balance) => balance.Con<Popup>("Lista");
 
-    // Pregunta a la página qué hay en el centro del botón: el ratón de verdad y las ventanas de encima no cuentan.
     private static bool RecibeClics(PantallaDeBalance balance)
     {
         var boton = balance.Con<Button>("Boton");

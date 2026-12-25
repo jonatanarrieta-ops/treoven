@@ -36,12 +36,10 @@ internal sealed class VentasFalsas : IServicioDeVentas
 
     public string? Error { get; set; }
 
-    // Lo que rechaza el servicio al revisar la venta sin guardarla.
     public string? ErrorAlRevisar { get; set; }
 
     public int Revisadas { get; private set; }
 
-    // Con una tarea pendiente, el servicio sigue "trabajando" hasta que la prueba la termine.
     public Task Registro { get; set; } = Task.CompletedTask;
 
     public Task Lectura { get; set; } = Task.CompletedTask;
@@ -105,7 +103,6 @@ internal sealed class ProductosFalsos : IServicioDeProductos
 
     public List<ProductoEnBodega> Bodega { get; } = [];
 
-    // Cuando no es nulo, la bodega se queda esperando a que la prueba la suelte.
     public TaskCompletionSource? Espera { get; set; }
 
     public async Task<IReadOnlyList<ProductoEnBodega>> ListarBodegaAsync(CancellationToken cancellationToken = default)

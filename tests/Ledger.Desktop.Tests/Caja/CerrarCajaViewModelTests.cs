@@ -39,7 +39,7 @@ public sealed class CerrarCajaViewModelTests : PruebasDeCierre
         bool cerrada = false;
         _cierre.Cerrada += (_, _) => cerrada = true;
 
-        // Lo que se alcanzó a escribir cuando no cuadraba ya no se ve: no se guarda sin que se sepa.
+        // La nota ya no se ve: no se guarda sin que se sepa.
         Contar(4);
         _cierre.Nota = "Falta un billete";
         Contar(4, 0, 1, 1);
@@ -69,7 +69,6 @@ public sealed class CerrarCajaViewModelTests : PruebasDeCierre
         _cierre.Aviso.EstaVisible.ShouldBeFalse();
     }
 
-    // Con el cajón vacío hay que decirlo: sin contar nada no se sabe si está vacío o si se olvidó.
     [Theory]
     [InlineData(false, CampoDeCierre.Casillas, "Cuente lo que hay en el cajón. Si está vacío, escriba 0 en una casilla.")]
     [InlineData(true, CampoDeCierre.Total, "Escriba cuánto contó, por ejemplo 428.000. Si el cajón está vacío, escriba 0.")]
@@ -158,7 +157,6 @@ public sealed class CerrarCajaViewModelTests : PruebasDeCierre
         (_cierre.SeCerro, _cierre.Cerrando).ShouldBe((true, false));
     }
 
-    // Se prometió que hoy se podría volver a abrir: pasada la medianoche ya no es verdad.
     [Fact]
     public async Task SiPasaLaMedianocheMientrasCuenta_LoDiceAntesDeCerrar()
     {
@@ -180,7 +178,6 @@ public sealed class CerrarCajaViewModelTests : PruebasDeCierre
         _cierre.SeCerro.ShouldBeTrue();
     }
 
-    // Al volver a leer también cambia lo que no hay que contar.
     [Fact]
     public async Task SiCambioLoEsperadoDeUnaPasada_ActualizaLoQueEntroDespues()
     {

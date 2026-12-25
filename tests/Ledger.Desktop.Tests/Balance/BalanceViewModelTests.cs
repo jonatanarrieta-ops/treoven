@@ -72,7 +72,6 @@ public sealed class BalanceViewModelTests
         _vm.Pagos.ShouldBeEmpty();
     }
 
-    // Un abono de una venta vieja es dinero que entró aunque no se haya vendido nada.
     [Fact]
     public async Task ConAbonosYSinVentas_SeVeComoLePagaron()
     {
@@ -222,7 +221,6 @@ public sealed class BalanceViewModelTests
         _vm.TextoPeriodo.ShouldBe("15 de diciembre de 2026");
     }
 
-    // La respuesta que falta es de antes de quitar la fecha: mostrarla taparía el aviso con un periodo que no es el escrito.
     [Fact]
     public async Task QuitarUnaFecha_DescartaElCalculoQueFaltaba()
     {

@@ -8,14 +8,12 @@ public sealed class ConservacionDeRespaldosTests
     [Fact]
     public void Sobrantes_ConservaElMasRecienteDeCadaUnaDeLasUltimasCuatroSemanas()
     {
-        // Martes 1 de diciembre de 2026 hacia atrás, un respaldo por día durante cinco semanas.
         var respaldos = Enumerable.Range(0, 35).Select(i => Automatico(new DateTime(2026, 12, 1).AddDays(-i))).ToList();
 
         var sobrantes = ConservacionDeRespaldos.Sobrantes(respaldos);
         var conservados = respaldos.Except(sobrantes).Select(r => r.Fecha).ToList();
 
-        // Semanas 49 y 48: los siete diarios. Semanas 47 y 46: solo su domingo. La 45 ya no entra en las cuatro
-        // semanas, y de octubre queda el 31, el más reciente del mes.
+        // Semanas 49 y 48: los siete diarios. 47 y 46: solo su domingo. De octubre queda el 31, el más reciente del mes.
         conservados.Where(f => ISOWeek.GetWeekOfYear(f) == 47).ShouldBe([new DateTime(2026, 11, 22)]);
         conservados.Where(f => ISOWeek.GetWeekOfYear(f) == 46).ShouldBe([new DateTime(2026, 11, 15)]);
         conservados.ShouldNotContain(f => ISOWeek.GetWeekOfYear(f) == 45);

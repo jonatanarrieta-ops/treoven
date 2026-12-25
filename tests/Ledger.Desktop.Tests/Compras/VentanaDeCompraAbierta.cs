@@ -17,7 +17,6 @@ public enum FormaDeCerrar
     Equis,
 }
 
-// "Nueva compra" abierta, con lo que hace quien la usa.
 internal sealed class VentanaDeCompraAbierta
 {
     public VentanaDeCompraAbierta(double ancho = 900, double alto = 600, Action<ProductosFalsos>? preparar = null)
@@ -89,7 +88,6 @@ internal sealed class VentanaDeCompraAbierta
         }
     }
 
-    // El campo de esa línea, en el orden en que se agregaron.
     public TextBox Campo(int linea, string nombre) =>
         Descendientes<TextBox>(Con<ItemsControl>("Lineas")).Where(t => t.Name == nombre).ElementAt(linea);
 

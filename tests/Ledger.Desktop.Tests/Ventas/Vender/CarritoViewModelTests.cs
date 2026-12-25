@@ -146,7 +146,6 @@ public sealed class CarritoViewModelTests
         _carrito.LineasParaCobrar().Valor.Single().PrecioUnitario.ShouldBe(48_000m);
     }
 
-    // Quien escribe "35,000" quiso decir 35.000 pesos, no 35.
     [Fact]
     public void EscribirPrecio_ConMasDeDosDecimales_AvisaYNoDejaCobrar()
     {

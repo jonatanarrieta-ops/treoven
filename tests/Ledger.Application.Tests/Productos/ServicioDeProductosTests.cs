@@ -268,7 +268,6 @@ public sealed class ServicioDeProductosTests
     public async Task CrearCategoria_SinNombre_Falla(string? nombre) =>
         (await _servicio.CrearCategoriaAsync(nombre, Cancelacion)).EsExitoso.ShouldBeFalse();
 
-    // A esta hora en Londres ya es mañana: el día es el de la tienda.
     private sealed class RelojFijo(DateTimeOffset ahora) : TimeProvider
     {
         public override TimeZoneInfo LocalTimeZone { get; } =

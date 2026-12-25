@@ -3,7 +3,6 @@ using Ledger.Desktop.Ventas.Vender;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
-// De quién es el contacto que se ve mientras se escribe el nombre del cliente.
 public sealed class CobroViewModelContactoTests
 {
     private readonly VentasFalsas _ventas = new();
@@ -30,7 +29,6 @@ public sealed class CobroViewModelContactoTests
         _cobro.Contacto.ShouldBeEmpty();
     }
 
-    // Escrito antes de elegir a nadie: no puede reemplazar el de un cliente guardado, ni ponérselo a quien no tiene.
     [Theory]
     [InlineData("Laura", "3001234567")]
     [InlineData("Sofía", "")]
@@ -100,7 +98,6 @@ public sealed class CobroViewModelContactoTests
         _cobro.Contacto.ShouldBe("3110000000");
     }
 
-    // "Pedro Pérez" ya existe: el de otro Pedro se guardaría en su ficha.
     [Theory]
     [InlineData(null)]
     [InlineData("3209999999")]
@@ -116,7 +113,6 @@ public sealed class CobroViewModelContactoTests
         _cobro.Cliente = "Pedro Pérez";
         _cobro.Contacto.ShouldBe(guardado ?? string.Empty);
 
-        // Si solo se pasó por él al escribir un nombre más largo, el contacto vuelve.
         _cobro.Cliente = "Pedro Pérez Gómez";
         _cobro.Contacto.ShouldBe("3110000000");
     }

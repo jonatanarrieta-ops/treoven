@@ -7,7 +7,6 @@ using System.Windows.Threading;
 
 namespace Ledger.Desktop.Tests.Dobles;
 
-// Lo que otro programa le hace al foco de una ventana de prueba, y lo que sí le puede hacer otra ventana de la misma prueba.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class FocoDeLasVentanasTests(AplicacionDePrueba aplicacion)
 {
@@ -68,7 +67,6 @@ public sealed class FocoDeLasVentanasTests(AplicacionDePrueba aplicacion)
         Should.Throw<ShouldAssertException>(() => AplicacionDePrueba.ConOtraVentanaEncima(primero, () => segundo.Focus()))
             .Message.ShouldContain("intentó quitarle el foco"));
 
-    // Lo mismo que manda Windows.
     private static void PasarOtroProgramaAlFrente(Window ventana, int quienLoRecibe = 0) =>
         SendMessage(((HwndSource)PresentationSource.FromVisual(ventana)).Handle, PierdeElFoco, quienLoRecibe, 0);
 

@@ -6,14 +6,13 @@ using System.Windows.Threading;
 
 namespace Ledger.Desktop.Tests.Dobles;
 
-// Cuando otro programa pasa al frente, Windows le quita el foco a la ventana y casi nunca dice a cuál se lo da. Aquí lo recupera
-// sin volver al frente, y WPF no se entera de que se fue ni de que volvió: solo lo mueven las ventanas de la prueba.
+// Cuando otro programa pasa al frente, Windows le quita el foco a la ventana. Aquí se recupera sin que WPF se entere.
 internal static class FocoSinOtrosProgramas
 {
     private const int RecibeElFoco = 0x0007;
     private const int PierdeElFoco = 0x0008;
 
-    // Antes de abrir la ventana.
+    // Hay que llamarlo antes de abrir la ventana.
     public static void Conservar(Window ventana) => ventana.SourceInitialized += (_, _) =>
         ((HwndSource)PresentationSource.FromVisual(ventana)).AddHook(
             (nint propia, int mensaje, nint otra, nint _, ref bool atendido) =>

@@ -8,7 +8,6 @@ using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// Desde la caja de hoy y desde los días anteriores se guarda igual.
 public sealed class CierreEnPdfTests
 {
     private const string Ruta = @"D:\Cierres\Caja 2026-12-22.pdf";

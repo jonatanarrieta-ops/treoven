@@ -11,7 +11,6 @@ namespace Ledger.Desktop.Tests.Ajustes;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class SeccionListasTests(AplicacionDePrueba aplicacion)
 {
-    // La lista se vuelve a leer: sin esto, para marcar la siguiente habría que recorrer toda la ventana otra vez.
     [Fact]
     public void MarcarConElTeclado_DejaElFocoEnLaMismaCasilla() => ConLaSeccion(1000, (ventana, vm, servicio) =>
     {

@@ -48,7 +48,6 @@ public sealed class ServicioDeAsistenteTests
 
         _categorias.Guardadas.Select(c => c.Nombre).ShouldBe(["Tenis", "Zapatos", "Sandalias", "Botas", "Medias"]);
         _categorias.Guardadas.Select(c => c.Orden).ShouldBe([1, 2, 3, 4, 5]);
-        // Lo que llegó al repositorio en el momento de guardar: es lo único que queda en la base.
         _categorias.Recibido.ShouldBe(new Guardado("Mi Negocio", Recibo, AsistenteCompletado: true));
     }
 

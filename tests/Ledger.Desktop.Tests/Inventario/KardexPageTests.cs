@@ -13,7 +13,6 @@ using static Ledger.Desktop.Tests.Inventario.InventarioFalso;
 
 namespace Ledger.Desktop.Tests.Inventario;
 
-// 818 x 562 y 1018 x 662: lo que le queda a la página en ventanas de 900 x 600 y de 1100 x 700.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
 {
@@ -71,7 +70,6 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
         (marco, _) => Con<TextBox>(marco, "Unidades").IsKeyboardFocused.ShouldBe(ajustar),
         ajustar: ajustar);
 
-    // Quien sale antes de que termine de leer ya está escribiendo en otra pantalla.
     [Fact]
     public void SiYaSeSalioDeLaPagina_ElCursorNoVaALasUnidades()
     {
@@ -96,7 +94,6 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
             ajustar: true);
     }
 
-    // El producto se eliminó mientras se leía: quien ya está en otra pantalla no debe ser llevado a Productos.
     [Fact]
     public void SiYaSeSalioDeLaPagina_UnProductoQueNoExisteNoAvisaNiCambiaDePantalla()
     {

@@ -45,7 +45,7 @@ internal sealed class RepositorioEnMemoria : IAccesoRepository, IConfiguracionNe
     }
 }
 
-// SHA-256 simple para que las pruebas sean rápidas; PBKDF2 se prueba en Infrastructure.Tests.
+// SHA-256 para que las pruebas sean rápidas; PBKDF2 se prueba en Infrastructure.Tests.
 internal sealed class ProtectorRapido : IProtectorDeSecretos
 {
     public Task<SecretoProtegido> ProtegerAsync(string secreto, CancellationToken cancellationToken)

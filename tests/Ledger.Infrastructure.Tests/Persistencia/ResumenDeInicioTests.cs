@@ -10,7 +10,6 @@ using Ledger.Infrastructure.Persistencia.Repositorios;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
 
-// Inicio repite cifras de otras pantallas: con los mismos datos tienen que decir lo mismo.
 public sealed class ResumenDeInicioTests : IAsyncLifetime
 {
     private static readonly DateTime Ahora = new(2026, 12, 5, 18, 0, 0);
@@ -80,7 +79,6 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
         resumen.PorReponer.ShouldBe([new ProductoPorReponer(_libreta, "Libreta", null, 6, 6)]);
     }
 
-    // Con los centavos de un costo promedio, redondear en momentos distintos daría cifras que difieren en un peso.
     [Fact]
     public async Task LaGanancia_ConCentavos_EsLaMismaQueLaDeBalance()
     {
@@ -110,7 +108,7 @@ public sealed class ResumenDeInicioTests : IAsyncLifetime
             .ShouldBe((delMes.Datos.Indicadores.UtilidadNeta.Valor, delMes.UtilidadAnterior));
     }
 
-    // El primer y el último instante de cada día, mes y año caen donde deben. El 5 de enero, los 14 días empiezan el 23.
+    // El 5 de enero, los 14 días empiezan el 23.
     [Fact]
     public async Task ElCambioDeDiaDeMesYDeAno_NoCorreNingunaVenta()
     {

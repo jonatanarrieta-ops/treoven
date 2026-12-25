@@ -2,7 +2,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Tests.Dobles;
 
-// Guarda los errores que se escribieron en el registro del programa.
 internal sealed class RegistroFalso<T> : ILogger<T>
 {
     public List<Exception?> Errores { get; } = [];

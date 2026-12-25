@@ -13,21 +13,16 @@ internal sealed class CajaFalsa : IServicioDeCaja
 
     public HistorialDeCaja Historial { get; set; } = new([], []);
 
-    // Para responder distinto según las fechas, o cuando la prueba lo diga. Nulo: siempre Historial.
     public Func<DateOnly?, DateOnly?, Task<HistorialDeCaja>>? AlListar { get; set; }
 
     public string? Error { get; set; }
 
-    // Lo que falla sin que nadie lo espere, como una base dañada.
     public Exception? Excepcion { get; set; }
 
-    // La caja no se puede ni leer.
     public Exception? ErrorAlLeer { get; set; }
 
-    // Con una tarea pendiente, abrir, mover, cerrar y reabrir tardan hasta que la prueba la termine.
     public Task Espera { get; set; } = Task.CompletedTask;
 
-    // Cómo queda la caja después de una operación que sí se hizo.
     public Func<EstadoDeCaja, EstadoDeCaja> AlHacer { get; set; } = estado => estado;
 
     public int Lecturas { get; private set; }
@@ -104,12 +99,10 @@ internal sealed class CajaFalsa : IServicioDeCaja
 
 internal sealed class VentanasDeCajaFalsas : IVentanasDeCaja
 {
-    // Lo que se vio como esperado cada vez que se abrió la ventana.
     public List<decimal> Movidas { get; } = [];
 
     public List<(DiaDeCaja Caja, EstadoDeCaja Estado)> Cerradas { get; } = [];
 
-    // La ventana sigue abierta hasta que la prueba la termine.
     public Task<bool> Ventana { get; set; } = Task.FromResult(true);
 
     public Task<bool> MoverPlataAsync(decimal esperado)
@@ -124,7 +117,6 @@ internal sealed class VentanasDeCajaFalsas : IVentanasDeCaja
         return Ventana;
     }
 
-    // Lo que pasa al preguntar por la caja antes de cobrar. Recibe cómo se revisa la venta.
     public Func<Func<Task<bool>>, Task<AntesDeCobrar>> AlPreguntar { get; set; } = _ => Task.FromResult(AntesDeCobrar.Cobrar);
 
     public int Preguntas { get; private set; }

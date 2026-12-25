@@ -8,14 +8,12 @@ internal sealed class DialogosFalsos : IDialogos
 
     public bool Confirmar { get; set; } = true;
 
-    // Lo que "escribe" quien usa el programa cuando se le pide un texto; null = cancela.
     public string? TextoEscrito { get; set; }
 
     public string? ContrasenaEscrita { get; set; }
 
     public string? Carpeta { get; set; }
 
-    // Lo que pasa mientras la pregunta está abierta.
     public Action? AlPreguntar { get; set; }
 
     public int Preguntas { get; private set; }
@@ -58,7 +56,6 @@ internal sealed class DialogosFalsos : IDialogos
 
     public string? ElegirRespaldo() => Archivo;
 
-    // Los nombres que se propusieron al guardar.
     public List<string> NombresSugeridos { get; } = [];
 
     public string? ElegirDondeGuardar(string titulo, string nombreSugerido, string filtro)

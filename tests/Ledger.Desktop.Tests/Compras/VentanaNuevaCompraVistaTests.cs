@@ -10,7 +10,6 @@ using ProductosFalsos = Ledger.Desktop.Tests.Ventas.Vender.ProductosFalsos;
 
 namespace Ledger.Desktop.Tests.Compras;
 
-// Lo que se ve de "Nueva compra": en su tamaño más pequeño y en el de la ventana principal.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class VentanaNuevaCompraVistaTests(AplicacionDePrueba aplicacion)
 {
@@ -29,7 +28,6 @@ public sealed class VentanaNuevaCompraVistaTests(AplicacionDePrueba aplicacion)
             abierta.Con<ScrollViewer>("ZonaDeLineas").ScrollableHeight.ShouldBeGreaterThan(0);
             Sitios(abierta).ShouldBe(antes);
 
-            // Con un error en los cargos los datos ya no caben: se deslizan ellos.
             abierta.Vm.Cargos = "abc";
             abierta.Vm.Lineas[0].TextoCantidad = "0";
             abierta.Vm.GuardarCommand.Execute(null);
@@ -67,7 +65,6 @@ public sealed class VentanaNuevaCompraVistaTests(AplicacionDePrueba aplicacion)
                 campo.ExtentWidth.ShouldBeLessThanOrEqualTo(campo.ViewportWidth, campo.Text);
             }
 
-            // El nombre es lo que cede, y termina en puntos.
             Descendientes<TextBlock>(lineas).Where(t => t.Text.StartsWith(NombreLargo, StringComparison.Ordinal))
                 .ShouldAllBe(t => t.ActualWidth > 60 && t.TextTrimming == TextTrimming.CharacterEllipsis);
         },
@@ -99,7 +96,6 @@ public sealed class VentanaNuevaCompraVistaTests(AplicacionDePrueba aplicacion)
         abierta.Buscador.Text = "zapato";
         AplicacionDePrueba.Esperar();
 
-        // La invitación a buscar se asomaría por debajo de los resultados.
         invitacion.IsVisible.ShouldBeFalse();
 
         Textos(abierta.Con<Border>("PanelDeResultados")).ShouldBe(["Ningún producto con esa búsqueda."]);

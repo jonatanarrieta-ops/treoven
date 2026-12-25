@@ -8,7 +8,6 @@ using Ledger.Infrastructure.Persistencia.Repositorios;
 
 namespace Ledger.Infrastructure.Tests.Persistencia;
 
-// El servicio, el repositorio y la consulta juntos, con ventas hechas por el servicio de ventas.
 public sealed class ServicioDeCajaConBaseTests : IAsyncLifetime
 {
     private readonly RelojAjustable _reloj = new() { Ahora = new DateTime(2026, 12, 22, 8, 0, 0) };
@@ -56,7 +55,6 @@ public sealed class ServicioDeCajaConBaseTests : IAsyncLifetime
         await ComprobarAsync(alCerrar, Cuenta(ventas: 20_000m));
     }
 
-    // Revisar arma la venta entera, con su cliente y la salida del producto: nada de eso puede llegar a la base.
     [Fact]
     public async Task RevisarLaPrimeraVenta_NoGuardaNada_YRegistrarlaDespuesDescuentaUnaVez()
     {

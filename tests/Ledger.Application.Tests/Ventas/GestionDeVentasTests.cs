@@ -13,7 +13,7 @@ public sealed class GestionDeVentasTests
     private readonly DateOnly _hoy = new(2026, 12, 15);
     private readonly Guid _libreta;
 
-    // Reloj fijo: con el del sistema, una prueba que corre a medianoche toma "hoy" de un día y la venta de otro.
+    // Con el reloj del sistema, una prueba a medianoche tomaría "hoy" de un día y la venta de otro.
     public GestionDeVentasTests()
     {
         var reloj = new RelojFijo(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5)));
@@ -109,7 +109,6 @@ public sealed class GestionDeVentasTests
             .ShouldBe("Elija el canal de venta.");
     }
 
-    // La marca sale de la lista de métodos y solo cuenta al pasar a otro método.
     [Fact]
     public async Task Editar_ElMetodo_TomaSuMarcaYConElMismoLaConserva()
     {

@@ -42,7 +42,6 @@ public sealed class AjustesViewModelTests
         _respaldos.Lecturas.ShouldBe(0);
     }
 
-    // Volver a leerla borraría lo que se esté escribiendo en ella.
     [Fact]
     public async Task Elegir_UnaQueYaSeAbrio_NoLaVuelveACargar()
     {

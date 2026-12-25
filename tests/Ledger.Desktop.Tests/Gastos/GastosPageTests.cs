@@ -12,7 +12,6 @@ using static Ledger.Desktop.Tests.Gastos.PantallaDeGastos;
 
 namespace Ledger.Desktop.Tests.Gastos;
 
-// 818 x 562 y 1018 x 662: lo que le queda a la página en ventanas de 900 x 600 y de 1100 x 700.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
 {
@@ -59,7 +58,6 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
             (variables.X > fijos.X).ShouldBe(!apilados);
             EstanCompletos(marco, "Falta 1");
 
-            // La barra de desplazamiento no tapa los valores.
             var lista = Con<ListaDeFichas>(marco, "Fijos");
             lista.ActualHeight.ShouldBeGreaterThan(100);
             var renglon = Renglon(marco, Arriendo.Id);
@@ -184,7 +182,6 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
         Con<ComboBox>(marco, "Concepto").IsKeyboardFocusWithin.ShouldBeTrue();
     });
 
-    // Una lista desplegable editable borra su texto cuando le cambian las opciones.
     [Fact]
     public void VolverALeerLasSugerencias_NoBorraLoQueSeEstaEscribiendo() => ConLaPagina((marco, gastos) =>
     {
@@ -220,7 +217,6 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
         fecha.IsKeyboardFocusWithin.ShouldBeTrue();
     });
 
-    // Al volver de otra ventana, la siguiente tecla borraría lo que estaba a medio escribir.
     [Fact]
     public void AlVolverDeOtraVentana_LoEscritoNoQuedaSeleccionado() => ConLaPagina((marco, _) =>
     {
@@ -252,7 +248,6 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
         },
         preparar: gastos => gastos.Servicio.Gastos.AddRange(Enumerable.Range(0, 300).Select(i => Variable($"Bolsa {i}", 3, 1_000m + i))));
 
-    // En la misma lista hay renglones de dos clases, cada una con su orden: al deslizar no se pueden confundir.
     [Fact]
     public void FijosLargos_SeRecorrenHastaLosQueFaltanYDeVuelta() => ConLaPagina(
         (marco, gastos) =>
@@ -277,7 +272,6 @@ public sealed class GastosPageTests(AplicacionDePrueba aplicacion)
             gastos.Servicio.Faltan.AddRange(Enumerable.Range(0, 30).Select(i => Agua with { Concepto = $"Falta {i}" }));
         });
 
-    // Volver a leer las sugerencias no puede llevarse el aviso.
     [Fact]
     public void CorregirUnoQueYaNoExiste_DejaElErrorALaVistaYElCursorEnElConcepto() => ConLaPagina((marco, gastos) =>
     {

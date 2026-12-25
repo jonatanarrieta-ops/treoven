@@ -10,7 +10,6 @@ using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// "Días anteriores" visto el martes 22 de diciembre, con los cinco días de la maqueta.
 internal sealed class DiasDePrueba
 {
     public static readonly HistorialDeCaja DeLaMaqueta = new(
@@ -52,7 +51,6 @@ internal sealed class DiasDePrueba
 
     public void Elegir(int dia) => Elegir(new DateOnly(2026, 12, dia));
 
-    // Una caja con todos los rubros, que al cerrarla quedó con esta diferencia.
     public static DiaDeCaja Completa(int dia, decimal cadaUno, decimal diferencia, string? nota = null)
     {
         var valor = Money.De(cadaUno);

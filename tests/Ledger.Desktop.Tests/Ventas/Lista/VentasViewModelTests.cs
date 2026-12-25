@@ -81,7 +81,6 @@ public sealed class VentasViewModelTests
         _vm.Ventas.Select(f => f.Cliente).ShouldBe(["Laura", "Cliente de mostrador"]);
     }
 
-    // El "a. m." de Colombia lleva un espacio que no se parte.
     [Fact]
     public async Task Fila_LlevaLosProductosLaHoraYLasFotos()
     {
@@ -120,7 +119,6 @@ public sealed class VentasViewModelTests
         _vm.Resumen.ShouldBe(esperado);
     }
 
-    // Los totales, en pesos enteros como en Inicio y Balance.
     [Fact]
     public async Task Resumen_ConCentavos_VaEnPesosEnteros()
     {
@@ -199,7 +197,6 @@ public sealed class VentasViewModelTests
         _vm.Ventas.Count.ShouldBe(1);
     }
 
-    // El detalle tarda; mientras tanto termina otra búsqueda, más nueva.
     [Fact]
     public async Task Resumen_DeUnaBusquedaVieja_NoReemplazaElDeLaNueva()
     {

@@ -8,7 +8,6 @@ using Ledger.Domain.Gastos;
 
 namespace Ledger.Desktop.Tests.Gastos;
 
-// Los gastos de la maqueta, en diciembre de 2026, y los fijos de noviembre.
 internal sealed class GastosFalsos : IServicioDeGastos
 {
     public static readonly GastoResumen Arriendo = Fijo("Arriendo", 1, 895_000m, "Inmobiliaria Centro");
@@ -39,10 +38,8 @@ internal sealed class GastosFalsos : IServicioDeGastos
 
     public string? Error { get; set; }
 
-    // Deja las búsquedas sin responder hasta llamar a Responder, para cruzarlas.
     public bool Retener { get; set; }
 
-    // Mientras no termine, lo que se guarda sigue a medias.
     public TaskCompletionSource? Guardando { get; set; }
 
     public static GastoResumen Fijo(string concepto, int dia, decimal valor, string? proveedor = null) =>
@@ -127,7 +124,7 @@ internal sealed class GastosFalsos : IServicioDeGastos
     private static decimal Sumar(List<GastoResumen> gastos, TipoGasto tipo) => gastos.Where(g => g.Tipo == tipo).Sum(g => g.Valor);
 }
 
-// El 15 de diciembre de 2026, con un cronómetro que avanza a mano. Las esperas se cumplen enseguida.
+// El cronómetro avanza a mano y las esperas se cumplen enseguida.
 internal sealed class RelojDeGastos() : RelojFijo(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5)))
 {
     public TimeSpan Pasado { get; set; }

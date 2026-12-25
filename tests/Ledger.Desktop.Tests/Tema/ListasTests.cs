@@ -75,7 +75,7 @@ public class ListasTests(AplicacionDePrueba aplicacion)
         }
     });
 
-    // El borde de la marca también sale al pasar el ratón: en Carbón, sin la franja, las dos se confundían.
+    // El borde de la marca también sale al pasar el ratón: en Carbón, sin la franja, se confundirían.
     [Fact]
     public void TarjetaElegida_LlevaUnaFranjaQueLaDistingueEnLasSeisPaletas() => aplicacion.Ejecutar(() =>
     {

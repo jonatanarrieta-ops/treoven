@@ -7,7 +7,6 @@ using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
-// La pregunta de la primera venta del día, con su ViewModel de verdad y la ventana respondida por la prueba.
 public sealed class VenderConLaCajaTests
 {
     private readonly VentasFalsas _ventas = new();
@@ -80,7 +79,6 @@ public sealed class VenderConLaCajaTests
         _vm.SinLineas.ShouldBeTrue();
     }
 
-    // Tampoco queda a la vista un error anterior que ya se corrigió: parecería la razón de no haber cobrado.
     [Fact]
     public async Task Cancelar_NoCobraYConservaElCarrito()
     {
@@ -143,7 +141,7 @@ public sealed class VenderConLaCajaTests
         _vm.Aviso.EstaVisible.ShouldBeTrue();
     }
 
-    // Un crédito sin cliente o sin existencias: si se preguntara antes, la caja quedaría abierta sin haber vendido.
+    // Si se preguntara antes, la caja quedaría abierta sin haber vendido.
     [Fact]
     public async Task VentaQueElServicioRechaza_LoDiceSinPreguntar()
     {

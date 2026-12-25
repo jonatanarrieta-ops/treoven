@@ -11,7 +11,6 @@ using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Gastos;
 
-// La página de Gastos dibujada de verdad, con el servicio falso.
 internal static class PantallaDeGastos
 {
     public static void Abrir(

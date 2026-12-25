@@ -13,7 +13,7 @@ public sealed class ReciboViewModelTests
 {
     private const string Copiado = "Copiado. Péguelo en el chat con Ctrl + V.";
 
-    // CLIPBRD_E_CANT_OPEN: con lo que responde Windows de verdad.
+    // CLIPBRD_E_CANT_OPEN.
     private const int PortapapelesOcupado = unchecked((int)0x800401D0);
 
     private static readonly Guid Venta = Guid.CreateVersion7();
@@ -164,7 +164,6 @@ public sealed class ReciboViewModelTests
         await MostrarElAbonoAsync();
         (_vm.EsTirilla, _vm.EsMediaCarta).ShouldBe((formato == FormatoDeRecibo.Tirilla, formato == FormatoDeRecibo.MediaCarta));
 
-        // El que se eligió para el anterior no se queda para el siguiente.
         (_vm.EsTirilla, _vm.EsMediaCarta) = (!_vm.EsTirilla, !_vm.EsMediaCarta);
         await _vm.MostrarAsync(Venta, null, "Recibo de venta N° 2", "Como quedó ayer: pagó $ 96.000");
         await _vm.CopiarCommand.ExecuteAsync(null);
@@ -200,7 +199,6 @@ public sealed class ReciboViewModelTests
         _vm.Mensaje.ShouldBeEmpty();
     }
 
-    // El que se pidió ya no es el que se ve: pegarlo en un chat sería mandar el recibo equivocado.
     [Theory]
     [InlineData("otro")]
     [InlineData("ninguno")]

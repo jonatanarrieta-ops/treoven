@@ -4,7 +4,6 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Application.Tests.Caja;
 
-// Cerrar la caja y lo que cambia después de cerrarla.
 public sealed class CierreDeCajaTests : PruebasDeCaja
 {
     [Fact]
@@ -25,7 +24,6 @@ public sealed class CierreDeCajaTests : PruebasDeCaja
         Cajas.Cajas[0].Cerrada.ShouldBe(Reloj.Ahora);
     }
 
-    // La del lunes se cierra el jueves: en el cajón también está lo del martes, lo del miércoles y lo de hoy.
     [Fact]
     public async Task EfectivoDespues_SumaTodosLosDiasQueSiguenALaSinCerrar()
     {
@@ -78,7 +76,6 @@ public sealed class CierreDeCajaTests : PruebasDeCaja
         Cajas.Actualizaciones.ShouldBe(0);
     }
 
-    // La pantalla muestra pesos enteros: con esos se cierra, aunque la cuenta tenga centavos.
     [Fact]
     public async Task Cerrar_ConCentavos_ComparaLoQueSeVe()
     {

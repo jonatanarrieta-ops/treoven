@@ -80,7 +80,6 @@ public sealed class ServicioDeInventarioTests
 
         (await _servicio.ConsultarKardexAsync(id, desde, null, Cancelacion))!.StockAlEmpezar.ShouldBe(7);
 
-        // Sin fecha de inicio no hay nada antes: el producto todavía no tenía movimientos.
         (await _servicio.ConsultarKardexAsync(id, null, desde, Cancelacion))!.StockAlEmpezar.ShouldBe(0);
     }
 

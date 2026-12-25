@@ -9,7 +9,6 @@ using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Compras;
 
-// Buscar, corregir, guardar y cerrar. Lo que se ve está en VentanaNuevaCompraVistaTests.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
 {
@@ -37,7 +36,6 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
         cantidad.IsKeyboardFocused.ShouldBeTrue();
         cantidad.SelectedText.ShouldBe("1");
 
-        // Tab sigue en el costo de la misma línea, y lo que se escriba lo reemplaza.
         Presionar(Key.Tab);
         var costo = abierta.Campo(0, "Costo");
         costo.IsKeyboardFocused.ShouldBeTrue();
@@ -87,7 +85,6 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
         abierta.Buscador.IsKeyboardFocused.ShouldBeTrue();
     });
 
-    // Con muchas líneas la mala puede no verse.
     [Theory]
     [InlineData("Cantidad")]
     [InlineData("Costo")]
@@ -111,7 +108,6 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
         },
         preparar: productos => VentanaNuevaCompraVistaTests.Llenar(productos, 30));
 
-    // Como en cualquier lista de sugerencias: lo escrito se completa con el que ya existe.
     [Fact]
     public void EscribirUnProveedorConocido_LoSugiere() => Abrir(aplicacion, abierta =>
     {
@@ -191,7 +187,6 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
         abierta.Servicio.Registradas.ShouldBeEmpty();
     });
 
-    // El segundo toque llega antes de que se vea la pregunta: saldrían dos, una encima de la otra.
     [Fact]
     public void Cerrar_DosVecesSeguidas_PreguntaUna() => Abrir(aplicacion, abierta =>
     {
@@ -258,7 +253,6 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
         AplicacionDePrueba.SacarDeLaPantalla(abierta.Ventana);
         abierta.Dialogos.Confirmar = true;
 
-        // ShowDialog no vuelve hasta que la ventana se cierra: los pasos se dan con ella ya abierta.
         abierta.Ventana.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, () =>
         {
             abierta.Vm.AgregarCommand.Execute(new ProductoPorComprar(new Ventas.Vender.ProductosFalsos().Todos[0], new("Libreta", null)));
@@ -267,7 +261,6 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
                 abierta.Vm.GuardarCommand.Execute(null);
             }
 
-            // Si no se cerró sola, la prueba no se debe quedar esperando.
             abierta.Ventana.Close();
         });
         var mostrar = abierta.Ventana.MostrarAsync();
@@ -288,7 +281,6 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
         AplicacionDePrueba.Esperar();
     }
 
-    // Los dos toques de un doble clic, como los recibe el botón.
     private static void GuardarDosVeces(VentanaDeCompraAbierta abierta)
     {
         var guardar = abierta.Con<Button>("Guardar");

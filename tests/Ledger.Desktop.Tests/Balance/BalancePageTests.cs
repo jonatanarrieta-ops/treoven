@@ -28,7 +28,6 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
         { Mediana.Width, Mediana.Height },
     };
 
-    // Volver a leer trae lo mismo: con el envoltorio de WPF, el lector se quedaría con lo que ya no está.
     [Fact]
     public void DespuesDeVolverALeer_LosLectoresVenCadaBarraUnaSolaVez() => Abrir(aplicacion, new Size(1018, 1500), _ => { }, balance =>
     {
@@ -88,7 +87,6 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
             }
         });
 
-    // Treinta y un días en la ventana pequeña: el número es más ancho que su barra.
     [Fact]
     public void LosDiasDelMes_SeLeenEnterosAunqueLaBarraSeaAngosta() => Abrir(aplicacion, Pequena, _ => { }, balance =>
     {
@@ -141,7 +139,7 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
         contenido.VerticalOffset.ShouldBe(contenido.ScrollableHeight);
     });
 
-    // Sin ventas no hay barras que reciban el foco: es la única forma de bajar sin el ratón.
+    // Sin ventas no hay barras que reciban el foco.
     [Fact]
     public void Tab_DespuesDeGuardar_LlegaALaZonaQueSeDesliza() => Abrir(aplicacion, Pequena, s => s.Vaciar(), balance =>
     {
@@ -152,7 +150,6 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBeSameAs(balance.Con<ScrollViewer>("Contenido"));
     });
 
-    // El marco del foco mide lo que la zona que se desliza: pegado a los paneles, les taparía el borde.
     [Fact]
     public void ElMarcoDelFoco_NoTapaLosPaneles_YEllosSiguenAlineadosConElTitulo() => Abrir(aplicacion, Mediana, _ => { }, balance =>
     {
@@ -166,7 +163,6 @@ public sealed class BalancePageTests(AplicacionDePrueba aplicacion)
         primero.TranslatePoint(default, balance.Ventana).X.ShouldBe(encabezado.TranslatePoint(default, balance.Ventana).X, 0.01);
     });
 
-    // El botón se apaga al guardar: sin otro sitio, el teclado se quedaría sin dónde seguir.
     [Fact]
     public void Guardar_ConElTeclado_DejaElFocoEnGuardados() => Abrir(aplicacion, Mediana, _ => { }, balance =>
     {

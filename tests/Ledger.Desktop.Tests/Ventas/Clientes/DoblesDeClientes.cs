@@ -29,12 +29,10 @@ internal sealed class ClientesFalsos : IServicioDeClientes
 {
     private readonly List<(TaskCompletionSource Respuesta, FiltroClientes Filtro)> _pendientes = [];
 
-    // Los que deben van primero, como los entrega la consulta.
     public List<ClienteConSaldo> Todos { get; } = [Cliente(Laura, "Laura", Deuda(70_000m)), Cliente(Carolina, "Carolina")];
 
     public int Vencidos { get; set; }
 
-    // La primera mitad debe.
     public void Llenar(int cuantos)
     {
         Todos.Clear();
@@ -53,15 +51,12 @@ internal sealed class ClientesFalsos : IServicioDeClientes
 
     public Guid? Eliminado { get; private set; }
 
-    // Crear, editar y eliminar.
     public int Llamadas { get; private set; }
 
     public string? Error { get; set; }
 
-    // Sin él, el servicio responde al instante.
     public TaskCompletionSource? Pendiente { get; set; }
 
-    // Deja las búsquedas sin responder hasta llamar a Responder, para cruzarlas.
     public bool Retener { get; set; }
 
     public int LecturasQueFallan { get; set; }
@@ -200,7 +195,6 @@ internal sealed class RelojConPausas(DateTimeOffset ahora) : RelojFijo(ahora)
         return new Pausa();
     }
 
-    // Devuelve cuántas había.
     public int TerminarPausas()
     {
         Action[] pausas = [.. _pausas];

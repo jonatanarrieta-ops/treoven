@@ -20,7 +20,6 @@ internal sealed class ListasFalsas : IServicioDeListas
 
     public string? ErrorAlCambiarActivo { get; set; }
 
-    // Lo que tarda en responder la lista; con una tarea fallida, no se puede leer.
     public Task Espera { get; set; } = Task.CompletedTask;
 
     public async Task<IReadOnlyList<ElementoDeLista>> ListarAsync(TipoDeLista tipo, CancellationToken cancellationToken = default)

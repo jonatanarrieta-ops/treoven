@@ -66,7 +66,6 @@ public sealed class CuentaDeCajaTests
     public void Esperado_PuedeSerNegativo() =>
         CuentaDeCaja.De(Money.De(10_000m), [Hecho(RubroDeCaja.Gastos, -45_000m)]).Esperado.ShouldBe(Money.De(-35_000m));
 
-    // En pesos enteros, como se ve en pantalla.
     [Theory]
     [InlineData(100_000, 0)]
     [InlineData(98_000, -2_000)]

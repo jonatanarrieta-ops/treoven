@@ -43,7 +43,7 @@ public sealed class VentanaAbrirAntesDeCobrarTests(AplicacionDePrueba aplicacion
         servicio.Abiertas.ShouldBeEmpty();
     });
 
-    // Falla algo cuando la ventana ya se cerró: vale lo que la persona respondió, y si no respondió nada se cobra.
+    // Falla cuando la ventana ya se cerró: vale lo que se respondió, y sin respuesta se cobra.
     [Theory]
     [InlineData(Key.Escape, AntesDeCobrar.Cancelar)]
     [InlineData(Key.Enter, AntesDeCobrar.Cobrar)]

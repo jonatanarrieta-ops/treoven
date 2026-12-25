@@ -56,7 +56,6 @@ public sealed class KardexViewModelTests
         _kardex.Navegador.Pagina.ShouldBe(typeof(ProductosPage));
     }
 
-    // Loaded puede repetirse: la segunda vez el cursor no debe saltar de donde esté.
     [Fact]
     public async Task VieneAAjustar_SoloLaPrimeraVez()
     {
@@ -118,7 +117,6 @@ public sealed class KardexViewModelTests
         ViewModel.Movimientos.Take(3).Select(m => (m.Rotulo, m.Unidades)).ShouldBe([("Quedan", "26"), ("Quedaban", "28"), ("Quedaban", "8")]);
     }
 
-    // El último de un periodo que ya pasó no dice lo que hay hoy.
     [Fact]
     public async Task PeriodoPasado_TodosDicenQuedaban()
     {

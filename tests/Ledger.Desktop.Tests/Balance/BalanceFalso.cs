@@ -32,7 +32,6 @@ internal sealed class BalanceFalso : IServicioDeBalance
 
     public bool AnteriorTieneDatos { get; set; } = true;
 
-    // Deja los cálculos sin responder hasta llamar a Responder, para cruzarlos.
     public bool Retener { get; set; }
 
     public (DateOnly, DateOnly)? Calculado { get; private set; }
@@ -44,7 +43,6 @@ internal sealed class BalanceFalso : IServicioDeBalance
     public static BalanceResumen Resumen(DateOnly desde, DateOnly hasta, decimal utilidad = 220_000m) =>
         new(Guid.CreateVersion7(), desde, hasta, new DateTime(2026, 12, 14, 9, 0, 0), utilidad);
 
-    // Sin movimientos de ninguna clase.
     public void Vaciar()
     {
         (Indicadores, Pagos, Canales, Categorias, Dias) = (SinNada, [], [], [], []);

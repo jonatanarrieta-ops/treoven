@@ -12,7 +12,6 @@ using RelojFijo = Ledger.Desktop.Tests.Ventas.Lista.RelojFijo;
 
 namespace Ledger.Desktop.Tests.Productos;
 
-// La bodega con sus dobles, para el ViewModel y para la página.
 internal sealed class BodegaDePrueba
 {
     public static readonly DateTime Hoy = new(2026, 12, 15, 10, 0, 0);
@@ -69,7 +68,6 @@ internal sealed class BodegaDePrueba
 
 internal sealed class MovimientosFalsos : IServicioDeInventario
 {
-    // Lo que contesta cada consulta; una prueba la cambia para demorarla.
     public Func<Guid, Task<IReadOnlyList<MovimientoDeKardex>>> AlConsultar { get; set; } =
         _ => Task.FromResult<IReadOnlyList<MovimientoDeKardex>>([]);
 
@@ -98,7 +96,6 @@ internal sealed class EditorFalso : IEditorDeProductos
 {
     public List<Guid?> Editados { get; } = [];
 
-    // Lo que hace la persona en la ventana; nulo si la cierra sin guardar.
     public Action? AlGuardar { get; set; }
 
     public Task<bool> EditarAsync(Guid? productoId)

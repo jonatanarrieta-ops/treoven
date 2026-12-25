@@ -25,7 +25,6 @@ namespace Ledger.Desktop.Tests.Inicio;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
 {
-    // Lo que le queda a la página en ventanas de 1100 x 700 y 900 x 600, que son las que se prometen.
     private static readonly Size Grande = new(1018, 662);
     private static readonly Size Chica = new(818, 562);
 
@@ -70,7 +69,6 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         NadaSeSale(marco);
     });
 
-    // Crecen con la ventana y vuelven a encogerse con ella; el gráfico, nunca por debajo de lo que se lee bien.
     [Fact]
     public void LosDosPaneles_LleganHastaAbajo() => ConLaPagina(Grande, (marco, _) =>
     {
@@ -97,7 +95,6 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         Descendientes<AreaDeBarra>(marco).First().ActualHeight.ShouldBeGreaterThanOrEqualTo(176);
     });
 
-    // Con el color de los enlaces parecía uno.
     [Fact]
     public void ElPeriodoDelGrafico_NoPareceUnEnlace() => ConLaPagina(Grande, (marco, _) =>
         ColorDe(marco, "Periodo").ShouldBe(ColorDelTema("TextFillColorSecondaryBrush")));
@@ -124,7 +121,6 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         barra.ToolTip.ShouldBe(vm.Barras[1].Lectura);
         ToolTipService.GetShowsToolTipOnKeyboardFocus(barra).ShouldBe(true);
 
-        // Una sola parada: el siguiente Tab ya sale del gráfico.
         PasarAlSiguiente();
         ((ContentControl)Keyboard.FocusedElement).Content.ShouldBe("6 productos");
     });
@@ -191,7 +187,6 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         _navegador.Pagina.ShouldBe(typeof(ProductosPage));
     });
 
-    // Volver a leer trae filas iguales: con el envoltorio de WPF, el lector se quedaría con las que ya no están.
     [Fact]
     public void DespuesDeVolverALeer_LosLectoresVenCadaDiaYCadaProducto() => ConLaPagina(Grande, (marco, vm) =>
     {

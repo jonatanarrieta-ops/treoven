@@ -4,7 +4,7 @@ using PdfSharp.Pdf.IO;
 
 namespace Ledger.Infrastructure.Tests.Documentos;
 
-// Lo que dice de verdad un PDF ya escrito. Sin decir cuál, es la primera hoja, y sus medidas van en milímetros.
+// Sin decir cuál, es la primera hoja, y sus medidas van en milímetros.
 internal sealed class PdfLeido
 {
     private PdfLeido(PdfDocument pdf)
@@ -30,10 +30,9 @@ internal sealed class PdfLeido
 
     public IReadOnlyList<FuenteLeida> Fuentes => Hojas[0].Fuentes;
 
-    // Cada texto como se dibujó: por lo general, una palabra.
     public IReadOnlyList<string> Trozos => [.. Hojas[0].Textos.Select(t => t.Texto)];
 
-    // Todo seguido y sin espacios: dónde se parte un renglón no cambia lo que dice.
+    // Sin espacios: dónde se parte un renglón no cambia lo que dice.
     public string Texto => SinEspacios(string.Concat(Trozos));
 
     public string Dibujo => Hojas[0].Dibujo;

@@ -65,7 +65,6 @@ public sealed class VenderViewModelTests
         _vm.SinProductos.ShouldBeTrue();
     }
 
-    // Quien abre el programa por primera vez no ha buscado nada: hay que decirle qué sigue.
     [Fact]
     public async Task SinNadaQueMostrar_ElMensajeDicePorQue()
     {
@@ -166,7 +165,6 @@ public sealed class VenderViewModelTests
         _vm.Texto.ShouldBe(texto);
     }
 
-    // Un lector de barras escribe el código y Enter: que otro código empiece igual no puede estorbar.
     [Fact]
     public async Task EnterEnElBuscador_ConUnCodigoExacto_LoAgregaAunqueOtroLoContenga()
     {

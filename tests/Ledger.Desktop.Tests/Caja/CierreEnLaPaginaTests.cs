@@ -8,7 +8,6 @@ using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// Los botones que cierran la caja y a dónde va el foco cuando la vista cambia.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class CierreEnLaPaginaTests(AplicacionDePrueba aplicacion)
 {

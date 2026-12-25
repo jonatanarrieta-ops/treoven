@@ -3,7 +3,6 @@ using Ledger.Application.Ventas;
 
 namespace Ledger.Application.Tests.Ventas;
 
-// Revisar dice lo mismo que diría registrar, antes de guardar nada.
 public sealed class RevisarVentaTests
 {
     private readonly VentasEnMemoria _repositorio = new();

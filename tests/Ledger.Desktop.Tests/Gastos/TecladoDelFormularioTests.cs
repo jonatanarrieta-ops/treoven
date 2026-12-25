@@ -8,7 +8,6 @@ using static Ledger.Desktop.Tests.Gastos.PantallaDeGastos;
 
 namespace Ledger.Desktop.Tests.Gastos;
 
-// Lo que el formulario comparte con otras pantallas: la pista de dos opciones y los campos con lista desplegable.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class TecladoDelFormularioTests(AplicacionDePrueba aplicacion)
 {

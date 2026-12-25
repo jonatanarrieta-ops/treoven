@@ -7,7 +7,6 @@ using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
 
-// Abrir, cerrar y guardar los formularios del detalle.
 public sealed class DetalleVentaFormulariosTests
 {
     private static readonly DateTimeOffset Ahora = new(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5));
@@ -59,7 +58,6 @@ public sealed class DetalleVentaFormulariosTests
         _vm.Detalle.Formularios.Abono.Monto.ShouldBeEmpty();
     }
 
-    // Lo que cambió en los datos no se guarda con la otra venta, aunque estuviera a medias.
     [Fact]
     public async Task ElegirOtraVenta_ConUnaCorreccionAMedias_NoSeLaLleva()
     {
@@ -103,7 +101,6 @@ public sealed class DetalleVentaFormulariosTests
         _vm.Detalle.Formularios.Abono.Metodo!.Nombre.ShouldBe("Transferencia");
     }
 
-    // El campo vuelve solo a la fecha anterior cuando no entiende la escrita.
     [Fact]
     public async Task Abono_ConUnaFechaQueNoSeEntendio_AvisaUnaVezYNoCobra()
     {

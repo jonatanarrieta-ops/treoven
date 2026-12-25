@@ -6,7 +6,6 @@ using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
-// Lo que queda a la vista después de cobrar: la venta, cómo pagó y su recibo.
 public sealed class LoCobradoTests
 {
     private readonly VentasFalsas _ventas = new();
@@ -46,7 +45,7 @@ public sealed class LoCobradoTests
     [InlineData("48.000", "A crédito: pagó $ 48.000")]
     public Task Cobrar_CreditoConAbono_DiceCuantoAbonoYCuantoDebe(string abono, string esperado) => CobraACreditoAsync(abono, esperado);
 
-    // Lo de un crédito que se cambió a contado sin borrar el abono no cuenta.
+    // El abono quedó escrito de cuando era a crédito: de contado no cuenta.
     [Fact]
     public async Task Cobrar_DeContadoConOtroMetodo_LoNombra()
     {
@@ -59,7 +58,6 @@ public sealed class LoCobradoTests
         _vm.Cobrada!.ComoPago.ShouldBe("De contado, con Transferencia");
     }
 
-    // Mientras se guarda, la pantalla sigue viva: lo cobrado es lo que se mandó a guardar.
     [Fact]
     public async Task Cobrar_SiSeCambiaAlgoMientrasSeGuarda_MuestraLoGuardado()
     {
@@ -84,7 +82,6 @@ public sealed class LoCobradoTests
         _recibos.Pedidos.ShouldBeEmpty();
     }
 
-    // La venta ya está guardada: un error general justo después haría creer que no se cobró.
     [Fact]
     public async Task Cobrar_SiFallaAlReleer_IgualMuestraLoCobrado()
     {
@@ -209,7 +206,6 @@ public sealed class LoCobradoTests
         (_vm.HayCobrada, _vm.Cobrada, _vm.Recibo.Titulo).ShouldBe((false, null, string.Empty));
     }
 
-    // Si se cobró y se salió antes de que terminara de guardar, nadie ha visto todavía que quedó cobrada.
     [Fact]
     public async Task SalirMientrasSeGuarda_AlVolverDiceQueSeCobro()
     {
@@ -245,7 +241,6 @@ public sealed class LoCobradoTests
         avisos.ShouldBe([true, false]);
     }
 
-    // El signo no se separa de su cifra al cambiar de renglón.
     private async Task CobraACreditoAsync(string abono, string esperado)
     {
         await ConUnaLineaAsync();

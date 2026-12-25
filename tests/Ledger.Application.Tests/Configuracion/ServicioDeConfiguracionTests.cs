@@ -33,7 +33,6 @@ public sealed class ServicioDeConfiguracionTests
         _repositorio.Actualizaciones.ShouldBe(1);
     }
 
-    // El límite es inclusivo: el campo de la pantalla deja escribir justo esa cantidad.
     [Fact]
     public async Task Guardar_ConUnMensajeDe200Caracteres_LoConserva()
     {

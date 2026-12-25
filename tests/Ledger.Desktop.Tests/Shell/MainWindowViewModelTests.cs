@@ -58,7 +58,6 @@ public class MainWindowViewModelTests
         Marcadas().ShouldBe(["Productos"]);
     }
 
-    // Volver a crear la página perdería lo que hay en ella, por ejemplo una venta a medias.
     [Fact]
     public void IrA_LaPaginaActual_NoVuelveANavegar()
     {

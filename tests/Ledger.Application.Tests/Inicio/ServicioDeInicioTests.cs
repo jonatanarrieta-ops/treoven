@@ -23,7 +23,6 @@ public sealed class ServicioDeInicioTests
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
 
-    // El 5 de diciembre, los catorce días empiezan el mes anterior.
     [Fact]
     public async Task Obtener_TraeCatorceDiasTerminandoHoy_ConCerosDondeNoHuboVentas()
     {
@@ -138,7 +137,6 @@ public sealed class ServicioDeInicioTests
         await _productos.AgregarAsync(producto, null, Cancelacion);
     }
 
-    // Las ventas y los gastos, vistos por las dos consultas como los entrega la base: anuladas en la lista, nunca en las sumas.
     private sealed class MovimientosFalsos : IConsultaDeBalance, IConsultaDeVentas
     {
         private readonly List<(DateOnly Dia, decimal Monto, bool Anulada)> _ventas = [];

@@ -7,12 +7,10 @@ using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
 
-// Se elige otra venta mientras algo sigue pendiente: lo que se hace va siempre a la venta que se veía al hacerlo.
 public sealed class DetalleVentaCrucesTests
 {
     private static readonly DateTimeOffset Ahora = new(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5));
 
-    // Si la acción volviera a leer la venta que ya no se ve, esperaría para siempre.
     private static readonly TimeSpan Limite = TimeSpan.FromSeconds(5);
 
     private readonly ConsultaFalsa _consulta = new();

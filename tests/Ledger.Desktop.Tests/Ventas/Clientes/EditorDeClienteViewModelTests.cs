@@ -8,7 +8,6 @@ using static Ledger.Desktop.Tests.Ventas.Clientes.DatosDeClientes;
 
 namespace Ledger.Desktop.Tests.Ventas.Clientes;
 
-// Lo que se hace va una sola vez al cliente que se veía al empezar, aunque después se elija otro o falle una lectura.
 public sealed class EditorDeClienteViewModelTests
 {
     // Si la acción esperara una lectura que nadie responde, la prueba no terminaría.

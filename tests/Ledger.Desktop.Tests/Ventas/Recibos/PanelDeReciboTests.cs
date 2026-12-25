@@ -16,7 +16,6 @@ using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Recibos;
 
-// El panel del recibo dentro del detalle de una venta, con el sitio que le queda en una ventana de 900 x 600.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
 {
@@ -34,7 +33,6 @@ public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
 
     private readonly RecibosFalsos _recibos = new();
 
-    // 434 es el alto del panel en esa ventana, y 364 el que le queda con un aviso de dos líneas.
     [Theory]
     [InlineData(434)]
     [InlineData(364)]
@@ -77,7 +75,6 @@ public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
         detalle.Formularios.Recibo.Titulo.ShouldBe("Recibo de abono N° 2-1");
     });
 
-    // Con el recibo abierto los pagos se deslizan: al llegar a uno, el marco no queda debajo del borde.
     [Fact]
     public void ConElReciboAbierto_ElMarcoDeFocoDeCadaPagoSaleEntero() => ConElDetalle((panel, detalle) =>
     {
@@ -122,7 +119,6 @@ public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
             zona.VerticalOffset.ShouldBe(antes);
         }
 
-        // Después del clic, el teclado vuelve a acercarlo.
         enlaces[0].Focus();
         AplicacionDePrueba.Esperar();
         MarcoDeFoco.EstaCompleto(enlaces[0], panel);
@@ -157,7 +153,6 @@ public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
         });
     }
 
-    // Con un aviso de dos líneas encima, que es cuando menos sitio queda.
     [Fact]
     public void SinPoderLeerAjustes_SeLeeEnteroPorQueYElPieCabe()
     {
@@ -176,7 +171,6 @@ public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
             alto: 364);
     }
 
-    // El mensaje más largo, con un aviso de dos líneas encima.
     [Fact]
     public void SinPoderGuardarElPdf_SeLeeEnteroPorQueYElPieCabe()
     {

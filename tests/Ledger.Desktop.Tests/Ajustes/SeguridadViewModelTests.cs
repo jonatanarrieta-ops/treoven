@@ -49,7 +49,6 @@ public sealed class SeguridadViewModelTests
         _vm.HayCodigoNuevo.ShouldBeFalse();
     }
 
-    // Cada código se anota de nuevo: la marca del anterior no sirve.
     [Fact]
     public async Task OcultarCodigo_PideHaberloAnotado()
     {

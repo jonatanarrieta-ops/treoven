@@ -66,7 +66,6 @@ public sealed class VentaTests
         Venta.Registrar(datos, Ahora).Valor.Venta.FechaAcordada.ShouldBeNull();
     }
 
-    // El mismo tope de una compra: 999.999.999.999 pesos para cada línea y para el total.
     [Theory]
     [InlineData(999_999, 999_999_999_999, 0, "El valor de \"Producto 1\" es demasiado grande. Revise la cantidad y el precio de venta.")]
     [InlineData(2, 500_000_000_000, 0, "El valor de \"Producto 1\" es demasiado grande. Revise la cantidad y el precio de venta.")]
@@ -96,7 +95,6 @@ public sealed class VentaTests
         venta.Numero.ShouldBe(7);
     }
 
-    // Así se distingue el pago hecho al vender de los abonos que llegan después.
     [Fact]
     public void Registrar_SuPagoQuedaRegistradoEnElMomentoDeLaVenta()
     {

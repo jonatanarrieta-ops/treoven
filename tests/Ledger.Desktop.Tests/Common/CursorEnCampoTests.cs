@@ -9,7 +9,6 @@ namespace Ledger.Desktop.Tests.Common;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class CursorEnCampoTests(AplicacionDePrueba aplicacion)
 {
-    // Con el ratón se elige dónde seguir escribiendo, aunque lo último del teclado haya sido Tab.
     [Fact]
     public void ConTabSeSeleccionaTodo_ConUnClicNo() => aplicacion.Ejecutar(() =>
     {

@@ -9,7 +9,6 @@ using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
 
-// El recibo que ofrece el detalle es siempre el de la venta que se ve.
 public sealed class DetalleVentaReciboTests
 {
     private static readonly DateTimeOffset Ahora = new(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5));
@@ -155,7 +154,7 @@ public sealed class DetalleVentaReciboTests
         SinRecibo();
     }
 
-    // Con un abono de antes en las dos: ni el de la venta sin releer ni el de la otra es el que se acaba de anotar.
+    // Con un abono anterior en las dos ventas: ninguno es el que se acaba de anotar.
     [Theory]
     [InlineData(0, 1)]
     [InlineData(1, 0)]
@@ -177,7 +176,6 @@ public sealed class DetalleVentaReciboTests
         _detalle.Venta!.Id.ShouldBe(VentaUno);
     }
 
-    // Mientras se guardaba ya se estaba corrigiendo otra cosa: abrir el recibo la borraría.
     [Fact]
     public async Task RegistrarAbono_ConUnaCorreccionEmpezada_NoSeLaQuita()
     {
@@ -269,7 +267,6 @@ public sealed class DetalleVentaReciboTests
 
     private void Elegir(Guid venta) => _vm.VentaSeleccionada = _vm.Ventas.Single(f => f.Venta.Id == venta);
 
-    // Los pagos nuevos se leen después de guardar.
     private Task CobrarAsync(bool saldar, params PagoRegistrado[] nuevos)
     {
         _detalle.AbrirCommand.Execute(FormularioDeVenta.Abono);

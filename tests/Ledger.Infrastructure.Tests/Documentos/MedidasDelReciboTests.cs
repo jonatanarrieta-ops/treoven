@@ -3,7 +3,6 @@ using Ledger.Domain.Configuracion;
 
 namespace Ledger.Infrastructure.Tests.Documentos;
 
-// Que todo quepa en el papel: márgenes, alto de la tirilla y lo que pasa a otra hoja.
 public sealed class MedidasDelReciboTests : PruebasDeRecibo
 {
     private const decimal Billones = 999_999_999_999m;
@@ -51,7 +50,6 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
         }
     }
 
-    // Con una parte cortada, el lector de PDF de Windows deja la hoja en blanco o sin algunos textos.
     [Theory]
     [InlineData(Tirilla)]
     [InlineData(MediaCarta)]
@@ -142,7 +140,7 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
         (logo.Y + (logo.Alto / 2)).ShouldBe(hoja.Alto - margen - 20, tolerance: 0.5);
     }
 
-    // Con cada cantidad, las cuentas caen en otro sitio de la hoja: en alguna quedaban partidas.
+    // Con cada cantidad, las cuentas caen en otro sitio de la hoja.
     [Fact]
     public async Task MediaCarta_LasCuentasVanEnUnaSolaHoja()
     {
@@ -259,7 +257,7 @@ public sealed class MedidasDelReciboTests : PruebasDeRecibo
     private static void LasCuentasVanJuntas(PdfLeido pdf, string caso) =>
         pdf.Hojas.Count(h => Cuentas.Any(t => h.EnOrdenDeLectura.Contains(t, StringComparison.Ordinal))).ShouldBe(1, caso);
 
-    // Con medio punto de más: es lo que puede redondear el dibujante.
+    // Medio punto de más, que es lo que puede redondear el dibujante.
     private static List<string> FueraDelMargen(HojaLeida hoja, FormatoDeRecibo formato)
     {
         double margen = (formato == Tirilla ? 5 : 14) * 72 / 25.4;

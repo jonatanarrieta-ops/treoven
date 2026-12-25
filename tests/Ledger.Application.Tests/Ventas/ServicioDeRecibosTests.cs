@@ -48,7 +48,6 @@ public sealed class ServicioDeRecibosTests
         (recibo.Titulo, recibo.Pagado, formato).ShouldBe(("Recibo de abono", 80_000m, FormatoDeRecibo.MediaCarta));
     }
 
-    // Entre un recibo y otro se pudo corregir el cliente.
     [Fact]
     public async Task Crear_OtraVez_LeeLaVentaDeNuevo()
     {

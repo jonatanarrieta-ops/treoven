@@ -74,7 +74,6 @@ public sealed class HitoDePagoTests
             Credito([Pago(new DateTime(anio, mes, dia), 20_000m, "Nequi") with { Registrado = new DateTime(2027, 1, 1, 9, 5, 0) }], null),
             Hoy)[0].Cuando.ShouldBe(esperado);
 
-    // Igual que en su recibo: esa sí es la hora en que se pagó.
     [Fact]
     public void De_AbonoAnotadoJustoAMedianoche_DiceLaHora() =>
         HitoDePago.De(Credito([Pago(new DateTime(2027, 1, 1), 20_000m, "Nequi")], null), Hoy)[0].Cuando
@@ -92,7 +91,6 @@ public sealed class HitoDePagoTests
             .ShouldBe(["Abono inicial · Efectivo", "Abono · Nequi"]);
     }
 
-    // El pago hecho al vender va en el recibo de la venta. Los demás tienen el suyo, también los anulados.
     [Fact]
     public void Hitos_ElAbonoTieneReciboYElInicialNo()
     {

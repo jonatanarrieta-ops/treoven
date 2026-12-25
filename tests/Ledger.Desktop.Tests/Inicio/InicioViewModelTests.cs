@@ -60,7 +60,6 @@ public sealed class InicioViewModelTests
         _vm.Barras.Single().Valor.ShouldBe("$ 580.000");
     }
 
-    // El total es la misma cifra que "Le deben sus clientes" en Balance.
     [Fact]
     public async Task VendidoHoyYPorCobrar_ConCentavos_VanEnPesosEnteros()
     {
@@ -190,7 +189,6 @@ public sealed class InicioViewModelTests
         (_vm.HayGrafico, _vm.SinVentas, _vm.SinVentasRecientes).ShouldBe((true, false, false));
     }
 
-    // Un día de una sola venta pequeña no se confunde con uno sin ventas.
     [Fact]
     public async Task Barras_ConUnDiaEnorme_LosDemasSeDistinguenDeCero()
     {
@@ -213,7 +211,6 @@ public sealed class InicioViewModelTests
         (_vm.HayGrafico, _vm.SinVentas, _vm.SinVentasRecientes).ShouldBe((true, false, true));
     }
 
-    // Las cifras se leyeron antes de la medianoche y se muestran después: todo sigue hablando del mismo día.
     [Fact]
     public async Task SiCambiaElDiaMientrasSeLee_TodoEsDelDiaDeLasCifras()
     {
@@ -226,7 +223,6 @@ public sealed class InicioViewModelTests
         vm.Barras.Where(b => !b.Tenue).ShouldHaveSingleItem().Etiqueta.ShouldBe("19");
     }
 
-    // Unas cifras pueden ser de antes de la medianoche: al volver a la página se leen otra vez, y una sola.
     [Fact]
     public async Task SiCambiaElDiaMientrasSeLee_AlVolverSeLeeOtraVez()
     {

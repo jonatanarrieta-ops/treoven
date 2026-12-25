@@ -182,7 +182,6 @@ public sealed class CarteraDeClientesTests : IAsyncLifetime
         (await _clientes.BuscarAsync(new FiltroClientes(), Cancelacion)).Clientes.Single().Contacto.ShouldBeNull();
     }
 
-    // Una compra de contado se paga en el momento: no es un abono a lo que ya debía.
     [Fact]
     public async Task Buscar_UnaVentaDeContado_NoCuentaComoAbono()
     {

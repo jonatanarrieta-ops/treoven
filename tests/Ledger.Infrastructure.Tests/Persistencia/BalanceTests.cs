@@ -116,7 +116,6 @@ public sealed class BalanceTests : IAsyncLifetime
         diciembre.InventarioACosto.ShouldBe(Money.De(210_000m));
     }
 
-    // El reloj del computador se atrasó: el último movimiento por fecha no es el último que se hizo.
     [Fact]
     public async Task Inventario_ConElRelojAtrasado_EsElQueHay_YElDeUnMesCerradoSigueLasFechas()
     {
@@ -152,7 +151,6 @@ public sealed class BalanceTests : IAsyncLifetime
         (await _balance.EliminarGuardadoAsync(guardado.Id, Cancelacion)).Error.ShouldBe("Ese balance guardado ya no existe.");
     }
 
-    // Los costos promedio traen centavos. Se muestran pesos enteros, pero la copia guardada queda exacta.
     [Fact]
     public async Task ConCentavos_SeMuestranPesosEnterosYSeGuardaLoExacto()
     {

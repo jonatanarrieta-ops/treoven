@@ -7,8 +7,7 @@ namespace Ledger.Desktop.Tests.Gastos;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class SalirDeGastosTests(AplicacionDePrueba aplicacion)
 {
-    // Quien sale antes de que termine de leer ya está escribiendo en otra pantalla: seleccionar ahí haría que la tecla
-    // siguiente borrara lo escrito.
+    // Quien salió ya está escribiendo en otra pantalla: seleccionar ahí haría que la tecla siguiente borrara lo escrito.
     [Fact]
     public void SiYaSeSalioDeLaPagina_NoTocaElCampoDeLaOtra() => PantallaDeGastos.Abrir(
         aplicacion,

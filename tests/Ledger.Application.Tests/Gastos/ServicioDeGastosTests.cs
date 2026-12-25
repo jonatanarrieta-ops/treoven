@@ -6,7 +6,6 @@ using Ledger.Domain.Gastos;
 
 namespace Ledger.Application.Tests.Gastos;
 
-// Lo que se guarda de un gasto y los fijos que faltan: los del mes pasado cuyo concepto no está en este.
 public sealed class ServicioDeGastosTests
 {
     private readonly GastosEnMemoria _repositorio = new();
@@ -58,7 +57,6 @@ public sealed class ServicioDeGastosTests
         (await FaltanAsync(new(2026, 12, 15))).ShouldBeEmpty();
     }
 
-    // Ya se pagó, aunque se haya anotado en el otro grupo o para un día que no ha llegado.
     [Theory]
     [InlineData(TipoGasto.Variable, 5)]
     [InlineData(TipoGasto.Fijo, 31)]

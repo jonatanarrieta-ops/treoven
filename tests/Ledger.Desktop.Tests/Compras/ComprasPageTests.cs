@@ -12,7 +12,6 @@ using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Compras;
 
-// 818 x 562 y 1018 x 662: lo que le queda a la página en ventanas de 900 x 600 y de 1100 x 700.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class ComprasPageTests(AplicacionDePrueba aplicacion)
 {
@@ -173,7 +172,6 @@ public sealed class ComprasPageTests(AplicacionDePrueba aplicacion)
             Con<TextBox>(marco, "Buscador").IsKeyboardFocused.ShouldBeTrue();
         });
 
-    // Si las dos fechas y el buscador no caben en la línea, baja el buscador; el periodo no se mueve.
     [Theory]
     [InlineData(818, 562, 260)]
     [InlineData(1018, 662, 380)]
@@ -215,7 +213,6 @@ public sealed class ComprasPageTests(AplicacionDePrueba aplicacion)
         ((Button)Keyboard.FocusedElement).Content.ShouldBe("Anular compra");
     });
 
-    // Sin fotos que tocar, el teclado no tendría cómo bajar.
     [Fact]
     public void Teclado_UnaCompraLargaSePuedeRecorrer() => ConLaPagina(CompraLarga, (marco, _) =>
     {
@@ -247,7 +244,6 @@ public sealed class ComprasPageTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBeOfType<ListBoxItem>().IsSelected.ShouldBe(mostrarAnuladas);
     });
 
-    // Como quien cambia los filtros y abre "Nueva compra" antes de que termine la búsqueda.
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

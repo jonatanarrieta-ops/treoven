@@ -31,7 +31,6 @@ internal sealed class BaseDeDatosEnMemoria : IAsyncDisposable
 
     public LedgerDbContext NuevoContexto() => new(_opciones);
 
-    // La base empieza sin categorías: cada prueba crea las que necesita.
     public async Task<Guid> CrearCategoriaAsync(string nombre)
     {
         await using var contexto = NuevoContexto();

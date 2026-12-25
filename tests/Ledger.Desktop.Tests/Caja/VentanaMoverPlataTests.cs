@@ -98,7 +98,6 @@ public sealed class VentanaMoverPlataTests(AplicacionDePrueba aplicacion)
         mover.Aviso.Mensaje.ShouldBe("Escriba el motivo.");
     });
 
-    // Mientras se registra los campos están desactivados: el foco se lleva cuando ya se pueden usar otra vez.
     [Theory]
     [InlineData("Motivo", false)]
     [InlineData("Motivo", true)]
@@ -150,7 +149,6 @@ public sealed class VentanaMoverPlataTests(AplicacionDePrueba aplicacion)
         meter.IsKeyboardFocused.ShouldBeTrue();
     });
 
-    // Si lo escrito se sumara a lo que había, "150000" sobre "50000" serían millones.
     [Theory]
     [InlineData("Motivo", true)]
     [InlineData("Sacar", false)]

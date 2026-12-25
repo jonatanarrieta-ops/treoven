@@ -18,7 +18,6 @@ using static Ledger.Desktop.Tests.Dobles.TextosDibujados;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// 818 x 562 y 1018 x 662: lo que le queda a la página en ventanas de 900 x 600 y de 1100 x 700.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
 {
@@ -95,7 +94,6 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
         ancho,
         alto);
 
-    // Lo de un día sin caja no se confunde con una cuenta en cero.
     [Fact]
     public void DiaSinCaja_NoMuestraCuenta() => ConLaPagina(DeLaMaqueta, (marco, dias) =>
     {
@@ -151,7 +149,6 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
         ancho,
         alto);
 
-    // La lista no dibuja las filas que no se ven: las flechas tienen que seguir más allá.
     [Fact]
     public void LasFlechas_SiguenMasAllaDeLoQueSeVe() => ConLaPagina(CuatrocientosDias(), (marco, dias) =>
     {
@@ -165,7 +162,6 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBeOfType<ListBoxItem>().DataContext.ShouldBe(dias.ViewModel.Dias[40]);
     });
 
-    // El botón que trajo hasta aquí se fue con la página de antes.
     [Fact]
     public void AlEntrarConElTeclado_ElFocoVaAlDiaElegido() => ConLaPagina(DeLaMaqueta, (_, dias) =>
         Keyboard.FocusedElement.ShouldBeOfType<ListBoxItem>().DataContext.ShouldBe(dias.ViewModel.Dias[0]));
@@ -191,7 +187,6 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
         periodo.IsKeyboardFocusWithin.ShouldBeTrue();
     });
 
-    // Lo que no cabe se alcanza con el teclado, y el día siguiente se lee desde el principio.
     [Fact]
     public void Panel_SiNoCabe_SeDeslizaYCadaDiaEmpiezaArriba() => ConLaPagina(
         new(

@@ -5,7 +5,7 @@ namespace Ledger.Infrastructure.Tests.Seguridad;
 
 public sealed class ProtectorPbkdf2Tests
 {
-    // Pocas iteraciones para que las pruebas sean rápidas; el algoritmo es el mismo.
+    // Pocas iteraciones para que las pruebas sean rápidas.
     private readonly ProtectorPbkdf2 _protector = new(iteraciones: 1_000);
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
@@ -53,7 +53,6 @@ public sealed class ProtectorPbkdf2Tests
     [Fact]
     public async Task Verificar_UsaLasIteracionesConQueSeGuardo()
     {
-        // Si en el futuro se suben las iteraciones, las contraseñas viejas deben seguir funcionando.
         var protegido = await new ProtectorPbkdf2(iteraciones: 500).ProtegerAsync("clave2026", Cancelacion);
 
         (await _protector.VerificarAsync("clave2026", protegido, Cancelacion)).ShouldBeTrue();

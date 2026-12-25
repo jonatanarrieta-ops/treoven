@@ -2,7 +2,6 @@ using Ledger.Domain.Caja;
 
 namespace Ledger.Application.Tests.Caja;
 
-// Lo que hay en el cajón con la caja de hoy cerrada: lo contado y la plata que entró o salió después.
 public sealed class CajonDespuesDeCerrarTests : PruebasDeCaja
 {
     private HechoDeCaja _venta = null!;
@@ -35,7 +34,6 @@ public sealed class CajonDespuesDeCerrarTests : PruebasDeCaja
         await EnElCajonHayAsync(198_000m, trasElCierre: 62_000m);
     }
 
-    // Lo que faltaba al cerrar sigue faltando.
     [Fact]
     public async Task CerradaConDiferencia_ParteDeLoContado()
     {
@@ -54,7 +52,7 @@ public sealed class CajonDespuesDeCerrarTests : PruebasDeCaja
         await EnElCajonHayAsync(82_000m, trasElCierre: -54_000m);
     }
 
-    // De efectivo a Nequi: la venta deja de estar entre lo que movió el cajón, pero la plata ya estaba contada.
+    // Al pasar a Nequi, la venta deja de ser un hecho del cajón.
     [Fact]
     public async Task CorregirElMetodoDeUnPago_NoCambiaLoContado()
     {
@@ -65,7 +63,6 @@ public sealed class CajonDespuesDeCerrarTests : PruebasDeCaja
         (await EstadoAsync()).DeHoy!.CuentaCorregida.ShouldNotBeNull();
     }
 
-    // El gasto editado conserva el momento en que se registró.
     [Fact]
     public async Task EditarUnGasto_NoCambiaLoContado()
     {
@@ -96,7 +93,6 @@ public sealed class CajonDespuesDeCerrarTests : PruebasDeCaja
         await EnElCajonHayAsync(196_000m, trasElCierre: 62_000m);
     }
 
-    // Debe haber 136.000. Después queda una hora más tarde.
     private async Task CerrarContandoAsync(decimal contado)
     {
         await AbrirAsync(100_000m);

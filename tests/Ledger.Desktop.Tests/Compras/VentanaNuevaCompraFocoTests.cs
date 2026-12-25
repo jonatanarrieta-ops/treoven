@@ -7,11 +7,9 @@ using static Ledger.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Ledger.Desktop.Tests.Compras;
 
-// Dónde queda el cursor: lo que está a medio escribir no se pierde, y un error lleva a lo que hay que corregir.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class VentanaNuevaCompraFocoTests(AplicacionDePrueba aplicacion)
 {
-    // Se va a mirar la factura y se vuelve: lo siguiente que se escriba continúa, no reemplaza.
     [Fact]
     public void VolverDeOtraVentana_DejaElCursorDondeIba() => Abrir(aplicacion, abierta =>
     {
@@ -35,7 +33,6 @@ public sealed class VentanaNuevaCompraFocoTests(AplicacionDePrueba aplicacion)
         SigueAMedias(costo);
     });
 
-    // Lo que se cambiara mientras tanto se vería, pero no se guardaría.
     [Fact]
     public void MientrasSeGuarda_NoSePuedeCambiarNada() => Abrir(aplicacion, abierta =>
     {
@@ -55,7 +52,6 @@ public sealed class VentanaNuevaCompraFocoTests(AplicacionDePrueba aplicacion)
         registro.SetResult();
         AplicacionDePrueba.Esperar();
 
-        // No se guardó: todo vuelve a servir, y se puede reintentar o salir con Esc.
         controles.ShouldAllBe(c => c.IsEnabled);
         abierta.Con<Button>("Guardar").IsKeyboardFocused.ShouldBeTrue();
         Presionar(Key.Escape);
@@ -88,7 +84,6 @@ public sealed class VentanaNuevaCompraFocoTests(AplicacionDePrueba aplicacion)
         LectorDePantalla.NombreDelEnfocado().ShouldBe("Proveedor");
     });
 
-    // Sin productos no hay línea a la que ir: se va a buscarlos.
     [Fact]
     public void Guardar_SinProductos_LlevaElCursorAlBuscador() => Abrir(aplicacion, abierta =>
     {

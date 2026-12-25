@@ -112,7 +112,6 @@ public sealed class ComprasViewModelTests
         _tienda.Detalle.Aviso.Mensaje.ShouldBe("Compra N° 12 anulada. Las unidades salieron del inventario.");
         Vm.Comprado.ShouldBe("$ 2.720.000");
 
-        // Quien cambia los filtros ya pasó a otra cosa.
         Vm.MostrarAnuladas = true;
         _tienda.Detalle.Aviso.EstaVisible.ShouldBeFalse();
     }
@@ -155,7 +154,6 @@ public sealed class ComprasViewModelTests
         _tienda.ConfirmaElRegistroDe(13);
     }
 
-    // Con el buscador puesto no se ve en la lista: el aviso es lo único que la confirma.
     [Fact]
     public async Task Nueva_QueLosFiltrosEsconden_TambienSeConfirma()
     {
@@ -171,7 +169,6 @@ public sealed class ComprasViewModelTests
         _tienda.ConfirmaElRegistroDe(13);
     }
 
-    // Ya está guardada: si la lista no se puede leer otra vez, igual hay que decirlo.
     [Fact]
     public async Task Nueva_SiFallaLaRelectura_YaEstaConfirmada()
     {
@@ -204,7 +201,6 @@ public sealed class ComprasViewModelTests
         await Vm.CargarAsync();
         (Vm.SinCompras, Vm.SinResultados).ShouldBe((true, false));
 
-        // Solo hay una, y está anulada: lo que falta es prender la píldora.
         _tienda.Servicio.Guardadas.Add(todas[^1]);
         await Vm.CargarAsync();
         (Vm.SinCompras, Vm.SinResultados).ShouldBe((false, true));
@@ -229,8 +225,7 @@ public sealed class ComprasViewModelTests
         Numeros.ShouldBe([12]);
     }
 
-    // Vuelve cuando el resultado ya está en pantalla. Sin interfaz, la búsqueda sigue en otro hilo: contar las consultas no
-    // alcanza, porque a la última todavía le falta mostrar lo que encontró.
+    // Sin interfaz, la búsqueda sigue en otro hilo: tras la última consulta todavía falta mostrar lo que encontró.
     private async Task EscribirAsync(string texto)
     {
         var busqueda = new HastaQueTermine();

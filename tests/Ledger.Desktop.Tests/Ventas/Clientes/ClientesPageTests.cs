@@ -36,8 +36,7 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         });
     }
 
-    // 528: dos tarjetas en el tamaño mínimo, 250 cada una con su separación. 818 y 1018: lo que le queda a la página en
-    // ventanas de 900 y 1100.
+    // 528: dos tarjetas en el tamaño mínimo, 250 cada una con su separación.
     [Theory]
     [InlineData(528, false)]
     [InlineData(818, false)]
@@ -101,7 +100,6 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         Keyboard.FocusedElement.ShouldBe(Tarjetas(marco)[0]);
     });
 
-    // En Carbón, el borde solo se confunde con el que sale al pasar el ratón.
     [Fact]
     public void TarjetaElegida_LlevaUnaFranja_YSuContenidoNoSeMueve() => ConLaPagina((marco, _) =>
     {
@@ -189,7 +187,6 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         Botones(Panel(marco)).Where(b => b.IsVisible).Select(b => b.Content).ShouldNotContain("Eliminar");
         Textos(Panel(marco)).Where(t => t.IsVisible).Select(t => t.Text).ShouldNotContain("Debe");
 
-        // También si ya había un cliente a la vista.
         Tocar(Tarjetas(marco)[0]);
         Tocar(Botones(marco).Single(b => Equals(b.Content, "Nuevo cliente")));
         AutomationProperties.GetName((DependencyObject)Keyboard.FocusedElement).ShouldBe("Nombre");
@@ -214,7 +211,6 @@ public sealed class ClientesPageTests(AplicacionDePrueba aplicacion)
         });
     }
 
-    // 562: el alto que le queda a la página en una ventana de 900 x 600.
     [Fact]
     public void ConMuchasComprasYUnAviso_LosBotonesSiguenALaVista()
     {

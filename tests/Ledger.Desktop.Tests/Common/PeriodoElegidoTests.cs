@@ -117,7 +117,6 @@ public sealed class PeriodoElegidoTests
         _avisos.ShouldBe(0);
     }
 
-    // El programa queda abierto de un mes al otro: "Mes anterior" pasa a ser el que se veía como "Este mes".
     [Fact]
     public void PeriodoElegido_SiCambiaElMes_ComparaConLoQueHoySignificaCadaOpcion()
     {

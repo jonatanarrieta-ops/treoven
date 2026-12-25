@@ -13,7 +13,6 @@ using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 
 namespace Ledger.Desktop.Tests.Inicio;
 
-// La cuarta cifra de Inicio: cuánto hay en caja.
 public sealed class CajaEnInicioTests
 {
     private readonly CajaFalsa _caja = new() { Estado = Abierta() };
@@ -60,7 +59,6 @@ public sealed class CajaEnInicioTests
         "$ 428.000",
         "Cerrada a las 7:15 p.\u00a0m.");
 
-    // La venta de las 9:05 pasó a Nequi: la plata contada es la misma.
     [Fact]
     public Task EnCajaAhora_CerradaYConUnPagoCorregido_EsLoContado()
     {

@@ -47,7 +47,6 @@ public sealed class FilaDeCifrasTests(AplicacionDePrueba aplicacion)
         Lugares(fila).ShouldBe([new(0, 0, 100, 20), new(108, 0, 100, 20), new(0, 28, 208, 20)]);
     });
 
-    // El sitio que le dan puede no ser el que le ofrecieron: las líneas son las que se midieron, y caben en el alto pedido.
     [Theory]
     [InlineData(208, 400, 2)]
     [InlineData(400, 208, 1)]

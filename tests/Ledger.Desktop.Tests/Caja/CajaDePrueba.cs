@@ -9,14 +9,12 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// El martes 22 de diciembre de la maqueta, a las 5 de la tarde.
 internal sealed class CajaDePrueba
 {
     public static readonly DateOnly Hoy = new(2026, 12, 22);
 
     public static readonly DateTime AlAbrir = A(8, 12);
 
-    // Del más reciente al más antiguo, como los entrega el servicio.
     public static readonly IReadOnlyList<HechoDeCaja> Hechos =
     [
         new(A(16, 20), RubroDeCaja.Devoluciones, Money.De(-35_000m), EsAnulacion: true, NumeroDeVenta: 209),

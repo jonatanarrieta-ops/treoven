@@ -4,7 +4,7 @@ using Ledger.Infrastructure.Documentos;
 
 namespace Ledger.Infrastructure.Tests.Documentos;
 
-// Lo que la letra incrustada no sabe dibujar saldría como un cuadro vacío: se deja por fuera.
+// Lo que la letra incrustada no sabe dibujar saldría como un cuadro vacío.
 public sealed class LetrasDelPdfTests : PruebasDeRecibo
 {
     private const string Familia = "\U0001F468\u200D\U0001F469\u200D\U0001F467";
@@ -95,7 +95,7 @@ public sealed class LetrasDelPdfTests : PruebasDeRecibo
         abono.ShouldContain("Abono$80.000");
     }
 
-    // El PDF guarda los tres puntos con el número 85.
+    // El PDF guarda los tres puntos como 0x85.
     [Theory]
     [InlineData("¿se equivocó?", "equivocó?")]
     [InlineData("¿se equivocó?.", "equivocó?")]
@@ -110,7 +110,6 @@ public sealed class LetrasDelPdfTests : PruebasDeRecibo
         pdf.Trozos.ShouldContain(ultimaPalabra);
     }
 
-    // Tan ancha que se parte en trozos: cada tilde sigue con su letra y no sale ningún cuadro.
     [Fact]
     public async Task Guardar_UnaPalabraLargaConEmojis_SeParteSinCuadros()
     {

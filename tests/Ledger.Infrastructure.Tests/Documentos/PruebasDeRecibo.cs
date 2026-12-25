@@ -10,7 +10,6 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Infrastructure.Tests.Documentos;
 
-// Los cuatro casos de la maqueta recibo-v1.html y cómo guardar cada uno.
 public abstract class PruebasDeRecibo : IDisposable
 {
     protected const FormatoDeRecibo Tirilla = FormatoDeRecibo.Tirilla;

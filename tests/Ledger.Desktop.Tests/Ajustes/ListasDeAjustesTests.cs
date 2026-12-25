@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Desktop.Tests.Ajustes;
 
-// Vuelven a la lista elementos iguales a los de antes: con el envoltorio de WPF, el lector se quedaría con los que ya no están.
+// Vuelven elementos iguales a los de antes: con el envoltorio de WPF, el lector se quedaría con los que ya no están.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class ListasDeAjustesTests(AplicacionDePrueba aplicacion)
 {

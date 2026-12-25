@@ -55,7 +55,6 @@ public sealed class FormularioConPlataDeLaCajaTests
         _formulario.HayCambios.ShouldBeFalse();
     }
 
-    // Cuenta el día en que se registró, no la fecha del gasto.
     [Theory]
     [InlineData(14, 23, 15, "Cambia la cuenta del día en que lo registró, no la de hoy.")]
     [InlineData(15, 0, 1, "Se resta de lo que debe haber hoy en el cajón.")]

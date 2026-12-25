@@ -5,7 +5,6 @@ using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Tests.Ventas.Vender;
 
-// La venta que sigue, mientras la anterior todavía lee los productos o los Ajustes.
 public sealed class VentaSiguienteTests
 {
     private readonly VentasFalsas _ventas = new();
@@ -43,7 +42,6 @@ public sealed class VentaSiguienteTests
         (_vm.Cobrada!.Total, _ventas.Llamadas).ShouldBe(("$ 18.000", 2));
     }
 
-    // La primera termina de leer mientras la segunda se guarda: no puede soltar lo que impide cobrarla dos veces.
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -117,7 +115,6 @@ public sealed class VentaSiguienteTests
         _ventas.Llamadas.ShouldBe(1);
     }
 
-    // Lo que termina de fondo no quita un error que todavía no se ha leído, termine bien o mal.
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -147,7 +144,6 @@ public sealed class VentaSiguienteTests
         _vm.Aviso.EstaVisible.ShouldBeFalse("Al cambiar la venta sí se va");
     }
 
-    // Cobra la primera y deja pendiente solo su lectura: la siguiente lee sin demora.
     private async Task<Task> CobrarConLecturaLentaAsync(bool productos)
     {
         await _vm.CargarAsync();

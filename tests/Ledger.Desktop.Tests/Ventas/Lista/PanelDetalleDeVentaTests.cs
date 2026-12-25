@@ -13,7 +13,6 @@ using static Ledger.Desktop.Tests.Ventas.Lista.DatosDeVentas;
 
 namespace Ledger.Desktop.Tests.Ventas.Lista;
 
-// El detalle con el ancho que le queda en una ventana de 900 x 600.
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
 {
@@ -98,7 +97,6 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
         _cobros.Llamadas.ShouldBe(1);
         detalle.Aviso.Mensaje.ShouldBe("Abono registrado.");
 
-        // Y el foco queda en los botones del pie, sin que otro Intro se lleve el aviso.
         AplicacionDePrueba.Esperar();
         ((Button)Keyboard.FocusedElement).Content.ShouldBe("Registrar abono");
         Intro(panel);
@@ -119,7 +117,6 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
         detalle.Formularios.Abierto.ShouldBe(FormularioDeVenta.Ninguno);
     });
 
-    // Al volver a leer la venta, sus líneas y pagos son iguales a los de antes, pero los controles son otros.
     [Fact]
     public void DespuesDeGuardar_LosLectoresDePantallaVenLasLineasYLosPagos()
     {
@@ -276,7 +273,6 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
     private static void Intro(PanelDetalleDeVenta panel) => ((UIElement)Keyboard.FocusedElement).RaiseEvent(
         new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(panel)!, 0, Key.Enter) { RoutedEvent = Keyboard.KeyDownEvent });
 
-    // Dentro del panel y de lo que muestra cada zona que se desplaza.
     private static bool SeVeCompleto(FrameworkElement elemento, FrameworkElement panel)
     {
         for (DependencyObject? padre = elemento; padre is not null; padre = VisualTreeHelper.GetParent(padre))

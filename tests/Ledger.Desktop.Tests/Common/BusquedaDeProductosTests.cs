@@ -11,7 +11,6 @@ using VentasFalsas = Ledger.Desktop.Tests.Ventas.Vender.VentasFalsas;
 
 namespace Ledger.Desktop.Tests.Common;
 
-// Lo que encuentran Vender y Nueva compra, y en qué orden.
 public sealed class BusquedaDeProductosTests
 {
     private readonly ProductosFalsos _productos = new();

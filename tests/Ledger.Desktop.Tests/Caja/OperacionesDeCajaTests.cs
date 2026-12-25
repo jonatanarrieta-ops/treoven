@@ -3,7 +3,6 @@ using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 
 namespace Ledger.Desktop.Tests.Caja;
 
-// Abrir, mover plata y volver a abrir: una sola a la vez, y siempre sobre la caja del día.
 public sealed class OperacionesDeCajaTests
 {
     [Fact]
@@ -46,7 +45,6 @@ public sealed class OperacionesDeCajaTests
         caja.Ventanas.Ventana = ventana.Task;
 
         var primera = caja.ViewModel.MoverPlataCommand.ExecuteAsync(null);
-        // Con límite: sin la guarda, esperaría para siempre a la primera.
         await caja.ViewModel.MoverPlataCommand.ExecuteAsync(null)
             .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         caja.Servicio.Lecturas.ShouldBe(1);
@@ -95,7 +93,6 @@ public sealed class OperacionesDeCajaTests
         caja.Servicio.Lecturas.ShouldBe(2);
     }
 
-    // El error inesperado lo dice el programa; la pantalla no se queda bloqueada ni con lo de antes.
     [Fact]
     public async Task ConUnaFallaInesperada_ReleeYSePuedeSeguir()
     {
@@ -138,7 +135,6 @@ public sealed class OperacionesDeCajaTests
         caja.ViewModel.Vista.ShouldBe(VistaDeCaja.SinCerrar);
     }
 
-    // Lo que ya se había escrito no se cambia al releer; al abrir se vuelve a proponer lo guardado.
     [Fact]
     public async Task AlOtroDia_ProponeLaBaseDeLaUltimaCaja()
     {
@@ -190,7 +186,7 @@ public sealed class OperacionesDeCajaTests
         caja.ViewModel.Vista.ShouldBe(VistaDeCaja.SinAbrir);
     }
 
-    // Una copia vieja de la caja podría deshacer un cierre: mientras una operación sigue, las demás esperan.
+    // Una copia vieja de la caja podría deshacer un cierre.
     [Fact]
     public async Task ConUnaOperacionEnCurso_LasDemasNoEmpiezan()
     {

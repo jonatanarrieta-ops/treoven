@@ -4,7 +4,6 @@ using System.Windows.Media.Imaging;
 
 namespace Ledger.Desktop.Tests.Dobles;
 
-// Un PNG de un píxel en la carpeta temporal, que se borra al terminar la prueba.
 internal sealed class ImagenDePrueba : IDisposable
 {
     public ImagenDePrueba()

@@ -34,7 +34,6 @@ public partial class RecursosDelTemaTests
             .ShouldBeEmpty();
     }
 
-    // Las iniciales de un producto sin foto van en blanco sobre cualquiera de estos tonos.
     [Fact]
     public void LosTonosDeFoto_TienenContrasteConLetraBlanca()
     {

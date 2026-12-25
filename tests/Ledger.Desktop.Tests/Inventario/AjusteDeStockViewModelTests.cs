@@ -48,7 +48,6 @@ public sealed class AjusteDeStockViewModelTests
         _registrados.ShouldBe(0);
     }
 
-    // Un lector de barras con el cursor en "Unid." escribe ahí el código.
     [Theory]
     [InlineData("1000000", true)]
     [InlineData("77012345", false)]
@@ -114,11 +113,9 @@ public sealed class AjusteDeStockViewModelTests
         _inventario.Producto.StockActual.ShouldBe(28);
         _registrados.ShouldBe(1);
 
-        // El segundo clic encuentra el formulario vacío: que no tape la confirmación con un error.
         _ajuste.Aviso.Mensaje.ShouldBe("Ajuste registrado.");
     }
 
-    // Ya no es el segundo toque de un doble clic: si no respondiera, parecería que registró otro.
     [Fact]
     public async Task Ajustar_VacioUnRatoDespuesDeRegistrar_AvisaQueFaltaLaCantidad()
     {

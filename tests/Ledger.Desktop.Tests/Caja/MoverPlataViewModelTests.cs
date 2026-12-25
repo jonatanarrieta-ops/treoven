@@ -45,7 +45,6 @@ public sealed class MoverPlataViewModelTests
 
         _mover.EsEntrada = true;
 
-        // El que ya se sugiere no se repite.
         _mover.Motivos.ShouldBe(["Sencillo para dar vueltas"]);
     }
 

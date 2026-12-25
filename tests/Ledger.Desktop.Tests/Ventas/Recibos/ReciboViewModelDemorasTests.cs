@@ -6,7 +6,6 @@ using Ledger.Domain.Configuracion;
 
 namespace Ledger.Desktop.Tests.Ventas.Recibos;
 
-// Lo que pasa si se toca algo mientras se crea un PDF o se lee Ajustes: ningún clic queda sin respuesta.
 public sealed class ReciboViewModelDemorasTests
 {
     private const string Copiado = "Copiado. Péguelo en el chat con Ctrl + V.";
@@ -20,7 +19,7 @@ public sealed class ReciboViewModelDemorasTests
 
     public ReciboViewModelDemorasTests() => _vm = _recibos.ViewModel();
 
-    // Si el clic se perdiera, el portapapeles podría tener todavía el anterior y se pegaría en el chat de este.
+    // Si el clic se perdiera, se pegaría en este chat el recibo anterior, que sigue en el portapapeles.
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]
@@ -52,7 +51,7 @@ public sealed class ReciboViewModelDemorasTests
         _recibos.Sistema.Copiados.ShouldBeEmpty();
         _vm.Mensaje.ShouldBe(Creando);
 
-        // El viejo no dejó libre el sitio del nuevo: repetir el clic no crea otro.
+        // El viejo, al terminar, no dejó libre el sitio del nuevo.
         await _vm.CopiarCommand.ExecuteAsync(null);
         _recibos.Pedidos.Count.ShouldBe(2);
 
@@ -77,7 +76,6 @@ public sealed class ReciboViewModelDemorasTests
         (_vm.Mensaje, _vm.Creando, _vm.Fallo).ShouldBe((Copiado, false, false));
     }
 
-    // Lo inesperado lo anota y lo dice el manejador general: el panel no puede quedarse diciendo que lo está creando.
     [Fact]
     public async Task ErrorInesperadoAlCrear_NoSeCallaYDejaIntentar()
     {
@@ -115,7 +113,6 @@ public sealed class ReciboViewModelDemorasTests
         _vm.Mensaje.ShouldBeEmpty();
     }
 
-    // Lo que se toca mientras se lee Ajustes manda: el PDF sale en el formato que se veía, y ese se queda a la vista.
     [Theory]
     [InlineData(false, false)]
     [InlineData(false, true)]

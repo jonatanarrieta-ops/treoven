@@ -11,7 +11,6 @@ internal sealed class PdfFalso : IDocumentoDeCaja
 
     public Exception? Error { get; set; }
 
-    // Lo que demora en escribirse.
     public Task Demora { get; set; } = Task.CompletedTask;
 
     public CierreEnPdf Cierre(DialogosFalsos dialogos) => new(this, dialogos, Sistema);

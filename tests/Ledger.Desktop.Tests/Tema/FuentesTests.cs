@@ -24,7 +24,6 @@ public class FuentesTests(AplicacionDePrueba aplicacion)
     [Fact]
     public void Cifras_TieneSemiBold() => aplicacion.Ejecutar(() => Glifos("FuenteCifras", FontWeights.SemiBold));
 
-    // El título de Vender y los montos del total, con su signo.
     [Fact]
     public void Vitrina_TieneExtraBoldYLosCaracteresQueUsa() => aplicacion.Ejecutar(() =>
     {

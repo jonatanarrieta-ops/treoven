@@ -149,8 +149,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
         await contexto.SaveChangesAsync(Cancelacion);
     }
 
-    // Llena de basura la página de un índice. La tabla de migraciones queda bien, así que sin la revisión de
-    // integridad el respaldo pasaría por bueno.
+    // La tabla de migraciones queda bien: sin la revisión de integridad, el respaldo pasaría por bueno.
     private async Task DanarUnIndiceDelRespaldoAsync()
     {
         string baseExtraida = Path.Combine(_rutas.CarpetaRaiz, "extraida.db");

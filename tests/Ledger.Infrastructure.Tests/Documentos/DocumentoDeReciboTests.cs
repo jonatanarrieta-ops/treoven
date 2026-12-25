@@ -4,7 +4,6 @@ using Ledger.Domain.Ventas;
 
 namespace Ledger.Infrastructure.Tests.Documentos;
 
-// Lo que dice el recibo, en los dos formatos, y cómo queda su archivo.
 public sealed class DocumentoDeReciboTests : PruebasDeRecibo
 {
     [Theory]
@@ -78,7 +77,6 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
         texto.ShouldNotContain("Parapagarel");
     }
 
-    // El programa no sabe a qué hora se pagó lo de otro día.
     [Theory]
     [InlineData(Tirilla)]
     [InlineData(MediaCarta)]
@@ -178,7 +176,7 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
         textos.First(t => t.Texto == "ANULADO").X.ShouldBe(textos.First(t => t.Texto == "Recibo").X + 10.5, tolerance: 0.5);
     }
 
-    // El gris de lo secundario es más oscuro que el de las cuentas anuladas: si fueran iguales no se distinguirían.
+    // El gris de lo secundario es más oscuro que el de las cuentas anuladas.
     [Theory]
     [InlineData(Tirilla)]
     [InlineData(MediaCarta)]
@@ -196,7 +194,6 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
         contado.ShouldNotContain(CuentaAnulada);
     }
 
-    // Más oscura que las cuentas parecería lo único que todavía vale.
     [Theory]
     [InlineData(Tirilla)]
     [InlineData(MediaCarta)]
@@ -270,7 +267,6 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
         byte[] antes = await File.ReadAllBytesAsync(ruta, Cancelacion);
         await using (new FileStream(ruta, FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            // Con un archivo en uso, Windows responde "acceso denegado" o "en uso" según cómo lo tenga el otro programa.
             var error = await Should.ThrowAsync<Exception>(
                 () => Documento().GuardarAsync(Credito with { Cliente = "Otra" }, formato, Cancelacion));
             (error is IOException or UnauthorizedAccessException).ShouldBeTrue(error.ToString());

@@ -10,13 +10,11 @@ namespace Ledger.Desktop.Tests.Dobles;
 
 internal sealed record ElementoLeido(string Nombre, bool EsBoton, bool SeVe);
 
-// Lee la ventana como un lector de pantalla: por la automatización de Windows y desde otro hilo. Recorrer los
-// AutomationPeer dentro de la prueba no sirve: sin un lector conectado, WPF no actualiza los que ya entregó.
+// Por la automatización de Windows y desde otro hilo: sin un lector conectado, WPF no actualiza los AutomationPeer que ya entregó.
 internal static class LectorDePantalla
 {
     private static readonly TimeSpan Limite = TimeSpan.FromSeconds(30);
 
-    // Lo que hay dentro del elemento con ese x:Name.
     public static IReadOnlyList<ElementoLeido> Leer(Window ventana, string nombre)
     {
         var identificador = new WindowInteropHelper(ventana).Handle;
@@ -28,11 +26,10 @@ internal static class LectorDePantalla
         return lectura.GetAwaiter().GetResult();
     }
 
-    // Lo que diría al llegar a donde está el teclado. Para uno solo basta con el suyo, que se crea al pedirlo.
+    // Para uno solo basta con su AutomationPeer, que se crea al pedirlo.
     public static string NombreDelEnfocado() =>
         UIElementAutomationPeer.CreatePeerForElement((UIElement)Keyboard.FocusedElement).GetName();
 
-    // Lo que diría sin que el teclado llegue ahí, mientras pasa algo: los avisos de las regiones vivas, hasta oír el esperado.
     public static IReadOnlyList<string> LoQueAvisa(Window ventana, string esperado, Action accion)
     {
         var identificador = new WindowInteropHelper(ventana).Handle;
@@ -44,7 +41,6 @@ internal static class LectorDePantalla
         {
             accion();
 
-            // El aviso llega por otro hilo, y al preguntar el nombre responde este.
             Atender(Task.Run(() => SpinWait.SpinUntil(() => dichos.Contains(esperado), TimeSpan.FromSeconds(5))));
         }
         finally
