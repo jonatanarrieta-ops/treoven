@@ -99,6 +99,17 @@ public sealed class RespaldosViewModelTests
     }
 
     [Fact]
+    public async Task Restaurar_AvisaQueSePierdeLaVentaSinCobrar()
+    {
+        await _vm.CargarAsync();
+        _dialogos.Confirmar = false;
+
+        await _vm.RestaurarCommand.ExecuteAsync(_vm.Respaldos[0]);
+
+        _dialogos.UltimoMensaje!.ShouldContain("Si hay una venta sin cobrar en Vender, se pierde.");
+    }
+
+    [Fact]
     public async Task Restaurar_BloqueaElProgramaHastaQueSeReinicia()
     {
         var pendiente = new TaskCompletionSource<FinDeLaRestauracion>();

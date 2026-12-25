@@ -113,7 +113,8 @@ public sealed partial class RespaldosViewModel(
     {
         if (!await dialogos.ConfirmarAsync(
                 "Restaurar respaldo",
-                $"Todos los datos de ahora se cambiarán por los del respaldo {descripcion}.\n\n" +
+                $"Todos los datos de ahora se cambiarán por los del respaldo {descripcion}. " +
+                "Si hay una venta sin cobrar en Vender, se pierde.\n\n" +
                 "Antes se guarda una copia de lo actual, por si se arrepiente. Al terminar, el programa se reiniciará.\n\n" +
                 "Después entrará con la contraseña que tenía el día de ese respaldo; el código de recuperación también será " +
                 "el de ese día.",
