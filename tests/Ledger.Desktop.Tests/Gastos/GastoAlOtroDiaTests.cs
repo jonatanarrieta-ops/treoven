@@ -26,12 +26,16 @@ public sealed class GastoAlOtroDiaTests
     }
 
     // La ventana pudo quedar activa toda la noche, y entonces nada avisa que cambió el día.
-    [Fact]
-    public void EmpezarAEscribirTambienTomaLaFechaNueva()
+    [Theory]
+    [InlineData(nameof(FormularioDeGastoViewModel.Concepto))]
+    [InlineData(nameof(FormularioDeGastoViewModel.Valor))]
+    [InlineData(nameof(FormularioDeGastoViewModel.Proveedor))]
+    [InlineData(nameof(FormularioDeGastoViewModel.Nota))]
+    public void EmpezarAEscribirTambienTomaLaFechaNueva(string campo)
     {
         _reloj.Ahora = _reloj.Ahora.AddDays(1);
 
-        _formulario.Concepto = "B";
+        typeof(FormularioDeGastoViewModel).GetProperty(campo)!.SetValue(_formulario, "1");
 
         _formulario.Fecha.ShouldBe(new DateTime(2026, 12, 16));
     }

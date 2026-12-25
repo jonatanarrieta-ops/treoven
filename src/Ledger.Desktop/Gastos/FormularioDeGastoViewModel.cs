@@ -162,6 +162,10 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
 
     partial void OnValorChanging(string value) => ProponerLaFechaDeHoy();
 
+    partial void OnProveedorChanging(string value) => ProponerLaFechaDeHoy();
+
+    partial void OnNotaChanging(string value) => ProponerLaFechaDeHoy();
+
     partial void OnEsFijoChanged(bool value) => Aviso.Ocultar();
 
     partial void OnConceptoChanged(string value) => Aviso.Ocultar();
