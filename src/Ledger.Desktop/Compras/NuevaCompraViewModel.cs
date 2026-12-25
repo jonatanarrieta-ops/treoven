@@ -151,6 +151,7 @@ public sealed partial class NuevaCompraViewModel(
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task GuardarAsync()
     {
+        // Un doble clic registraría la compra dos veces.
         if (Guardando || NumeroRegistrado is not null || !SePuedeGuardar())
         {
             return;

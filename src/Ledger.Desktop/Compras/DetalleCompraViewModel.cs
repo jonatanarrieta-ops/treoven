@@ -77,6 +77,7 @@ public sealed partial class DetalleCompraViewModel(
         }
         catch when (_turnos.EsVigente(turno))
         {
+            // Si quedara como pedida, no se volvería a intentar al refrescar la lista.
             CompraPedida = null;
             throw;
         }

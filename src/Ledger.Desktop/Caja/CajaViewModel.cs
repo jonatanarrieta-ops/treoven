@@ -110,6 +110,7 @@ public sealed partial class CajaViewModel(
 
     public Task CargarAsync() => LeerAsync();
 
+    // Con el programa abierto pudo pasar la medianoche, y la caja que se ve sería la de ayer.
     public async Task RevisarElDiaAsync()
     {
         if (!_ocupado && EsOtroDia)

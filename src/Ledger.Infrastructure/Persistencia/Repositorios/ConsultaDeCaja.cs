@@ -68,7 +68,7 @@ public sealed class ConsultaDeCaja(IDbContextFactory<LedgerDbContext> fabrica) :
 
     private static DateTime Inicio(DateOnly dia) => dia.ToDateTime(TimeOnly.MinValue);
 
-    // Si un abono se anuló antes que su venta, la plata se devolvió ese día y vale la fecha del abono.
+    // Si un abono se anuló antes que su venta, la plata se devolvió ese día y no cuando se anuló la venta.
     private static IQueryable<PagoLeido> Pagos(LedgerDbContext contexto) =>
         contexto.Ventas.AsNoTracking().SelectMany(v => v.Pagos, (v, p) => new PagoLeido
         {
