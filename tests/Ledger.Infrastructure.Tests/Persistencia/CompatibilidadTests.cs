@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Ledger.Domain.Balance;
 using Ledger.Domain.Caja;
 using Ledger.Domain.Common;
@@ -170,7 +171,8 @@ public sealed class CompatibilidadTests(RespaldoDeLa100 respaldo) : IClassFixtur
     {
         var productos = await _contexto.Productos.Include(p => p.Presentaciones).OrderBy(p => p.Nombre).ToListAsync(Cancelacion);
         var categoria = await _contexto.Categorias.SingleAsync(c => c.Nombre == "Categoría de prueba", Cancelacion);
-        var movimientos = await _contexto.MovimientosInventario.OrderBy(m => m.Id).ToListAsync(Cancelacion);
+        var movimientos = await _contexto.MovimientosInventario.Include(m => m.Compra).Include(m => m.Venta)
+            .OrderBy(m => m.Id).ToListAsync(Cancelacion);
 
         productos.Select(p => (p.Nombre, p.Codigo, p.CategoriaId, p.StockActual, p.StockMinimo, p.Costo.Valor, p.PrecioVenta.Valor, p.Activo))
             .ShouldBe(
@@ -178,29 +180,31 @@ public sealed class CompatibilidadTests(RespaldoDeLa100 respaldo) : IClassFixtur
                 ("Camiseta azul", "CAM-1", categoria.Id, 11, 3, 21_200m, 35_000m, true),
                 ("Gorra negra", "GOR-1", categoria.Id, 4, 2, 12_500m, 20_000m, true),
             ]);
+        // Después del costo promedio van el número de la compra y el de la venta.
         movimientos.Where(m => m.PresentacionId == productos[0].PresentacionUnica.Id).Select(DatosDe).ShouldBe(
         [
-            (TipoMovimiento.StockInicial, 10, 10, 20_000m, null),
-            (TipoMovimiento.EntradaCompra, 6, 16, 21_200m, null),
-            (TipoMovimiento.AjustePositivo, 2, 18, 21_200m, "Aparecieron en la bodega"),
-            (TipoMovimiento.AjusteNegativo, -1, 17, 21_200m, "Se dañó una"),
-            (TipoMovimiento.SalidaVenta, -2, 15, 21_200m, null),
-            (TipoMovimiento.SalidaVenta, -3, 12, 21_200m, null),
-            (TipoMovimiento.SalidaVenta, -1, 11, 21_200m, null),
+            (TipoMovimiento.StockInicial, El23ALas(7), 10, 10, 20_000m, 20_000m, null, null, null),
+            (TipoMovimiento.EntradaCompra, El23ALas(10), 6, 16, 23_200m, 21_200m, 1, null, null),
+            (TipoMovimiento.AjustePositivo, El23ALas(13), 2, 18, 21_200m, 21_200m, null, null, "Aparecieron en la bodega"),
+            (TipoMovimiento.AjusteNegativo, El23ALas(14), -1, 17, 21_200m, 21_200m, null, null, "Se dañó una"),
+            (TipoMovimiento.SalidaVenta, ALas(9), -2, 15, 21_200m, 21_200m, null, 1, null),
+            (TipoMovimiento.SalidaVenta, ALas(10), -3, 12, 21_200m, 21_200m, null, 2, null),
+            (TipoMovimiento.SalidaVenta, ALas(13), -1, 11, 21_200m, 21_200m, null, 4, null),
         ]);
         movimientos.Where(m => m.PresentacionId == productos[1].PresentacionUnica.Id).Select(DatosDe).ShouldBe(
         [
-            (TipoMovimiento.StockInicial, 5, 5, 12_000m, null),
-            (TipoMovimiento.EntradaCompra, 4, 9, 12_000m, null),
-            (TipoMovimiento.ReversionAnulacionCompra, -4, 5, 12_000m, "Compra anulada: Pedido repetido"),
-            (TipoMovimiento.AjusteDeCosto, 0, 5, 12_500m, null),
-            (TipoMovimiento.SalidaVenta, -1, 4, 12_500m, null),
-            (TipoMovimiento.SalidaVenta, -1, 3, 12_500m, null),
-            (TipoMovimiento.DevolucionAnulacionVenta, 1, 4, 12_500m, "Venta anulada: Se cobró dos veces"),
+            (TipoMovimiento.StockInicial, El23ALas(7), 5, 5, 12_000m, 12_000m, null, null, null),
+            (TipoMovimiento.EntradaCompra, El23ALas(11), 4, 9, 12_000m, 12_000m, 2, null, null),
+            (TipoMovimiento.ReversionAnulacionCompra, El23ALas(12), -4, 5, 12_000m, 12_000m, 2, null, "Compra anulada: Pedido repetido"),
+            (TipoMovimiento.AjusteDeCosto, El23ALas(15), 0, 5, 12_500m, 12_500m, null, null, null),
+            (TipoMovimiento.SalidaVenta, ALas(9), -1, 4, 12_500m, 12_500m, null, 1, null),
+            (TipoMovimiento.SalidaVenta, ALas(11), -1, 3, 12_500m, 12_500m, null, 3, null),
+            (TipoMovimiento.DevolucionAnulacionVenta, ALas(12), 1, 4, 12_500m, 12_500m, null, 3, "Venta anulada: Se cobró dos veces"),
         ]);
 
-        static (TipoMovimiento, int, int, decimal, string?) DatosDe(MovimientoInventario m) =>
-            (m.Tipo, m.Cantidad, m.StockResultante, m.CostoPromedioResultante.Valor, m.Motivo);
+        static (TipoMovimiento, DateTime, int, int, decimal, decimal, int?, int?, string?) DatosDe(MovimientoInventario m) =>
+            (m.Tipo, m.Fecha, m.Cantidad, m.StockResultante, m.CostoUnitario.Valor, m.CostoPromedioResultante.Valor,
+                m.Compra?.Numero, m.Venta?.Numero, m.Motivo);
     }
 
     [Fact]
@@ -243,17 +247,24 @@ public sealed class CompatibilidadTests(RespaldoDeLa100 respaldo) : IClassFixtur
         (negocio.NombreNegocio, negocio.Documento, negocio.Telefono, negocio.Direccion, negocio.MensajeDelRecibo)
             .ShouldBe(("Tienda de prueba", "Documento 123", "555 0100", "Calle de prueba 1", "Gracias por su compra"));
         (negocio.FormatoDelRecibo, negocio.Paleta, negocio.AsistenteCompletado).ShouldBe((FormatoDeRecibo.MediaCarta, Paleta.Carbon, true));
-        acceso.FechaCreacion.ShouldBe(Veintitres.ToDateTime(new TimeOnly(7, 0)));
-        foreach (var secreto in new[] { acceso.Contrasena, acceso.CodigoRecuperacion })
-        {
-            (secreto.Hash.Length > 0, secreto.Sal.Length > 0, secreto.Iteraciones > 0).ShouldBe((true, true, true));
-        }
+        acceso.FechaCreacion.ShouldBe(El23ALas(7));
+        acceso.FechaUltimoCambio.ShouldBe(acceso.FechaCreacion);
+
+        // Se comparan resúmenes para que un fallo no muestre los secretos.
+        new[] { acceso.Contrasena, acceso.CodigoRecuperacion }
+            .Select(s => (Convert.ToHexString(SHA256.HashData([.. s.Hash, .. s.Sal])), s.Hash.Length, s.Sal.Length, s.Iteraciones)).ShouldBe(
+            [
+                ("ED7FBE7F4B8311D4282BA589B94816EDD3003BE159968ACE97A7D42889C5B97E", 32, 16, 600_000),
+                ("4ED692074F12C0F43A0678263C55F61A13F1670D905B59EA5A6A59B49734B2A4", 32, 16, 600_000),
+            ]);
 
         var imagenes = new AlmacenDeImagenes(respaldo.Rutas, NullLogger<AlmacenDeImagenes>.Instance);
         File.Exists(imagenes.RutaDetalle(foto)).ShouldBeTrue();
         File.Exists(imagenes.RutaMiniatura(foto)).ShouldBeTrue();
         File.Exists(new AlmacenDeLogo(respaldo.Rutas, NullLogger<AlmacenDeLogo>.Instance).Ruta(negocio.Logo.ShouldNotBeNull())).ShouldBeTrue();
     }
+
+    private static DateTime El23ALas(int hora) => Veintitres.ToDateTime(new TimeOnly(hora, 0));
 
     private static DateTime ALas(int hora) => Veinticuatro.ToDateTime(new TimeOnly(hora, 0));
 }
