@@ -1,8 +1,7 @@
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using Ledger.Infrastructure.Almacenamiento;
 using Ledger.Infrastructure.Imagenes;
 using Microsoft.Extensions.Logging.Abstractions;
+using static Ledger.Infrastructure.Tests.Imagenes.ImagenesDePrueba;
 
 namespace Ledger.Infrastructure.Tests.Imagenes;
 
@@ -26,7 +25,7 @@ public sealed class AlmacenDeImagenesTests : IDisposable
     public async Task Guardar_ReduceConservandoLaProporcion(
         int ancho, int alto, int anchoDetalle, int altoDetalle, int anchoMiniatura, int altoMiniatura)
     {
-        string origen = CrearJpeg(ancho, alto);
+        string origen = CrearJpeg(_carpeta, ancho, alto);
 
         var resultado = await _almacen.GuardarAsync(origen, Cancelacion);
 
@@ -37,7 +36,7 @@ public sealed class AlmacenDeImagenesTests : IDisposable
     [Fact]
     public async Task Guardar_ImagenPequena_NoLaAgranda()
     {
-        var resultado = await _almacen.GuardarAsync(CrearJpeg(100, 50), Cancelacion);
+        var resultado = await _almacen.GuardarAsync(CrearJpeg(_carpeta, 100, 50), Cancelacion);
 
         Dimensiones(_almacen.RutaDetalle(resultado.Valor)).ShouldBe((100, 50));
     }
@@ -45,7 +44,7 @@ public sealed class AlmacenDeImagenesTests : IDisposable
     [Fact]
     public async Task Guardar_PngTransparente_QuedaConFondoBlanco()
     {
-        var resultado = await _almacen.GuardarAsync(CrearPngTransparente(200, 200), Cancelacion);
+        var resultado = await _almacen.GuardarAsync(CrearPngTransparente(_carpeta, 200, 200), Cancelacion);
 
         var (rojo, verde, azul) = ColorEn(_almacen.RutaDetalle(resultado.Valor), 100, 100);
         rojo.ShouldBeGreaterThan(245);
@@ -57,7 +56,7 @@ public sealed class AlmacenDeImagenesTests : IDisposable
     public async Task Guardar_FotoConOrientacionExif_LaEndereza()
     {
         // Guardada acostada (400 x 200, arriba roja y abajo azul) con la marca "girar 90° a la derecha".
-        string origen = CrearJpeg(400, 200, orientacionExif: 6);
+        string origen = CrearJpeg(_carpeta, 400, 200, orientacionExif: 6);
 
         var resultado = await _almacen.GuardarAsync(origen, Cancelacion);
 
@@ -87,9 +86,34 @@ public sealed class AlmacenDeImagenesTests : IDisposable
     }
 
     [Fact]
+    public async Task Guardar_UnaFotoQueNoSePuedeLeer_LoDiceSinHablarDelFormato()
+    {
+        string origen = CrearJpeg(_carpeta, 300, 300);
+
+        await using (new FileStream(origen, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            (await _almacen.GuardarAsync(origen, Cancelacion)).Error!.ShouldStartWith("No se pudo leer la foto.");
+        }
+    }
+
+    [Fact]
+    public void Guardar_SiNoCabeLaMiniatura_NoDejaLaFotoSuelta()
+    {
+        string origen = CrearJpeg(_carpeta, 300, 300);
+        var rutas = new RutasDeDatos(_carpeta);
+        Directory.CreateDirectory(rutas.CarpetaMiniaturas);
+
+        NoDejarEscribir(rutas.CarpetaMiniaturas, () =>
+            _almacen.GuardarAsync(origen, Cancelacion).GetAwaiter().GetResult()
+                .Error!.ShouldStartWith("No se pudo guardar la foto."));
+
+        Directory.GetFiles(rutas.CarpetaImagenesProductos, "*", SearchOption.AllDirectories).ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Eliminar_BorraDetalleYMiniatura()
     {
-        var resultado = await _almacen.GuardarAsync(CrearJpeg(300, 300), Cancelacion);
+        var resultado = await _almacen.GuardarAsync(CrearJpeg(_carpeta, 300, 300), Cancelacion);
 
         _almacen.Eliminar(resultado.Valor);
 
@@ -106,66 +130,4 @@ public sealed class AlmacenDeImagenesTests : IDisposable
     }
 
     public void Dispose() => Directory.Delete(_carpeta, recursive: true);
-
-    private string CrearJpeg(int ancho, int alto, ushort? orientacionExif = null)
-    {
-        int paso = ancho * 3;
-        var pixeles = new byte[paso * alto];
-        for (int y = 0; y < alto; y++)
-        {
-            for (int x = 0; x < ancho; x++)
-            {
-                int i = (y * paso) + (x * 3);
-                bool mitadSuperior = y < alto / 2;
-                pixeles[i] = mitadSuperior ? (byte)0 : (byte)255;      // azul
-                pixeles[i + 2] = mitadSuperior ? (byte)255 : (byte)0;  // rojo
-            }
-        }
-
-        var imagen = BitmapSource.Create(ancho, alto, 96, 96, PixelFormats.Bgr24, null, pixeles, paso);
-        BitmapMetadata? metadatos = null;
-        if (orientacionExif is ushort orientacion)
-        {
-            metadatos = new BitmapMetadata("jpg");
-            metadatos.SetQuery("/app1/ifd/{ushort=274}", orientacion);
-        }
-
-        var codificador = new JpegBitmapEncoder { QualityLevel = 95 };
-        codificador.Frames.Add(BitmapFrame.Create(imagen, null, metadatos, null));
-        return Guardar(codificador, ".jpg");
-    }
-
-    private string CrearPngTransparente(int ancho, int alto)
-    {
-        var pixeles = new byte[ancho * 4 * alto];
-        var imagen = BitmapSource.Create(ancho, alto, 96, 96, PixelFormats.Bgra32, null, pixeles, ancho * 4);
-        var codificador = new PngBitmapEncoder();
-        codificador.Frames.Add(BitmapFrame.Create(imagen));
-        return Guardar(codificador, ".png");
-    }
-
-    private string Guardar(BitmapEncoder codificador, string extension)
-    {
-        string ruta = Path.Combine(_carpeta, Guid.NewGuid().ToString("N") + extension);
-        using var archivo = File.Create(ruta);
-        codificador.Save(archivo);
-        return ruta;
-    }
-
-    private static (int Ancho, int Alto) Dimensiones(string ruta)
-    {
-        using var archivo = File.OpenRead(ruta);
-        var marco = BitmapFrame.Create(archivo, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-        return (marco.PixelWidth, marco.PixelHeight);
-    }
-
-    private static (int Rojo, int Verde, int Azul) ColorEn(string ruta, int x, int y)
-    {
-        using var archivo = File.OpenRead(ruta);
-        var marco = new FormatConvertedBitmap(
-            BitmapFrame.Create(archivo, BitmapCreateOptions.None, BitmapCacheOption.OnLoad), PixelFormats.Bgr24, null, 0);
-        var pixel = new byte[3];
-        marco.CopyPixels(new System.Windows.Int32Rect(x, y, 1, 1), pixel, 3, 0);
-        return (pixel[2], pixel[1], pixel[0]);
-    }
 }

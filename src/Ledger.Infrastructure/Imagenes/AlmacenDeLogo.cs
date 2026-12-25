@@ -1,14 +1,14 @@
-using System.Runtime.InteropServices;
 using System.Windows.Media.Imaging;
 using Ledger.Application.Configuracion;
 using Ledger.Domain.Common;
 using Ledger.Infrastructure.Almacenamiento;
+using Microsoft.Extensions.Logging;
 
 namespace Ledger.Infrastructure.Imagenes;
 
 // Va dentro de la carpeta de imágenes para que entre en los respaldos.
 // Cada logo nuevo lleva otro nombre para que la pantalla no muestre el anterior desde su caché.
-public sealed class AlmacenDeLogo(RutasDeDatos rutas) : IAlmacenDeLogo
+public sealed partial class AlmacenDeLogo(RutasDeDatos rutas, ILogger<AlmacenDeLogo> logger) : IAlmacenDeLogo
 {
     public const int LadoMaximo = 800;
 
@@ -22,9 +22,14 @@ public sealed class AlmacenDeLogo(RutasDeDatos rutas) : IAlmacenDeLogo
     public void Eliminar(string nombre)
     {
         string ruta = Ruta(nombre);
-        if (File.Exists(ruta))
+        try
         {
             File.Delete(ruta);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // El cambio de logo ya quedó decidido, y un archivo que no se pudo borrar no debe deshacer eso.
+            LogNoSePudoBorrar(logger, ex, ruta);
         }
     }
 
@@ -41,50 +46,48 @@ public sealed class AlmacenDeLogo(RutasDeDatos rutas) : IAlmacenDeLogo
             return Resultado.Fallo<string>("El logo es demasiado grande (máximo 10 MB).");
         }
 
-        BitmapSource imagen;
+        byte[] logo;
         try
         {
-            imagen = Reducir(File.ReadAllBytes(rutaOrigen));
+            logo = CodificarPng(LecturaDeImagen.Leer(File.ReadAllBytes(rutaOrigen), LadoMaximo, BitmapCreateOptions.None));
         }
-        catch (Exception ex) when (ex is NotSupportedException or FileFormatException or ArgumentException
-                                       or COMException or InvalidOperationException or OverflowException)
+        catch (Exception ex) when (LecturaDeImagen.EsImagenInvalida(ex))
         {
             return Resultado.Fallo<string>("El archivo no es una imagen válida o su formato no es compatible.");
         }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogNoSePudoGuardar(logger, ex, archivo.Name);
+            return Resultado.Fallo<string>("No se pudo leer el logo. Revise que la memoria siga conectada y vuelva a elegirlo.");
+        }
 
         string nombre = $"logo-{Guid.NewGuid():N}.png";
-        Directory.CreateDirectory(rutas.CarpetaMarca);
+        try
+        {
+            Directory.CreateDirectory(rutas.CarpetaMarca);
+            File.WriteAllBytes(Ruta(nombre), logo);
+            return Resultado.Exito(nombre);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogNoSePudoGuardar(logger, ex, archivo.Name);
+            Eliminar(nombre);
+            return Resultado.Fallo<string>("No se pudo guardar el logo. Revise que el computador tenga espacio.");
+        }
+    }
+
+    private static byte[] CodificarPng(BitmapSource imagen)
+    {
         var codificador = new PngBitmapEncoder();
         codificador.Frames.Add(BitmapFrame.Create(imagen));
-        using (var salida = File.Create(Ruta(nombre)))
-        {
-            codificador.Save(salida);
-        }
-
-        return Resultado.Exito(nombre);
+        using var memoria = new MemoryStream();
+        codificador.Save(memoria);
+        return memoria.ToArray();
     }
 
-    private static BitmapImage Reducir(byte[] contenido)
-    {
-        var marco = BitmapFrame.Create(new MemoryStream(contenido), BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
-        var imagen = new BitmapImage();
-        imagen.BeginInit();
-        imagen.StreamSource = new MemoryStream(contenido);
-        imagen.CacheOption = BitmapCacheOption.OnLoad;
-        if (Math.Max(marco.PixelWidth, marco.PixelHeight) > LadoMaximo)
-        {
-            if (marco.PixelWidth >= marco.PixelHeight)
-            {
-                imagen.DecodePixelWidth = LadoMaximo;
-            }
-            else
-            {
-                imagen.DecodePixelHeight = LadoMaximo;
-            }
-        }
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo borrar el logo {Ruta}")]
+    private static partial void LogNoSePudoBorrar(ILogger logger, Exception excepcion, string ruta);
 
-        imagen.EndInit();
-        imagen.Freeze();
-        return imagen;
-    }
+    [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo leer o guardar el logo {Archivo}")]
+    private static partial void LogNoSePudoGuardar(ILogger logger, Exception excepcion, string archivo);
 }
