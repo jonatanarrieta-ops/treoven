@@ -167,9 +167,18 @@ public sealed class AlmacenDeRespaldos(
     {
         using var conexionOrigen = new SqliteConnection(SinCache(origen));
         using var conexionDestino = new SqliteConnection(SinCache(destino));
-        conexionOrigen.Open();
-        conexionDestino.Open();
+        AbrirConEspera(conexionOrigen);
+        AbrirConEspera(conexionDestino);
         conexionOrigen.BackupDatabase(conexionDestino);
+    }
+
+    // BackupDatabase no reintenta como los demás comandos, y falla si encuentra la base ocupada un instante.
+    private static void AbrirConEspera(SqliteConnection conexion)
+    {
+        conexion.Open();
+        using var comando = conexion.CreateCommand();
+        comando.CommandText = "PRAGMA busy_timeout = 5000";
+        comando.ExecuteNonQuery();
     }
 
     // Sin caché de conexiones, para que el archivo quede libre apenas se termina.

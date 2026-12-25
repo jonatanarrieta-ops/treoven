@@ -96,6 +96,25 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Crear_ConLaBaseOcupadaUnMomento_EsperaYLaCopia()
+    {
+        SqliteConnection.ClearAllPools();
+        await using var otra = new SqliteConnection($"Data Source={_rutas.ArchivoBaseDeDatos};Pooling=False");
+        await otra.OpenAsync(Cancelacion);
+        await using var comando = otra.CreateCommand();
+        comando.CommandText = "PRAGMA locking_mode = EXCLUSIVE; BEGIN IMMEDIATE; UPDATE MetodoPago SET Nombre = Nombre; COMMIT;";
+        await comando.ExecuteNonQueryAsync(Cancelacion);
+
+        var copia = Task.Run(() => _almacen.CrearAsync(Zip, Cancelacion), Cancelacion);
+        await Task.Delay(300, Cancelacion);
+        copia.IsCompleted.ShouldBeFalse();
+        await otra.CloseAsync();
+        await copia;
+
+        (await _almacen.ValidarAsync(Zip, Cancelacion)).EsExitoso.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Validar_RespaldoDeUnaVersionMasNueva_PideActualizar()
     {
         await using (var contexto = _fabrica.CreateDbContext())
