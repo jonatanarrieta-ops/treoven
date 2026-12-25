@@ -11,7 +11,6 @@
   d:DataContext="{d:DesignInstance Type=ajustes:ColoresViewModel}">
 
   <StackPanel>
-    <!-- El margen negativo compensa el de las fichas, para que queden alineadas con lo demás. -->
     <comun:ListaSinEnvoltorio x:Name="Fichas" Margin="-5,0" Focusable="False" ItemsSource="{Binding Opciones}">
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate>

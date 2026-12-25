@@ -3,7 +3,6 @@ using Ledger.Domain.Inventario;
 
 namespace Ledger.Desktop.Inventario;
 
-// Cuántas unidades hubo en cada momento del periodo, de punta a punta: es lo que dibuja el gráfico.
 public sealed record TramoDeExistencias(IReadOnlyList<PuntoDeExistencias> Puntos, DateTime Desde, DateTime Hasta)
 {
     public static TramoDeExistencias De(KardexDeProducto kardex, DateOnly? desde, DateOnly? hasta, DateTime ahora)

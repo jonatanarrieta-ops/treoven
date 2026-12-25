@@ -3,7 +3,6 @@ using System.Windows.Input;
 
 namespace Ledger.Desktop.Shell;
 
-// El menú lateral: el emblema del negocio, las opciones y, fijo abajo, Ajustes.
 public partial class RielDeMenu
 {
     public RielDeMenu() => InitializeComponent();
@@ -20,7 +19,7 @@ public partial class RielDeMenu
         }
     }
 
-    // Se atiende el clic y no la marca: la opción ya está marcada en las páginas interiores, y tocarla vuelve a la suya.
+    // El clic y no la marca: en una página interior la opción ya está marcada, y tocarla vuelve a la suya.
     private void AlElegirOpcion(object sender, RoutedEventArgs e)
     {
         var opcion = (OpcionDeMenu)((FrameworkElement)sender).DataContext;

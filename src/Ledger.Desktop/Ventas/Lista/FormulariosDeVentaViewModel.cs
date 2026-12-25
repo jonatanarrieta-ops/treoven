@@ -5,7 +5,6 @@ using Ledger.Desktop.Ventas.Recibos;
 
 namespace Ledger.Desktop.Ventas.Lista;
 
-// Los formularios del detalle: cuál está abierto y lo escrito en cada uno.
 public sealed partial class FormulariosDeVentaViewModel(ReciboViewModel recibo, TimeProvider reloj) : ObservableObject
 {
     private Guid? _pagoDelRecibo;
@@ -22,10 +21,8 @@ public sealed partial class FormulariosDeVentaViewModel(ReciboViewModel recibo, 
     [ObservableProperty]
     public partial string MotivoAnulacion { get; set; } = string.Empty;
 
-    // Guardar la comisión no borra lo que se estaba cambiando en los datos, ni al revés.
     public bool QuedaPorGuardar => Abierto == FormularioDeVenta.Correccion && Correccion.TieneCambios;
 
-    // Cerrar un formulario, o abrir otro, descarta lo que tenía escrito.
     public void Alternar(FormularioDeVenta formulario, VentaDetalle venta)
     {
         Recibo.Olvidar();
@@ -33,7 +30,7 @@ public sealed partial class FormulariosDeVentaViewModel(ReciboViewModel recibo, 
         Abierto = Abierto == formulario ? FormularioDeVenta.Ninguno : formulario;
     }
 
-    // Pago nulo: el recibo de la venta. Pedir el que ya se ve lo cierra, como los demás.
+    // Pago nulo: el recibo de la venta.
     public Task AlternarReciboAsync(VentaDetalle venta, Guid? pagoId)
     {
         bool yaSeVe = Abierto == FormularioDeVenta.Recibo && _pagoDelRecibo == pagoId;
@@ -49,7 +46,6 @@ public sealed partial class FormulariosDeVentaViewModel(ReciboViewModel recibo, 
         return Recibo.MostrarAsync(venta.Id, pagoId, textos.Titulo, textos.Detalle);
     }
 
-    // El del último abono anotado. Si mientras se guardaba se abrió otro formulario, no se lo quita.
     public Task MostrarElUltimoAbonoAsync(VentaDetalle venta)
     {
         ArgumentNullException.ThrowIfNull(venta);

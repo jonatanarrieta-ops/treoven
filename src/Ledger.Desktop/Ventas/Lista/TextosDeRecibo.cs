@@ -3,10 +3,8 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Ventas.Lista;
 
-// Cuál es el recibo y cómo estaba la cuenta en ese momento, para reconocerlo sin abrirlo.
 public sealed record TextosDeRecibo(string Titulo, string Detalle)
 {
-    // Pago nulo: el recibo de la venta.
     public static TextosDeRecibo De(VentaDetalle venta, Guid? pagoId, DateOnly hoy)
     {
         ArgumentNullException.ThrowIfNull(venta);
@@ -31,7 +29,6 @@ public sealed record TextosDeRecibo(string Titulo, string Detalle)
 
     private static string DelAbono(Recibo recibo, VentaDetalle venta, DateOnly hoy)
     {
-        // Si después hubo otro abono, o se anuló, lo que quedó debiendo ya no es lo que debe.
         bool sigueIgual = recibo.Anulacion is null && recibo.Saldo == venta.Saldo;
         string queda = recibo.Saldo == 0 ? "la venta quedó pagada"
             : $"{(sigueIgual ? "debe" : "debía")} {FormatoMoneda.Formatear(recibo.Saldo)}";

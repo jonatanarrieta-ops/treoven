@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Ledger.Desktop.Common;
 
-// El periodo de una lista: la opción elegida, las dos fechas a mano y a qué rango equivalen.
 public sealed partial class PeriodoElegido : ObservableObject
 {
     private readonly TimeProvider _reloj;
@@ -20,7 +19,6 @@ public sealed partial class PeriodoElegido : ObservableObject
         ElegirRango(new DateOnly(hoy.Year, hoy.Month, 1), hoy, inicial);
     }
 
-    // Solo si cambia el rango que resulta.
     public event EventHandler? Cambio;
 
     public IReadOnlyList<OpcionDePeriodo> Opciones { get; }
@@ -40,7 +38,6 @@ public sealed partial class PeriodoElegido : ObservableObject
 
     public bool EligeFechas => Periodo == Periodo.Rango;
 
-    // Siempre en orden, aunque las dos fechas se hayan escrito al revés.
     public (DateOnly? Desde, DateOnly? Hasta) Rango
     {
         get
@@ -64,7 +61,6 @@ public sealed partial class PeriodoElegido : ObservableObject
 
     partial void OnHastaChanging(DateTime? value) => _rangoAnterior = Rango;
 
-    // Nulo solo lo escribe la lista desplegable al soltarse de la pantalla: el periodo sigue siendo el que era.
     partial void OnSeleccionadoChanged(OpcionDePeriodo? value)
     {
         Periodo = value?.Periodo ?? Periodo;

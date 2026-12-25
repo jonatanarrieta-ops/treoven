@@ -66,14 +66,12 @@ public sealed partial class InicioViewModel(
     [ObservableProperty]
     public partial bool HayVencidos { get; private set; }
 
-    // Nulo mientras se lee.
     [ObservableProperty]
     public partial CajaAhora? EnCaja { get; private set; }
 
     [ObservableProperty]
     public partial IReadOnlyList<BarraVertical> Barras { get; private set; } = [];
 
-    // Mientras se lee no se sabe si hay ventas: ni el gráfico ni los mensajes de que no hay nada.
     [ObservableProperty]
     public partial bool HayGrafico { get; private set; }
 
@@ -115,7 +113,6 @@ public sealed partial class InicioViewModel(
         MostrarPorReponer(resumen.PorReponer);
     }
 
-    // Con el programa abierto pasó la medianoche: lo vendido hoy y la caja que se ven ya son los de ayer.
     public Task RevisarElDiaAsync() => _diaLeido is null || _diaLeido == Hoy ? Task.CompletedTask : CargarAsync();
 
     public static string SaludoSegunLaHora(int hora) => hora switch

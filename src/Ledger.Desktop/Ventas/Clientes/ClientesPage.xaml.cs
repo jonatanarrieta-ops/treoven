@@ -51,14 +51,13 @@ public partial class ClientesPage
         }
     }
 
-    // Al abrir el panel o cambiar el tamaño de la ventana las tarjetas pasan a otra fila o quedan fuera: la elegida, o la
-    // que se acaba de cerrar, tiene que seguir a la vista.
+    // Al abrir el panel o cambiar el tamaño, las tarjetas pasan a otra fila o quedan fuera: la elegida, o la que se acaba de
+    // cerrar, tiene que seguir a la vista.
     private void Acomodar()
     {
         _porAcomodar = false;
         if (_cambioElFiltro && _viewModel.Clientes.Count > 0)
         {
-            // Los que más deben van primero.
             Tarjetas.TraerALaVista(0);
         }
 

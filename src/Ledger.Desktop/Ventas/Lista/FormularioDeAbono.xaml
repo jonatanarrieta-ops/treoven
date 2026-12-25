@@ -43,7 +43,6 @@
       FontSize="12.5"
       ItemsSource="{Binding Formularios.Abono.MetodosPago}"
       SelectedItem="{Binding Formularios.Abono.Metodo}" />
-    <!-- Con un saldo muy grande, "Saldar" pasa a otra línea en vez de cortarse. -->
     <WrapPanel Margin="0,12,0,-8">
       <ui:Button
         Margin="0,0,8,8"

@@ -4,7 +4,6 @@ namespace Ledger.Desktop.Common;
 
 public static class FechasEnTexto
 {
-    // Lo que se dice cuando en el campo de una fecha se escribe algo que no lo es.
     public const string NoEntendida = "La fecha no se entendió. Escríbala como 15/01/2027 o elíjala en el calendario.";
 
     // Con menos días que estos, "lunes 21" no se confunde con el de otro mes.
@@ -22,27 +21,21 @@ public static class FechasEnTexto
         return DiaCompleto(dia, hoy);
     }
 
-    // "Sábado 19 de diciembre", también si es hoy.
     public static string DiaCompleto(DateOnly dia, DateOnly hoy) =>
         ConMayuscula(ConMes(dia, hoy));
 
-    // "lunes 21", para ponerlo en medio de una frase. Pasadas cuatro semanas ese número se repite: va con su mes.
     public static string DiaEnFrase(DateOnly dia, DateOnly hoy) =>
         hoy.DayNumber - dia.DayNumber < CuatroSemanas
             ? dia.ToString("dddd d", Colombia)
             : ConMes(dia, hoy);
 
-    // "Diciembre" o "Diciembre de 2025".
     public static string Mes(DateOnly dia, DateOnly hoy) =>
         ConMayuscula(dia.ToString(dia.Year == hoy.Year ? "MMMM" : "MMMM 'de' yyyy", Colombia));
 
-    // "diciembre", para ponerlo en medio de una frase.
     public static string NombreDelMes(DateOnly dia) => dia.ToString("MMMM", Colombia);
 
-    // "lunes", para ponerlo en medio de una frase.
     public static string NombreDelDia(DateOnly dia) => dia.ToString("dddd", Colombia);
 
-    // "lun", para poner bajo el número del día.
     public static string DiaDeLaSemana(DateOnly dia) => Colombia.DateTimeFormat.GetAbbreviatedDayName(dia.DayOfWeek).TrimEnd('.');
 
     public static string Momento(DateTime fecha, DateOnly hoy)

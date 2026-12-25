@@ -28,7 +28,6 @@ public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : Obser
 
     public bool HayCodigoNuevo => CodigoNuevo.Length > 0;
 
-    // No muestra nada guardado.
     public Task CargarAsync() => Task.CompletedTask;
 
     [RelayCommand]

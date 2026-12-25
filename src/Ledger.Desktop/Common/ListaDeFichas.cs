@@ -7,13 +7,11 @@ using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Common;
 
-// Fichas, cada una con su botón: la vitrina de Vender, las tarjetas de Clientes y los renglones de Gastos.
 public sealed class ListaDeFichas : VirtualizingItemsControl
 {
-    // Las flechas pasan de una ficha a otra; si no, el ScrollViewer de la plantilla las usaría para deslizar.
+    // Si no, el ScrollViewer de la plantilla usaría las flechas para deslizar.
     protected override bool HandlesScrolling => true;
 
-    // Desliza solo si la ficha no se ve entera.
     public void TraerALaVista(int indice)
     {
         UpdateLayout();
@@ -26,8 +24,6 @@ public sealed class ListaDeFichas : VirtualizingItemsControl
 
     public void Enfocar(int indice) => Ficha(indice)?.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
 
-    // Los lectores de pantalla ven directamente los botones de las fichas. Con el envoltorio que WPF pone a cada elemento
-    // leerían sus datos internos y, después de buscar o de guardar, se quedarían con fichas que ya no están.
     protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 
     private bool SeVeEntera(int indice)

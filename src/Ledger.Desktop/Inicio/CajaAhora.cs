@@ -4,12 +4,10 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Inicio;
 
-// Cuánto hay en caja o, si no se sabe, por qué.
 public sealed record CajaAhora(string Cifra, string Detalle)
 {
     public static readonly CajaAhora SinLeer = new("Sin datos", "No se pudo leer la caja");
 
-    // Lo que dice un lector de pantalla.
     public string Lectura => $"En caja ahora: {Cifra}. {Detalle}";
 
     public static CajaAhora De(EstadoDeCaja estado) => CajaViewModel.Elegir(estado) switch

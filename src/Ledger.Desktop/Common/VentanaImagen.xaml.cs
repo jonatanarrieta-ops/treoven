@@ -5,7 +5,6 @@ using System.Windows.Media.Imaging;
 
 namespace Ledger.Desktop.Common;
 
-// Muestra una foto de producto en grande, sin pasar de su tamaño real ni de la pantalla.
 public partial class VentanaImagen
 {
     private const double MargenPantalla = 0.85;
@@ -58,7 +57,6 @@ public partial class VentanaImagen
     }
 }
 
-// Se pone en cualquier foto: AmpliarImagen.Ruta="{Binding RutaImagen}". Con un clic se abre en grande.
 public static class AmpliarImagen
 {
     public static readonly DependencyProperty RutaProperty = DependencyProperty.RegisterAttached(

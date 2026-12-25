@@ -4,7 +4,6 @@ using System.Windows.Input;
 
 namespace Ledger.Desktop.Common;
 
-// F2 lleva al buscador de la página o de la ventana mientras se ve.
 public static class TeclaDeBusqueda
 {
     public static void Conectar(Window ventana, TextBox buscador)

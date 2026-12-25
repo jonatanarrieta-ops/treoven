@@ -22,7 +22,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Ledger.Desktop;
 
-// Todo lo que se abre en pantalla, por módulo.
 public static class DesktopServiceCollectionExtensions
 {
     public static IServiceCollection AddDesktop(this IServiceCollection services) => services
@@ -74,7 +73,7 @@ public static class DesktopServiceCollectionExtensions
 
     private static IServiceCollection AddProductos(this IServiceCollection services)
     {
-        // Uno solo mientras el programa esté abierto: al volver de otra pantalla siguen los filtros y el elegido.
+        // Singleton para que al volver de otra pantalla sigan los filtros y el elegido.
         services.AddSingleton<ProductosViewModel>();
         services.AddTransient<FichaDeProductoViewModel>();
         services.AddTransient<ProductosPage>();
@@ -101,7 +100,7 @@ public static class DesktopServiceCollectionExtensions
 
     private static IServiceCollection AddVentas(this IServiceCollection services)
     {
-        // Uno solo mientras el programa esté abierto: guarda la venta a medias al ir a otra pantalla.
+        // Singleton para guardar la venta a medias al ir a otra pantalla.
         services.AddSingleton<VenderViewModel>();
         services.AddTransient<VenderPage>();
         services.AddTransient<ReciboViewModel>();

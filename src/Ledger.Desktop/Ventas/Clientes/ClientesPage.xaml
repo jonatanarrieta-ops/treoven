@@ -46,7 +46,6 @@
             </DataTrigger.Binding>
             <Setter Property="AutomationProperties.ItemStatus" Value="Elegido" />
             <Setter Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
-            <!-- La misma franja de TarjetaDeLista. El borde crece hacia adentro: el contenido no se mueve. -->
             <Setter Property="BorderThickness" Value="6,2,2,2" />
             <Setter Property="Padding" Value="9,13,13,13" />
           </DataTrigger>
@@ -107,7 +106,6 @@
       </comun:EncabezadoDePagina.Acciones>
     </comun:EncabezadoDePagina>
 
-    <!-- La cartera entera -->
     <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="Auto" />
@@ -138,7 +136,6 @@
       </StackPanel>
     </Grid>
 
-    <!-- Fuera del panel: se ve aunque el cliente ya no esté o se haya elegido otro. -->
     <ui:InfoBar
       Grid.Row="2"
       Grid.ColumnSpan="2"
@@ -160,7 +157,6 @@
         PlaceholderText="Buscar cliente"
         Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
         ToolTip="Buscar (F2)" />
-      <!-- Tab entra una vez y las flechas pasan de un filtro al otro. -->
       <StackPanel
         VerticalAlignment="Center"
         KeyboardNavigation.DirectionalNavigation="Contained"
@@ -174,10 +170,6 @@
       </StackPanel>
     </DockPanel>
 
-    <!--
-      Dentro de un ScrollViewer dejaría de dibujar solo las tarjetas que se ven. La barra de desplazamiento va en el
-      espacio que cada tarjeta deja a su derecha.
-    -->
     <comun:ListaDeFichas
       x:Name="Tarjetas"
       Grid.Row="4"

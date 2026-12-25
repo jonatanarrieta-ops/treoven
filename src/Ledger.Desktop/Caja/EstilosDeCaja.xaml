@@ -4,9 +4,6 @@
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:caja="clr-namespace:Ledger.Desktop.Caja">
 
-  <!-- Piezas de las pantallas de Caja. Los colores vienen de Tema. -->
-
-  <!-- "Cuadró", "Faltaron $ 5.000": cómo quedó un día. -->
   <DataTemplate x:Key="PildoraDelDia" DataType="{x:Type caja:EstadoDelDia}">
     <Border
       x:Name="Fondo"
@@ -38,7 +35,6 @@
     </DataTemplate.Triggers>
   </DataTemplate>
 
-  <!-- "Ventas 4 en efectivo   +$ 453.000", con una línea encima. Si falta sitio, el rubro baja a otro renglón y la cifra no. -->
   <Style x:Key="RenglonDeCuenta" TargetType="Border">
     <Setter Property="Padding" Value="0,6" />
     <Setter Property="BorderBrush" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
@@ -68,7 +64,7 @@
     </Border>
   </DataTemplate>
 
-  <!-- Los movimientos solo se leen: no se marcan al elegirlos, pero sí muestran el foco al recorrerlos con las flechas. -->
+  <!-- Solo se leen: no se marcan al elegirlos, pero muestran el foco al recorrerlos con las flechas. -->
   <Style x:Key="RenglonDeHecho" TargetType="ListBoxItem">
     <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
     <Setter Property="Margin" Value="8,1" />
@@ -171,14 +167,12 @@
       <DataTrigger Binding="{Binding EsDevolucion}" Value="True">
         <Setter TargetName="Marca" Property="Visibility" Value="Visible" />
       </DataTrigger>
-      <!-- En la ventana pequeña no cabe sin recortar lo demás. -->
       <DataTrigger Binding="{Binding Estrecha, RelativeSource={RelativeSource AncestorType={x:Type caja:CajaPage}}}" Value="True">
         <Setter TargetName="Queda" Property="Visibility" Value="Collapsed" />
       </DataTrigger>
     </DataTemplate.Triggers>
   </DataTemplate>
 
-  <!-- Un campo grande para una sola cifra, con su "$" delante. -->
   <Style x:Key="CampoDePlata" TargetType="TextBox">
     <Setter Property="Height" Value="60" />
     <Setter Property="MaxLength" Value="18" />
@@ -230,7 +224,6 @@
     </Setter>
   </Style>
 
-  <!-- Un texto en un recuadro de color; sin texto no se ve. -->
   <Style x:Key="Recuadro" TargetType="ContentControl">
     <Setter Property="Margin" Value="0,22,0,0" />
     <Setter Property="MaxWidth" Value="440" />
@@ -264,7 +257,7 @@
     <Setter Property="Foreground" Value="{StaticResource TonoAdvertenciaTexto}" />
   </Style>
 
-  <!-- Una columna que solo se desliza si no cabe. Ahí, y solo ahí, el teclado entra en ella para poder bajar. -->
+  <!-- El teclado entra en ella solo cuando no cabe, para poder bajar. -->
   <Style x:Key="ColumnaDeslizable" BasedOn="{StaticResource {x:Type ScrollViewer}}" TargetType="ScrollViewer">
     <Setter Property="Focusable" Value="False" />
     <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />

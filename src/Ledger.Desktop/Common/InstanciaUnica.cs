@@ -6,9 +6,7 @@ using System.Text;
 
 namespace Ledger.Desktop.Common;
 
-// Un solo Ledger abierto por carpeta de datos: con dos, restaurar un respaldo en uno reemplazaría la base mientras el
-// otro la usa. El nombre lleva la carpeta, así que una de pruebas (LEDGER_CARPETA_DATOS) no choca con la real.
-// "Local\" limita el nombre a la sesión de Windows del usuario.
+// Con dos Ledger en la misma carpeta, restaurar un respaldo en uno reemplazaría la base mientras el otro la usa.
 public sealed partial class InstanciaUnica : IDisposable
 {
     // Al reiniciar después de restaurar, el programa anterior todavía se está cerrando y conserva el nombre un momento.
@@ -31,7 +29,6 @@ public sealed partial class InstanciaUnica : IDisposable
         return @"Local\Ledger-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(carpeta)));
     }
 
-    // Devuelve null si ya hay otro Ledger abierto con la misma carpeta de datos.
     public static InstanciaUnica? Reservar(string carpetaDeDatos, IEnumerable<string> argumentos)
     {
         ArgumentNullException.ThrowIfNull(argumentos);
@@ -44,7 +41,7 @@ public sealed partial class InstanciaUnica : IDisposable
         }
         catch (AbandonedMutexException)
         {
-            // El anterior se cerró sin soltarlo (por ejemplo, lo terminó el Administrador de tareas): ya no está.
+            // El anterior se cerró sin soltarlo: ya no está.
             reservado = true;
         }
 
@@ -57,7 +54,6 @@ public sealed partial class InstanciaUnica : IDisposable
         return null;
     }
 
-    // Devuelve false si no encontró la ventana (por ejemplo, el otro todavía está abriendo).
     public static bool MostrarLaQueYaEstaAbierta()
     {
         using var actual = Process.GetCurrentProcess();
@@ -69,7 +65,7 @@ public sealed partial class InstanciaUnica : IDisposable
                 nint ventana = otro.Id == actual.Id ? 0 : otro.MainWindowHandle;
                 if (ventana != 0)
                 {
-                    // Solo si está minimizada: si estaba maximizada, restaurarla la achicaría.
+                    // Si estaba maximizada, restaurarla la achicaría.
                     if (IsIconic(ventana))
                     {
                         ShowWindow(ventana, RestaurarVentana);

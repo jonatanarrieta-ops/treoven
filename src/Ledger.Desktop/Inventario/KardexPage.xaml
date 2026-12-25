@@ -53,8 +53,7 @@
 
       <Border x:Name="Tarjeta" Padding="16,14" Style="{StaticResource Panel}">
         <Grid>
-          <!-- Si falta alto se achica la foto: los datos y el formulario se ven siempre. Lo que sobra queda encima del
-               formulario, después de que la foto llegue a su tamaño. -->
+          <!-- Si falta alto se achica la foto: los datos y el formulario se ven siempre. -->
           <Grid.RowDefinitions>
             <RowDefinition Height="1000*" MaxHeight="104" />
             <RowDefinition Height="Auto" />
@@ -224,7 +223,6 @@
                 Puntos="{Binding Existencias.Puntos}" />
             </Border>
             <Grid>
-              <!-- La lista no se pone dentro de un ScrollViewer: apagaría la virtualización. -->
               <ListBox
                 x:Name="Lista"
                 Margin="0,4,0,8"

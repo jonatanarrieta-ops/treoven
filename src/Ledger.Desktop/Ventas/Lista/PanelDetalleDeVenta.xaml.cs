@@ -20,8 +20,6 @@ public partial class PanelDetalleDeVenta
         Desplazamiento.AddHandler(MouseDownEvent, new MouseButtonEventHandler((_, _) => _presionando = false), handledEventsToo: true);
     }
 
-    // Otra venta se empieza a leer por arriba, no por donde se dejó la anterior. Si es la misma, no se mueve: puede tener
-    // un formulario a medias.
     private void AlMostrarVenta(object? sender, DataTransferEventArgs e)
     {
         var venta = ((DetalleVentaViewModel)DataContext).Venta?.Id;
@@ -58,7 +56,7 @@ public partial class PanelDetalleDeVenta
         }
     }
 
-    // Al abrirse queda listo para escribir; al cerrarse solo, el foco no se pierde. Se espera a que tenga su tamaño.
+    // Se espera a que tenga su tamaño. Al cerrarse solo, el foco no se pierde.
     private void AlMostrarFormulario(object sender, DependencyPropertyChangedEventArgs e)
     {
         var formulario = (FrameworkElement)sender;

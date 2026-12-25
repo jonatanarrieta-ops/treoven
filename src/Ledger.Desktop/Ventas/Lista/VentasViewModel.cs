@@ -6,7 +6,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Ventas.Lista;
 
-// La lista de ventas agrupada por día. Lo que se hace con la venta elegida está en DetalleVentaViewModel.
 public sealed partial class VentasViewModel : ObservableObject
 {
     private readonly IServicioDeConsultaDeVentas _consulta;
@@ -79,7 +78,6 @@ public sealed partial class VentasViewModel : ObservableObject
             Fechas.Elegir(Periodo.EsteMes);
         }
 
-        // Si se llegó desde otra pantalla con una venta elegida, se muestra esa venta sin importar su fecha.
         if (_ventaPorAbrir.Tomar() is { } elegida)
         {
             _cargado = false;
@@ -117,7 +115,7 @@ public sealed partial class VentasViewModel : ObservableObject
 
     async partial void OnVentaSeleccionadaChanged(FilaDeVenta? value)
     {
-        // Al refrescar, la tabla suelta la venta elegida y luego se vuelve a elegir: el detalle (y su aviso) no se toca.
+        // Al refrescar, la lista suelta la venta elegida y luego se vuelve a elegir: el detalle no se toca.
         if (!_recarga.EnCurso)
         {
             await MostrarDetalleAsync();
@@ -130,7 +128,6 @@ public sealed partial class VentasViewModel : ObservableObject
     {
         if (_cargado)
         {
-            // Quien cambia los filtros ya pasó a otra cosa: el aviso de lo último que hizo hablaría de una venta que no está.
             Detalle.Aviso.Ocultar();
             await BuscarAsync();
         }
@@ -138,7 +135,6 @@ public sealed partial class VentasViewModel : ObservableObject
 
     private Task BuscarTrasUnCambioAsync()
     {
-        // Con "Deben", la que se acaba de pagar sale de la lista y se cierra con su recibo.
         if (EstadoSeleccionado?.Valor == EstadoVenta.ConSaldo && Detalle.Venta is { Anulada: false, Saldo: 0 })
         {
             Detalle.Aviso.MostrarExito($"{Detalle.Aviso.Mensaje} El recibo está en Todas.");
@@ -162,7 +158,6 @@ public sealed partial class VentasViewModel : ObservableObject
         MostrarResumen(resultado);
         _cargado = true;
 
-        // Se carga la venta pedida desde otra pantalla, o se cierra el detalle si la elegida ya no entra en los filtros.
         await MostrarDetalleAsync();
     }
 
@@ -183,7 +178,7 @@ public sealed partial class VentasViewModel : ObservableObject
         });
     }
 
-    // Se compara con la última que se pidió y no con la que se ve: esa puede estar por cambiar.
+    // Se compara con la última que se pidió: la que se ve puede estar por cambiar.
     private Task MostrarDetalleAsync() =>
         VentaSeleccionada?.Venta.Id == Detalle.VentaPedida
             ? Task.CompletedTask

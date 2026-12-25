@@ -3,7 +3,6 @@ using System.Windows.Input;
 
 namespace Ledger.Desktop.Common;
 
-// Barras verticales repartidas en todo el ancho. El valor de cada una sale en un globo con su nombre completo.
 public partial class GraficoDeBarras
 {
     public static readonly DependencyProperty BarrasProperty = DependencyProperty.Register(
@@ -23,7 +22,6 @@ public partial class GraficoDeBarras
         set => SetValue(BarrasProperty, value);
     }
 
-    // Lo mínimo que mide la barra más alta. Si el gráfico recibe más alto, las barras crecen con él.
     public double AltoDeBarras
     {
         get => (double)GetValue(AltoDeBarrasProperty);

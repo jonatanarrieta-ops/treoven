@@ -13,7 +13,6 @@ public sealed record FilaDeVenta(
 
     public string Hora => FechasEnTexto.Hora(Venta.Fecha);
 
-    // Lo que dice un lector de pantalla al recorrer la lista.
     public string Lectura => $"{Cliente}, {Detalle}, {FormatoMoneda.Formatear(Venta.Bruto)}, {EnVozAlta(Venta.Estado)}";
 
     public static string EnVozAlta(EstadoVenta estado) => estado switch

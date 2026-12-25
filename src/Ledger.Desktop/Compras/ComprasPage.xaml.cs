@@ -18,8 +18,7 @@ public partial class ComprasPage
         Loaded += async (_, _) => await viewModel.CargarAsync();
     }
 
-    // Al anular desaparece el botón que tenía el foco: sigue en la lista o, si quedó vacía, en el buscador. Se espera a que
-    // las filas estén dibujadas.
+    // Al anular desaparece el botón que tenía el foco. Se espera a que las filas estén dibujadas.
     private void AlRecargar(object? sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.Action == NotifyCollectionChangedAction.Reset)

@@ -4,9 +4,6 @@
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:vender="clr-namespace:Ledger.Desktop.Ventas.Vender">
 
-  <!-- Piezas que solo usa la pantalla de Vender. Los colores vienen de Tema. -->
-
-  <!-- Las categorías de la vitrina se marcan en oscuro, no con el color del negocio como los demás filtros. -->
   <Style x:Key="CategoriaDeVitrina" BasedOn="{StaticResource FiltroDeLista}" TargetType="RadioButton">
     <Setter Property="Margin" Value="0,0,6,6" />
     <Style.Triggers>
@@ -105,7 +102,6 @@
       <DataTrigger Binding="{Binding AvisoDeStock}" Value="{x:Null}">
         <Setter TargetName="Aviso" Property="Visibility" Value="Collapsed" />
       </DataTrigger>
-      <!-- Tenue la foto; el texto solo pasa a gris, para que se siga leyendo. -->
       <DataTrigger Binding="{Binding Agotado}" Value="True">
         <Setter TargetName="Foto" Property="Opacity" Value="0.35" />
         <Setter TargetName="Nombre" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />

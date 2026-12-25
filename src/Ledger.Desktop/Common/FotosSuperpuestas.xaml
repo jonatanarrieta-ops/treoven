@@ -5,7 +5,6 @@
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   x:Name="Raiz">
 
-  <!-- Cada foto tapa un poco a la anterior; el margen compensa lo que se corre la primera. -->
   <ItemsControl Margin="9,0,0,0" Focusable="False" ItemsSource="{Binding Fotos, ElementName=Raiz}">
     <ItemsControl.ItemsPanel>
       <ItemsPanelTemplate>

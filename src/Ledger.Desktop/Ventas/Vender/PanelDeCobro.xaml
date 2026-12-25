@@ -22,8 +22,8 @@
 
   <StackPanel>
     <!--
-      Sin GroupName: al volver a la pantalla, la página anterior y la nueva conviven un momento con el mismo cobro, y en
-      un grupo común se cambiarían la condición una a la otra sin fin. Así cada par se agrupa por su contenedor.
+      Sin GroupName: al volver a la pantalla, la página anterior y la nueva conviven un momento con el mismo cobro y se
+      cambiarían la condición una a la otra sin fin.
     -->
     <Border Style="{StaticResource PistaDeSegmentos}">
       <UniformGrid Columns="2">
@@ -79,7 +79,6 @@
       </TextBlock>
     </Grid>
 
-    <!-- Solo a crédito -->
     <StackPanel Visibility="{Binding EsCredito, Converter={StaticResource BoolAVisibilidad}}">
       <Grid Style="{StaticResource Fila}">
         <Grid.ColumnDefinitions>

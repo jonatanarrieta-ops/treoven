@@ -3,14 +3,12 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:clientes="clr-namespace:Ledger.Desktop.Ventas.Clientes">
 
-  <!-- Piezas que comparten la tarjeta y el panel del cliente. Los colores vienen de Tema. -->
   <Style x:Key="NotaDelCliente" TargetType="TextBlock">
     <Setter Property="FontSize" Value="11.5" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
 
-  <!-- Las iniciales, el nombre y desde cuándo compra. -->
   <DataTemplate x:Key="QuienEs" DataType="{x:Type clientes:TarjetaDeCliente}">
     <DockPanel>
       <Border
@@ -40,7 +38,6 @@
     </DockPanel>
   </DataTemplate>
 
-  <!-- Cuánto debe, cuánto lleva pagado y hace cuánto no abona. -->
   <DataTemplate x:Key="ComoVa" DataType="{x:Type clientes:TarjetaDeCliente}">
     <StackPanel>
       <DockPanel Height="23">

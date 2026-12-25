@@ -2,10 +2,8 @@ using System.Windows;
 
 namespace Ledger.Desktop.Seguridad;
 
-// El código que se muestra una sola vez y la casilla con la que se confirma que ya se anotó.
 public partial class CodigoDeRecuperacion
 {
-    // Lo que se advierte al cerrar una ventana que lo muestra: cerrar sin anotarlo es perderlo.
     public const string AdvertenciaSinAnotar =
         "Todavía no ha anotado el código de recuperación y no se volverá a mostrar. Si cierra, podrá generar otro " +
         "en Ajustes, en Seguridad.";

@@ -43,7 +43,6 @@
         Message="{Binding Aviso.Mensaje}"
         Severity="{Binding Aviso.Severidad}" />
 
-      <!-- Datos -->
       <StackPanel Grid.Row="1">
         <Label Content="Nombre" />
         <ui:TextBox
@@ -141,7 +140,6 @@
           IsChecked="{Binding Activo}" />
       </StackPanel>
 
-      <!-- Imagen -->
       <StackPanel Grid.Row="1" Grid.Column="2">
         <Label Content="Imagen" />
         <Border
@@ -213,7 +211,6 @@
         </Border>
       </StackPanel>
 
-      <!-- Acciones -->
       <Grid Grid.Row="2" Grid.ColumnSpan="3" Margin="0,24,0,0">
         <ui:Button
           HorizontalAlignment="Left"

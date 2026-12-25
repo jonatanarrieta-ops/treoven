@@ -30,14 +30,12 @@ public partial class EncabezadoDePagina
         set => SetValue(SubtituloProperty, value);
     }
 
-    // Para el que lleva cifras: si no cabe, baja a otro renglón en vez de recortarse.
     public bool SubtituloEnVariosRenglones
     {
         get => (bool)GetValue(SubtituloEnVariosRenglonesProperty);
         set => SetValue(SubtituloEnVariosRenglonesProperty, value);
     }
 
-    // Los botones de la página, a la derecha: el título y el subtítulo se recortan antes de quedar debajo.
     public object? Acciones
     {
         get => GetValue(AccionesProperty);

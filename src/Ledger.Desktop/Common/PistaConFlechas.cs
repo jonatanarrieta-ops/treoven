@@ -5,8 +5,7 @@ using System.Windows.Input;
 
 namespace Ledger.Desktop.Common;
 
-// En una pista de opciones las flechas eligen, como en cualquier grupo de opciones: las de WPF solo mueven el foco. Tab entra
-// por la elegida, que es la única parada (estilo Segmento).
+// En WPF las flechas solo mueven el foco; aquí también eligen, como en cualquier grupo de opciones.
 public static class PistaConFlechas
 {
     public static readonly DependencyProperty EligenProperty = DependencyProperty.RegisterAttached(

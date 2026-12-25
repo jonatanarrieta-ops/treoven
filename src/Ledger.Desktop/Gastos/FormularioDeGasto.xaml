@@ -11,16 +11,12 @@
   d:DataContext="{d:DesignInstance Type=gastos:FormularioDeGastoViewModel}">
 
   <UserControl.Resources>
-    <!-- Más juntas que en los demás formularios: así caben todos los campos en la ventana pequeña. -->
+    <!-- Más juntas que en los demás formularios, para que quepan todos los campos en la ventana pequeña. -->
     <Style x:Key="EtiquetaJunta" BasedOn="{StaticResource EtiquetaDeCampo}" TargetType="TextBlock">
       <Setter Property="Margin" Value="0,8,0,3" />
     </Style>
   </UserControl.Resources>
 
-  <!--
-    Si los campos no caben, se deslizan: el aviso y los botones quedan siempre a la vista. Mientras se guarda no se cambia
-    nada: se vería, pero no quedaría guardado.
-  -->
   <Border
     Padding="16,12,16,14"
     IsEnabled="{Binding Ocupado, Converter={StaticResource Negacion}}"
@@ -41,7 +37,6 @@
         Focusable="False"
         VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="6,0,13,0">
-          <!-- Tab entra una vez y las flechas pasan de uno al otro. -->
           <Border Style="{StaticResource PistaDeSegmentos}">
             <UniformGrid Rows="1">
               <RadioButton Content="Fijo" IsChecked="{Binding EsFijo}" Style="{StaticResource Segmento}" />

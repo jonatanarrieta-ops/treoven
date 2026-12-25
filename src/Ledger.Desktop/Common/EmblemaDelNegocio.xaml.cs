@@ -2,7 +2,6 @@ using System.Windows;
 
 namespace Ledger.Desktop.Common;
 
-// El cuadro que identifica al negocio: su logo o, si no tiene, sus iniciales.
 public partial class EmblemaDelNegocio
 {
     public static readonly DependencyProperty LadoProperty = DependencyProperty.Register(
@@ -23,7 +22,6 @@ public partial class EmblemaDelNegocio
     private static void AlCambiarLado(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         ((EmblemaDelNegocio)d).Dimensionar();
 
-    // Todas las medidas son proporciones del lado, para que se vea igual en cualquier tamaño.
     private void Dimensionar()
     {
         Width = Lado;

@@ -15,7 +15,6 @@
       HorizontalAlignment="Center"
       Background="{DynamicResource TonoMarcaFondo}"
       CornerRadius="42">
-      <!-- Un símbolo y no una imagen: así sigue la paleta. -->
       <ui:SymbolIcon
         FontSize="40"
         Foreground="{DynamicResource TonoMarcaIcono}"

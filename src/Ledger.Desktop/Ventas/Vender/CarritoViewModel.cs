@@ -8,7 +8,6 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ventas.Vender;
 
-// Las líneas de la venta en curso.
 public sealed partial class CarritoViewModel : ObservableObject
 {
     public event EventHandler? Cambio;
@@ -17,7 +16,6 @@ public sealed partial class CarritoViewModel : ObservableObject
 
     public decimal Total => Lineas.Sum(l => l.Subtotal);
 
-    // Una unidad más: en la línea que ya tiene ese producto o en una nueva.
     public Resultado Agregar(ProductoEnVitrina producto)
     {
         ArgumentNullException.ThrowIfNull(producto);
@@ -48,7 +46,6 @@ public sealed partial class CarritoViewModel : ObservableObject
         return Resultado.Exito();
     }
 
-    // Al volver a la pantalla pudieron cambiar el stock, los precios o los productos que se venden.
     public void ActualizarProductos(IReadOnlyCollection<ProductoEnVitrina> vigentes)
     {
         foreach (var linea in Lineas)

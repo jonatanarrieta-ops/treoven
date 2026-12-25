@@ -4,7 +4,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Productos;
 
-// Unidades y valor, a precio real y sin contar los inactivos; nulos si el grupo solo tiene de esos.
 public sealed record GrupoDeBodega(string Titulo, string Cantidad, string? Unidades, string? Valor)
 {
     public static GrupoDeBodega De(string titulo, IEnumerable<ProductoEnBodega> productos)
@@ -23,8 +22,7 @@ public sealed record GrupoDeBodega(string Titulo, string Cantidad, string? Unida
             FormatoMoneda.Formatear(valor));
     }
 
-    // "Inventario a precio real $ 14.250.000 · 412 unidades · más 10 unidades de inactivos por $ 10.000". Lo último es lo
-    // que falta para la cifra de Balance, que los cuenta a todos; sale de restar para que los centavos no la descuadren.
+    // Lo de los inactivos sale de restar para que los centavos no lo descuadren con Balance, que los cuenta a todos.
     public static string Resumir(IReadOnlyCollection<ProductoEnBodega> productos)
     {
         var (unidades, valor) = Sumar(productos.Where(p => p.Producto.Activo));
@@ -36,7 +34,6 @@ public sealed record GrupoDeBodega(string Titulo, string Cantidad, string? Unida
                 + FormatoMoneda.SinPartir(FormatoMoneda.Formatear(valorDeTodas - valor));
     }
 
-    // El valor, en pesos enteros.
     private static (int Unidades, decimal Valor) Sumar(IEnumerable<ProductoEnBodega> productos)
     {
         var lista = productos.Select(p => p.Producto).ToList();
@@ -46,22 +43,20 @@ public sealed record GrupoDeBodega(string Titulo, string Cantidad, string? Unida
 
 public sealed record FilaDeBodega(ProductoEnBodega Bodega, GrupoDeBodega Grupo, string? RutaMiniatura, DateOnly Hoy, bool VerVendidas)
 {
-    // Con el triple del mínimo la barra se ve llena: así deja ver a tiempo lo que se va acercando.
+    // La barra se llena con el triple del mínimo para ver a tiempo lo que se va acercando.
     private const int MinimosParaLlenar = 3;
 
     public ProductoResumen Producto => Bodega.Producto;
 
     public string Unidades => $"{Producto.StockActual:N0}";
 
-    // Va detrás del código: "7702001 · 42 vendidas". Nulo si la lista no está en ese orden.
     public string? Vendidas => VerVendidas ? $"{(Producto.Codigo is null ? null : " · ")}{EnVendidas}" : null;
 
-    // Sin precio de venta no hay porcentaje, pero lo que costó algo tiene que avisar. Nulo si no hay nada que decir.
+    // Sin precio de venta no hay porcentaje, pero lo que costó algo tiene que avisar.
     public string? Ganancia => Bodega.Ganancia is int ganancia
         ? FormatoPorcentaje.Formatear(ganancia)
         : SinPrecioDeVenta ? "—" : null;
 
-    // De 0 a 100. Nulo si no hay un mínimo con qué comparar.
     public double? Existencias => Producto switch
     {
         { StockActual: <= 0 } => 0,
@@ -78,7 +73,6 @@ public sealed record FilaDeBodega(ProductoEnBodega Bodega, GrupoDeBodega Grupo, 
         }
         : "Sin ventas";
 
-    // Lo que dice un lector de pantalla al recorrer la lista.
     public string Lectura
     {
         get

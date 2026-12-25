@@ -18,7 +18,6 @@ public enum CampoDeGasto
     Guardar,
 }
 
-// Panel derecho de "Gastos": uno nuevo, uno fijo que falta por registrar o la corrección de uno ya registrado.
 public sealed partial class FormularioDeGastoViewModel : ObservableObject
 {
     private readonly IServicioDeGastos _servicio;
@@ -36,20 +35,16 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         Vaciar();
     }
 
-    // Se guardó o se eliminó uno: las listas y los totales deben refrescarse.
     public event EventHandler? Cambio;
 
-    // El dato que no deja guardar o desde dónde seguir escribiendo.
     public event EventHandler<CampoDeGasto>? CampoPorEnfocar;
 
     public Aviso Aviso { get; } = new();
 
-    // Los ya usados, para sugerirlos al escribir.
     public ObservableCollection<string> Conceptos { get; } = [];
 
     public ObservableCollection<string> Proveedores { get; } = [];
 
-    // El que se corrige; nulo si lo escrito es un gasto nuevo.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Editando), nameof(Titulo), nameof(TextoDeGuardar), nameof(PistaDeCaja), nameof(PuedeCancelar))]
     public partial GastoResumen? Gasto { get; private set; }
@@ -78,7 +73,6 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(PistaDeCaja))]
     public partial bool DeCaja { get; set; }
 
-    // Mientras se guarda o se elimina no se cambia nada: se vería, pero no quedaría guardado.
     [ObservableProperty]
     public partial bool Ocupado { get; private set; }
 
@@ -95,7 +89,6 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         ? "Cambia la cuenta del día en que lo registró, no la de hoy."
         : "Se resta de lo que debe haber hoy en el cajón.";
 
-    // Lo que no escribió quien usa el programa se quita con un solo botón.
     public bool PuedeCancelar => Editando || EsPropuesto;
 
     // Cambiar solo el tipo, la fecha o la casilla de la caja de uno nuevo no es haber escrito algo.
@@ -120,7 +113,6 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         (Concepto, Proveedor) = (concepto, proveedor);
     }
 
-    // Pregunta antes de perder lo que se estaba escribiendo. El mismo que ya se corrige se deja como está.
     public async Task CorregirAsync(GastoResumen gasto)
     {
         ArgumentNullException.ThrowIfNull(gasto);
@@ -130,7 +122,6 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         }
     }
 
-    // No guarda nada: llena un gasto nuevo con lo del mes pasado, para revisar el valor.
     public async Task ProponerAsync(FijoQueFalta fijo)
     {
         ArgumentNullException.ThrowIfNull(fijo);
@@ -141,7 +132,6 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         }
     }
 
-    // La lista se volvió a leer: el que se corregía se suelta si ya no está en ella, salvo que tenga algo sin guardar.
     public void Refrescar(IReadOnlyList<GastoResumen> gastos)
     {
         if (Gasto is { } gasto && !HayCambios && gastos.All(g => g.Id != gasto.Id))
@@ -150,7 +140,6 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         }
     }
 
-    // Guardar con la fecha de antes sería guardar otra cosa que la que se escribió.
     public void AvisarFechaNoEntendida()
     {
         Fecha = null;
@@ -178,7 +167,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         CampoPorEnfocar?.Invoke(this, CampoDeGasto.Concepto);
     }
 
-    // Con ejecuciones a la vez, el botón ya sirve cuando se le devuelve el cursor. La segunda la detiene Ocupado.
+    // Con ejecuciones a la vez, el botón ya sirve cuando se le devuelve el cursor.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task GuardarAsync()
     {
@@ -241,7 +230,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
             }
         }
 
-        // Si el gasto ya no existe, insistir daría siempre el mismo error: también se suelta y se refrescan las listas.
+        // Si el gasto ya no existe, insistir daría siempre el mismo error: también se suelta.
         if (!resultado.EsExitoso && resultado.Error != ServicioDeGastos.GastoNoExiste)
         {
             Aviso.MostrarError(resultado.Error!);
@@ -264,7 +253,6 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         Cambio?.Invoke(this, EventArgs.Empty);
     }
 
-    // El primer dato que no deja guardar, en el orden en que se ven.
     private (CampoDeGasto Campo, string Error)? BuscarError()
     {
         if (Domain.Gastos.Gasto.RevisarConcepto(Concepto).Error is { } delConcepto)

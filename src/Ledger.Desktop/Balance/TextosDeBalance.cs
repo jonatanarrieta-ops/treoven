@@ -4,10 +4,8 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Balance;
 
-// Cómo se nombra el periodo que se está viendo.
 public static class TextosDeBalance
 {
-    // "1 al 31 de diciembre de 2026", "28 de noviembre al 4 de diciembre de 2026" o "5 de diciembre de 2026".
     public static string Rango(DateOnly desde, DateOnly hasta)
     {
         var cultura = CultureInfo.CurrentCulture;
@@ -25,7 +23,6 @@ public static class TextosDeBalance
     public static string Subtitulo(DateOnly desde, DateOnly hasta) =>
         desde == hasta ? Rango(desde, hasta) : $"Del {Rango(desde, hasta)}";
 
-    // "Diciembre", "2026", "15 dic." o "9 al 15 dic.".
     public static string Nombre(DateOnly desde, DateOnly hasta, DateOnly hoy)
     {
         if (EsUnMes(desde, hasta))
@@ -36,7 +33,7 @@ public static class TextosDeBalance
         return EsUnAnio(desde, hasta) ? Anio(desde) : RangoCorto(desde, hasta, hoy);
     }
 
-    // El periodo que se compara con el que se ve. Lo que va del mes contra un mes entero no es parejo: hay que decirlo.
+    // Lo que va del mes contra un mes entero no es parejo: hay que decirlo.
     public static string NombreDelAnterior(BalanceDelPeriodo balance, DateOnly hoy)
     {
         ArgumentNullException.ThrowIfNull(balance);
@@ -67,7 +64,6 @@ public static class TextosDeBalance
         ? "Lo que tiene hoy"
         : $"Lo que tenía al {hasta.Day} de {EnMinuscula(FechasEnTexto.Mes(hasta, hoy))}";
 
-    // Para seguir una frase: "noviembre de 2025".
     public static string EnMinuscula(string texto) => char.ToLower(texto[0], CultureInfo.CurrentCulture) + texto[1..];
 
     private static bool EsUnMes(DateOnly desde, DateOnly hasta) => desde.Day == 1 && hasta == desde.AddMonths(1).AddDays(-1);

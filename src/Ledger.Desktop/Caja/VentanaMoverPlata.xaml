@@ -35,7 +35,6 @@
       </ui:TitleBar.CenterContent>
     </ui:TitleBar>
 
-    <!-- Mientras se registra no se cambia nada: se vería, pero no quedaría guardado. -->
     <StackPanel Margin="20,16,20,18">
       <StackPanel IsEnabled="{Binding Registrando, Converter={StaticResource Negacion}}">
         <Border Style="{StaticResource PistaDeSegmentos}">

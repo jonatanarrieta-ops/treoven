@@ -18,11 +18,9 @@ public partial class VentanaMoverPlata
         viewModel.Registrada += (_, _) => Close();
         Loaded += (_, _) => Valor.Focus();
 
-        // A medio registrar no se cierra: al terminar se cierra sola, o dice por qué no se registró.
         Closing += (_, e) => e.Cancel = viewModel.Registrando;
     }
 
-    // Verdadero si se registró.
     public async Task<bool> MostrarAsync(decimal esperado)
     {
         await _viewModel.CargarAsync(esperado);
@@ -31,7 +29,6 @@ public partial class VentanaMoverPlata
         return _viewModel.SeRegistro;
     }
 
-    // El Enter que abrió la ventana, si sigue presionado, no intenta registrar.
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);

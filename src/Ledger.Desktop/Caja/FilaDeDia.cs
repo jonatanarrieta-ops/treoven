@@ -4,10 +4,8 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Caja;
 
-// Cuantos: "2 cuadraron, 2 no"; vacío si ese mes no se cerró ninguna.
 public sealed record MesDeCaja(string Titulo, string Cuantos)
 {
-    // Ni los días sin caja ni las que siguen abiertas cuadraron o dejaron de cuadrar.
     public static MesDeCaja De(DateOnly dia, DateOnly hoy, IEnumerable<DiaDeCaja> cajas)
     {
         var diferencias = cajas.Select(c => c.Diferencia).OfType<decimal>().ToList();
@@ -27,20 +25,17 @@ public sealed record MesDeCaja(string Titulo, string Cuantos)
     private static string EnFrase(int cuadraron) => cuadraron == 1 ? "1 cuadró" : $"{cuadraron} cuadraron";
 }
 
-// Un día de "Días anteriores", con caja o sin ella. Cuenta: lo que se ve al elegirlo.
 public sealed record FilaDeDia(DateOnly Dia, MesDeCaja Mes, string Titulo, string Detalle, CuentaDelDia Cuenta)
 {
     public string DiaDeLaSemana => FechasEnTexto.DiaDeLaSemana(Dia);
 
-    // Con lo que se busca al escribir sobre la lista.
     public string Fecha => Cuenta.Fecha;
 
     public EstadoDelDia Estado => Cuenta.Estado;
 
-    // Lo que dice un lector de pantalla al recorrer la lista.
     public string Lectura => $"{Fecha}, {EnMedio(Titulo)}, {EnMedio(Estado.Texto)}, {Detalle}";
 
-    // Del más reciente al más antiguo. La de hoy sale cuando ya está cerrada: mientras tanto se ve en Caja.
+    // La de hoy sale cuando ya está cerrada: mientras tanto se ve en Caja.
     public static IReadOnlyList<FilaDeDia> De(HistorialDeCaja historial, DateOnly hoy)
     {
         ArgumentNullException.ThrowIfNull(historial);

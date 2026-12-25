@@ -5,8 +5,7 @@ using System.Windows.Data;
 
 namespace Ledger.Desktop.Common;
 
-// En una desplegable donde se puede escribir, el foco va a su campo interno, y ese no tiene nombre: un lector de pantalla
-// no diría qué se está llenando. El estilo de todas las desplegables le pasa el de ellas.
+// El foco va al campo interno, que no tiene nombre: un lector de pantalla no diría qué se está llenando.
 public static class NombreDeDesplegable
 {
     private const string CampoInterno = "PART_EditableTextBox";

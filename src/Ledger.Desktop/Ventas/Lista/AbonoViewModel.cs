@@ -6,12 +6,10 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ventas.Lista;
 
-// Con qué y cuándo pagó. Al saldar, el monto lo pone el servicio.
 public sealed record FormaDePago(Guid Metodo, DateOnly Fecha);
 
 public sealed record AbonoEscrito(decimal Monto, FormaDePago Pago);
 
-// Lo que se escribe para registrar un abono o saldar la venta.
 public sealed partial class AbonoViewModel(TimeProvider reloj) : ObservableObject
 {
     public const string FechaNoEntendida =

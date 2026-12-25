@@ -1,6 +1,5 @@
 namespace Ledger.Desktop.Ventas;
 
-// Lo que se dice igual al vender y al corregir una venta.
 public static class MensajesDeVenta
 {
     public const string FechaNoEntendida =

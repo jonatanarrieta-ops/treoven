@@ -11,7 +11,6 @@ public interface IAplicadorDeTema
     void Aplicar(Paleta paleta);
 }
 
-// Cambia la paleta con las ventanas abiertas: lo que usa estos recursos con DynamicResource se repinta solo.
 public sealed class AplicadorDeTema : IAplicadorDeTema
 {
     // Los grises de texto de WPF-UI son negro translúcido, y WPF con aceleración de video dibuja el texto translúcido
@@ -62,7 +61,7 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
             }
         }
 
-        // El gris terciario también lo usan bordes y barras de desplazamiento, que no son texto: solo cambia este.
+        // El gris terciario también lo usan bordes y barras de desplazamiento: solo cambia el del texto.
         tema["TextFillColorTertiaryBrush"] = Brocha(TextoTerciario);
 
         // WPF-UI aclara el botón principal con transparencia y la letra blanca pierde contraste: aquí se oscurece.

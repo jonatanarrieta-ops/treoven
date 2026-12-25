@@ -4,8 +4,6 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Compras;
 
-// Un producto de la compra que se está registrando. Cantidad y costo salen siempre de lo que está escrito: se guarda lo que
-// se ve.
 public sealed partial class LineaPorComprar : ObservableObject
 {
     public LineaPorComprar(ProductoPorComprar producto)
@@ -13,7 +11,7 @@ public sealed partial class LineaPorComprar : ObservableObject
         ArgumentNullException.ThrowIfNull(producto);
         Producto = producto;
 
-        // Con sus centavos, porque es lo que se va a guardar si nadie lo cambia.
+        // Con sus centavos, porque es lo que se guarda si nadie lo cambia.
         TextoCosto = FormatoMoneda.ParaEditar(producto.Producto.Costo);
     }
 
@@ -27,16 +25,13 @@ public sealed partial class LineaPorComprar : ObservableObject
     [NotifyPropertyChangedFor(nameof(Costo), nameof(Subtotal), nameof(Error))]
     public partial string TextoCosto { get; set; }
 
-    // 0 si lo escrito no es una cantidad.
     public int Cantidad => EsDemasiado ? 0 : TextoDeLinea.LeerCantidad(TextoCantidad);
 
-    // 0 si lo escrito no es un costo.
     public decimal Costo => TextoDeLinea.LeerValor(TextoCosto) ?? 0m;
 
-    // 0 si no se puede registrar por su tamaño.
     public decimal Subtotal => PasaDelTope ? 0m : Costo * Cantidad;
 
-    // Lo que impide guardar esta línea. El costo 0 se acepta: es mercancía regalada.
+    // El costo 0 se acepta porque es mercancía regalada.
     public string? Error =>
         EsDemasiado ? TextoDeLinea.CantidadDeMas
         : Cantidad == 0 ? TextoDeLinea.CantidadMalEscrita

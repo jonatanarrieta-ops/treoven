@@ -6,7 +6,6 @@ using Ledger.Domain.Productos;
 
 namespace Ledger.Desktop.Ventas.Vender;
 
-// Un producto de la venta en curso. Cantidad y precio salen siempre de lo que está escrito: se cobra lo que se ve.
 public sealed partial class LineaEnVenta : ObservableObject
 {
     public LineaEnVenta(ProductoEnVitrina producto)
@@ -35,10 +34,8 @@ public sealed partial class LineaEnVenta : ObservableObject
 
     public string PrecioDeLista => FormatoMoneda.ParaEditar(Producto.Producto.PrecioVenta);
 
-    // 0 si lo escrito no es una cantidad.
     public int Cantidad => TextoDeLinea.LeerCantidad(TextoCantidad);
 
-    // 0 si lo escrito no es un precio.
     public decimal Precio => LeerPrecio() ?? 0m;
 
     public decimal Subtotal => Precio * Cantidad;
@@ -47,7 +44,6 @@ public sealed partial class LineaEnVenta : ObservableObject
 
     public bool PuedeRestar => Cantidad > 1;
 
-    // Lo que impide cobrar esta línea.
     public string? Error =>
         !Disponible ? "Ya no está disponible."
         : Producto.Agotado ? "Se agotó."
@@ -56,7 +52,6 @@ public sealed partial class LineaEnVenta : ObservableObject
         : LeerPrecio() is null ? "Escriba el precio por unidad, por ejemplo 45.000, o déjelo vacío para usar el de la lista."
         : null;
 
-    // Vender por debajo de lo que costó se permite, pero se dice.
     public string? Advertencia
     {
         get
@@ -84,7 +79,7 @@ public sealed partial class LineaEnVenta : ObservableObject
         }
     }
 
-    // Lo escrito se conserva. El precio que nadie tocó es el de la lista, y la sigue si cambia.
+    // El precio que nadie tocó es el de la lista, y la sigue si cambia.
     internal void Actualizar(ProductoEnVitrina? vigente)
     {
         Disponible = vigente is not null;

@@ -11,7 +11,6 @@ public enum TonoDelDia
     Neutro,
 }
 
-// Cómo quedó la caja de un día, en una píldora: "Cuadró", "Faltaron $ 5.000", "Sin caja".
 public sealed record EstadoDelDia(string Texto, TonoDelDia Tono)
 {
     public static EstadoDelDia SinCaja { get; } = new("Sin caja", TonoDelDia.Neutro);

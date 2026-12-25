@@ -32,7 +32,6 @@
         <Setter Property="TextWrapping" Value="Wrap" />
       </Style>
 
-      <!-- Lo que va dentro del panel grande: deja sitio para los marcos de foco. -->
       <Style x:Key="Interior" TargetType="StackPanel">
         <Setter Property="Margin" Value="36,34,36,24" />
         <Style.Triggers>
@@ -42,7 +41,6 @@
         </Style.Triggers>
       </Style>
 
-      <!-- El campo desactivado, con otra caja sin cerrar. -->
       <Style x:Key="LoQueEspera" TargetType="FrameworkElement">
         <Style.Triggers>
           <DataTrigger Binding="{Binding EstaSinCerrar}" Value="True">
@@ -51,7 +49,6 @@
         </Style.Triggers>
       </Style>
 
-      <!-- "Debía haber" y, debajo, su cifra. Si no caben las tres en un renglón, la última baja. -->
       <Style x:Key="RotuloDelCierre" BasedOn="{StaticResource Etiqueta}" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12.5" />
       </Style>
@@ -236,7 +233,7 @@
               <StackPanel Style="{StaticResource Interior}">
                 <TextBlock Text="¿Con cuánta plata empieza hoy?">
                   <TextBlock.Style>
-                    <!-- Más discreta mientras no se puede usar, sin atenuarla: tiene que leerse. -->
+                    <!-- Sin atenuarla mientras no se puede usar: tiene que leerse. -->
                     <Style BasedOn="{StaticResource Pregunta}" TargetType="TextBlock">
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding EstaSinCerrar}" Value="True">

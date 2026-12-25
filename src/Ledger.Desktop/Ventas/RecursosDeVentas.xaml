@@ -3,7 +3,6 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:aplicacion="clr-namespace:Ledger.Application.Ventas;assembly=Ledger.Application">
 
-  <!-- Insignia de estado: verde pagada, ámbar si debe, gris anulada. Sirve para todas las listas de ventas. -->
   <DataTemplate x:Key="InsigniaEstado">
     <Border
       x:Name="Fondo"

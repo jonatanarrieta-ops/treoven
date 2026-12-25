@@ -9,7 +9,6 @@ namespace Ledger.Desktop.Inventario;
 
 public sealed record PuntoDeExistencias(DateTime Fecha, int Unidades);
 
-// La escalera de unidades en el tiempo, con la línea del mínimo. Se dibuja con WPF, sin bibliotecas de gráficos.
 public sealed class GraficoDeExistencias : FrameworkElement
 {
     private const int PuntosParaDibujar = 2;
@@ -56,7 +55,6 @@ public sealed class GraficoDeExistencias : FrameworkElement
         set => SetValue(HastaProperty, value);
     }
 
-    // Para escribir "hoy" en vez de la fecha.
     public DateTime Hoy
     {
         get => (DateTime)GetValue(HoyProperty);
@@ -93,12 +91,11 @@ public sealed class GraficoDeExistencias : FrameworkElement
         set => SetValue(BrochaTextoMinimoProperty, value);
     }
 
-    // Lo que dice un lector de pantalla: "De 15 a 26 unidades; mínimo 6".
     public string Lectura => Puntos is { Count: >= PuntosParaDibujar } puntos
         ? $"De {puntos[0].Unidades:N0} a {CantidadEnTexto.EnUnidades(puntos[^1].Unidades)}{(Minimo > 0 ? $"; mínimo {Minimo:N0}" : null)}"
         : string.Empty;
 
-    // Lo más alto de la escala: un número redondo cuya mitad también es entera.
+    // Un número redondo cuya mitad también es entera.
     public static long TopeDe(int maximo)
     {
         for (long potencia = 1; ; potencia *= 10)
@@ -177,7 +174,6 @@ public sealed class GraficoDeExistencias : FrameworkElement
         return geometria;
     }
 
-    // El rótulo va debajo de su línea, al empezar. Si no cabe o la escalera lo taparía, encima o al otro extremo.
     private void DibujarMinimo(DrawingContext contexto, Rect area, long tope, Func<Rect, bool> estaLibre)
     {
         if (Minimo is not (> 0 and int minimo))
@@ -202,7 +198,7 @@ public sealed class GraficoDeExistencias : FrameworkElement
         }
     }
 
-    // De un mismo día se escriben las horas. Dos rótulos iguales no dicen nada: queda el del extremo.
+    // De dos rótulos iguales queda el del extremo, y por eso se empieza por el último.
     private void DibujarFechas(DrawingContext contexto, Rect area)
     {
         bool mismoDia = Desde.Date == Hasta.Date;
@@ -218,7 +214,6 @@ public sealed class GraficoDeExistencias : FrameworkElement
             string rotulo = Rotulo(i == Fechas - 1 ? Hasta : Desde + ((Hasta - Desde) * parte));
             if (escritos.Add(rotulo))
             {
-                // El primero empieza en el borde, el último termina en él y los demás van centrados.
                 var texto = Texto(rotulo, BrochaTexto);
                 double corrido = i == 0 ? 0 : i == Fechas - 1 ? texto.Width : texto.Width / 2;
                 contexto.DrawText(texto, new Point(area.Left + (area.Width * parte) - corrido, area.Bottom + Separacion));

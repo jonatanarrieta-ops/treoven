@@ -19,7 +19,6 @@ public interface IDialogos
 
     Task AvisarAsync(string titulo, string mensaje);
 
-    // Devuelve el texto escrito, o null si se canceló.
     Task<string?> PedirTextoAsync(string titulo, string mensaje, string textoAceptar);
 
     Task<string?> PedirContrasenaAsync(string titulo, string mensaje, string textoAceptar);
@@ -28,7 +27,6 @@ public interface IDialogos
 
     string? ElegirRespaldo();
 
-    // Si ya hay un archivo con ese nombre, Windows pregunta antes de reemplazarlo.
     string? ElegirDondeGuardar(string titulo, string nombreSugerido, string filtro);
 }
 

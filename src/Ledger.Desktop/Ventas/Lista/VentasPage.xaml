@@ -40,7 +40,6 @@
             Text="{Binding Cliente}"
             TextTrimming="CharacterEllipsis"
             ToolTip="{Binding Cliente}" />
-          <!-- La hora va primero para que, si falta sitio, se recorten los productos y no ella. -->
           <DockPanel Margin="0,1,0,0" HorizontalAlignment="Left">
             <TextBlock
               DockPanel.Dock="Right"
@@ -95,7 +94,6 @@
 
     <comun:EncabezadoDePagina Grid.ColumnSpan="3" Subtitulo="{Binding Resumen}" Titulo="Ventas" />
 
-    <!-- El buscador conserva su ancho: si falta sitio, son las fechas las que pasan a otra línea. -->
     <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,4">
       <ui:TextBox
         x:Name="Buscador"
@@ -111,7 +109,6 @@
         ToolTip="Buscar (F2)" />
       <comun:SelectorDePeriodo Margin="0,0,0,8" DataContext="{Binding Fechas}">
         <comun:SelectorDePeriodo.Antes>
-          <!-- Tab entra una vez y las flechas recorren los filtros. -->
           <comun:ListaSinEnvoltorio
             Margin="0,0,8,8"
             VerticalAlignment="Center"
@@ -139,10 +136,7 @@
       </comun:SelectorDePeriodo>
     </DockPanel>
 
-    <!--
-      Sobre una vista agrupada, la lista elegiría sola la primera venta si siguiera al elemento actual de la vista. La
-      barra de desplazamiento va en el espacio entre las dos columnas: encima taparía el estado de las ventas.
-    -->
+    <!-- Sobre una vista agrupada, la lista elegiría sola la primera venta si siguiera al elemento actual de la vista. -->
     <ListBox
       x:Name="Lista"
       Grid.Row="2"
@@ -161,7 +155,7 @@
       </ListBox.GroupStyle>
     </ListBox>
 
-    <!-- El aviso va fuera del detalle: se ve aunque el formulario esté abajo o la venta ya no entre en los filtros. -->
+    <!-- Fuera del detalle: se ve aunque la venta ya no entre en los filtros. -->
     <DockPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,16">
       <ui:InfoBar
         Margin="0,0,0,8"

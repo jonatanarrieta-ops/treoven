@@ -2,7 +2,6 @@ using System.Windows;
 
 namespace Ledger.Desktop.Common;
 
-// Las primeras fotos de una venta o de una compra, una encima de otra.
 public partial class FotosSuperpuestas
 {
     public static readonly DependencyProperty FotosProperty = DependencyProperty.Register(

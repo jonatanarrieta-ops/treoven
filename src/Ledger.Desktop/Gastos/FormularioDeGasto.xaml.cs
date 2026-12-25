@@ -3,7 +3,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Gastos;
 
-// Su DataContext es un FormularioDeGastoViewModel.
 public partial class FormularioDeGasto
 {
     private FormularioDeGastoViewModel? _viewModel;

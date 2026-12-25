@@ -4,7 +4,6 @@ using System.Windows.Data;
 
 namespace Ledger.Desktop.Gastos;
 
-// Un total como ancho de columna: entre dos columnas, cada una ocupa lo que le toca.
 public sealed class PartesDeLaBarra : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>

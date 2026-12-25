@@ -3,7 +3,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Caja;
 
-// Un renglón de "Últimos días".
 public sealed record UltimoDia(string Dia, EstadoDelDia Estado)
 {
     private const int CuantosSeVen = 5;

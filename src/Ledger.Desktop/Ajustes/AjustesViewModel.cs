@@ -34,8 +34,7 @@ public sealed partial class AjustesViewModel : ObservableObject
     [ObservableProperty]
     public partial PestanaDeAjustes Actual { get; private set; }
 
-    // Cada sección se lee una sola vez: volver a leerla borraría lo que se escribió en ella. Si no se pudo, se
-    // intenta de nuevo la próxima vez que se elija.
+    // Volver a leer una sección borraría lo que se escribió en ella.
     public async Task CargarAsync()
     {
         var seccion = Actual.Seccion;

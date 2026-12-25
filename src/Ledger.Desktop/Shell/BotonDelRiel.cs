@@ -5,8 +5,8 @@ using System.Windows.Controls;
 
 namespace Ledger.Desktop.Shell;
 
-// Una opción del menú. Para un lector de pantalla, elegirla es lo mismo que hacer clic, también si ya está marcada: desde
-// una página interior, así se vuelve a la suya.
+// Para un lector de pantalla, elegirla es hacer clic aunque ya esté marcada: desde una página interior, así se vuelve
+// a la suya.
 public sealed class BotonDelRiel : RadioButton
 {
     protected override AutomationPeer OnCreateAutomationPeer() => new Automatizacion(this);

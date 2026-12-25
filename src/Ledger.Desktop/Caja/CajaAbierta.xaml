@@ -34,7 +34,6 @@
         <Border Padding="16,12,16,6" Style="{StaticResource Panel}">
           <StackPanel>
             <TextBlock Style="{StaticResource Etiqueta}" Text="Debe haber en el cajón" />
-            <!-- Una cifra enorme se ve más pequeña, nunca cortada. -->
             <Viewbox Margin="0,1,0,7" HorizontalAlignment="Left" StretchDirection="DownOnly">
               <TextBlock
                 x:Name="Esperado"

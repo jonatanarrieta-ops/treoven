@@ -122,7 +122,7 @@
           <TextBlock Style="{StaticResource TituloDePanel}" Text="De lo que vendió a lo que ganó" />
         </Border>
         <comun:ListaSinEnvoltorio Focusable="False" Grid.IsSharedSizeScope="True" ItemsSource="{Binding Cascada}">
-          <!-- El resultado, que es el último, se queda con el alto que sobre. -->
+          <!-- El último, que es el resultado, se queda con el alto que sobre. -->
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <DockPanel />
@@ -135,7 +135,6 @@
           </ItemsControl.ItemContainerStyle>
           <ItemsControl.ItemTemplate>
             <DataTemplate DataType="{x:Type balance:EscalonDeBalance}">
-              <!-- Lo que hay dentro de una plantilla de control no se lee aparte: cada paso es una sola lectura. -->
               <UserControl
                 AutomationProperties.Name="{Binding Lectura, Mode=OneWay}"
                 Focusable="False"
@@ -154,7 +153,6 @@
         </Grid.RowDefinitions>
         <StackPanel>
           <TextBlock FontSize="12.5" Style="{StaticResource NotaDelDetalle}" Text="{Binding TituloDelResultado}" />
-          <!-- Una cifra muy larga se achica: nunca se corta. -->
           <Viewbox
             Margin="0,2,0,6"
             HorizontalAlignment="Left"

@@ -16,10 +16,7 @@
     ShadowDepth="3"
     Color="{StaticResource ColorSombra}" />
 
-  <!--
-    Tarjeta: blanca, esquinas de 12 y sombra suave. La sombra va en un borde de fondo aparte para que el texto no se
-    rasterice borroso.
-  -->
+  <!-- La sombra va en un borde de fondo aparte para que el texto no se rasterice borroso. -->
   <Style TargetType="ui:Card">
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
     <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
@@ -49,7 +46,6 @@
     </Setter>
   </Style>
 
-  <!-- Marco de una lista: los renglones van dentro, sin borde propio. -->
   <Style x:Key="MarcoDeLista" TargetType="Border">
     <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />
     <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
@@ -72,7 +68,6 @@
     <Setter Property="ButtonsForeground" Value="White" />
   </Style>
 
-  <!-- Opción del menú lateral. -->
   <Style x:Key="FocoDeOpcion">
     <Setter Property="Control.Template">
       <Setter.Value>
@@ -141,8 +136,8 @@
   </Style>
 
   <!--
-    Casilla dentro de un formulario, alineada con los campos: lo que crece a la izquierda es el espacio entre el cuadro y su
-    marco de foco. Si el formulario se desliza, el ScrollViewer debe dejar ese espacio o cortaría el marco.
+    El margen negativo es el espacio entre el cuadro y su marco de foco. Si el formulario se desliza, el ScrollViewer debe
+    dejar ese espacio o cortaría el marco.
   -->
   <Style x:Key="CasillaDeFormulario" BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="CheckBox">
     <Setter Property="MinHeight" Value="0" />
@@ -151,12 +146,10 @@
     <Setter Property="FontSize" Value="12.5" />
   </Style>
 
-  <!-- Al enfocar una desplegable donde se escribe, los lectores de pantalla dicen su nombre. -->
   <Style BasedOn="{StaticResource {x:Type ComboBox}}" TargetType="ComboBox">
     <Setter Property="comun:NombreDeDesplegable.LlegaAlCampo" Value="True" />
   </Style>
 
-  <!-- "‹ Volver a Productos", encima del título de una página a la que se llega desde otra. -->
   <Style x:Key="EnlaceParaVolver" BasedOn="{StaticResource {x:Type ui:HyperlinkButton}}" TargetType="ui:HyperlinkButton">
     <Setter Property="Margin" Value="-6,0,0,0" />
     <Setter Property="Padding" Value="6,3" />
@@ -165,7 +158,6 @@
     <Setter Property="Foreground" Value="{DynamicResource BrochaMarcaOscuro}" />
   </Style>
 
-  <!-- "De contado | A crédito": dos opciones dentro de una misma pista gris. -->
   <Style x:Key="PistaDeSegmentos" TargetType="Border">
     <Setter Property="Padding" Value="3" />
     <Setter Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}" />
@@ -207,7 +199,6 @@
     </Style.Triggers>
   </Style>
 
-  <!-- Botones de la línea y enlaces del panel: sin fondo hasta que se pasa por encima. -->
   <Style x:Key="BotonDiscreto" TargetType="ButtonBase">
     <Setter Property="Padding" Value="6,3" />
     <Setter Property="Cursor" Value="Hand" />
@@ -238,10 +229,7 @@
     </Style.Triggers>
   </Style>
 
-  <!--
-    Los campos de una línea de Vender o de Nueva compra. Con Tag, eso se ve en gris mientras el campo está vacío. El
-    Padding lo aplica WPF dentro de PART_ContentHost: ponerlo también como margen lo duplica y corta las cifras.
-  -->
+  <!-- El Padding lo aplica WPF dentro de PART_ContentHost: ponerlo también como margen lo duplica y corta las cifras. -->
   <Style x:Key="CampoDeLinea" TargetType="TextBox">
     <Setter Property="Height" Value="24" />
     <Setter Property="Padding" Value="4,0" />
@@ -296,7 +284,6 @@
     </Setter>
   </Style>
 
-  <!-- El color de letra lo pone quien la usa: rojo si impide guardar, ámbar si solo avisa. -->
   <Style x:Key="NotaDeLinea" TargetType="TextBlock">
     <Setter Property="Margin" Value="48,3,0,0" />
     <Setter Property="FontSize" Value="11.5" />

@@ -3,7 +3,6 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Common;
 
-// Todas las pantallas buscan igual: por parte del nombre o del código, sin tildes ni mayúsculas.
 public static class BusquedaDeProductos
 {
     public static bool Coincide(ProductoResumen producto, string escrito, bool tambienEnCategoria = false)
@@ -23,8 +22,6 @@ public static class BusquedaDeProductos
         return string.Equals(producto.Codigo, escrito.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
-    // El de ese código, los que empiezan por lo escrito, los que tienen una palabra que empieza así y los demás; en cada
-    // grupo, por nombre. Sin nada escrito quedan como llegaron.
     public static IReadOnlyList<T> Buscar<T>(IEnumerable<T> todos, Func<T, ProductoResumen> producto, string escrito)
     {
         string texto = TextoDeBusqueda.Normalizar(escrito);

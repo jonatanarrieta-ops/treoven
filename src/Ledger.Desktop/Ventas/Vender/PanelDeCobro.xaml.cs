@@ -14,7 +14,7 @@ public partial class PanelDeCobro
     private void AlNoEntenderLaFecha(object? sender, DatePickerDateValidationErrorEventArgs e) =>
         ((CobroViewModel)DataContext).AvisarFechaNoEntendida();
 
-    // En una ventana baja se abren por debajo de lo que se ve. Se espera a que tengan su tamaño para llevarlas a la vista.
+    // En una ventana baja se abren por debajo de lo que se ve. Se espera a que tengan su tamaño.
     private void AlMostrarMasOpciones(object sender, DependencyPropertyChangedEventArgs e)
     {
         if (e.NewValue is true)

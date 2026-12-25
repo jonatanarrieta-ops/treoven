@@ -7,23 +7,19 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Compras;
 
-// ConCargos: lo que cuesta cada una con su parte del envío. Nulo si la compra no tuvo cargos.
 public sealed record LineaComprada(LineaDetalle Linea, string? ConCargos, string? RutaMiniatura, string? RutaImagen)
 {
-    // "20 × $ 52.000".
     public string Cuenta => $"{Linea.Cantidad:N0} × {FormatoMoneda.Formatear(Linea.CostoUnitario)}";
 }
 
-// Panel derecho de "Compras": la compra elegida.
 public sealed partial class DetalleCompraViewModel(
     IServicioDeCompras compras, IAlmacenDeImagenes imagenes, IDialogos dialogos, TimeProvider reloj) : ObservableObject
 {
     private readonly TurnoDeConsulta _turnos = new();
 
-    // Se anuló: la lista y los totales deben refrescarse.
     public event EventHandler? Cambio;
 
-    // La última que se pidió ver. La que se ve es Compra: mientras se lee la pedida, son distintas.
+    // La última que se pidió ver. Mientras se lee, Compra sigue siendo la anterior.
     public Guid? CompraPedida { get; private set; }
 
     public Aviso Aviso { get; } = new();
@@ -68,7 +64,6 @@ public sealed partial class DetalleCompraViewModel(
             return;
         }
 
-        // Volver a leer la misma no borra el aviso de lo que se acaba de hacer con ella.
         if (id != Compra?.Id)
         {
             Aviso.Ocultar();
@@ -90,7 +85,6 @@ public sealed partial class DetalleCompraViewModel(
         }
     }
 
-    // Un solo cuadro pide el motivo y confirma. Que no esté en blanco lo revisa el dominio.
     [RelayCommand]
     private async Task AnularAsync()
     {

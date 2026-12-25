@@ -10,8 +10,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Common;
 
-// La identidad que se ve en las ventanas: nombre, logo (o iniciales) y paleta. Se publica como recurso
-// "MarcaDelNegocio" al arrancar, para que cambie en vivo.
 public sealed partial class MarcaDelNegocio(
     IServicioDeConfiguracion configuracion, IAplicadorDeTema tema, ILogger<MarcaDelNegocio> logger) : ObservableObject
 {
@@ -70,8 +68,7 @@ public sealed partial class MarcaDelNegocio(
         Paleta = paleta;
     }
 
-    // Un logo dañado o ilegible no debe impedir abrir el programa: se ven las iniciales. La misma lista de errores de
-    // LogoDelPdf.EsIlegible, en Infrastructure.
+    // La misma lista de errores de LogoDelPdf.EsIlegible, en Infrastructure.
     private BitmapImage? Cargar(string ruta)
     {
         try
@@ -88,7 +85,7 @@ public sealed partial class MarcaDelNegocio(
         }
     }
 
-    // OnLoad suelta el archivo apenas se lee, así se puede reemplazar o restaurar sin que quede bloqueado.
+    // OnLoad suelta el archivo apenas se lee: así se puede reemplazar o restaurar.
     private static BitmapImage LeerImagen(string ruta)
     {
         var imagen = new BitmapImage();

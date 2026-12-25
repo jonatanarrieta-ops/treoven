@@ -44,7 +44,7 @@ public sealed partial class ColoresViewModel : ObservableObject, ISeccionDeAjust
         Aviso.MostrarExito("Colores cambiados.");
     }
 
-    // Se cambian solo las fichas que lo necesitan: rehacer la lista le quitaría el foco del teclado a la elegida.
+    // Solo las fichas que cambian: rehacer la lista le quitaría el foco del teclado a la elegida.
     private void MarcarActual()
     {
         for (int i = 0; i < Opciones.Count; i++)

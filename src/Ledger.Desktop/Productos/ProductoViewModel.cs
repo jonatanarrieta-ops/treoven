@@ -90,7 +90,6 @@ public sealed partial class ProductoViewModel(
         }
     }
 
-    // Devuelve false si el producto ya no existe (por ejemplo, se eliminó mientras la lista seguía abierta).
     public async Task<bool> CargarAsync(Guid? id)
     {
         var categorias = await servicio.ListarCategoriasAsync();

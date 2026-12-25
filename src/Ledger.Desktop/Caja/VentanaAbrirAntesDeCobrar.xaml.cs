@@ -15,7 +15,6 @@ public partial class VentanaAbrirAntesDeCobrar
         viewModel.Decidida += (_, _) => Close();
         Loaded += (_, _) => CursorEnCampo.Llevar(Base);
 
-        // A medio abrir no se cierra: al terminar se cierra sola, o dice por qué no se abrió la caja.
         Closing += (_, e) => e.Cancel = viewModel.Abriendo;
         Closed += (_, _) => viewModel.AlCerrar();
     }

@@ -16,7 +16,6 @@ public enum VistaDeCaja
     Cerrada,
 }
 
-// La caja de hoy: se ve una de sus cuatro vistas, según cómo esté.
 public sealed partial class CajaViewModel(
     IServicioDeCaja servicio,
     IVentanasDeCaja ventanas,
@@ -34,7 +33,6 @@ public sealed partial class CajaViewModel(
     private string _basePropuesta = string.Empty;
     private bool _ocupado;
 
-    // Lo escrito no se entiende: la página lleva el cursor ahí.
     public event EventHandler? BasePorCorregir;
 
     public Aviso Aviso { get; } = new();
@@ -47,7 +45,6 @@ public sealed partial class CajaViewModel(
     [ObservableProperty]
     public partial string Subtitulo { get; private set; } = string.Empty;
 
-    // Con cuánta plata empieza hoy.
     [ObservableProperty]
     public partial string Base { get; set; } = string.Empty;
 
@@ -57,7 +54,6 @@ public sealed partial class CajaViewModel(
     [ObservableProperty]
     public partial string ConCuantoEmpezo { get; private set; } = string.Empty;
 
-    // La plata que ya entró o salió hoy, sin caja; vacío si no hubo.
     [ObservableProperty]
     public partial string EfectivoPrevio { get; private set; } = string.Empty;
 
@@ -115,7 +111,7 @@ public sealed partial class CajaViewModel(
 
     public Task CargarAsync() => LeerAsync();
 
-    // Con el programa abierto pasó la medianoche: la caja que se ve ya no es la de hoy.
+    // Con el programa abierto puede pasar la medianoche.
     public async Task RevisarElDiaAsync()
     {
         if (!_ocupado && EsOtroDia)
@@ -127,8 +123,7 @@ public sealed partial class CajaViewModel(
 
     partial void OnBaseChanged(string value) => Aviso.Ocultar();
 
-    // Los botones siguen activos mientras se atiende uno, para no perder el foco del teclado: el segundo toque lo detiene
-    // HacerAsync.
+    // Los botones siguen activos para no perder el foco del teclado: HacerAsync detiene el segundo toque.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task AbrirAsync() => HacerAsync(VistaDeCaja.SinAbrir, async () =>
     {
@@ -176,8 +171,7 @@ public sealed partial class CajaViewModel(
     [RelayCommand]
     private void VerDiasAnteriores() => navegador.IrA(typeof(DiasDeCajaPage));
 
-    // Una sola a la vez, y solo desde su vista: un doble clic no abre dos cajas ni registra dos movimientos. Pase lo que
-    // pase, al final se vuelve a leer cómo quedó la caja.
+    // Una sola a la vez y solo desde su vista: un doble clic no abre dos cajas ni registra dos movimientos.
     private async Task HacerAsync(VistaDeCaja desde, Func<Task> operacion)
     {
         if (_ocupado)
@@ -254,7 +248,6 @@ public sealed partial class CajaViewModel(
         Vista = vista;
     }
 
-    // También decide lo que dice Inicio.
     public static VistaDeCaja Elegir(EstadoDeCaja estado)
     {
         ArgumentNullException.ThrowIfNull(estado);

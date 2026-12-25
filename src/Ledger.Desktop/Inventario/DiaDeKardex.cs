@@ -5,7 +5,6 @@ using Ledger.Domain.Inventario;
 
 namespace Ledger.Desktop.Inventario;
 
-// Un día de la línea de tiempo: "Hoy, martes 22".
 public sealed record DiaDeKardex(DateOnly Dia, string Titulo)
 {
     public static DiaDeKardex De(DateTime fecha, DateOnly hoy)
@@ -15,12 +14,10 @@ public sealed record DiaDeKardex(DateOnly Dia, string Titulo)
     }
 }
 
-// EsElUltimo: el más reciente del producto, el que dice cuántas hay ahora.
 public sealed record FilaDeKardex(MovimientoDeKardex Movimiento, DiaDeKardex Dia, bool EsElUltimo)
 {
     public SentidoDeMovimiento Sentido => Sentidos.De(Movimiento);
 
-    // Un cambio de precio real no mueve unidades.
     public string Signo => Movimiento.Cantidad == 0 ? "$" : Movimiento.Cantidad.ToString("+#,0;−#,0", CultureInfo.CurrentCulture);
 
     public string Titulo => TextoDeMovimiento.TituloConNumero(Movimiento);
@@ -44,7 +41,6 @@ public sealed record FilaDeKardex(MovimientoDeKardex Movimiento, DiaDeKardex Dia
 
     public string Unidades => $"{Movimiento.StockResultante:N0}";
 
-    // Lo que dice un lector de pantalla al recorrer la línea de tiempo.
     public string Lectura
     {
         get
@@ -54,7 +50,6 @@ public sealed record FilaDeKardex(MovimientoDeKardex Movimiento, DiaDeKardex Dia
         }
     }
 
-    // Nulo si no cambió o si, en pesos enteros, se ve igual.
     private string? CambioDeCosto
     {
         get

@@ -5,7 +5,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Inventario;
 
-// Corregir el stock de un producto: un conteo que no cuadra, algo dañado o perdido.
 public sealed partial class AjusteDeStockViewModel(IServicioDeInventario servicio, TimeProvider reloj) : ObservableObject
 {
     private readonly SegundoToque _segundoToque = new(reloj);

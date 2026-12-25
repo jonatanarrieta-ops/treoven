@@ -12,7 +12,6 @@ public enum CampoDeMover
     Motivo,
 }
 
-// Meter plata en el cajón o sacarla, siempre con un motivo.
 public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : ObservableObject
 {
     private static readonly string[] AlMeter = ["Sencillo para dar vueltas"];
@@ -23,7 +22,6 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
 
     public event EventHandler? Registrada;
 
-    // El dato que no deja registrar.
     public event EventHandler<CampoDeMover>? CampoPorEnfocar;
 
     public Aviso Aviso { get; } = new();
@@ -39,7 +37,6 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
     [ObservableProperty]
     public partial string Motivo { get; set; } = string.Empty;
 
-    // Los que se sugieren; se puede escribir otro.
     [ObservableProperty]
     public partial IReadOnlyList<string> Motivos { get; private set; } = AlSacar;
 
@@ -72,8 +69,7 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
         IEnumerable<string> Usados(RubroDeCaja rubro) => hechos.Where(h => h.Rubro == rubro).Select(h => h.Detalle).OfType<string>();
     }
 
-    // Lo escrito a mano se conserva; el motivo sugerido para el otro caso ya no viene al caso. Se vuelve a poner después
-    // de cambiar la lista: la desplegable borra su texto cuando le cambian las opciones.
+    // Se vuelve a poner después de cambiar la lista: la desplegable borra su texto cuando le cambian las opciones.
     partial void OnEsEntradaChanged(bool value)
     {
         Aviso.Ocultar();
@@ -86,7 +82,7 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
 
     partial void OnMotivoChanged(string value) => Aviso.Ocultar();
 
-    // Con ejecuciones a la vez, el botón no pierde el foco del teclado. La segunda se detiene aquí.
+    // Con ejecuciones a la vez, el botón no pierde el foco del teclado.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task RegistrarAsync()
     {

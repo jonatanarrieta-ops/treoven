@@ -20,13 +20,10 @@ public sealed record FilaDeGuardado(BalanceResumen Balance)
     public string LecturaDeEliminar => $"Eliminar el balance guardado del {Periodo}";
 }
 
-// Las copias guardadas, en una lista que se abre desde su botón. Lo que se ve en la página está en BalanceViewModel.
 public sealed partial class BalancesGuardadosViewModel(IServicioDeBalance servicio, IDialogos dialogos) : ObservableObject
 {
-    // Hay que mostrar el periodo de ese balance.
     public event EventHandler<BalanceResumen>? Elegido;
 
-    // Con error si ya no existía; en los dos casos la lista ya está al día.
     public event EventHandler<Resultado>? Eliminado;
 
     [ObservableProperty]

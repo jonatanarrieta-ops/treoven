@@ -11,10 +11,10 @@
   d:DataContext="{d:DesignInstance Type=caja:CerrarCajaViewModel}">
 
   <UserControl.Resources>
-    <!-- Lo que no se ha contado se ve apagado. Solo el papel: el número encima conserva su contraste. -->
+    <!-- Solo el papel se ve apagado: el número encima conserva su contraste. -->
     <sys:Double x:Key="OpacidadSinContar">0.45</sys:Double>
 
-    <!-- Se usan con el ratón. Con el teclado, las flechas hacen lo mismo dentro de la casilla. -->
+    <!-- Con el teclado, las flechas hacen lo mismo dentro de la casilla. -->
     <Style x:Key="BotonDeCasilla" TargetType="Button">
       <Setter Property="Width" Value="24" />
       <Setter Property="Height" Value="27" />
@@ -42,7 +42,7 @@
       </Style.Triggers>
     </Style>
 
-    <!-- El marco de foco es blanco y va por fuera: el de la marca casi no se vería sobre el cajón. -->
+    <!-- Blanco y por fuera: el de la marca casi no se vería sobre el cajón. -->
     <Style x:Key="CampoDeCasilla" TargetType="TextBox">
       <Setter Property="Height" Value="27" />
       <!-- Una más de las que admite una cantidad: lo que se recorte no puede pasar por una. -->
@@ -82,7 +82,6 @@
         </Setter.Value>
       </Setter>
       <Style.Triggers>
-        <!-- Una cantidad de cuatro cifras o más se ve más pequeña, nunca cortada. -->
         <DataTrigger Binding="{Binding Text.Length, RelativeSource={RelativeSource Self}}" Value="4">
           <Setter Property="FontSize" Value="11.5" />
         </DataTrigger>
@@ -105,7 +104,6 @@
       <Setter Property="Background" Value="{StaticResource BrochaHuecoDelCajon}" />
       <Setter Property="CornerRadius" Value="8" />
       <Style.Triggers>
-        <!-- Más ancho para la cantidad, que en la ventana pequeña no tendría dónde caber. -->
         <DataTrigger Binding="{Binding Estrecho, RelativeSource={RelativeSource AncestorType={x:Type caja:CajonDeEfectivo}}}" Value="True">
           <Setter Property="Padding" Value="5,8,5,7" />
         </DataTrigger>
@@ -157,7 +155,6 @@
       </Style.Triggers>
     </Style>
 
-    <!-- Las de 1.000 y 500 son doradas. -->
     <Style x:Key="ColorDeLaMoneda" TargetType="Border">
       <Setter Property="BorderThickness" Value="4" />
       <Setter Property="CornerRadius" Value="31" />
@@ -187,7 +184,6 @@
       </Style.Triggers>
     </Style>
 
-    <!-- "− 3 +" y, debajo, cuánto suman. Lo que sobre de alto se reparte encima de cada uno. -->
     <DataTemplate x:Key="Conteo" DataType="{x:Type caja:Denominacion}">
       <Grid>
         <Grid.RowDefinitions>

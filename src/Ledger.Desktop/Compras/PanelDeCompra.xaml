@@ -215,7 +215,6 @@
           </StackPanel>
         </ScrollViewer>
 
-        <!-- Al pie y siempre a la vista: anularla o, si ya lo está, cuándo y por qué. -->
         <Border Grid.Row="2" BorderThickness="0,1,0,0" Style="{StaticResource Separado}">
           <Grid>
             <ui:Button

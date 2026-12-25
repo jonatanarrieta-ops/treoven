@@ -236,7 +236,6 @@ public sealed partial class AsistenteViewModel : ObservableObject
 
     private void RevisarNombre()
     {
-        // La misma regla que aplicará el caso de uso, para avisar antes de pasar al siguiente paso.
         var validacion = ConfiguracionNegocio.Crear(NombreNegocio);
         if (!validacion.EsExitoso)
         {

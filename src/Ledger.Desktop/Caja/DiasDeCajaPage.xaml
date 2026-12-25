@@ -26,7 +26,7 @@
 
       <Style x:Key="TarjetaDeDia" BasedOn="{StaticResource TarjetaDeLista}" TargetType="ListBoxItem">
         <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
-        <!-- Los 2 de la izquierda son para que el marco del foco no quede en el filo donde la lista recorta. -->
+        <!-- Los 2 de la izquierda evitan que el marco del foco quede en el filo donde la lista recorta. -->
         <Setter Property="Margin" Value="2,0,0,6" />
       </Style>
 

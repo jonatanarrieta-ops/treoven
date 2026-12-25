@@ -5,20 +5,18 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Caja;
 
-// Un billete o una moneda del cajón y cuántos hay de ese valor.
 public sealed partial class Denominacion(int valor, bool esBillete) : ObservableObject
 {
-    // Muy por encima de lo que cabe en un cajón: un código de barras leído aquí por error no pasa por una cantidad.
+    // Un código de barras leído aquí por error no pasa por una cantidad.
     private const int CantidadMaxima = 99_999;
 
-    // Se cuentan también los ceros de adelante: la casilla recorta un código como 012345678905, y lo que queda no es una cantidad.
+    // Con los ceros de adelante: de 012345678905 la casilla deja 012345, que no es una cantidad.
     private const int CifrasMaximas = 5;
 
     private const string SinSubtotal = "–";
 
     public int Valor { get; } = valor;
 
-    // "50.000", como va escrito en el billete.
     public string Rotulo { get; } = FormatoMoneda.ParaEditar(valor);
 
     public string Nombre { get; } = FormatoMoneda.SinPartir(
@@ -46,7 +44,6 @@ public sealed partial class Denominacion(int valor, bool esBillete) : Observable
     public string CantidadMalEscrita =>
         $"{Nombre}: escriba la cantidad con un número entero y sin puntos, hasta {CantidadMaxima}.";
 
-    // Vacía es cero; nula si lo escrito no es una cantidad.
     private int? Unidades =>
         EstaVacia ? 0
         : Cantidad.Trim().Length > CifrasMaximas ? null

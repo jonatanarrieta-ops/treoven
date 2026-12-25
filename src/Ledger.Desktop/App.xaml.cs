@@ -60,7 +60,6 @@ public partial class App : System.Windows.Application
         _logger = _host.Services.GetRequiredService<ILogger<App>>();
     }
 
-    // "async void" es aceptable aquí: OnStartup es un manejador de evento y sus errores se atrapan dentro.
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -81,8 +80,7 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        // Hasta abrir la ventana principal el programa no se cierra solo (OnExplicitShutdown): un error aquí lo dejaría
-        // abierto sin ninguna ventana.
+        // Con OnExplicitShutdown, un error aquí dejaría el programa abierto sin ninguna ventana.
         try
         {
             var marca = _host.Services.GetRequiredService<MarcaDelNegocio>();
@@ -114,7 +112,6 @@ public partial class App : System.Windows.Application
         base.OnExit(e);
     }
 
-    // Público para que una prueba arme estos mismos registros sobre una carpeta temporal.
     public static HostApplicationBuilder CrearConstructor(RutasDeDatos rutas)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
@@ -124,7 +121,7 @@ public partial class App : System.Windows.Application
 
         builder.Services.AddSerilog(configuracion => configuracion
             .MinimumLevel.Information()
-            // Las bibliotecas de Microsoft (EF Core registra cada consulta) solo escriben advertencias y errores.
+            // EF Core registra cada consulta como información.
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
             .WriteTo.File(
                 System.IO.Path.Combine(rutas.CarpetaLogs, "ledger-.log"),
@@ -151,7 +148,7 @@ public partial class App : System.Windows.Application
         var idioma = XmlLanguage.GetLanguage(colombia.IetfLanguageTag);
         FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(idioma));
 
-        // Los Run dentro de un texto son FrameworkContentElement: sin esto sus fechas salían en inglés.
+        // Los Run son FrameworkContentElement: sin esto sus fechas salen en inglés.
         FrameworkContentElement.LanguageProperty.OverrideMetadata(
             typeof(System.Windows.Documents.TextElement), new FrameworkPropertyMetadata(idioma));
     }
@@ -173,8 +170,7 @@ public partial class App : System.Windows.Application
         return false;
     }
 
-    // Falso si se cerró la ventana de acceso sin entrar, o el asistente sin terminar. Las ventanas se piden al contenedor
-    // solo cuando hacen falta: usan la marca que se acaba de publicar.
+    // Las ventanas se piden al contenedor solo cuando hacen falta: usan la marca que se acaba de publicar.
     private async Task<bool> EntrarAsync()
     {
         var estado = await _host.Services.GetRequiredService<IServicioDeAsistente>().ObtenerEstadoAsync();
@@ -194,7 +190,6 @@ public partial class App : System.Windows.Application
         _ = Task.Run(CrearRespaldoAutomaticoAsync);
     }
 
-    // En segundo plano para no demorar la entrada. Si falla queda en el registro y se intenta la próxima vez que se abra.
     private async Task CrearRespaldoAutomaticoAsync()
     {
         try

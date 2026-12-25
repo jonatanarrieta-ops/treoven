@@ -9,8 +9,6 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ventas.Clientes;
 
-// Panel derecho de "Clientes": los datos y las compras del cliente elegido, o uno nuevo. Cada acción toma lo que se ve al
-// empezar y lo conserva hasta el final, aunque mientras tanto se elija otro cliente.
 public sealed partial class EditorDeClienteViewModel(
     IServicioDeClientes clientes,
     IServicioDeConsultaDeVentas ventas,
@@ -23,12 +21,12 @@ public sealed partial class EditorDeClienteViewModel(
 
     private readonly TurnoDeConsulta _turnosDelHistorial = new();
 
-    // Cada vez que el panel cambia de cliente es otra apertura: así una acción sabe si lo que empezó sigue a la vista.
+    // Cambia cada vez que el panel cambia de cliente: así una acción sabe si lo que empezó sigue a la vista.
     private object _apertura = new();
     private (string Nombre, string Contacto) _sinCambios = (string.Empty, string.Empty);
     private bool _yaSeGuardo;
 
-    // Algo cambió y la lista debe refrescarse. El dato es el cliente recién creado, si hay que mostrarlo.
+    // El dato es el cliente recién creado, si hay que mostrarlo.
     public event EventHandler<Guid?>? Cambio;
 
     public Aviso Aviso { get; } = new();
@@ -49,7 +47,6 @@ public sealed partial class EditorDeClienteViewModel(
     [ObservableProperty]
     public partial string Contacto { get; set; } = string.Empty;
 
-    // Una acción a la vez.
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(GuardarCommand), nameof(EliminarCommand))]
     private partial bool Ocupado { get; set; }
@@ -72,7 +69,6 @@ public sealed partial class EditorDeClienteViewModel(
 
     private bool TieneCambios => (Nombre, Contacto) != _sinCambios;
 
-    // Si ya se veía, solo vuelve a leer sus compras: lo que se está escribiendo se conserva.
     public async Task MostrarAsync(TarjetaDeCliente cliente)
     {
         ArgumentNullException.ThrowIfNull(cliente);
@@ -91,7 +87,7 @@ public sealed partial class EditorDeClienteViewModel(
         }
     }
 
-    // La lista se volvió a leer. Nulo: el cliente ya no entra en los filtros; su panel sigue solo si hay algo sin guardar.
+    // Nulo: el cliente ya no entra en los filtros.
     public void Refrescar(TarjetaDeCliente? cliente)
     {
         if (cliente is null)
@@ -200,8 +196,7 @@ public sealed partial class EditorDeClienteViewModel(
             return null;
         });
 
-    // Lo guardado se da por hecho antes de refrescar la lista: si esa lectura falla, no se puede repetir. "alGuardar" deja
-    // el panel como corresponde, solo si lo que empezó sigue a la vista, y dice qué cliente hay que mostrar después.
+    // Lo guardado se da por hecho antes de refrescar la lista: si esa lectura falla, no se puede repetir.
     private async Task AplicarAsync<T>(
         object apertura, string nombre, Func<Task<T>> accion, string exito, Func<T, Guid?> alGuardar)
         where T : Resultado
@@ -218,7 +213,6 @@ public sealed partial class EditorDeClienteViewModel(
         {
             var resultado = await accion();
 
-            // Si ya se ve otra cosa, el aviso dice de quién habla.
             bool sigueALaVista = apertura == _apertura;
             string deQuien = sigueALaVista ? string.Empty : $"{nombre}: ";
             if (!resultado.EsExitoso)

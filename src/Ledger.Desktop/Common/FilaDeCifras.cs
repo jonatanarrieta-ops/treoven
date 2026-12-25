@@ -3,14 +3,12 @@ using System.Windows.Controls;
 
 namespace Ledger.Desktop.Common;
 
-// Cuadros con una cifra cada uno, que llenan el ancho en columnas iguales. Si una cifra no cabe en su columna, el ancho se
-// reparte según lo que pide cada una; si ni así caben, van de a dos por línea.
+// Si una cifra no cabe en su columna, el ancho se reparte según lo que pide cada una; si ni así caben, van de a dos.
 public sealed class FilaDeCifras : Panel
 {
     private const double Espacio = 8;
 
-    // Lo que pide cada cuadro sin límite de ancho, y cuántos van por línea. Se deciden al medir y sirven también al
-    // acomodar: el cuadro que no cupo se mide de nuevo, pide menos y daría otro reparto.
+    // Se deciden al medir y sirven al acomodar: el cuadro que no cupo se mide de nuevo, pide menos y daría otro reparto.
     private double[] _pedidos = [];
     private int _porLinea = 1;
 

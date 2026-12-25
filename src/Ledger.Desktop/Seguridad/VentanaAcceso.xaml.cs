@@ -13,6 +13,5 @@ public partial class VentanaAcceso
             this, dialogos, () => DialogResult != true, () => viewModel.AdvertenciaAlCerrar);
     }
 
-    // Devuelve false si se cerró sin entrar.
     public Task<bool> SolicitarAccesoAsync() => Task.FromResult(ShowDialog() == true);
 }

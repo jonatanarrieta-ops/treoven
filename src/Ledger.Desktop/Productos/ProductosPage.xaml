@@ -32,7 +32,6 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <!-- Sin productos, el botón va junto al mensaje. -->
     <comun:EncabezadoDePagina Subtitulo="{Binding Resumen}" SubtituloEnVariosRenglones="True" Titulo="Productos">
       <comun:EncabezadoDePagina.Acciones>
         <StackPanel
@@ -70,7 +69,6 @@
         <ColumnDefinition Width="0.52*" MinWidth="296" MaxWidth="330" />
       </Grid.ColumnDefinitions>
 
-      <!-- Tab entra una vez y las flechas recorren los avisos. -->
       <comun:ListaSinEnvoltorio
         x:Name="Avisos"
         Margin="0,0,-8,10"
@@ -121,7 +119,6 @@
         </Border>
       </Grid>
 
-      <!-- La barra de desplazamiento va en el espacio entre las dos columnas: encima taparía la última venta. -->
       <ListBox
         x:Name="Lista"
         Grid.Row="2"

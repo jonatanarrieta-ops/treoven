@@ -31,7 +31,6 @@
           </DataTrigger.Binding>
           <Setter Property="AutomationProperties.ItemStatus" Value="Elegido" />
           <Setter Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
-          <!-- La misma franja de TarjetaDeLista. El borde crece hacia adentro: el contenido no se mueve. -->
           <Setter Property="BorderThickness" Value="6,2,2,2" />
           <Setter Property="Padding" Value="3,6,7,6" />
         </DataTrigger>
@@ -109,10 +108,6 @@
       </Grid>
     </DataTemplate>
 
-    <!--
-      Tab entra una vez y las flechas recorren. Dentro de un ScrollViewer dejaría de dibujar solo los que se ven. La barra de
-      desplazamiento va en el espacio que cada renglón deja a su derecha.
-    -->
     <Style x:Key="ListaDeGastos" BasedOn="{StaticResource {x:Type ui:VirtualizingItemsControl}}" TargetType="comun:ListaDeFichas">
       <Setter Property="Margin" Value="0,0,-7,0" />
       <Setter Property="Focusable" Value="False" />
@@ -147,10 +142,6 @@
       <ColumnDefinition Width="282" />
     </Grid.ColumnDefinitions>
 
-    <!--
-      El título y los filtros comparten la fila. Las dos fechas no caben en ella: pasan debajo del título, y ni el periodo
-      ni el buscador se mueven de su sitio.
-    -->
     <Grid Grid.ColumnSpan="3">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
@@ -184,7 +175,6 @@
       </Grid>
     </Grid>
 
-    <!-- El total del periodo y cuánto es fijo -->
     <Border Grid.Row="1" Margin="0,12,0,12" Padding="16,11,16,12" Style="{StaticResource Panel}">
       <StackPanel>
         <DockPanel>
@@ -265,7 +255,6 @@
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
             <DockPanel Margin="8,0,8,6">
-              <!-- Los que faltan van al final: con muchos fijos quedan más abajo de lo que se ve. -->
               <TextBlock
                 x:Name="CuantosFaltan"
                 DockPanel.Dock="Right"
@@ -279,8 +268,7 @@
               </TextBlock>
             </DockPanel>
             <!--
-              Estos renglones no se reciclan: uno de un gasto que pasara a ser de uno que falta recibiría, por un momento, la
-              orden del otro.
+              Sin reciclar: un renglón de gasto que pasara a ser de uno que falta recibiría, por un momento, la orden del otro.
             -->
             <comun:ListaDeFichas
               x:Name="Fijos"
@@ -322,7 +310,7 @@
         Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
     </Grid>
 
-    <!-- Desde el total hasta abajo: al lado de las listas solamente, en la ventana pequeña no cabrían todos sus campos. -->
+    <!-- Ocupa también la fila del total porque sin ella no caben todos sus campos en la ventana pequeña. -->
     <gastos:FormularioDeGasto
       x:Name="Formulario"
       Grid.Row="1"

@@ -19,7 +19,6 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <!-- El título y el periodo comparten la fila. Las dos fechas no caben en ella: pasan debajo del título. -->
     <Grid Margin="0,0,0,12">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="*" />
@@ -67,8 +66,7 @@
       Message="{Binding Aviso.Mensaje}"
       Severity="{Binding Aviso.Severidad}" />
 
-    <!-- Recibe el foco para poder bajar con el teclado: casi nada de lo que tiene dentro lo recibe. El margen de
-         adentro separa el marco del foco de los paneles y el de afuera lo compensa. -->
+    <!-- Recibe el foco para poder bajar con el teclado: casi nada de lo que tiene dentro lo recibe. -->
     <ScrollViewer
       x:Name="Contenido"
       Grid.Row="2"

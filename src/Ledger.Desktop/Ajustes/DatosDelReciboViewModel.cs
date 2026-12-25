@@ -3,7 +3,6 @@ using Ledger.Domain.Configuracion;
 
 namespace Ledger.Desktop.Ajustes;
 
-// Los campos del recibo, sin guardar nada: los guardan Ajustes y el asistente de primer uso, cada uno a su manera.
 public sealed partial class DatosDelReciboViewModel : ObservableObject
 {
     [ObservableProperty]
@@ -47,7 +46,6 @@ public sealed partial class DatosDelReciboViewModel : ObservableObject
 
     public DatosDelRecibo Leer() => new(Documento, Telefono, Direccion, Mensaje, Formato);
 
-    // Al elegir un formato, el otro botón avisa que se soltó: ese aviso no cambia nada.
     private void CambiarSi(bool elegido, FormatoDeRecibo formato)
     {
         if (elegido)

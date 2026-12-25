@@ -9,13 +9,11 @@ namespace Ledger.Desktop.Caja;
 
 public enum CampoDeCierre
 {
-    // La primera que no se entiende o, si todas se entienden, la primera.
     Casillas,
     Total,
     Nota,
 }
 
-// Contar el cajón y cerrar la caja de hoy, o la de otro día que quedó sin cerrar.
 public sealed partial class CerrarCajaViewModel : ObservableObject
 {
     private const string SinContar = "–";
@@ -25,7 +23,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
     private readonly SegundoToque _segundoToque;
     private DiaDeCaja? _caja;
 
-    // Se mostró como la de hoy: con el programa abierto puede pasar la medianoche.
+    // Con el programa abierto puede pasar la medianoche.
     private bool _comoLaDeHoy;
 
     public CerrarCajaViewModel(IServicioDeCaja servicio, TimeProvider reloj)
@@ -47,7 +45,6 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
 
     public event EventHandler? Cerrada;
 
-    // El dato que no deja cerrar.
     public event EventHandler<CampoDeCierre>? CampoPorEnfocar;
 
     public Aviso Aviso { get; } = new();
@@ -67,11 +64,9 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
     [ObservableProperty]
     public partial string Pie { get; private set; } = string.Empty;
 
-    // La plata que entró o salió después, si la caja es de otro día; vacío si no hubo.
     [ObservableProperty]
     public partial string EfectivoDespues { get; private set; } = string.Empty;
 
-    // Sin contar billete por billete.
     [ObservableProperty]
     public partial bool SoloElTotal { get; set; }
 
@@ -88,18 +83,16 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
 
     public string Contado => ValorContado is decimal contado ? FormatoMoneda.FormatearPromedio(contado) : SinContar;
 
-    // Nulo mientras no se haya contado nada, o si algo de lo escrito no se entiende.
     public ResultadoDelConteo? Resultado => Diferencia is { } diferencia ? ResultadoDelConteo.De(diferencia.Valor) : null;
 
     public bool PideNota => Diferencia is { } diferencia && diferencia != Money.Cero;
 
-    // Nulo si no hay nada que perder.
     public string? AdvertenciaAlCerrar =>
         !SeCerro && (Total.Length > 0 || Nota.Length > 0 || Casillas.Any(c => !c.EstaVacia))
             ? "¿Salir sin cerrar la caja? Lo que contó no se guardará."
             : null;
 
-    // La que se escribió antes de que cuadrara ya no se ve: no se guarda.
+    // La nota escrita antes de que cuadrara ya no se ve: no se guarda.
     private string? NotaPorGuardar => PideNota ? Nota : null;
 
     private IEnumerable<Denominacion> Casillas => Billetes.Concat(Monedas);
@@ -132,7 +125,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         AlContar();
     }
 
-    // Lleva lo contado, para corregirlo a mano. Sin nada contado, el total que se había escrito se queda.
+    // Sin nada contado, se queda el total que se había escrito.
     partial void OnSoloElTotalChanged(bool value)
     {
         if (value && Casillas.Any(c => !c.EstaVacia))
@@ -155,7 +148,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         OnPropertyChanged(nameof(PideNota));
     }
 
-    // Con ejecuciones a la vez, el botón no pierde el foco del teclado. La segunda se detiene aquí.
+    // Con ejecuciones a la vez, el botón no pierde el foco del teclado.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task CerrarAsync()
     {
@@ -197,7 +190,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         }
     }
 
-    // Nulo si quedó cerrada. Con la cuenta o el día cambiados se vuelve a leer y no se cierra: primero hay que verlos.
+    // Con la cuenta o el día cambiados no se cierra: primero hay que verlos.
     private async Task<string?> CerrarAsync(DiaDeCaja caja, decimal contado, string? nota)
     {
         if (_comoLaDeHoy && caja.Dia != Hoy)
@@ -227,7 +220,6 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         _segundoToque.AnotarGuardado();
     }
 
-    // Lo que no deja cerrar y dónde se corrige.
     private (string Error, CampoDeCierre Campo)? RevisarLoEscrito() =>
         Diferencia is { } diferencia
             ? CajaDiaria.RevisarNota(NotaPorGuardar, diferencia).Error is { } error ? (error, CampoDeCierre.Nota) : null

@@ -11,14 +11,10 @@ public enum AntesDeCobrar
 
 public interface IVentanasDeCaja
 {
-    // Esperado: lo que debe haber en el cajón. Verdadero si se registró; falso si se cerró sin registrar.
     Task<bool> MoverPlataAsync(decimal esperado);
 
-    // Estado: de él sale la plata que entró después, si la caja es de otro día. Verdadero si la caja quedó cerrada.
     Task<bool> CerrarAsync(DiaDeCaja caja, EstadoDeCaja estado);
 
-    // La pregunta solo se muestra con la primera venta del día, si no hay caja; si no, devuelve Cobrar. Justo antes se llama a
-    // revisar: si la venta no se puede registrar, devuelve Cancelar sin preguntar.
     Task<AntesDeCobrar> PreguntarPorLaCajaAsync(Func<Task<bool>> revisar);
 }
 

@@ -4,7 +4,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Ventas.Clientes;
 
-// Un cliente como se lee en su tarjeta: cuánto debe, cuánto lleva pagado y hace cuánto no abona.
 public sealed record TarjetaDeCliente(
     ClienteConSaldo Cliente,
     string Iniciales,
@@ -19,7 +18,6 @@ public sealed record TarjetaDeCliente(
 
     public bool TieneDeuda => Cliente.Deuda is not null;
 
-    // Lo que dice un lector de pantalla al recorrer las tarjetas.
     public string Lectura => TieneDeuda
         ? $"{Cliente.Nombre}, debe {Debe}, {EnMinuscula(Pagado)}, {EnMinuscula(Nota)}"
         : $"{Cliente.Nombre}, {EnMinuscula(Debe)}, {EnMinuscula(Nota)}";
@@ -61,7 +59,7 @@ public sealed record TarjetaDeCliente(
     private static string NotaSinDeuda(ClienteConSaldo cliente, DateOnly hoy) =>
         cliente.UltimaCompra is { } ultima ? $"Última compra: {DiaEnMedio(ultima, hoy)}" : "Sin compras";
 
-    // Vale la primera que aplique. Lo vencido va antes, para que toda tarjeta contada como vencida se vea en rojo.
+    // Lo vencido va antes, para que toda tarjeta contada como vencida se vea en rojo.
     private static (string Nota, bool EnRojo) NotaDeLaDeuda(DeudaDeCliente deuda, DateOnly hoy) => deuda switch
     {
         { Vencida: true } => ($"Hace {deuda.DiasSinAbonar} días sin abonar", true),
@@ -73,7 +71,6 @@ public sealed record TarjetaDeCliente(
         _ => ($"Hace {deuda.DiasSinAbonar} días sin abonar", false),
     };
 
-    // "hoy" y "ayer" van a mitad de la frase.
     private static string DiaEnMedio(DateTime fecha, DateOnly hoy) =>
         EnMinuscula(FechasEnTexto.DiaBreve(DateOnly.FromDateTime(fecha), hoy));
 

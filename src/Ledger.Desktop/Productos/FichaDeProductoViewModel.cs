@@ -9,7 +9,6 @@ using Ledger.Desktop.Shell;
 
 namespace Ledger.Desktop.Productos;
 
-// El producto elegido en la bodega, con sus últimos movimientos y lo que se puede hacer con él.
 public sealed partial class FichaDeProductoViewModel(
     IServicioDeInventario inventario,
     IAlmacenDeImagenes imagenes,
@@ -22,7 +21,6 @@ public sealed partial class FichaDeProductoViewModel(
 
     private readonly TurnoDeConsulta _turnos = new();
 
-    // Se editó: hay que volver a leer la bodega.
     public event EventHandler? Cambio;
 
     public ObservableCollection<MovimientoDeFicha> Movimientos { get; } = [];
@@ -31,7 +29,6 @@ public sealed partial class FichaDeProductoViewModel(
     [NotifyPropertyChangedFor(nameof(HayProducto), nameof(RutaImagen), nameof(Detalle), nameof(Ganancia))]
     public partial ProductoEnBodega? Producto { get; private set; }
 
-    // Falso mientras se leen: un producto que sí los tiene no debe decir que no.
     [ObservableProperty]
     public partial bool SinMovimientos { get; private set; }
 
@@ -43,7 +40,6 @@ public sealed partial class FichaDeProductoViewModel(
 
     public string Ganancia => Producto?.Ganancia is int ganancia ? FormatoPorcentaje.Formatear(ganancia) : "—";
 
-    // "Código 7702001 · Jeans · mínimo 5".
     public string Detalle
     {
         get

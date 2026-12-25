@@ -5,7 +5,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Balance;
 
-// Cien puntos, uno por peso, con los que ganó o perdió pintados. Es un solo dibujo y no cien controles.
 public sealed class CienPuntos : FrameworkElement
 {
     public const int PorFila = 20;
@@ -17,7 +16,6 @@ public sealed class CienPuntos : FrameworkElement
     public static readonly DependencyProperty BrochaProperty = Registrar<Brush?>(nameof(Brocha), Brushes.SteelBlue);
     public static readonly DependencyProperty BrochaVaciosProperty = Registrar<Brush?>(nameof(BrochaVacios), Brushes.LightGray);
 
-    // De 0 a 100.
     public int Pesos
     {
         get => (int)GetValue(PesosProperty);
@@ -42,7 +40,6 @@ public sealed class CienPuntos : FrameworkElement
         set => SetValue(BrochaVaciosProperty, value);
     }
 
-    // Lo que pide es todo el ancho; el alto sale del tamaño de los puntos.
     protected override Size MeasureOverride(Size availableSize)
     {
         double ancho = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;

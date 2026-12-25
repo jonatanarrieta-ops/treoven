@@ -10,7 +10,6 @@ namespace Ledger.Desktop.Productos;
 
 public interface IEditorDeProductos
 {
-    // Devuelve true si se guardó o eliminó algo y hay que refrescar la lista.
     Task<bool> EditarAsync(Guid? productoId);
 }
 
@@ -26,8 +25,7 @@ public enum OrdenDeBodega
     MasVendidos,
 }
 
-// La bodega: todos los productos en grupos, con los avisos que los filtran. Vive mientras el programa esté abierto, así
-// que al volver de otra pantalla siguen los filtros y el producto elegido; los productos se vuelven a leer.
+// Vive mientras el programa esté abierto: al volver de otra pantalla siguen los filtros y el producto elegido.
 public sealed partial class ProductosViewModel : ObservableObject
 {
     public const string SinCategoria = "Sin categoría";
@@ -76,7 +74,6 @@ public sealed partial class ProductosViewModel : ObservableObject
 
     public ObservableCollection<FilaDeBodega> Filas { get; } = [];
 
-    // Uno a la vez, junto con el texto. Sus cantidades son de toda la bodega y no cambian al buscar.
     public IReadOnlyList<OpcionDeFiltro<AvisoDeBodega>> Avisos { get; }
 
     public IReadOnlyList<OpcionDeFiltro<OrdenDeBodega>> Ordenes { get; }
@@ -125,7 +122,7 @@ public sealed partial class ProductosViewModel : ObservableObject
         Mostrar();
         OnPropertyChanged(nameof(SinProductos));
 
-        // El producto de la ficha puede no estar en la lista: el que se acaba de reponer ya no entra en "Por reponer".
+        // El producto de la ficha puede no estar en la lista: el recién repuesto ya no entra en "Por reponer".
         await Ficha.MostrarAsync(productos.FirstOrDefault(p => p.Producto.Id == Ficha.Id));
     }
 

@@ -10,7 +10,6 @@ public partial class PanelDeCompra
 
     public PanelDeCompra() => InitializeComponent();
 
-    // Otra compra se empieza a leer por arriba, no por donde se dejó la anterior.
     private void AlMostrarCompra(object? sender, DataTransferEventArgs e)
     {
         var compra = ((DetalleCompraViewModel)DataContext).Compra?.Id;

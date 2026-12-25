@@ -4,9 +4,6 @@
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   xmlns:inventario="clr-namespace:Ledger.Desktop.Inventario">
 
-  <!-- Piezas que solo usa la página de movimientos. Los colores vienen de Tema. -->
-
-  <!-- "Precio real  $ 52.592": el rótulo a la izquierda y su cifra a la derecha. -->
   <Style x:Key="DatoDeLaTarjeta" TargetType="Border">
     <Setter Property="Padding" Value="0,5" />
     <Setter Property="BorderBrush" Value="{StaticResource BrochaFilaResaltada}" />
@@ -27,7 +24,6 @@
     <Setter Property="TextTrimming" Value="CharacterEllipsis" />
   </Style>
 
-  <!-- La línea que une los movimientos; pasa por el centro de los círculos. -->
   <Style x:Key="HiloDelTiempo" TargetType="Border">
     <Setter Property="Width" Value="2" />
     <Setter Property="Margin" Value="21,0,0,0" />
@@ -62,7 +58,6 @@
     </Grid>
   </DataTemplate>
 
-  <!-- Los movimientos solo se leen: no se marcan al elegirlos, pero sí muestran el foco al recorrerlos con las flechas. -->
   <Style x:Key="FilaDeMovimiento" TargetType="ListBoxItem">
     <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -81,9 +76,7 @@
   <DataTemplate x:Key="PlantillaDeMovimiento" DataType="{x:Type inventario:FilaDeKardex}">
     <Grid>
       <Border Style="{StaticResource HiloDelTiempo}" />
-      <!-- A los lados, sitio para que el marco del foco no pise las cifras. -->
       <DockPanel Margin="6,4">
-        <!-- El borde blanco separa el círculo del hilo. Con cifras largas se alarga y no corta ninguna. -->
         <Border
           x:Name="Circulo"
           MinWidth="32"

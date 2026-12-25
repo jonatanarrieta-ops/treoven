@@ -112,7 +112,6 @@
         </Grid>
       </DockPanel>
 
-      <!-- Siempre a la vista, por largo que sea el historial. -->
       <Border
         Padding="16,10"
         BorderBrush="{StaticResource BrochaBordeSuave}"
@@ -137,10 +136,7 @@
         </StackPanel>
       </Border>
 
-      <!--
-        El formulario es el primer elemento de la lista: así todo se desliza junto y solo se dibujan las compras que se
-        ven. Dentro de un ScrollViewer se dibujarían todas.
-      -->
+      <!-- El formulario es el primer elemento de la lista: dentro de un ScrollViewer se dibujarían todas las compras. -->
       <comun:ListaSinEnvoltorio
         x:Name="Contenido"
         Margin="0,10,0,0"

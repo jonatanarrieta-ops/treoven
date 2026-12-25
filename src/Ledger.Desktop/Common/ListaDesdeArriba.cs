@@ -20,7 +20,6 @@ public static class ListaDesdeArriba
         };
     }
 
-    // Es de la plantilla de la lista, así que no tiene nombre. Nulo mientras la lista no se ha dibujado.
     private static ScrollViewer? Desplazamiento(DependencyObject elemento) =>
         elemento as ScrollViewer
         ?? (VisualTreeHelper.GetChildrenCount(elemento) > 0 ? Desplazamiento(VisualTreeHelper.GetChild(elemento, 0)) : null);

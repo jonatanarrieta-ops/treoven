@@ -8,10 +8,8 @@ namespace Ledger.Desktop.Ventas.Clientes;
 
 public partial class PanelDeCliente
 {
-    // En la lista, antes de las compras va el formulario.
     private const int PosicionDeLaPrimeraCompra = 1;
 
-    // A la que se entra con Tab: la última que tuvo el foco.
     private int _compraActual;
 
     public PanelDeCliente() => InitializeComponent();
@@ -30,7 +28,7 @@ public partial class PanelDeCliente
     }
 
     // WPF solo sabe moverse entre las compras ya dibujadas y se saltaría las demás. Ninguna es parada del tabulador: así,
-    // desde cualquiera, Tab sale a los botones y Mayús+Tab vuelve al formulario. Aquí se entra a ellas y se recorren.
+    // desde cualquiera, Tab sale a los botones y Mayús+Tab vuelve al formulario.
     private void AlPresionarTecla(object sender, KeyEventArgs e)
     {
         bool atras = e.KeyboardDevice.Modifiers == ModifierKeys.Shift;
@@ -51,7 +49,6 @@ public partial class PanelDeCliente
 
     private ObservableCollection<CompraDelCliente> Compras() => ((EditorDeClienteViewModel)DataContext).Historial;
 
-    // Primero se dibuja y luego se enfoca. Pasados los extremos se queda en la primera o en la última.
     private bool EnfocarCompra(int compra)
     {
         int cuantas = Compras().Count;

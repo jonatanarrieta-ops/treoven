@@ -11,7 +11,6 @@ public partial class PanelDeRecibo
 
     public PanelDeRecibo() => InitializeComponent();
 
-    // Donde los tres botones no caben en un renglón: el de copiar va en el suyo y los otros dos, debajo.
     public bool CopiarAparte
     {
         get => (bool)GetValue(CopiarAparteProperty);

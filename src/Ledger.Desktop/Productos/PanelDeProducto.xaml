@@ -87,7 +87,6 @@
         Mensaje="Elija un producto para ver su ficha."
         Visibility="{Binding HayProducto, Converter={StaticResource BoolAVisibilidadInverso}}" />
 
-      <!-- Los botones, siempre a la vista: si falta alto, se desliza lo de arriba. -->
       <Grid Visibility="{Binding HayProducto, Converter={StaticResource BoolAVisibilidad}}">
         <Grid.RowDefinitions>
           <RowDefinition Height="*" />

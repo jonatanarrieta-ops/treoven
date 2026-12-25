@@ -28,8 +28,7 @@ public static class Periodos
         new(Periodo.Rango, "Elegir fechas..."),
     ];
 
-    // Rango ya resuelto: el que elige fechas a mano las pasa tal cual. "Este mes", "Últimos 3 meses" y "Este año" llegan
-    // hasta el final para que se vea lo registrado con fecha futura (por ejemplo, el arriendo anotado para el día 30).
+    // "Este mes", "Últimos 3 meses" y "Este año" llegan hasta el final para que se vea lo registrado con fecha futura.
     public static (DateOnly? Desde, DateOnly? Hasta) Resolver(Periodo periodo, DateOnly hoy, DateOnly? desde, DateOnly? hasta)
     {
         var inicioDeMes = new DateOnly(hoy.Year, hoy.Month, 1);

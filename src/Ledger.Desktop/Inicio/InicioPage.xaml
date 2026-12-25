@@ -20,7 +20,7 @@
       <Setter Property="BorderThickness" Value="1,1,0,0" />
     </Style>
 
-    <!-- Una celda que, al tocarla, abre su pantalla. El fondo va por dentro, para no tapar las líneas ni las esquinas. -->
+    <!-- El fondo va por dentro, para no tapar las líneas ni las esquinas. -->
     <Style x:Key="CeldaQueLleva" TargetType="Button">
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
@@ -113,7 +113,6 @@
   </Page.Resources>
 
   <ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto">
-    <!-- Como mínimo, todo el alto a la vista: los dos paneles de abajo se quedan con lo que sobre. -->
     <Grid MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto" />
@@ -140,7 +139,6 @@
         </comun:EncabezadoDePagina.Acciones>
       </comun:EncabezadoDePagina>
 
-      <!-- Las cifras: cuatro en fila o, en una ventana angosta, dos y dos. -->
       <Border Grid.Row="1" Margin="20,14,20,0" Style="{StaticResource Panel}">
         <Border ClipToBounds="True">
           <UniformGrid x:Name="Cifras" Margin="-1,-1,0,0" Columns="4">

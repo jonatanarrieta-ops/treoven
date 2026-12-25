@@ -10,8 +10,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Ventas.Vender;
 
-// La vitrina de productos y la venta en curso. Vive mientras el programa esté abierto, así que la venta a medias sigue
-// ahí al volver de otra pantalla; todo lo demás se vuelve a leer.
+// Vive mientras el programa esté abierto: la venta a medias sigue ahí al volver de otra pantalla.
 public sealed partial class VenderViewModel : ObservableObject
 {
     private readonly IServicioDeVentas _ventas;
@@ -61,7 +60,6 @@ public sealed partial class VenderViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SinProductos), nameof(MensajeSinProductos))]
     public partial IReadOnlyList<ProductoEnVitrina> Productos { get; private set; } = [];
 
-    // La última venta, en el sitio de la venta en curso hasta que empiece otra o se salga de la pantalla.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HayCobrada))]
     public partial VentaCobrada? Cobrada { get; private set; }
@@ -83,7 +81,6 @@ public sealed partial class VenderViewModel : ObservableObject
     public string? AdvertenciaAlCerrar =>
         SinLineas ? null : "Hay una venta sin cobrar en Vender. Si cierra ahora, se pierde.";
 
-    // Al mostrar la pantalla. El aviso y la búsqueda eran de la visita anterior.
     public async Task CargarAsync()
     {
         Aviso.Ocultar();
@@ -115,8 +112,7 @@ public sealed partial class VenderViewModel : ObservableObject
         }
     }
 
-    // Enter en el buscador. Un lector de barras escribe el código completo: manda sobre los que solo lo contienen y
-    // sobre la categoría elegida.
+    // Un lector de barras escribe el código completo: manda sobre los que solo lo contienen y sobre la categoría elegida.
     [RelayCommand]
     private void AgregarBuscado()
     {
@@ -134,8 +130,7 @@ public sealed partial class VenderViewModel : ObservableObject
         }
     }
 
-    // Empieza otra venta desde cero: como la venta ya no se pierde al salir, el cliente o el crédito de la descartada
-    // quedarían puestos para la siguiente.
+    // Sin limpiar el cobro, el cliente o el crédito de la venta descartada quedarían puestos para la siguiente.
     [RelayCommand]
     private void Vaciar()
     {
@@ -143,8 +138,7 @@ public sealed partial class VenderViewModel : ObservableObject
         Cobro.Limpiar();
     }
 
-    // Con ejecuciones a la vez, el botón no pierde el foco del teclado al cancelar la pregunta de la caja. La segunda se
-    // detiene aquí.
+    // Con ejecuciones a la vez, el botón no pierde el foco del teclado al cancelar la pregunta de la caja.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task CobrarAsync()
     {
@@ -176,7 +170,6 @@ public sealed partial class VenderViewModel : ObservableObject
         }
     }
 
-    // Nulo si falta algo por corregir, y lo dice.
     private NuevaVenta? Armar()
     {
         var lineas = Carrito.LineasParaCobrar();
@@ -210,7 +203,6 @@ public sealed partial class VenderViewModel : ObservableObject
         return revision.EsExitoso;
     }
 
-    // Nula si no se pudo guardar, y lo dice.
     private async Task<VentaRegistrada?> RegistrarAsync(NuevaVenta venta)
     {
         string? metodo = Cobro.MetodosPago.FirstOrDefault(m => m.Id == venta.MetodoPagoId)?.Nombre;

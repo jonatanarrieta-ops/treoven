@@ -9,7 +9,6 @@ using ProveedorDeCompra = Ledger.Domain.Compras.Proveedor;
 
 namespace Ledger.Desktop.Compras;
 
-// La compra que se está registrando: se busca lo que llegó y se corrigen cantidad y costo en su misma línea.
 public sealed partial class NuevaCompraViewModel(
     IServicioDeCompras compras, IServicioDeProductos productos, IAlmacenDeImagenes imagenes, TimeProvider reloj) : ObservableObject
 {
@@ -17,10 +16,8 @@ public sealed partial class NuevaCompraViewModel(
 
     public event EventHandler? Registrada;
 
-    // La que se acaba de agregar, la que ya estaba o la que no deja guardar: el cursor va a ella.
     public event EventHandler<LineaPorComprar>? LineaPorEnfocar;
 
-    // El dato que no deja guardar o, si no se guardó por otra cosa, desde dónde seguir.
     public event EventHandler<CampoDeCompra>? CampoPorEnfocar;
 
     public Aviso Aviso { get; } = new();
@@ -29,7 +26,6 @@ public sealed partial class NuevaCompraViewModel(
 
     public ObservableCollection<LineaPorComprar> Lineas { get; } = [];
 
-    // Lo que se escribe en el buscador.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Buscando), nameof(InvitaABuscar))]
     public partial string Texto { get; set; } = string.Empty;
@@ -47,7 +43,6 @@ public sealed partial class NuevaCompraViewModel(
     [ObservableProperty]
     public partial DateTime? Fecha { get; set; }
 
-    // Envío y otros cargos, tal como están escritos. Vacío es que no hubo.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ErrorDeCargos), nameof(ValorDeCargos), nameof(Total))]
     public partial string Cargos { get; set; } = string.Empty;
@@ -58,7 +53,6 @@ public sealed partial class NuevaCompraViewModel(
     [ObservableProperty]
     public partial bool Guardando { get; private set; }
 
-    // Nulo mientras no se haya guardado.
     public int? NumeroRegistrado { get; private set; }
 
     public bool Buscando => !string.IsNullOrWhiteSpace(Texto);
@@ -85,7 +79,6 @@ public sealed partial class NuevaCompraViewModel(
     public string? ErrorDeCargos =>
         LeerCargos() is null ? "Escriba los cargos como un valor, por ejemplo 12.000, o déjelos vacíos." : null;
 
-    // Nula si no hay líneas: no se pierde nada.
     public string? AdvertenciaAlCerrar =>
         SinLineas || NumeroRegistrado is not null ? null : "¿Descartar esta compra? Lo que ya puso no se guardará.";
 
@@ -103,14 +96,14 @@ public sealed partial class NuevaCompraViewModel(
         OnPropertyChanged(nameof(MensajeSinLineas));
     }
 
-    // Guardar con la fecha de antes sería guardar otra cosa que la que se escribió.
+    // Con la fecha de antes se guardaría una que nadie escribió.
     public void AvisarFechaNoEntendida()
     {
         Fecha = null;
         Aviso.MostrarError(FechasEnTexto.NoEntendida);
     }
 
-    // Están todos en memoria: Enter puede llegar pegado a la última letra, como lo manda un lector de barras.
+    // Sin espera, porque Enter puede llegar pegado a la última letra, como lo manda un lector de barras.
     partial void OnTextoChanged(string value) => Resultados = Buscando
         ? BusquedaDeProductos.Buscar(_todos, p => p.Producto, value)
         : [];
@@ -124,7 +117,6 @@ public sealed partial class NuevaCompraViewModel(
     [RelayCommand]
     private void AgregarPrimero() => Agregar(Resultados.Count == 0 ? null : Resultados[0]);
 
-    // Un producto va en una sola línea: si ya está, se vuelve a ella.
     [RelayCommand]
     private void Agregar(ProductoPorComprar? producto)
     {
@@ -156,7 +148,7 @@ public sealed partial class NuevaCompraViewModel(
         }
     }
 
-    // Con ejecuciones a la vez, el botón ya sirve cuando se le devuelve el cursor. La segunda la detiene Guardando.
+    // Con ejecuciones a la vez, el botón ya sirve cuando se le devuelve el cursor.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task GuardarAsync()
     {
@@ -192,7 +184,6 @@ public sealed partial class NuevaCompraViewModel(
         Registrada?.Invoke(this, EventArgs.Empty);
     }
 
-    // Lo que se puede señalar en su campo. Lo demás lo revisa el dominio al registrar.
     private bool SePuedeGuardar()
     {
         if (Lineas.FirstOrDefault(l => l.Error is not null) is { } mala)
@@ -218,7 +209,6 @@ public sealed partial class NuevaCompraViewModel(
 
     private decimal? LeerCargos() => string.IsNullOrWhiteSpace(Cargos) ? 0m : TextoDeLinea.LeerValor(Cargos);
 
-    // Todo lo que cambia una línea cambia o vuelve a anunciar su subtotal.
     private void AlCambiarUnaLinea(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(LineaPorComprar.Subtotal))

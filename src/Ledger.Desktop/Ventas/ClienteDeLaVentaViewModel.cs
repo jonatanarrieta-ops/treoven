@@ -6,12 +6,12 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ventas;
 
-// El nombre y el contacto de quien compra, al vender y al corregir una venta. El contacto se guarda en la ficha del
-// cliente: con un cliente guardado se ve siempre el suyo, y lo que se le cambie se descarta al cambiar el nombre.
+// El contacto se guarda en la ficha del cliente: con un cliente guardado se ve siempre el suyo, y lo que se le cambie se
+// descarta al cambiar el nombre.
 public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
 {
-    // El escrito cuando el nombre no es de un cliente guardado. Vuelve cada vez que el nombre deja de serlo: al escribir
-    // uno nuevo, la lista lo completa y se pasa por clientes guardados sin haberlos elegido.
+    // Vuelve cada vez que el nombre deja de ser de un cliente guardado: al escribir uno nuevo, la lista lo completa y se
+    // pasa por clientes guardados sin haberlos elegido.
     private string _contactoDeNuevo = string.Empty;
 
     public ObservableCollection<ClienteResumen> Clientes { get; } = [];
@@ -38,8 +38,7 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
         ProponerContacto();
     }
 
-    // Lo que se acaba de guardar es ya el contacto del cliente: volver a escribir el de antes es otro cambio. Uno recién
-    // creado aún no está en la lista: se agrega sin su Id, que llega cuando la lista se vuelve a leer.
+    // Uno recién creado aún no está en la lista: se agrega sin su Id, que llega cuando la lista se vuelve a leer.
     protected void AnotarContactoGuardado(string? cliente, string? contacto)
     {
         if (string.IsNullOrWhiteSpace(cliente))
@@ -56,8 +55,8 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
         }
     }
 
-    // La lista de la pantalla borra hasta el nombre escrito al vaciarse: por eso se guarda antes y se repone después. Si al
-    // cliente elegido le cambiaron el nombre, se sigue por su Id: con el de antes se crearía otro cliente.
+    // La lista de la pantalla borra el nombre escrito al vaciarse: se guarda antes y se repone después. Si al cliente elegido
+    // le cambiaron el nombre, se sigue por su Id: con el de antes se crearía otro cliente.
     protected void ReemplazarClientes(IEnumerable<ClienteResumen> clientes)
     {
         string cliente = Cliente;

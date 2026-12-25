@@ -153,7 +153,6 @@
       </ui:TitleBar.CenterContent>
     </ui:TitleBar>
 
-    <!-- Franja de pasos -->
     <Border Grid.Row="1" Padding="22,26,16,0" Background="{StaticResource BrochaRiel}">
       <StackPanel>
         <comun:EmblemaDelNegocio HorizontalAlignment="Left" Lado="56" />
@@ -251,7 +250,6 @@
             <ajustes:SelectorDePaleta Margin="0,14,0,0" DataContext="{Binding Colores}" />
           </StackPanel>
 
-          <!-- El margen negativo compensa el de las fichas, para que queden alineadas con lo demás. -->
           <ListBox
             Margin="-5,0"
             Padding="0"
@@ -296,7 +294,6 @@
         </Grid>
       </ScrollViewer>
 
-      <!-- Vista previa: solo se mira, no recibe el ratón ni el teclado. -->
       <Border
         Grid.Row="2"
         Margin="28,0,28,12"

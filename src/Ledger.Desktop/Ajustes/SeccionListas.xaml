@@ -42,7 +42,6 @@
         Message="{Binding Aviso.Mensaje}"
         Severity="{Binding Aviso.Severidad}" />
 
-      <!-- Agregar -->
       <Grid Margin="0,12,0,0">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="*" />

@@ -77,7 +77,6 @@ public partial class VenderPage
         }
     }
 
-    // El campo de fecha solo toma lo escrito al perder el foco. Si al final no se cobró, el cursor vuelve a él.
     private async Task CobrarAsync()
     {
         var fecha = Cobro.EscribiendoLaFecha ? Keyboard.FocusedElement : null;
@@ -116,7 +115,6 @@ public partial class VenderPage
         }
     }
 
-    // Tras Enter queda todo seleccionado: lo siguiente que se escriba o se lea empieza de nuevo.
     private void AlPresionarEnElBuscador(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter)
@@ -133,7 +131,6 @@ public partial class VenderPage
 
     private void AlElegirCategoria(object sender, RoutedEventArgs e) => MostrarLaCategoriaElegida();
 
-    // Al volver a la página, y con otro ancho: la elegida puede cambiar de línea.
     private void AlCambiarElAnchoDeLasCategorias(object sender, SizeChangedEventArgs e) => MostrarLaCategoriaElegida();
 
     private void MostrarLaCategoriaElegida()
@@ -147,8 +144,6 @@ public partial class VenderPage
     // Con la línea, o con la última, se va el botón que tiene el foco.
     private void AlQuitarLasLineas(object sender, RoutedEventArgs e) => Buscador.Focus();
 
-    // Las líneas y los datos del cobro se reparten el alto: cada parte se desliza por su lado si no cabe, y las líneas
-    // nunca bajan de su mínimo.
     private void AlCambiarElAlto(object sender, SizeChangedEventArgs e) =>
         ZonaDeCobro.MaxHeight = Math.Max(0, e.NewSize.Height - AltoMinimoDeLasLineas);
 }

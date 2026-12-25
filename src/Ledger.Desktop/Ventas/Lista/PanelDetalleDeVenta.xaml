@@ -19,7 +19,6 @@
       <Setter Property="BorderThickness" Value="0,1,0,0" />
     </Style>
 
-    <!-- Cada formulario va sobre gris, para que se distinga del detalle. -->
     <Style x:Key="MarcoDeFormulario" TargetType="Border">
       <Setter Property="Margin" Value="0,12,0,0" />
       <Setter Property="Padding" Value="12" />
@@ -98,7 +97,6 @@
           Foreground="{DynamicResource BrochaMarcaOscuro}"
           Style="{StaticResource BotonDiscreto}"
           Visibility="{Binding TieneRecibo, Converter={StaticResource BoolAVisibilidad}}" />
-        <!-- A la izquierda del monto: así quedan alineados los montos y también las equis. -->
         <ui:Button
           x:Name="Quitar"
           Grid.Column="3"
@@ -148,9 +146,7 @@
 
       <DockPanel KeyboardNavigation.TabNavigation="Local" Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidad}}">
         <!--
-          Al pie y siempre a la vista: los botones, que no se mueven, y encima el formulario que abre cada uno. Lo que se
-          encoge es el detalle de arriba. Si ni así cabe, el formulario se desplaza y los botones no. DockPanel reparte el
-          alto en el orden en que están escritos, de abajo arriba: TabIndex devuelve el tabulador al orden en que se ven.
+          DockPanel reparte el alto en el orden en que está escrito: TabIndex devuelve el tabulador al orden en que se ve.
         -->
         <Border
           Padding="18,0"
@@ -177,7 +173,6 @@
                 <ui:Button.Style>
                   <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
                     <Setter Property="Appearance" Value="Secondary" />
-                    <!-- Con un formulario abierto, el botón principal es el que guarda. -->
                     <Style.Triggers>
                       <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Ninguno}">
                         <Setter Property="Appearance" Value="Primary" />
@@ -278,7 +273,6 @@
           KeyboardNavigation.TabNavigation="Local"
           VerticalScrollBarVisibility="Auto">
           <StackPanel Margin="18,16">
-            <!-- Quién, cuándo y cuánto -->
             <DockPanel>
               <TextBlock
                 Margin="12,0,0,0"

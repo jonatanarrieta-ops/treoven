@@ -11,8 +11,7 @@ using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Ventas.Lista;
 
-// Panel derecho de "Ventas": la venta elegida. Cada acción toma la venta que se ve al empezar y la conserva hasta el
-// final, aunque mientras tanto se elija otra.
+// Cada acción toma la venta que se ve al empezar y la conserva hasta el final, aunque mientras tanto se elija otra.
 public sealed partial class DetalleVentaViewModel : ObservableObject
 {
     private readonly IServicioDeConsultaDeVentas _consulta;
@@ -43,10 +42,9 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         Formularios.PropertyChanged += AlCambiarLosFormularios;
     }
 
-    // Algo cambió en la venta: la lista y los totales deben refrescarse.
     public event EventHandler? Cambio;
 
-    // La última que se pidió ver. La que se ve es Venta: mientras se lee la pedida, son distintas.
+    // La última que se pidió ver. Mientras se lee, Venta sigue siendo la anterior.
     public Guid? VentaPedida { get; private set; }
 
     public Aviso Aviso { get; } = new();
@@ -69,7 +67,6 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         nameof(GuardarDatosCommand), nameof(AnularCommand))]
     private partial bool Ocupado { get; set; }
 
-    // Ya se guardó algo de la venta que se ve y falta volver a leerla: sus cifras son las de antes.
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(
         nameof(AbrirCommand), nameof(VerReciboCommand), nameof(RegistrarAbonoCommand), nameof(SaldarCommand), nameof(AnularAbonoCommand),
@@ -145,7 +142,6 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         Formularios.Alternar(formulario, venta);
     }
 
-    // Sin pago, el de la venta.
     [RelayCommand(CanExecute = nameof(PuedeAbrir), AllowConcurrentExecutions = true)]
     private Task VerReciboAsync(PagoRegistrado? pago)
     {
@@ -158,7 +154,6 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         return Formularios.AlternarReciboAsync(venta, pago?.Id);
     }
 
-    // Un error era del formulario anterior. Lo que ya se guardó se sigue diciendo.
     private void OcultarElError()
     {
         if (Aviso.Severidad == InfoBarSeverity.Error)

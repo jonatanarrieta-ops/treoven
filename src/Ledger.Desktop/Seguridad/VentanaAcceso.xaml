@@ -52,7 +52,6 @@
         Message="{Binding Aviso.Mensaje}"
         Severity="{Binding Aviso.Severidad}" />
 
-      <!-- Código de recuperación -->
       <StackPanel Visibility="{Binding EsMostrarCodigo, Converter={StaticResource BoolAVisibilidad}}">
         <seguridad:CodigoDeRecuperacion Anotado="{Binding CodigoAnotado}" Codigo="{Binding CodigoMostrado}" />
         <ui:Button
@@ -64,7 +63,6 @@
           IsDefault="{Binding EsMostrarCodigo}" />
       </StackPanel>
 
-      <!-- Inicio de sesión -->
       <StackPanel Visibility="{Binding EsIniciarSesion, Converter={StaticResource BoolAVisibilidad}}">
         <Label Content="Contraseña" Target="{Binding ElementName=CampoContrasena}" />
         <ui:PasswordBox
@@ -86,7 +84,6 @@
           Content="Olvidé mi contraseña" />
       </StackPanel>
 
-      <!-- Recuperación -->
       <StackPanel Visibility="{Binding EsRecuperar, Converter={StaticResource BoolAVisibilidad}}">
         <Label Content="Código de recuperación" Target="{Binding ElementName=CampoCodigo}" />
         <ui:TextBox

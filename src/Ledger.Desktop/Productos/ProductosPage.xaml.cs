@@ -5,7 +5,6 @@ namespace Ledger.Desktop.Productos;
 
 public partial class ProductosPage
 {
-    // Por debajo de este ancho, con la última venta a la vista, al nombre no le queda sitio.
     private const double AnchoParaLaUltimaVenta = 560;
 
     public static readonly DependencyProperty ListaAngostaProperty = DependencyProperty.Register(

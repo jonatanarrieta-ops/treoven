@@ -2,10 +2,7 @@
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!--
-    Reemplaza brochas del tema claro de WPF-UI con las de la marca. Va después de ThemesDictionary en App.xaml para
-    que estas ganen.
-  -->
+  <!-- Va después de ThemesDictionary en App.xaml para que estas brochas ganen. -->
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="Marca.xaml" />
   </ResourceDictionary.MergedDictionaries>
@@ -22,8 +19,7 @@
   <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="{StaticResource ColorControlTerciario}" />
 
   <!--
-    El cajón donde se cuenta la plata al cerrar la caja, igual en todas las paletas. Los colores solo adornan: cada billete y
-    cada moneda lleva escrito cuánto vale, con contraste de 4,5 también cuando está atenuado.
+    Los colores solo adornan: lo escrito en cada billete y moneda mantiene un contraste de 4,5 también cuando está atenuado.
   -->
   <SolidColorBrush x:Key="BrochaCajon" Color="#30363D" />
   <SolidColorBrush x:Key="BrochaHuecoDelCajon" Color="#22272D" />

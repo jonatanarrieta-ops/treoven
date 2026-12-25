@@ -14,16 +14,14 @@ public enum ClaseDeEscalon
     Resultado,
 }
 
-// Un paso de lo que vendió a lo que ganó. Inicio y Ancho: de 0 a 1 sobre todo el dibujo. Negativo: hasta ahí va perdiendo.
+// Inicio y Ancho van de 0 a 1 sobre todo el dibujo.
 public sealed record EscalonDeBalance(string Nombre, string Monto, double Inicio, double Ancho, ClaseDeEscalon Clase, bool Negativo)
 {
     public string Lectura => $"{Nombre}: {Monto}";
 }
 
-// "De cada $ 100 que vendió, ganó $ 17". Pesos: cuántos puntos de los cien se pintan.
 public sealed record DeCadaCien(int Pesos, string Texto, bool Perdio)
 {
-    // La cantidad del final va resaltada.
     public string Frase => Texto[..InicioDeLaCantidad];
 
     public string Cantidad => Texto[InicioDeLaCantidad..];
@@ -33,19 +31,16 @@ public sealed record DeCadaCien(int Pesos, string Texto, bool Perdio)
     private int InicioDeLaCantidad => Texto.LastIndexOf('$');
 }
 
-// Parte: de 0 a 1, frente a la más larga. Nota: lo que va en gris junto a la etiqueta, como "72 %".
 public sealed record BarraHorizontal(string Etiqueta, string Valor, string? Nota, double Parte)
 {
     public string Lectura => Nota is null ? $"{Etiqueta}: {Valor}" : $"{Etiqueta}: {Valor}, {Nota}";
 }
 
-// Lo que quedó en un periodo junto al otro. El largo va por valor absoluto: una pérdida se dice con su signo.
 public sealed record BarraComparada(string Nombre, string Monto, double Parte, bool Perdio, bool EsAnterior)
 {
     public string Lectura => $"{Nombre}: {Monto}";
 }
 
-// Convierte los montos del balance en barras ya medidas, para que la vista solo las dibuje.
 public static class Graficas
 {
     private const double AltoMinimo = 2;
@@ -54,8 +49,6 @@ public static class Graficas
 
     public static bool VaPorMes(DateOnly desde, DateOnly hasta) => hasta.DayNumber - desde.DayNumber + 1 > DiasMaximosPorDia;
 
-    // Un mes se ve día por día (con ceros en los días sin ventas); un rango largo se agrupa por mes. Donde está hoy, se
-    // resalta sobre las demás.
     public static IReadOnlyList<BarraVertical> VentasEnElTiempo(
         IReadOnlyList<VentasDelDia> dias, DateOnly desde, DateOnly hasta, DateOnly hoy)
     {
@@ -89,7 +82,7 @@ public static class Graficas
         })];
     }
 
-    // Todos los meses del rango, con cero los que no tuvieron ventas: si no, un mes vacío desaparece del eje.
+    // Con cero los meses sin ventas: si no, desaparecen del eje.
     private static List<(string Etiqueta, string Nombre, decimal Monto, bool EsActual)> PorMes(
         IReadOnlyList<VentasDelDia> dias, DateOnly desde, DateOnly hasta, DateOnly hoy)
     {
@@ -110,8 +103,7 @@ public static class Graficas
         })];
     }
 
-    // De lo que vendió a lo que ganó. Todo se mide entre el menor y el mayor valor por el que pasa, con el cero incluido:
-    // una pérdida queda a la izquierda del cero y no se sale del dibujo.
+    // Se mide con el cero incluido: una pérdida queda a la izquierda del cero y no se sale del dibujo.
     public static IReadOnlyList<EscalonDeBalance> Cascada(IndicadoresDeBalance indicadores)
     {
         ArgumentNullException.ThrowIfNull(indicadores);
@@ -142,7 +134,7 @@ public static class Graficas
             Negativo: p.Clase is ClaseDeEscalon.Subtotal or ClaseDeEscalon.Resultado && p.Despues < 0))];
     }
 
-    // Los pesos se cortan hacia el cero: "ganó $ 17" no puede ser más de lo que ganó. Nulo sin ventas.
+    // Se corta hacia el cero: "ganó $ 17" no puede ser más de lo que ganó.
     public static DeCadaCien? DeCadaCien(Money ventas, Money ganancia)
     {
         if (ventas <= Money.Cero)
@@ -166,7 +158,7 @@ public static class Graficas
             m.Etiqueta, FormatoMoneda.FormatearPromedio(m.Monto), Nota: null, Parte(m.Monto, maximo)))];
     }
 
-    // Los porcentajes suman cien: el canal que más vendió recibe lo que se gane o se pierda al redondear.
+    // El canal que más vendió recibe lo que se gane o se pierda al redondear, para que sumen cien.
     public static IReadOnlyList<BarraHorizontal> PorCanal(IReadOnlyList<MontoPorEtiqueta> canales)
     {
         ArgumentNullException.ThrowIfNull(canales);

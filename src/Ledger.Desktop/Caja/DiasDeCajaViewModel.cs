@@ -7,7 +7,6 @@ using Ledger.Desktop.Shell;
 
 namespace Ledger.Desktop.Caja;
 
-// Los días anteriores, agrupados por mes, y la cuenta del elegido.
 public sealed partial class DiasDeCajaViewModel : ObservableObject
 {
     private readonly IServicioDeCaja _servicio;
@@ -37,7 +36,6 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
     [ObservableProperty]
     public partial FilaDeDia? Elegido { get; set; }
 
-    // Falso mientras se leen.
     [ObservableProperty]
     public partial bool SinDias { get; private set; }
 
@@ -70,7 +68,6 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
         SinDias = Dias.Count == 0;
     }
 
-    // Con el programa abierto pasó la medianoche: la caja de ayer ya va en la lista. Verdadero si se volvió a leer.
     public async Task<bool> RevisarElDiaAsync()
     {
         if (_diaLeido is null || _diaLeido == Hoy)
@@ -82,7 +79,7 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
         return true;
     }
 
-    // Con ejecuciones a la vez, el botón no pierde el foco del teclado. La segunda se detiene aquí: un clic, un archivo.
+    // Con ejecuciones a la vez, el botón no pierde el foco del teclado.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task GuardarEnPdfAsync()
     {

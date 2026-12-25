@@ -43,7 +43,7 @@
           Parte="{Binding Parte}">
           <Border CornerRadius="3,3,0,0" Style="{StaticResource Barra}" />
         </comun:AreaDeBarra>
-        <!-- Con muchas barras el número es más ancho que la suya: el margen lo deja salirse, que a los lados no hay otro. -->
+        <!-- Con muchas barras el número es más ancho que la suya: el margen lo deja salirse. -->
         <TextBlock
           Grid.Row="1"
           Margin="-8,4,-8,0"
@@ -55,7 +55,6 @@
     </ControlTemplate>
   </UserControl.Resources>
 
-  <!-- Una sola parada del tabulador; entre las barras, con las flechas. El globo sale también con el teclado. -->
   <comun:ListaSinEnvoltorio
     Focusable="False"
     ItemsSource="{Binding Barras, ElementName=Raiz}"

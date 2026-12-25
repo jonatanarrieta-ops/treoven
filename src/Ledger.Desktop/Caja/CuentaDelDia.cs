@@ -3,8 +3,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Caja;
 
-// Lo que se ve al elegir un día. Contado y Nota: vacíos si no los hay. Explicacion: por qué no hay cuenta, si no la hay.
-// Cierre: lo que se guarda en PDF; nulo si ese día no se cerró la caja.
 public sealed record CuentaDelDia(string Fecha, string Horario, EstadoDelDia Estado)
 {
     public IReadOnlyList<FilaDeCuenta> Renglones { get; private init; } = [];

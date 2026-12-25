@@ -3,7 +3,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Caja;
 
-// Lo que se ve de la caja de hoy cuando ya está cerrada. LoQueCambio: vacío si nada cambió después de cerrar.
 public sealed record ResultadoDelCierre(
     string Debia, string Contado, string Rotulo, string Diferencia, TonoDelDia Tono, string Nota, string LoQueCambio)
 {
@@ -26,7 +25,6 @@ public sealed record ResultadoDelCierre(
             ContarLoQueCambioHoy(dia));
     }
 
-    // La de hoy todavía se puede volver a abrir.
     private static string ContarLoQueCambioHoy(DiaDeCaja dia) => dia.CuentaCorregida is null
         ? string.Empty
         : CuentaEnTexto.LoQueCambio(dia) + (dia.CambioSinMoverElTotal

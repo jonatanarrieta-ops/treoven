@@ -3,12 +3,10 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Ventas.Vender;
 
-// Lo que se acaba de cobrar, como se muestra en el sitio de la venta en curso.
 public sealed record VentaCobrada(int Numero, string Total, string ComoPago)
 {
     public string Titulo => $"Venta N° {Numero} cobrada";
 
-    // Todo en una frase, para los lectores de pantalla.
     public string Anuncio => $"{Titulo}: {Total}. {ComoPago}.";
 
     // Sale de lo que se guardó y no de la pantalla, que ya pudo cambiar.

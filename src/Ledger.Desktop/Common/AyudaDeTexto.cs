@@ -3,7 +3,6 @@ using System.Windows.Controls;
 
 namespace Ledger.Desktop.Common;
 
-// Un texto que se ve completo no necesita repetirse en su ayuda flotante, que además tapa lo que tiene debajo.
 public static class AyudaDeTexto
 {
     // Lo que WPF redondea al ubicar un texto que sí cabe.

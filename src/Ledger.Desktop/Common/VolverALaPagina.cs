@@ -3,10 +3,8 @@ using System.Windows.Controls;
 
 namespace Ledger.Desktop.Common;
 
-// Al volver a la ventana o a la página que se dejó abierta, esta revisa si lo que muestra ya es de otro día.
 public static class VolverALaPagina
 {
-    // Se escucha en la ventana, que vive más que la página: hay que soltarla. Loaded puede repetirse sin un Unloaded.
     public static void Conectar(Page pagina, Func<Task> revisar)
     {
         ArgumentNullException.ThrowIfNull(pagina);

@@ -11,7 +11,6 @@ namespace Ledger.Desktop.Ventas.Lista;
 
 public sealed record ComisionEscrita(bool Aplicar, string Porcentaje);
 
-// Lo que se puede corregir de una venta ya hecha. Los datos y la comisión se guardan por separado.
 public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewModel
 {
     private DatosDeVentaEditados _datosGuardados = new(null, null, Guid.Empty, null, null);
@@ -81,7 +80,6 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         AnotarComisionGuardada(ComisionEnPantalla);
     }
 
-    // Lo que se envió, no lo que se ve: mientras se guardaba pudo escribirse algo más.
     public void AnotarDatosGuardados(DatosDeVentaEditados enviados)
     {
         ArgumentNullException.ThrowIfNull(enviados);
@@ -91,7 +89,6 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
 
     public void AnotarComisionGuardada(ComisionEscrita enviada) => _comisionGuardada = enviada;
 
-    // El campo de fecha descarta lo que no entiende y vuelve a la anterior: sin esto se guardaría una que nadie escribió.
     public void AvisarFechaNoEntendida() => _fechaNoEntendida = true;
 
     public Resultado<DatosDeVentaEditados> ArmarDatos()
@@ -110,7 +107,6 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         return Resultado.Exito(Datos());
     }
 
-    // Nula: sin comisión.
     public Resultado<decimal?> ArmarComision()
     {
         if (!AplicarComision)

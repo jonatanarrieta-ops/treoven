@@ -6,7 +6,6 @@ using Ledger.Domain.Gastos;
 
 namespace Ledger.Desktop.Gastos;
 
-// Los gastos del periodo en dos listas, fijos y variables. Lo que se escribe a la derecha está en FormularioDeGastoViewModel.
 public sealed partial class GastosViewModel : ObservableObject
 {
     private readonly IServicioDeGastos _servicio;
@@ -29,20 +28,18 @@ public sealed partial class GastosViewModel : ObservableObject
         Formulario.Cambio += async (_, _) => await LeerAsync();
     }
 
-    // Las listas ya no son las de antes: se ven desde arriba.
     public event EventHandler? Filtrados;
 
     public FormularioDeGastoViewModel Formulario { get; }
 
     public PeriodoElegido Fechas { get; }
 
-    // Se llegó con "Registrar gasto" de Inicio: la página pone el cursor en el concepto.
     public bool VieneARegistrar { get; private set; }
 
     [ObservableProperty]
     public partial string Texto { get; set; } = string.Empty;
 
-    // Los del periodo (FilaDeGasto) y, al final, los que faltan este mes (FilaQueFalta).
+    // FilaDeGasto y, al final, FilaQueFalta.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SinFijos), nameof(SinResultados))]
     public partial IReadOnlyList<object> Fijos { get; private set; } = [];
@@ -51,14 +48,12 @@ public sealed partial class GastosViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(SinVariables), nameof(SinResultados))]
     public partial IReadOnlyList<FilaDeGasto> Variables { get; private set; } = [];
 
-    // "Gastos de diciembre".
     [ObservableProperty]
     public partial string Titulo { get; private set; } = string.Empty;
 
     [ObservableProperty]
     public partial string Total { get; private set; } = string.Empty;
 
-    // Lo del mes anterior al que se ve; vacía si no se está viendo un mes.
     [ObservableProperty]
     public partial string Comparacion { get; private set; } = string.Empty;
 
@@ -70,17 +65,14 @@ public sealed partial class GastosViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HayGastos))]
     public partial decimal TotalVariables { get; private set; }
 
-    // "Faltan 2"; vacío si no falta ninguno.
     [ObservableProperty]
     public partial string CuantosFaltan { get; private set; } = string.Empty;
 
-    // Termina la frase "No hay gastos...".
     [ObservableProperty]
     public partial string PorQueNoHay { get; private set; } = string.Empty;
 
     public bool HayGastos => TotalFijos + TotalVariables > 0;
 
-    // Falso mientras se leen: uno que sí los tiene no debe decir que no.
     public bool SinFijos => _cargado && Fijos.Count == 0;
 
     public bool SinVariables => _cargado && Variables.Count == 0;
@@ -114,7 +106,6 @@ public sealed partial class GastosViewModel : ObservableObject
     {
         if (_cargado)
         {
-            // Quien cambia los filtros ya pasó a otra cosa: el aviso de lo último que hizo no viene al caso.
             Formulario.Aviso.Ocultar();
             await BuscarAsync();
             Filtrados?.Invoke(this, EventArgs.Empty);
@@ -157,7 +148,6 @@ public sealed partial class GastosViewModel : ObservableObject
         Formulario.Refrescar(encontrados.Gastos);
     }
 
-    // Con la misma búsqueda, para comparar lo mismo.
     private async Task<string> CompararAsync(Periodo periodo, FiltroGastos filtro, DateOnly hoy)
     {
         if (periodo is not (Periodo.EsteMes or Periodo.MesAnterior))

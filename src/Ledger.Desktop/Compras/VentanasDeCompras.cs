@@ -4,7 +4,6 @@ namespace Ledger.Desktop.Compras;
 
 public interface IVentanasDeCompras
 {
-    // El número de la compra que se guardó; nulo si se cerró sin guardar.
     Task<int?> RegistrarAsync();
 }
 

@@ -11,10 +11,8 @@ public sealed record FilaDeCompra(CompraResumen Compra, MesDeCompras Mes, DateOn
 {
     public string DiaDeLaSemana => FechasEnTexto.DiaDeLaSemana(Compra.Fecha);
 
-    // Lo que va bajo el total: "32 unidades" o "Anulada".
     public string Estado => Compra.Anulada ? "Anulada" : CantidadEnTexto.EnUnidades(Compra.Unidades);
 
-    // Lo que dice un lector de pantalla al recorrer la lista.
     public string Lectura =>
         $"{Compra.Proveedor}, {EnMedio(FechasEnTexto.DiaCompleto(Compra.Fecha, Hoy))}, {Compra.Productos}, {EnMedio(Estado)}, "
         + FormatoMoneda.Formatear(Compra.Total);

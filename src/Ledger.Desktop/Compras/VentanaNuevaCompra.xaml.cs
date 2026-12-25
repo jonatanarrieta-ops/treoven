@@ -22,7 +22,6 @@ public partial class VentanaNuevaCompra
         CursorEnCampo.SeleccionarAlLlegarConTab(this);
         Loaded += (_, _) => Buscador.Focus();
 
-        // A medio guardar no se cierra ni se pregunta: al terminar se cierra sola, o dice por qué no se guardó.
         Closing += (_, e) => e.Cancel = viewModel.Guardando;
         ConfirmacionDeCierre.Activar(
             this,
@@ -30,7 +29,6 @@ public partial class VentanaNuevaCompra
             () => dialogos.ConfirmarAsync("Descartar compra", viewModel.AdvertenciaAlCerrar!, "Descartar"));
     }
 
-    // El número de la compra que se guardó; nulo si se cerró sin guardar.
     public async Task<int?> MostrarAsync()
     {
         await _viewModel.CargarAsync();
@@ -39,8 +37,7 @@ public partial class VentanaNuevaCompra
         return _viewModel.NumeroRegistrado;
     }
 
-    // Esc cierra primero la búsqueda, como cierra una lista desplegada. Las del proveedor y la fecha la atienden antes de
-    // llegar aquí.
+    // Las listas del proveedor y de la fecha atienden Esc antes de llegar aquí.
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
@@ -80,7 +77,6 @@ public partial class VentanaNuevaCompra
         }
     }
 
-    // El cursor queda en lo que hay que escribir: la cantidad o, si lo que está mal es el costo, el costo.
     private void Enfocar(LineaPorComprar linea)
     {
         Lineas.UpdateLayout();
@@ -109,7 +105,6 @@ public partial class VentanaNuevaCompra
     private void AlNoEntenderLaFecha(object? sender, DatePickerDateValidationErrorEventArgs e) =>
         _viewModel.AvisarFechaNoEntendida();
 
-    // Con la línea se va el botón que tiene el foco.
     private void AlQuitarUnaLinea(object sender, RoutedEventArgs e) => Buscador.Focus();
 
     private void AlCancelar(object sender, RoutedEventArgs e) => Close();

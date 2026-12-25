@@ -11,8 +11,7 @@ public enum TipoDeHito
     Anulado,
 }
 
-// Un punto de la línea de tiempo de una venta: lo que se pagó, lo que se anuló o lo que falta. Pago nulo: es lo que falta.
-// El pago hecho al vender no tiene recibo propio: va en el de la venta.
+// Pago nulo: es lo que falta. El pago hecho al vender no tiene recibo propio: va en el de la venta.
 public sealed record HitoDePago(
     TipoDeHito Tipo, string Titulo, string Cuando, decimal Monto, PagoRegistrado? Pago, bool TieneRecibo = false)
 {

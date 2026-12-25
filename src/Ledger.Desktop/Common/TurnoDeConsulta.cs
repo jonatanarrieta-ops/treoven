@@ -1,7 +1,6 @@
 namespace Ledger.Desktop.Common;
 
-// Si se cambian los filtros rápido, dos consultas pueden cruzarse y la vieja terminar de última: solo se muestra el
-// resultado de la última que se pidió.
+// Dos consultas pueden cruzarse y la vieja terminar de última: solo vale la que se pidió al final.
 public sealed class TurnoDeConsulta
 {
     private int _ultimo;

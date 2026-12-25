@@ -11,7 +11,6 @@ public enum TipoDeAviso
     GananciaBaja,
 }
 
-// Cuántos productos necesitan atención por un motivo. Tocarlo deja solo esos en la lista.
 public sealed partial class AvisoDeBodega(TipoDeAviso tipo) : ObservableObject
 {
     public TipoDeAviso Tipo => tipo;

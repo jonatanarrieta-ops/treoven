@@ -3,17 +3,14 @@ using Ledger.Domain.Configuracion;
 
 namespace Ledger.Desktop.Tema;
 
-// Los colores de una paleta. Del principal salen los demás, así cada una se define con un solo color.
 public sealed record ColoresDePaleta(Paleta Paleta, string Nombre, Color Principal)
 {
     public Color Oscuro => ConParte(Colors.Black, 0.72);
 
     public Color Suave => ConParte(Colors.White, 0.10);
 
-    // Las barras que acompañan a la resaltada.
     public Color Tenue => ConParte(Colors.White, 0.30);
 
-    // La parte es cuánto queda del principal; el resto lo pone el otro color.
     private Color ConParte(Color otro, double parte)
     {
         byte Canal(byte propio, byte ajeno) => (byte)Math.Round((propio * parte) + (ajeno * (1 - parte)));

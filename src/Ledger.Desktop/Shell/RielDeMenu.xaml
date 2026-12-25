@@ -26,7 +26,6 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <!-- Tab entra una sola vez al riel y las flechas lo recorren. -->
   <Grid
     Background="{StaticResource BrochaRiel}"
     KeyboardNavigation.DirectionalNavigation="Cycle"

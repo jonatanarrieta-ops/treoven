@@ -5,7 +5,6 @@ namespace Ledger.Desktop.Gastos;
 
 public partial class GastosPage
 {
-    // Por debajo de este ancho, a cada lista no le queda sitio al lado de la otra.
     private const double AnchoParaDosColumnas = 940;
 
     public static readonly DependencyProperty ApiladosProperty = DependencyProperty.Register(
@@ -31,7 +30,6 @@ public partial class GastosPage
         };
     }
 
-    // Los fijos encima de los variables, en vez de al lado.
     public bool Apilados
     {
         get => (bool)GetValue(ApiladosProperty);

@@ -5,7 +5,6 @@ using Ledger.Domain.Ventas;
 
 namespace Ledger.Desktop.Ventas.Lista;
 
-// Los datos de una venta como se leen en su detalle.
 public sealed class TextosDeVenta(VentaDetalle venta, DateOnly hoy)
 {
     public string Titulo { get; } =

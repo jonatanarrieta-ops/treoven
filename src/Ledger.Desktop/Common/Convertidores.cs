@@ -24,7 +24,6 @@ public sealed class MonedaPromedioConverter : IValueConverter
         throw new NotSupportedException();
 }
 
-// Carga una imagen del disco sin dejar el archivo bloqueado (OnLoad) y congelada, para usar poca memoria.
 public sealed class ImagenDesdeArchivoConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
@@ -32,8 +31,6 @@ public sealed class ImagenDesdeArchivoConverter : IValueConverter
             value as string,
             int.TryParse(parameter as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out int ancho) ? ancho : 0);
 
-    // Sin archivo o con uno dañado no hay imagen: la pantalla muestra lo que tenga para ese caso. Con ancho 0 se lee a
-    // su tamaño.
     public static BitmapImage? Cargar(string? ruta, int anchoDePixeles)
     {
         if (ruta is null || !File.Exists(ruta))
@@ -63,7 +60,6 @@ public sealed class ImagenDesdeArchivoConverter : IValueConverter
         throw new NotSupportedException();
 }
 
-// Para enlazar en dos sentidos el opuesto de un bool (por ejemplo, "Contado" contra EsCredito).
 public sealed class NegacionConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;
@@ -71,7 +67,6 @@ public sealed class NegacionConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => value is not true;
 }
 
-// Visible solo cuando la cantidad es cero (mensajes de "no hay nada").
 public sealed class CeroAVisibleConverter : IValueConverter
 {
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
@@ -90,7 +85,6 @@ public sealed class BoolAVisibilidadInversoConverter : IValueConverter
         throw new NotSupportedException();
 }
 
-// Para marcar, entre varios elementos, el que está elegido: compara el elemento con el elegido.
 public sealed class SonIgualesConverter : IMultiValueConverter
 {
     public object Convert(object?[] values, Type targetType, object? parameter, CultureInfo culture) =>

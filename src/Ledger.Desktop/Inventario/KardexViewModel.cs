@@ -9,7 +9,6 @@ using Ledger.Desktop.Shell;
 
 namespace Ledger.Desktop.Inventario;
 
-// Lo que entró y salió de un producto, del más reciente al más antiguo.
 public sealed partial class KardexViewModel : ObservableObject
 {
     private const string ProductoNoExiste = "Ese producto ya no existe. La lista se va a actualizar.";
@@ -51,14 +50,12 @@ public sealed partial class KardexViewModel : ObservableObject
 
     public ObservableCollection<FilaDeKardex> Movimientos { get; } = [];
 
-    // Se llegó con "Ajustar stock": la página pone el cursor en las unidades.
     public bool VieneAAjustar { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Titulo), nameof(Detalle), nameof(RutaImagen))]
     public partial ProductoDetalle? Producto { get; private set; }
 
-    // Falso mientras se leen: un producto que sí los tiene no debe decir que no.
     [ObservableProperty]
     public partial bool SinMovimientos { get; private set; }
 
@@ -66,7 +63,6 @@ public sealed partial class KardexViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(VerGrafico))]
     public partial TramoDeExistencias? Existencias { get; private set; }
 
-    // Con un solo punto no hay cambio que dibujar.
     public bool VerGrafico => Existencias?.Puntos.Count > 1;
 
     public DateTime Ahora => _reloj.GetLocalNow().DateTime;
@@ -75,7 +71,6 @@ public sealed partial class KardexViewModel : ObservableObject
 
     public string? RutaImagen => Producto?.ImagenId is { } imagen ? _imagenes.RutaDetalle(imagen) : null;
 
-    // "Código JE-001, Jeans".
     public string Detalle
     {
         get

@@ -4,13 +4,11 @@ using Ledger.Application.Common;
 
 namespace Ledger.Desktop.Common;
 
-// Pesos colombianos: "$ 35.000" y solo se muestran decimales si los hay ("$ 35.000,50").
 public static partial class FormatoMoneda
 {
-    // Es solo para mostrar: lo que se va a volver a leer sale de ParaEditar.
+    // Solo para mostrar: lo que se va a volver a leer sale de ParaEditar.
     public static string Formatear(decimal valor) => PesosEnTexto.Formatear(valor);
 
-    // Para un costo promedio, que casi nunca da justo, y para los totales: en pesos enteros.
     public static string FormatearPromedio(decimal valor) => Formatear(EnPesos(valor));
 
     public static decimal EnPesos(decimal valor) => Math.Round(valor, MidpointRounding.AwayFromZero);
@@ -20,8 +18,8 @@ public static partial class FormatoMoneda
     public static string ParaEditar(decimal valor) =>
         valor.ToString(EsEntero(valor) ? "#,0" : "#,0.00", CultureInfo.CurrentCulture);
 
-    // Acepta "35000", "35.000", "$ 35.000" y "35.000,50". El punto solo separa miles: .NET lo ignora esté donde esté, y
-    // "45.50" se guardaría como 4.550. Tampoco adivina: en "35,000" y "0.500" no se sabe qué se quiso escribir.
+    // El punto solo separa miles: .NET lo ignora esté donde esté, y "45.50" se guardaría como 4.550.
+    // En "35,000" y "0.500" no se sabe qué se quiso escribir.
     public static bool TryInterpretar(string? texto, out decimal valor)
     {
         valor = 0m;

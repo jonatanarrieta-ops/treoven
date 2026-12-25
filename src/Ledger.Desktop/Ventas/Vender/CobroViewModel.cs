@@ -7,7 +7,6 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ventas.Vender;
 
-// Quién compra y cómo paga la venta en curso.
 public sealed partial class CobroViewModel : ClienteDeLaVentaViewModel
 {
     private const string SinAbono = "0";
@@ -68,8 +67,6 @@ public sealed partial class CobroViewModel : ClienteDeLaVentaViewModel
         OnPropertyChanged(nameof(TextoCobrar));
     }
 
-    // Se repite cada vez que se muestra la pantalla: en Ajustes o en Clientes pudieron cambiar. Las listas de la pantalla
-    // sueltan lo elegido al vaciarse: por eso se guarda antes y se repone después.
     public void MostrarOpciones(OpcionesDeVenta opciones)
     {
         ArgumentNullException.ThrowIfNull(opciones);

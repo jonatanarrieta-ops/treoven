@@ -26,20 +26,19 @@ public partial class VentanaAsistente
         viewModel.Terminado += (_, _) => DialogResult = true;
         Loaded += (_, _) => EmpezarElPaso();
 
-        // A medio guardar no se cierra ni se pregunta; al terminar, el propio asistente cierra mientras guarda.
+        // Al terminar, el asistente se cierra mientras guarda: por eso se mira DialogResult.
         Closing += (_, e) => e.Cancel = viewModel.Guardando && DialogResult != true;
         ConfirmacionDeCierre.Activar(
             this, dialogos, () => DialogResult != true, () => viewModel.AdvertenciaAlCerrar);
     }
 
-    // Devuelve false si se cerró antes de terminar.
     public async Task<bool> CompletarAsync(EstadoDelAsistente estado)
     {
         await _viewModel.InicializarAsync(estado);
         return ShowDialog() == true;
     }
 
-    // Se espera a que el paso nuevo ya se vea: antes no puede recibir el teclado.
+    // Antes de verse, el paso nuevo no puede recibir el teclado.
     private void EmpezarElPaso() =>
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
@@ -47,7 +46,7 @@ public partial class VentanaAsistente
             Contenido.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
         });
 
-    // Sale debajo de las paletas, donde ya no cabe: sin desplazarse, un error no se vería.
+    // El aviso sale debajo de las paletas: sin desplazarse, no se vería.
     private void MostrarElAvisoDeColores() =>
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {

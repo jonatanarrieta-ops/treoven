@@ -12,14 +12,12 @@ public enum SentidoDeHecho
     Sale,
 }
 
-// Algo que movió el cajón hoy. Queda: lo que debía haber justo después.
 public sealed record FilaDeHecho(
     string Hora, string Titulo, string Detalle, string Valor, string Queda, SentidoDeHecho Sentido, bool EsDevolucion, string Lectura)
 {
     private const string SinCliente = "De mostrador";
 
-    // Del más reciente al más antiguo. La apertura va siempre de última, aunque antes de abrir ya se hubiera vendido: es la
-    // plata con la que empieza la cuenta.
+    // La apertura va de última aunque antes ya se hubiera vendido: es la plata con la que empieza la cuenta.
     public static IReadOnlyList<FilaDeHecho> De(DiaDeCaja caja, IReadOnlyList<HechoDeCaja> hechos)
     {
         ArgumentNullException.ThrowIfNull(caja);
@@ -35,7 +33,7 @@ public sealed record FilaDeHecho(
         return filas;
     }
 
-    // Debajo de una venta más temprana, su hora parecería un error: ahí no se dice. La página la muestra en el subtítulo.
+    // Debajo de una venta más temprana, su hora parecería un error.
     private static FilaDeHecho Apertura(DiaDeCaja caja, bool conHora)
     {
         const string Titulo = "Abrió la caja";

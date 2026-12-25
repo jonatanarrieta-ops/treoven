@@ -1,6 +1,5 @@
 namespace Ledger.Desktop.Gastos;
 
-// Inicio pide que "Gastos" se abra lista para escribir uno. Se toma una sola vez.
 public sealed class GastoPorRegistrar
 {
     private bool _pedido;

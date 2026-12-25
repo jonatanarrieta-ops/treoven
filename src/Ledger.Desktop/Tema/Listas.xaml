@@ -2,7 +2,6 @@
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <!-- Piezas de las pantallas de atención: título de página, filtros, listas de tarjetas, paneles y avance. -->
   <ResourceDictionary.MergedDictionaries>
     <ResourceDictionary Source="Marca.xaml" />
   </ResourceDictionary.MergedDictionaries>
@@ -23,7 +22,6 @@
     <Setter Property="CornerRadius" Value="8" />
   </Style>
 
-  <!-- El título de un panel, separado de lo suyo por una línea. -->
   <Style x:Key="TituloDePanel" TargetType="TextBlock">
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="FontSize" Value="13" />
@@ -54,7 +52,6 @@
     </Setter>
   </Style>
 
-  <!-- Píldora que se marca al tocarla. Sirve tal cual en un CheckBox, como "Mostrar inactivos". -->
   <Style x:Key="PildoraDeLista" TargetType="ToggleButton">
     <Setter Property="Padding" Value="11,4" />
     <Setter Property="FontSize" Value="12" />
@@ -92,8 +89,8 @@
   </Style>
 
   <!--
-    Una píldora de varias, de las que solo una queda elegida. Sin GroupName: es de toda la ventana y, mientras se cambia de página, la vieja y la nueva
-    conviven y se desmarcarían la una a la otra sin fin. Cuál queda elegido lo decide el ViewModel.
+    Sin GroupName: es de toda la ventana y, mientras se cambia de página, la vieja y la nueva conviven y se desmarcarían
+    la una a la otra sin fin.
   -->
   <Style x:Key="FiltroDeLista" BasedOn="{StaticResource PildoraDeLista}" TargetType="RadioButton">
     <Setter Property="Margin" Value="0,0,6,0" />
@@ -113,10 +110,7 @@
     </Setter>
   </Style>
 
-  <!--
-    Cada elemento es una tarjeta. La elegida se marca con el borde de la marca y una franja a la izquierda: solo con el
-    borde, en Carbón se confundía con la que tiene el ratón encima.
-  -->
+  <!-- La franja distingue la elegida de la que tiene el ratón encima. En Carbón el borde solo no basta. -->
   <Style x:Key="TarjetaDeLista" TargetType="ListBoxItem">
     <Setter Property="Margin" Value="0,0,0,6" />
     <Setter Property="Padding" Value="12,9" />
@@ -180,9 +174,8 @@
   </Style>
 
   <!--
-    Un grupo de una lista de tarjetas, con el encabezado que ponga el HeaderTemplate de la página. Sin el margen que la
-    plantilla de WPF les pone a las filas, y con el ancho de la lista puesto a mano: al achicar la ventana, un grupo que
-    no se ve conserva el suyo y ensancharía a los demás.
+    Sin el margen que la plantilla de WPF les pone a las filas. El ancho va puesto a mano: al achicar la ventana, un grupo
+    que no se ve conserva el suyo y ensancharía a los demás.
   -->
   <Style x:Key="GrupoDeLista" TargetType="GroupItem">
     <Setter Property="AutomationProperties.Name" Value="{Binding Name.Titulo}" />
@@ -200,7 +193,6 @@
     </Setter>
   </Style>
 
-  <!-- El título del grupo y, a la derecha, su total. -->
   <DataTemplate x:Key="CabeceraDeGrupo">
     <DockPanel Margin="2,0,2,6">
       <TextBlock
@@ -219,7 +211,6 @@
     </DockPanel>
   </DataTemplate>
 
-  <!-- Los textos del panel que va al lado de una lista. -->
   <Style x:Key="TextoDelDetalle" TargetType="TextBlock">
     <Setter Property="FontSize" Value="12.5" />
     <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
@@ -232,7 +223,6 @@
     <Setter Property="TextWrapping" Value="Wrap" />
   </Style>
 
-  <!-- La foto es un botón para que también se amplíe con el teclado. Sin RutaImagen no hay nada que ampliar. -->
   <Style x:Key="BotonDeFoto" TargetType="Button">
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
@@ -251,7 +241,6 @@
     </Style.Triggers>
   </Style>
 
-  <!-- "F2" dentro del buscador mientras está vacío. Va encima del campo, en la misma celda. -->
   <Style x:Key="PistaDeBusqueda" TargetType="ContentControl">
     <Setter Property="Margin" Value="0,0,10,0" />
     <Setter Property="HorizontalAlignment" Value="Right" />
@@ -279,7 +268,6 @@
     </Style.Triggers>
   </Style>
 
-  <!-- La ficha es un botón: clic, Enter, Espacio y los lectores de pantalla hacen lo mismo, tantas veces como se repita. -->
   <Style x:Key="FichaDeLista" TargetType="Button">
     <Setter Property="Cursor" Value="Hand" />
     <Setter Property="Background" Value="{StaticResource BrochaSuperficie}" />

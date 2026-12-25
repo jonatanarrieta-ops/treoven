@@ -6,7 +6,6 @@ using Ledger.Domain.Ventas;
 
 namespace Ledger.Desktop.Ventas.Clientes;
 
-// La cartera en tarjetas (RF-CRE-05). Lo que se hace con el cliente elegido está en EditorDeClienteViewModel.
 public sealed partial class ClientesViewModel : ObservableObject
 {
     private readonly IServicioDeClientes _clientes;
@@ -41,7 +40,6 @@ public sealed partial class ClientesViewModel : ObservableObject
     [ObservableProperty]
     public partial bool SoloQueDeben { get; set; }
 
-    // Las cifras son de toda la cartera, sin importar los filtros.
     [ObservableProperty]
     public partial string LeDeben { get; private set; } = string.Empty;
 
@@ -92,7 +90,6 @@ public sealed partial class ClientesViewModel : ObservableObject
         }
     }
 
-    // Quien cambia los filtros ya pasó a otra cosa: ni el aviso de lo último ni el cliente recién creado vienen al caso.
     private async Task FiltrarAsync()
     {
         Editor.Aviso.Ocultar();

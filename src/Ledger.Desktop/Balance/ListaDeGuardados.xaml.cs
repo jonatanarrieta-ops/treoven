@@ -6,7 +6,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Balance;
 
-// El botón "Guardados" y la lista que abre. Se enlaza a BalancesGuardadosViewModel.
 public partial class ListaDeGuardados
 {
     private const double Separacion = 4;
@@ -21,7 +20,7 @@ public partial class ListaDeGuardados
 
     public void Enfocar() => Boton.Focus();
 
-    // Terminan en el mismo borde: el botón está a la derecha de la página y la lista es más ancha.
+    // Terminan en el mismo borde: la lista es más ancha que el botón.
     private CustomPopupPlacement[] DebajoDelBoton(Size lista, Size boton, Point corrimiento)
     {
         double escala = boton.Width / Boton.ActualWidth;
@@ -34,7 +33,7 @@ public partial class ListaDeGuardados
     {
         Boton.IsHitTestVisible = false;
 
-        // Desde la ventana: Esc cierra la lista aunque el foco no esté en ella. Lo de la lista también pasa por ahí.
+        // Desde la ventana: Esc cierra la lista aunque el foco no esté en ella.
         _ventana = Window.GetWindow(this);
         _ventana?.PreviewKeyDown += AlPresionar;
         Dispatcher.InvokeAsync(EntrarALaLista, DispatcherPriority.Loaded);
@@ -48,8 +47,7 @@ public partial class ListaDeGuardados
         }
     }
 
-    // Llega antes que la orden del botón. La lista avisa que se cerró cuando la pregunta de eliminar ya está abierta, y
-    // Windows devolvería el foco a un renglón que ya no está.
+    // Llega antes que la orden del botón. Después, Windows devolvería el foco a un renglón que ya no está.
     private void AlElegir(object sender, RoutedEventArgs e) => Enfocar();
 
     private void AlPresionar(object sender, KeyEventArgs e)

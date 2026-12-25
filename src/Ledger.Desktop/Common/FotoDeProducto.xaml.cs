@@ -4,7 +4,6 @@ using System.Windows.Media;
 
 namespace Ledger.Desktop.Common;
 
-// La foto de un producto o, si no tiene o no se puede leer, sus iniciales sobre un tono fijo.
 public partial class FotoDeProducto
 {
     public static readonly DependencyProperty RutaProperty = DependencyProperty.Register(

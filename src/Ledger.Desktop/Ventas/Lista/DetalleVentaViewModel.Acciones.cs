@@ -5,7 +5,6 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ventas.Lista;
 
-// Lo que se le hace a la venta: abonar, saldar, corregir y anular.
 public sealed partial class DetalleVentaViewModel
 {
     [RelayCommand(CanExecute = nameof(PuedeAbonar))]
@@ -176,7 +175,6 @@ public sealed partial class DetalleVentaViewModel
         Aviso.MostrarExito(ConSuVenta(venta, VentaPedida == venta.Id ? exito + pendiente : exito));
     }
 
-    // Si ya se eligió otra venta, el aviso dice de cuál habla.
     private string ConSuVenta(VentaDetalle venta, string mensaje) =>
         VentaPedida == venta.Id ? mensaje : $"Venta N° {venta.Numero}: {mensaje}";
 }

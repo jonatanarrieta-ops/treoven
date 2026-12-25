@@ -28,7 +28,6 @@
         <Setter Property="FontSize" Value="12.5" />
       </Style>
 
-      <!-- Verde si cuadra, rojo si falta y ámbar si sobra. Mientras no se cuente nada, no se ve. -->
       <Style x:Key="PanelDelResultado" TargetType="ContentControl">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Margin" Value="0,12,0,0" />
@@ -45,7 +44,6 @@
                     FontSize="14"
                     Foreground="{TemplateBinding Foreground}"
                     Text="{Binding Resultado.Rotulo}" />
-                  <!-- Una cifra enorme se ve más pequeña, nunca cortada. -->
                   <Viewbox x:Name="Cifra" HorizontalAlignment="Left" StretchDirection="DownOnly">
                     <TextBlock
                       FontSize="23"
@@ -113,7 +111,6 @@
         <ColumnDefinition x:Name="Lado" Width="288" />
       </Grid.ColumnDefinitions>
 
-      <!-- Mientras se cierra no se cambia nada: se vería, pero no quedaría guardado. -->
       <Grid Margin="18,14" IsEnabled="{Binding Cerrando, Converter={StaticResource Negacion}}">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto" />

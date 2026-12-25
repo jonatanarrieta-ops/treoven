@@ -4,10 +4,8 @@ using Ledger.Domain.Inventario;
 
 namespace Ledger.Desktop.Inventario;
 
-// Cómo se nombra un movimiento de inventario.
 public static class TextoDeMovimiento
 {
-    // Por la persona: "Venta a Carolina Ríos", "Compra a Textiles del Norte".
     public static string Titulo(MovimientoDeKardex movimiento)
     {
         ArgumentNullException.ThrowIfNull(movimiento);
@@ -23,7 +21,6 @@ public static class TextoDeMovimiento
         };
     }
 
-    // Por el número: "Venta N° 31", "Compra N° 12, Textiles del Norte".
     public static string TituloConNumero(MovimientoDeKardex movimiento)
     {
         ArgumentNullException.ThrowIfNull(movimiento);
@@ -46,7 +43,7 @@ public static class TextoDeMovimiento
         _ => movimiento.Tipo.ToString(),
     };
 
-    // El motivo sigue a los dos puntos: "Ajuste: conteo físico". Unas siglas ("DIAN") se dejan como están.
+    // Unas siglas ("DIAN") se dejan como están.
     private static string EnMinuscula(string? motivo) =>
         motivo is [var primera, var segunda, ..] && !char.IsUpper(segunda)
             ? char.ToLower(primera, CultureInfo.CurrentCulture) + motivo[1..]

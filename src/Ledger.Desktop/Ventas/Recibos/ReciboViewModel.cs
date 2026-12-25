@@ -11,7 +11,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Ventas.Recibos;
 
-// El recibo que se está ofreciendo: en qué formato, y copiarlo, abrirlo o mostrarlo en su carpeta. El PDF se crea al pedirlo.
 public sealed partial class ReciboViewModel(
     IServicioDeRecibos recibos,
     IServicioDeConfiguracion configuracion,
@@ -37,11 +36,9 @@ public sealed partial class ReciboViewModel(
     [ObservableProperty]
     public partial string Mensaje { get; private set; } = string.Empty;
 
-    // Lo que dice Mensaje es que el PDF todavía no está.
     [ObservableProperty]
     public partial bool Creando { get; private set; }
 
-    // Lo que dice Mensaje es que algo no se pudo hacer.
     [ObservableProperty]
     public partial bool Fallo { get; private set; }
 
@@ -118,7 +115,6 @@ public sealed partial class ReciboViewModel(
 
     private async Task UsarElPdfAsync(Action<string> usar, string exito, Func<string, string> alFallar)
     {
-        // De un doble clic, solo el primero.
         if (_ventaId is not { } ventaId || _enCurso is not null)
         {
             return;

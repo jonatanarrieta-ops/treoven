@@ -4,7 +4,6 @@ using Ledger.Domain.Caja;
 
 namespace Ledger.Desktop.Caja;
 
-// Un renglón de "Debe haber en el cajón" o de "No está en el cajón".
 public sealed record FilaDeCuenta(string Rubro, string Valor, string Detalle = "")
 {
     public static IReadOnlyList<FilaDeCuenta> De(CuentaDeCaja cuenta, IEnumerable<HechoDeCaja> hechos)

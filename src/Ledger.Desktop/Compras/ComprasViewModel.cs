@@ -7,7 +7,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Compras;
 
-// La lista de compras agrupada por mes. Lo que se hace con la elegida está en DetalleCompraViewModel.
 public sealed partial class ComprasViewModel : ObservableObject
 {
     private readonly IServicioDeCompras _compras;
@@ -51,7 +50,6 @@ public sealed partial class ComprasViewModel : ObservableObject
     [ObservableProperty]
     public partial FilaDeCompra? CompraSeleccionada { get; set; }
 
-    // Las tres cifras son de lo que se ve en la lista, sin las anuladas.
     [ObservableProperty]
     public partial string Comprado { get; private set; } = string.Empty;
 
@@ -61,7 +59,6 @@ public sealed partial class ComprasViewModel : ObservableObject
     [ObservableProperty]
     public partial string Proveedores { get; private set; } = string.Empty;
 
-    // Ninguna guardada, ni siquiera anulada.
     [ObservableProperty]
     public partial bool SinCompras { get; private set; }
 
@@ -84,7 +81,7 @@ public sealed partial class ComprasViewModel : ObservableObject
 
     async partial void OnCompraSeleccionadaChanged(FilaDeCompra? value)
     {
-        // Al refrescar, la lista suelta la compra elegida y luego se vuelve a elegir: el detalle (y su aviso) no se toca.
+        // Al refrescar, la lista suelta la compra elegida y luego se vuelve a elegir: el detalle no se toca.
         if (!_recarga.EnCurso)
         {
             await MostrarDetalleAsync();
@@ -96,8 +93,7 @@ public sealed partial class ComprasViewModel : ObservableObject
     {
         if (await _ventanas.RegistrarAsync() is int numero)
         {
-            // Va antes de volver a leer: con los filtros puestos puede no verse en la lista, y si la lectura falla ya está
-            // guardada.
+            // Va antes de volver a leer: si la lectura falla, la compra ya está guardada.
             Detalle.Aviso.MostrarExito($"Compra N° {numero} registrada.");
             await BuscarAsync();
         }
@@ -107,7 +103,6 @@ public sealed partial class ComprasViewModel : ObservableObject
     {
         if (_cargado)
         {
-            // Quien cambia los filtros ya pasó a otra cosa: el aviso de lo último que hizo hablaría de una compra que no está.
             Detalle.Aviso.Ocultar();
             await BuscarAsync();
         }
@@ -130,7 +125,6 @@ public sealed partial class ComprasViewModel : ObservableObject
         SinResultados = hayCompras && encontradas.Count == 0;
         _cargado = true;
 
-        // Se cierra el detalle si la elegida ya no entra en los filtros.
         await MostrarDetalleAsync();
     }
 
@@ -144,7 +138,7 @@ public sealed partial class ComprasViewModel : ObservableObject
         });
     }
 
-    // Se compara con la última que se pidió y no con la que se ve: esa puede estar por cambiar.
+    // Se compara con la última que se pidió: la que se ve puede estar por cambiar.
     private Task MostrarDetalleAsync() =>
         CompraSeleccionada?.Compra.Id == Detalle.CompraPedida
             ? Task.CompletedTask

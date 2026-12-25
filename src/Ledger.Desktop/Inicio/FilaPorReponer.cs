@@ -2,7 +2,6 @@ using Ledger.Application.Inicio;
 
 namespace Ledger.Desktop.Inicio;
 
-// Avance: qué parte del mínimo queda, de 0 a 100.
 public sealed record FilaPorReponer(string Nombre, string? RutaMiniatura, string Queda, double Avance, bool Agotado)
 {
     public static FilaPorReponer De(ProductoPorReponer producto, string? rutaMiniatura)

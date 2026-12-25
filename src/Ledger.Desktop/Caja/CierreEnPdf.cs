@@ -6,8 +6,6 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Caja;
 
-// Guarda un cierre donde la persona elija y lo abre. Lo usan la caja de hoy y los días anteriores, y cada una muestra lo que
-// salga mal en su propio aviso.
 public sealed class CierreEnPdf(IDocumentoDeCaja documento, IDialogos dialogos, IAccionesDelSistema sistema)
 {
     public async Task GuardarAsync(DiaDeCaja caja, Aviso aviso)

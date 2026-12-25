@@ -7,10 +7,8 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Balance;
 
-// Un renglón de "Lo que tiene hoy".
 public sealed record DatoDeLaTienda(string Nombre, string Valor, string? Nota = null);
 
-// El balance de un periodo. Las copias guardadas están en BalancesGuardadosViewModel.
 public sealed partial class BalanceViewModel : ObservableObject
 {
     private readonly IServicioDeBalance _servicio;
@@ -24,8 +22,7 @@ public sealed partial class BalanceViewModel : ObservableObject
         _reloj = reloj;
         Guardados = guardados;
 
-        // "Todas las fechas" no aplica: un balance siempre es de un periodo con su periodo anterior. "Últimos 3 meses" es
-        // para buscar compras y movimientos.
+        // Un balance siempre es de un periodo con su anterior. "Últimos 3 meses" es para buscar compras y movimientos.
         Fechas = new PeriodoElegido(
             reloj, [.. Periodos.Opciones.Where(p => p.Periodo is not (Periodo.Todo or Periodo.UltimosTresMeses))], Periodo.EsteMes);
         Fechas.Cambio += async (_, _) => await CalcularAsync();
@@ -42,7 +39,6 @@ public sealed partial class BalanceViewModel : ObservableObject
     [ObservableProperty]
     public partial string TextoPeriodo { get; private set; } = string.Empty;
 
-    // "Le quedaron" o "Pérdida".
     [ObservableProperty]
     public partial string TituloDelResultado { get; private set; } = string.Empty;
 
@@ -55,11 +51,9 @@ public sealed partial class BalanceViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<EscalonDeBalance> Cascada { get; private set; } = [];
 
-    // Nulo sin ventas: no hay de qué sacar la parte.
     [ObservableProperty]
     public partial DeCadaCien? DeCadaCien { get; private set; }
 
-    // El periodo y el anterior; vacía si del anterior no hay datos.
     [ObservableProperty]
     public partial IReadOnlyList<BarraComparada> Comparacion { get; private set; } = [];
 
@@ -75,7 +69,6 @@ public sealed partial class BalanceViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<BarraHorizontal> Canales { get; private set; } = [];
 
-    // Falso mientras se lee: un periodo que sí tiene no debe decir que no.
     [ObservableProperty]
     public partial bool SinVentas { get; private set; }
 
@@ -208,7 +201,6 @@ public sealed partial class BalanceViewModel : ObservableObject
         TituloDelResultado = Cascada[^1].Nombre;
         DeCadaCien = Graficas.DeCadaCien(indicadores.VentasBrutas, ganancia);
 
-        // Sin datos del periodo anterior, una barra en cero confundiría.
         Comparacion = !balance.AnteriorTieneDatos ? [] : Graficas.Comparar(
             TextosDeBalance.Nombre(balance.Desde, balance.Hasta, hoy),
             ganancia.Valor,

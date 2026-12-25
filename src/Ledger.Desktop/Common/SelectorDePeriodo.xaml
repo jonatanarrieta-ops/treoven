@@ -9,11 +9,7 @@
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=comun:PeriodoElegido}">
 
-  <!--
-    Las dos fechas van siempre juntas. Si no caben al lado de la lista pasan a la línea de abajo, desde el borde
-    izquierdo: por eso lo que la página pone antes de la lista va dentro de esta misma fila.
-    Cada pieza deja su espacio a la derecha y debajo, y el panel descuenta el de las últimas: por fuera no sobra nada.
-  -->
+  <!-- Si las fechas no caben al lado de la lista pasan abajo, desde el borde izquierdo: por eso Antes va en esta fila. -->
   <WrapPanel Margin="0,0,-12,-8">
     <ContentPresenter Content="{Binding Antes, ElementName=Raiz}" />
     <ComboBox

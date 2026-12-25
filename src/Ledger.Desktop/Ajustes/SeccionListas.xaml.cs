@@ -11,11 +11,9 @@ public partial class SeccionListas
 
     public SeccionListas() => InitializeComponent();
 
-    // La casilla o el interruptor de una fila.
     private void AlCambiar(object sender, RoutedEventArgs e) => _usado = Cual((ToggleButton)sender);
 
-    // Después de cambiarlo, la lista se vuelve a leer y el control es otro: el foco pasa al nuevo. Se espera a que Windows
-    // lo suelte del que ya no está.
+    // Al releer la lista el control es otro. Se espera a que Windows suelte el foco del que ya no está.
     private void AlAparecer(object sender, RoutedEventArgs e)
     {
         var control = (ToggleButton)sender;

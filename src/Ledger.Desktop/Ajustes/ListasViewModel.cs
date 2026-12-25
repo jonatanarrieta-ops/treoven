@@ -7,17 +7,14 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ajustes;
 
-// TextoDeMarca dice qué significa Marcado en su lista; nulo si esa lista no lleva marca.
 public sealed record FilaDeLista(
     Guid Id, string Nombre, bool Activo, bool Marcado, string? TextoDeMarca, string Usos, bool SePuedeBorrar)
 {
     public bool LlevaMarca => TextoDeMarca is not null;
 
-    // Lo que dice un lector de pantalla en su casilla.
     public string LecturaDeMarca => $"{TextoDeMarca}: {Nombre}";
 }
 
-// Métodos de pago, canales de venta y categorías (RF-CFG-02): una sola pantalla que cambia de lista.
 public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos dialogos)
     : ObservableObject, ISeccionDeAjustes
 {
@@ -161,7 +158,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
         {
             Aviso.MostrarError(resultado.Error!);
 
-            // El interruptor Activo o la casilla ya cambió en pantalla: se vuelve a leer la lista para que muestre lo guardado.
+            // La casilla ya cambió en pantalla: se vuelve a leer para que muestre lo guardado.
             await CargarAsync();
             return false;
         }

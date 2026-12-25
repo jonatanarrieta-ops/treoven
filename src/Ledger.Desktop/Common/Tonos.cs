@@ -10,7 +10,6 @@ public enum Tono
     Informacion,
 }
 
-// Los colores de cada tono son los recursos "Tono{Nombre}Fondo" y "Tono{Nombre}Icono" (Tema).
 public static class Tonos
 {
     public static void Pintar(Border? fondo, SymbolIcon? icono, Tono tono)
