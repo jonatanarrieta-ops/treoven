@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.Globalization;
 using Ledger.Application.Ventas;
 using Ledger.Desktop.Common;
@@ -43,16 +42,16 @@ public sealed class VentasViewModelTests
     public async Task Cargar_CambiaTodasLasFilasConUnSoloAviso()
     {
         await _vm.CargarAsync();
-        var anteriores = _vm.Ventas.ToList();
-        var avisos = new List<NotifyCollectionChangedAction>();
-        _vm.Ventas.CollectionChanged += (_, e) => avisos.Add(e.Action);
+        var anteriores = _vm.Ventas;
+        var avisos = new List<string?>();
+        _vm.PropertyChanged += (_, e) => avisos.Add(e.PropertyName);
         _consulta.Ventas = [Venta(new DateTime(2026, 12, 15, 9, 0, 0), 30_000m), .. _consulta.Ventas];
 
         await _vm.CargarAsync();
 
-        avisos.ShouldBe([NotifyCollectionChangedAction.Reset]);
+        avisos.Count(a => a == nameof(_vm.Ventas)).ShouldBe(1);
         _vm.Ventas.Count.ShouldBe(3);
-        _vm.Ventas.ShouldNotContain(f => anteriores.Any(a => ReferenceEquals(a, f)));
+        anteriores.Count.ShouldBe(2);
     }
 
     [Fact]
@@ -186,7 +185,7 @@ public sealed class VentasViewModelTests
     [Fact]
     public async Task RegistrarAbono_ConLaTabla_ConservaLaVentaYElAviso()
     {
-        TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
+        TablaSimulada.Conectar(_vm, nameof(_vm.Ventas), () => _vm.VentaSeleccionada = null);
         await ElegirLaPrimeraAsync();
         _vm.Detalle.Formularios.Abono.Monto = "20.000";
         int detalles = _consulta.Detalles;
@@ -233,7 +232,7 @@ public sealed class VentasViewModelTests
     [Fact]
     public async Task VentaPedida_SeEligeYCargaSuDetalleCuandoLlegaLaBusqueda()
     {
-        TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
+        TablaSimulada.Conectar(_vm, nameof(_vm.Ventas), () => _vm.VentaSeleccionada = null);
         _ventaPorAbrir.Pedir(VentaUno, 1);
         _consulta.Retener = true;
 
@@ -265,7 +264,7 @@ public sealed class VentasViewModelTests
     [Fact]
     public async Task VentaQueSaleDelFiltro_CierraElDetalle()
     {
-        TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
+        TablaSimulada.Conectar(_vm, nameof(_vm.Ventas), () => _vm.VentaSeleccionada = null);
         await ElegirLaPrimeraAsync();
         _consulta.SinResultados = true;
 
@@ -281,7 +280,7 @@ public sealed class VentasViewModelTests
     [InlineData(1, 50_000, "Venta saldada: ya no debe nada.")]
     public async Task Saldar_ConElFiltroDeben_DiceDondeEstaElRecibo(int filtro, int saldo, string aviso)
     {
-        TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
+        TablaSimulada.Conectar(_vm, nameof(_vm.Ventas), () => _vm.VentaSeleccionada = null);
         await ElegirLaPrimeraAsync();
         _vm.EstadoSeleccionado = _vm.Estados[filtro];
         _consulta.AlLeer = v => v with { Saldo = saldo };

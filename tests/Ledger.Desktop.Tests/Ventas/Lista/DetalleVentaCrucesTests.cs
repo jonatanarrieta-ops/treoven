@@ -26,7 +26,7 @@ public sealed class DetalleVentaCrucesTests
         var detalle = new DetalleVentaViewModel(
             _consulta, _ventas, _cobros, new ImagenesFalsas(), _dialogos, new RecibosFalsos().ViewModel(), reloj);
         _vm = new VentasViewModel(_consulta, detalle, new VentaPorAbrir(), new ImagenesFalsas(), reloj);
-        TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
+        TablaSimulada.Conectar(_vm, nameof(_vm.Ventas), () => _vm.VentaSeleccionada = null);
     }
 
     [Fact]

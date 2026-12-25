@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 
 namespace Ledger.Desktop.Tests.Dobles;
 
@@ -10,6 +11,15 @@ internal static class TablaSimulada
         filas.CollectionChanged += (_, e) =>
         {
             if (e.Action == NotifyCollectionChangedAction.Reset)
+            {
+                soltarSeleccion();
+            }
+        };
+
+    public static void Conectar(INotifyPropertyChanged dueno, string lista, Action soltarSeleccion) =>
+        dueno.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == lista)
             {
                 soltarSeleccion();
             }

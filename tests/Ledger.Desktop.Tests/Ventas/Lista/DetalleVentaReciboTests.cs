@@ -30,7 +30,7 @@ public sealed class DetalleVentaReciboTests
         _detalle = new DetalleVentaViewModel(
             _consulta, _ventas, _cobros, new ImagenesFalsas(), _dialogos, _recibos.ViewModel(), reloj);
         _vm = new VentasViewModel(_consulta, _detalle, new VentaPorAbrir(), new ImagenesFalsas(), reloj);
-        TablaSimulada.Conectar(_vm.Ventas, () => _vm.VentaSeleccionada = null);
+        TablaSimulada.Conectar(_vm, nameof(_vm.Ventas), () => _vm.VentaSeleccionada = null);
     }
 
     private ReciboViewModel Recibo => _detalle.Formularios.Recibo;

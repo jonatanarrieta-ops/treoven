@@ -43,11 +43,13 @@ public sealed partial class VentasViewModel : ObservableObject
 
     public DetalleVentaViewModel Detalle { get; }
 
-    public ListaQueSeReemplaza<FilaDeVenta> Ventas { get; } = [];
-
     public IReadOnlyList<OpcionDeFiltro<EstadoVenta?>> Estados { get; }
 
     public PeriodoElegido Fechas { get; }
+
+    // Se cambia entera: agregar miles de filas una por una a una lista agrupada deja quieta la ventana.
+    [ObservableProperty]
+    public partial IReadOnlyList<FilaDeVenta> Ventas { get; private set; } = [];
 
     [ObservableProperty]
     public partial string Texto { get; set; } = string.Empty;
@@ -171,7 +173,7 @@ public sealed partial class VentasViewModel : ObservableObject
         _ventaPorElegir = null;
         _recarga.Hacer(() =>
         {
-            Ventas.Reemplazar(CrearFilas(ventas));
+            Ventas = CrearFilas(ventas);
             VentaSeleccionada = Ventas.FirstOrDefault(f => f.Venta.Id == elegida);
         });
     }
