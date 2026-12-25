@@ -118,6 +118,9 @@ Ledger pregunta al abrir si la fecha del computador es anterior a lo último que
 fecha está bien, toque **Sí, son correctas**. Si no, corríjala antes de vender: en la Configuración de Windows, **Hora e
 idioma**, **Fecha y hora**. Si se daña cada vez que apaga el computador, suele ser la pila de adentro: pida que la cambien.
 
+Si ya vendió con la fecha mal, corrija la fecha, cierre y vuelva a abrir Ledger, anule esas ventas y regístrelas otra vez.
+Importa sobre todo con las que son a crédito: mientras no llegue la fecha con la que quedaron, no reciben abonos.
+
 ### Si no puede entrar después de restaurar
 
 Pasa si no recuerda la contraseña del día de ese respaldo ni tiene el código de entonces. **Sus datos no se perdieron:**

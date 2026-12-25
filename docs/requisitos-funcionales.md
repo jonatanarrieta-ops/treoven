@@ -23,7 +23,7 @@ Lo que queda para la segunda versión está en la sección final.
 | RF-GEN-05 | Solo se puede abrir una copia del programa por carpeta de datos. | Hecho |
 | RF-GEN-06 | La búsqueda de texto ignora tildes y mayúsculas. | Hecho |
 | RF-GEN-07 | Los errores esperados (validaciones) se muestran como avisos claros; los inesperados se anotan en un registro diario de errores, que al abrir también anota la versión del programa, la de Windows y el espacio libre. Si el disco no deja guardar, el aviso lo dice y no se pierde lo que está en pantalla. | Hecho |
-| RF-GEN-08 | Al abrir, si la fecha y la hora del computador son anteriores a lo último que se anotó, o pasaron más de 60 días, se pregunta si son correctas. No impide trabajar. | Hecho |
+| RF-GEN-08 | Al abrir, si la fecha y la hora del computador son anteriores (por más de 10 minutos) a la última venta, abono, compra o cambio de existencias, o pasaron más de 60 días, se pregunta si son correctas. No impide trabajar. | Hecho |
 | RF-GEN-09 | Al abrir, si al disco de los datos le queda menos de 1 GB, se avisa y se dice qué hacer. | Hecho |
 
 ## 2. Acceso y seguridad

@@ -45,7 +45,7 @@ public sealed partial class RespaldosViewModel(
 
         var ultimo = lista.Count > 0 ? lista[0] : null;
         UltimoRespaldo = ultimo is null ? "Ninguno todavía" : ultimo.Fecha.ToString("d 'de' MMMM", CultureInfo.CurrentCulture);
-        CuandoFueElUltimo = ultimo is null ? "Se hace uno solo cada día al abrir el programa" : Hace(ultimo.Fecha);
+        CuandoFueElUltimo = ultimo is null ? "Se hace uno solo cada día" : Hace(ultimo.Fecha);
         CantidadDeRespaldos = lista.Count == 1 ? "1 respaldo" : $"{lista.Count} respaldos";
     }
 

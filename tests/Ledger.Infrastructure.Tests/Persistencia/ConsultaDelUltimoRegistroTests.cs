@@ -12,6 +12,9 @@ public sealed class ConsultaDelUltimoRegistroTests : IAsyncLifetime
 {
     private static readonly DateTime Ahora = new(2026, 12, 15, 10, 20, 30);
 
+    private readonly Producto _libreta = Producto.Crear(
+        new DatosDeProducto("LIB-01", "Libreta", null, Money.De(15_000m), Money.De(50_000m), null), Ahora).Valor;
+
     private BaseDeDatosEnMemoria _baseDeDatos = null!;
 
     private static CancellationToken Cancelacion => TestContext.Current.CancellationToken;
@@ -24,51 +27,58 @@ public sealed class ConsultaDelUltimoRegistroTests : IAsyncLifetime
     public async Task SinNada_EsNulo() => (await LeerAsync()).ShouldBeNull();
 
     [Fact]
-    public async Task UnGasto_CuentaCuandoSeAnotoYNoLaFechaQueLePusieron()
+    public async Task ElStockYLosPagos_Cuentan()
     {
-        await GuardarAsync(Gasto(new DateOnly(2027, 6, 30), Ahora));
-
-        (await LeerAsync()).ShouldBe(Ahora);
-    }
-
-    [Fact]
-    public async Task ElStockLaCajaYLosAbonos_TambienCuentan()
-    {
-        var producto = Producto.Crear(
-            new DatosDeProducto("LIB-01", "Libreta", null, Money.De(15_000m), Money.De(50_000m), null), Ahora).Valor;
-        await GuardarAsync(producto, producto.RegistrarStockInicial(10, Ahora).Valor);
+        await GuardarAsync(_libreta, _libreta.RegistrarStockInicial(10, Ahora).Valor);
         (await LeerAsync()).ShouldBe(Ahora);
 
-        await GuardarAsync(CajaDiaria.Abrir(Money.Cero, Ahora.AddHours(1)).Valor);
-        (await LeerAsync()).ShouldBe(Ahora.AddHours(1));
-
-        var venta = Venta.Registrar(
-            new DatosDeVenta(
-                null, CatalogosIniciales.Tienda, CondicionDePago.Contado, null, FormasDePrueba.Efectivo, Money.Cero,
-                [new LineaDeVenta(producto, 1, Money.De(50_000m))]),
-            Ahora.AddHours(2)).Valor.Venta;
-        venta.AsignarNumero(1);
-        await GuardarAsync(venta);
+        // Sin sus movimientos, para que lo último sea el pago.
+        await GuardarEnLaLibretaAsync(Venta(1, Ahora.AddHours(2))[..1]);
         (await LeerAsync()).ShouldBe(Ahora.AddHours(2));
     }
 
-    // Lo que se anotó una vez con la fecha adelantada no debe hacer dudar de la fecha durante años.
+    // Una fecha adelantada no debe hacer dudar durante años: con el reloj corregido, la siguiente venta la tapa.
     [Fact]
-    public async Task ConElRelojYaCorregido_CuentaLoUltimoQueSeAnotoYNoLaFechaMayor()
+    public async Task ConElRelojYaCorregido_BastaUnaVentaParaDejarDeDudar()
     {
-        await GuardarAsync(Gasto(new DateOnly(2030, 1, 1), Ahora.AddYears(4)));
-        (await LeerAsync()).ShouldBe(Ahora.AddYears(4));
+        var adelantado = Ahora.AddYears(4);
+        await GuardarAsync(
+            _libreta,
+            _libreta.RegistrarStockInicial(10, adelantado).Valor,
+            CajaDiaria.Abrir(Money.Cero, adelantado).Valor,
+            Gasto.Crear(
+                new DatosDeGasto(
+                    TipoGasto.Fijo, "Arriendo", DateOnly.FromDateTime(adelantado), Money.De(800_000m), null, null, DeCaja: false),
+                adelantado).Valor);
+        await GuardarEnLaLibretaAsync(Venta(1, adelantado));
+        (await LeerAsync()).ShouldBe(adelantado);
 
-        await GuardarAsync(Gasto(new DateOnly(2026, 12, 15), Ahora));
+        await GuardarEnLaLibretaAsync(Venta(2, Ahora));
 
         (await LeerAsync()).ShouldBe(Ahora);
     }
 
-    private static Gasto Gasto(DateOnly fecha, DateTime registrado) => Domain.Gastos.Gasto.Crear(
-        new DatosDeGasto(TipoGasto.Fijo, "Arriendo", fecha, Money.De(800_000m), null, null, DeCaja: false), registrado).Valor;
+    private object[] Venta(int numero, DateTime ahora)
+    {
+        var (venta, movimientos) = Domain.Ventas.Venta.Registrar(
+            new DatosDeVenta(
+                null, CatalogosIniciales.Tienda, CondicionDePago.Contado, null, FormasDePrueba.Efectivo, Money.Cero,
+                [new LineaDeVenta(_libreta, 1, Money.De(50_000m))]),
+            ahora).Valor;
+        venta.AsignarNumero(numero);
+        return [venta, .. movimientos];
+    }
 
     private Task<DateTime?> LeerAsync() =>
         new ConsultaDelUltimoRegistro(_baseDeDatos.ComoFabrica()).LeerAsync(Cancelacion);
+
+    private async Task GuardarEnLaLibretaAsync(object[] entidades)
+    {
+        await using var contexto = _baseDeDatos.NuevoContexto();
+        contexto.Attach(_libreta);
+        contexto.AddRange(entidades);
+        await contexto.SaveChangesAsync(Cancelacion);
+    }
 
     private async Task GuardarAsync(params object[] entidades)
     {

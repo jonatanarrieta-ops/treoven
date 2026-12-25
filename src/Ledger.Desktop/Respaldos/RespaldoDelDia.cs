@@ -20,7 +20,8 @@ public sealed partial class RespaldoDelDia(
 
     private DateOnly? _ultimoDia;
     private bool _haciendo;
-    private bool _avisando;
+    private string? _enPantalla;
+    private string? _pendiente;
 
     // Un día que falla no se reintenta, para no repetir el aviso a cada rato.
     public async Task HacerSiCambioElDiaAsync()
@@ -48,22 +49,26 @@ public sealed partial class RespaldoDelDia(
         }
     }
 
-    // Si el computador pasa varios días solo, los avisos se amontonarían.
+    // Si el computador pasa varios días solo, los avisos se amontonarían: queda uno en pantalla y, si es distinto, el último.
     private async Task AvisarAsync(string aviso)
     {
-        if (_avisando)
+        if (_enPantalla is not null)
         {
+            _pendiente = aviso == _enPantalla ? _pendiente : aviso;
             return;
         }
 
-        _avisando = true;
         try
         {
-            await dialogos.AvisarAsync(Titulo, aviso);
+            for (string? siguiente = aviso; siguiente is not null; siguiente = _pendiente)
+            {
+                (_enPantalla, _pendiente) = (siguiente, null);
+                await dialogos.AvisarAsync(Titulo, siguiente);
+            }
         }
         finally
         {
-            _avisando = false;
+            _enPantalla = null;
         }
     }
 

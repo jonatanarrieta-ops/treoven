@@ -5,8 +5,8 @@ namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
 public sealed class ConsultaDelUltimoRegistro(IDbContextFactory<LedgerDbContext> fabrica) : IConsultaDelUltimoRegistro
 {
-    // Se ordena por rowid, que sigue el orden en que se guardó: una sola venta anotada con la fecha adelantada tendría la
-    // fecha mayor durante años.
+    // Una fecha adelantada no debe hacer dudar durante años. Por eso se ordena por rowid, que sigue el orden en que se guardó,
+    // y no se miran los gastos ni la caja: puede pasar mucho tiempo sin anotar otro que tape al equivocado.
     public async Task<DateTime?> LeerAsync(CancellationToken cancellationToken = default)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
@@ -14,9 +14,7 @@ public sealed class ConsultaDelUltimoRegistro(IDbContextFactory<LedgerDbContext>
             $"""
             SELECT MAX(Momento) AS Value FROM (
                 SELECT * FROM (SELECT Fecha AS Momento FROM MovimientoInventario ORDER BY rowid DESC LIMIT 1)
-                UNION ALL SELECT * FROM (SELECT Registrado FROM Pago ORDER BY rowid DESC LIMIT 1)
-                UNION ALL SELECT * FROM (SELECT Registrado FROM Gasto ORDER BY rowid DESC LIMIT 1)
-                UNION ALL SELECT * FROM (SELECT Abierta FROM CajaDiaria ORDER BY rowid DESC LIMIT 1))
+                UNION ALL SELECT * FROM (SELECT Registrado FROM Pago ORDER BY rowid DESC LIMIT 1))
             """).SingleAsync(cancellationToken);
     }
 }

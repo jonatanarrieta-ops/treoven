@@ -32,6 +32,16 @@ public sealed class RespaldosViewModelTests
         _vm.Respaldos[0].Tipo.ShouldBe("Automático");
     }
 
+    [Fact]
+    public async Task Cargar_SinRespaldos_DiceCuandoSeHacen()
+    {
+        _servicio.SinRespaldos = true;
+
+        await _vm.CargarAsync();
+
+        _vm.CuandoFueElUltimo.ShouldBe("Se hace uno solo cada día");
+    }
+
     [Theory]
     [InlineData("2026-12-01T09:00", "2026-12-02T07:00", "Hace 22 horas")]
     [InlineData("2026-12-01T09:00", "2026-12-02T10:00", "Ayer")]

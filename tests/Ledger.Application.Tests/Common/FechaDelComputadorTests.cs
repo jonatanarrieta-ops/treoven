@@ -14,6 +14,8 @@ public sealed class FechaDelComputadorTests
     [InlineData("2027-02-13 18:00", false)]
     [InlineData("2027-02-14 08:00", true)]
     [InlineData("2030-12-15 08:00", true)]
+    [InlineData("2026-12-15 17:50", false)]
+    [InlineData("2026-12-15 17:49", true)]
     [InlineData("2026-12-15 08:00", true)]
     [InlineData("2015-01-01 08:00", true)]
     public void EsDudosa_SiVaAtrasOSiPasoMasTiempoQueUnasVacaciones(string ahora, bool dudosa) =>

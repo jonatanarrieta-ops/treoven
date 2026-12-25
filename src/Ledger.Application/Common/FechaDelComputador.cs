@@ -8,9 +8,12 @@ public interface IConsultaDelUltimoRegistro
 
 public static class FechaDelComputador
 {
+    // Windows corrige solo unos minutos cuando el reloj se adelanta.
+    private static readonly TimeSpan AjusteDelReloj = TimeSpan.FromMinutes(10);
+
     // Ni unas vacaciones largas pasan de dos meses sin anotar nada.
     private static readonly TimeSpan AusenciaCreible = TimeSpan.FromDays(60);
 
     public static bool EsDudosa(DateTime ahora, DateTime ultimoRegistro) =>
-        ahora < ultimoRegistro || ahora - ultimoRegistro > AusenciaCreible;
+        ultimoRegistro - ahora > AjusteDelReloj || ahora - ultimoRegistro > AusenciaCreible;
 }

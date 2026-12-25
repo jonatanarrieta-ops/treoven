@@ -121,5 +121,24 @@ public sealed class RespaldoDelDiaTests
         await primero;
     }
 
+    [Fact]
+    public async Task SiAlRespaldoSiguienteLeVaPeor_LoDiceAlCerrarElAviso()
+    {
+        var cierraElAviso = new TaskCompletionSource();
+        _dialogos.Respuesta = cierraElAviso.Task;
+        _servicio.Automatico = () => throw new IOException();
+        var primero = HacerAsync();
+        SpinWait.SpinUntil(() => _dialogos.Avisos == 1, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        _servicio.Automatico = () => Resultado.Fallo<bool>("Está dañado.");
+        _reloj.Ahora = _reloj.Ahora.AddDays(1);
+        await HacerAsync().WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        cierraElAviso.SetResult();
+        await primero.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+        _dialogos.Avisos.ShouldBe(2);
+        _dialogos.UltimoAviso!.ShouldContain("encontró daños");
+    }
+
     private Task HacerAsync() => _respaldo.HacerSiCambioElDiaAsync();
 }
