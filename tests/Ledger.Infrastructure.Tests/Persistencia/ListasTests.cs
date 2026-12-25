@@ -139,6 +139,17 @@ public sealed class ListasTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Bajar_CambiaElOrden()
+    {
+        await CrearCategoriasAsync("Libretas", "Termos", "Vasos");
+        var termos = await BuscarAsync(TipoDeLista.Categorias, "Termos");
+
+        await _listas.BajarAsync(TipoDeLista.Categorias, termos.Id, Cancelacion);
+
+        (await _listas.ListarAsync(TipoDeLista.Categorias, Cancelacion)).Select(c => c.Nombre).ShouldBe(["Libretas", "Vasos", "Termos"]);
+    }
+
+    [Fact]
     public async Task Renombrar_CambiaElNombre()
     {
         await CrearCategoriasAsync("Vasos");

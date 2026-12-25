@@ -16,6 +16,10 @@ internal sealed class ListasFalsas : IServicioDeListas
 
     public List<(TipoDeLista Tipo, Guid Id, bool Marcado)> MarcasCambiadas { get; } = [];
 
+    public List<(TipoDeLista Tipo, Guid Id)> Subidos { get; } = [];
+
+    public List<(TipoDeLista Tipo, Guid Id)> Bajados { get; } = [];
+
     public int Lecturas { get; private set; }
 
     public string? ErrorAlCambiarActivo { get; set; }
@@ -54,11 +58,17 @@ internal sealed class ListasFalsas : IServicioDeListas
         return Task.FromResult(Resultado.Exito());
     }
 
-    public Task<Resultado> SubirAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Resultado.Exito());
+    public Task<Resultado> SubirAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default)
+    {
+        Subidos.Add((tipo, id));
+        return Task.FromResult(Resultado.Exito());
+    }
 
-    public Task<Resultado> BajarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default) =>
-        Task.FromResult(Resultado.Exito());
+    public Task<Resultado> BajarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default)
+    {
+        Bajados.Add((tipo, id));
+        return Task.FromResult(Resultado.Exito());
+    }
 
     public Task<Resultado> EliminarAsync(TipoDeLista tipo, Guid id, CancellationToken cancellationToken = default) =>
         Task.FromResult(Resultado.Exito());

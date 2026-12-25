@@ -120,6 +120,28 @@ public sealed class ListasViewModelTests
     }
 
     [Fact]
+    public async Task Subir_SubeElElemento()
+    {
+        await _vm.CargarAsync();
+
+        await _vm.SubirCommand.ExecuteAsync(_vm.Elementos[1]);
+
+        _servicio.Subidos.ShouldBe([(TipoDeLista.MetodosDePago, _vm.Elementos[1].Id)]);
+        _servicio.Bajados.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Bajar_BajaElElemento()
+    {
+        await _vm.CargarAsync();
+
+        await _vm.BajarCommand.ExecuteAsync(_vm.Elementos[0]);
+
+        _servicio.Bajados.ShouldBe([(TipoDeLista.MetodosDePago, _vm.Elementos[0].Id)]);
+        _servicio.Subidos.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Explicacion_DeMetodos_DiceDesdeCuandoVale() => _vm.Explicacion.ShouldBe(
         "Las formas en que le pagan. Marque las que van al cajón: el cambio vale para lo que cobre desde ahora.");
 
