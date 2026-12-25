@@ -81,7 +81,7 @@ public sealed class AsistenteContrasenaTests : PruebasDelAsistente
 
         await CrearContrasenaAsync();
         _vm.AdvertenciaAlCerrar.ShouldBe(
-            "Todavía no ha anotado el código de recuperación y no se volverá a mostrar. Si cierra, podrá generar otro " +
+            "Todavía no ha anotado el código de recuperación y no se volverá a mostrar. Si sigue, podrá generar otro " +
             "en Ajustes, en Seguridad.");
 
         _vm.CodigoAnotado = true;
