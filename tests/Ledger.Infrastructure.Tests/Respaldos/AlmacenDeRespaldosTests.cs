@@ -118,7 +118,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Inicializar_ConCambiosPendientesEnLaBase_GuardaUnaCopiaAntes()
+    public async Task Inicializar_ConCambiosPendientesEnLaBase_GuardaUnaCopiaAntesYLosAplica()
     {
         var rutas = new RutasDeDatos(Path.Combine(_rutas.CarpetaRaiz, "vieja"));
         Directory.CreateDirectory(rutas.CarpetaRaiz);
@@ -136,6 +136,9 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
         await new InicializadorBaseDeDatos(fabrica, rutas, cambio, almacen).InicializarAsync(Cancelacion);
 
         Directory.GetFiles(rutas.CarpetaRespaldos, "respaldo-antes-de-actualizar-*.zip").Length.ShouldBe(1);
+        await using var actualizada = fabrica.CreateDbContext();
+        (await actualizada.Database.GetPendingMigrationsAsync(Cancelacion)).ShouldBeEmpty();
+        (await actualizada.MetodosPago.CountAsync(Cancelacion)).ShouldBe(5);
     }
 
     [Fact]

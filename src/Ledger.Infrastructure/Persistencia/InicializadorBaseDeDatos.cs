@@ -52,14 +52,18 @@ public sealed class InicializadorBaseDeDatos(
         // borra. InstanciaUnica impide que otro Ledger de esta sesión de Windows esté migrando la misma base.
         await contexto.Database.ExecuteSqlRawAsync("DROP TABLE IF EXISTS \"__EFMigrationsLock\";", cancellationToken);
 
-        if (yaExistia && respaldos is not null && aplicadas.Count > 0 && conocidas.Except(aplicadas).Any())
+        // Aunque no haya nada que aplicar, MigrateAsync arma y compara el modelo entero, y eso demora la apertura.
+        if (conocidas.Except(aplicadas).Any())
         {
-            var ahora = (reloj ?? TimeProvider.System).GetLocalNow().DateTime;
-            await respaldos.CrearAsync(
-                Path.Combine(respaldos.CarpetaPropia, ServicioDeRespaldos.NombreAntesDeActualizar(ahora)), cancellationToken);
-        }
+            if (yaExistia && respaldos is not null && aplicadas.Count > 0)
+            {
+                var ahora = (reloj ?? TimeProvider.System).GetLocalNow().DateTime;
+                await respaldos.CrearAsync(
+                    Path.Combine(respaldos.CarpetaPropia, ServicioDeRespaldos.NombreAntesDeActualizar(ahora)), cancellationToken);
+            }
 
-        await contexto.Database.MigrateAsync(cancellationToken);
+            await contexto.Database.MigrateAsync(cancellationToken);
+        }
 
         await contexto.Database.ExecuteSqlRawAsync("PRAGMA journal_mode = WAL;", cancellationToken);
     }

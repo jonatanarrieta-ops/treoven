@@ -42,6 +42,20 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
         (await contexto.MetodosPago.CountAsync(TestContext.Current.CancellationToken)).ShouldBe(5);
     }
 
+    // Al migrar, EF Core deja creada la tabla con la que avisa que está migrando.
+    [Fact]
+    public async Task Inicializar_ConLaBaseAlDia_NoVuelveAMigrar()
+    {
+        var fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
+        var inicializador = new InicializadorBaseDeDatos(fabrica, _rutas, Cambio());
+
+        await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
+        (await TablasDeMigracionAsync(fabrica)).ShouldBe(1);
+
+        await inicializador.InicializarAsync(TestContext.Current.CancellationToken);
+        (await TablasDeMigracionAsync(fabrica)).ShouldBe(0);
+    }
+
     [Fact]
     public async Task Inicializar_SiElArranqueAnteriorSeCorto_NoSeQuedaEsperando()
     {
@@ -130,6 +144,14 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
     }
 
     private CambioDeDatos Cambio() => new(_rutas, NullLogger<CambioDeDatos>.Instance);
+
+    private static async Task<int> TablasDeMigracionAsync(FabricaDeContextos fabrica)
+    {
+        await using var contexto = fabrica.CreateDbContext();
+        return await contexto.Database
+            .SqlQuery<int>($"SELECT COUNT(*) AS Value FROM sqlite_master WHERE name = '__EFMigrationsLock'")
+            .SingleAsync(TestContext.Current.CancellationToken);
+    }
 
     private async Task EjecutarAsync(string sql)
     {
