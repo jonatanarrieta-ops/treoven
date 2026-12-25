@@ -39,7 +39,7 @@ public sealed partial class VentasViewModel : ObservableObject
         Fechas = new PeriodoElegido(reloj, Periodos.Opciones, Periodo.EsteMes);
         Fechas.Cambio += async (_, _) => await BuscarSiYaCargoAsync();
         Detalle = detalle;
-        Detalle.Cambio += async (_, _) => await BuscarTrasUnCambioAsync();
+        Detalle.Cambio += async (_, cambio) => await BuscarTrasUnCambioAsync(cambio);
     }
 
     public DetalleVentaViewModel Detalle { get; }
@@ -132,11 +132,11 @@ public sealed partial class VentasViewModel : ObservableObject
         }
     }
 
-    private Task BuscarTrasUnCambioAsync()
+    private Task BuscarTrasUnCambioAsync(CambioDeVenta cambio)
     {
-        if (EstadoSeleccionado?.Valor == EstadoVenta.ConSaldo && Detalle.Venta is { Anulada: false, Saldo: 0 })
+        if (EstadoSeleccionado?.Valor == EstadoVenta.ConSaldo && cambio.QuedoSaldada)
         {
-            Detalle.Aviso.MostrarExito($"{Detalle.Aviso.Mensaje} El recibo está en Todas.");
+            Detalle.Aviso.MostrarExito($"{cambio.Confirmacion} El recibo está en Todas.");
         }
 
         return BuscarAsync();

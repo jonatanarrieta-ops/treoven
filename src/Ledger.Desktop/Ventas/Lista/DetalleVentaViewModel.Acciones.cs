@@ -11,13 +11,15 @@ public sealed partial class DetalleVentaViewModel
     private Task RegistrarAbonoAsync() => CobrarAsync(
         Formularios.Abono.Armar,
         (venta, abono) => _cobros.RegistrarAbonoAsync(venta, abono.Monto, abono.Pago.Metodo, abono.Pago.Fecha),
-        "Abono registrado.");
+        "Abono registrado.",
+        (venta, abono) => abono.Monto == venta.Saldo);
 
     [RelayCommand(CanExecute = nameof(PuedeAbonar))]
     private Task SaldarAsync() => CobrarAsync(
         Formularios.Abono.ArmarPago,
         (venta, pago) => _cobros.SaldarAsync(venta, pago.Metodo, pago.Fecha),
-        "Venta saldada: ya no debe nada.");
+        "Venta saldada: ya no debe nada.",
+        (_, _) => true);
 
     [RelayCommand(CanExecute = nameof(PuedeActuar))]
     private async Task AnularAbonoAsync(PagoRegistrado? pago)
@@ -80,7 +82,11 @@ public sealed partial class DetalleVentaViewModel
         await AplicarAsync(venta, () => _ventas.AnularAsync(venta.Id, motivo), "Venta anulada. El stock volvió al inventario.");
     }
 
-    private Task CobrarAsync<T>(Func<Resultado<T>> armar, Func<Guid, T, Task<Resultado<Guid>>> cobrar, string exito)
+    private Task CobrarAsync<T>(
+        Func<Resultado<T>> armar,
+        Func<Guid, T, Task<Resultado<Guid>>> cobrar,
+        string exito,
+        Func<VentaDetalle, T, bool> salda)
     {
         Guid pagoId = Guid.Empty;
         return GuardarAsync(
@@ -96,7 +102,8 @@ public sealed partial class DetalleVentaViewModel
                 return cobro;
             },
             exito,
-            alReleer: venta => Formularios.MostrarAbonoAsync(venta, pagoId));
+            alReleer: venta => Formularios.MostrarAbonoAsync(venta, pagoId),
+            salda: salda);
     }
 
     private async Task GuardarAsync<T>(
@@ -104,7 +111,8 @@ public sealed partial class DetalleVentaViewModel
         Func<Guid, T, Task<Resultado>> enviar,
         string exito,
         Action<T>? alGuardar = null,
-        Func<VentaDetalle, Task>? alReleer = null)
+        Func<VentaDetalle, Task>? alReleer = null,
+        Func<VentaDetalle, T, bool>? salda = null)
     {
         if (Venta is not { } venta)
         {
@@ -118,7 +126,13 @@ public sealed partial class DetalleVentaViewModel
             return;
         }
 
-        await AplicarAsync(venta, () => enviar(venta.Id, escrito.Valor), exito, () => alGuardar?.Invoke(escrito.Valor), alReleer);
+        await AplicarAsync(
+            venta,
+            () => enviar(venta.Id, escrito.Valor),
+            exito,
+            () => alGuardar?.Invoke(escrito.Valor),
+            alReleer,
+            salda?.Invoke(venta, escrito.Valor) ?? false);
     }
 
     private async Task AplicarAsync(
@@ -126,7 +140,8 @@ public sealed partial class DetalleVentaViewModel
         Func<Task<Resultado>> accion,
         string exito,
         Action? alGuardar = null,
-        Func<VentaDetalle, Task>? alReleer = null)
+        Func<VentaDetalle, Task>? alReleer = null,
+        bool salda = false)
     {
         if (!PuedeActuar)
         {
@@ -154,7 +169,7 @@ public sealed partial class DetalleVentaViewModel
                 await CargarAsync(venta.Id);
 
                 // Mientras se leía se pudo elegir otra venta.
-                if (alReleer is not null && !Desactualizada && Venta is { } leida && leida.Id == venta.Id)
+                if (alReleer is not null && Releida(venta) is { } leida)
                 {
                     await alReleer(leida);
                 }
@@ -165,10 +180,16 @@ public sealed partial class DetalleVentaViewModel
             Ocupado = false;
             if (guardado)
             {
-                Cambio?.Invoke(this, EventArgs.Empty);
+                Cambio?.Invoke(this, new CambioDeVenta(QuedoSaldada(venta, salda), ConSuVenta(venta, exito)));
             }
         }
     }
+
+    private VentaDetalle? Releida(VentaDetalle venta) => !Desactualizada && Venta?.Id == venta.Id ? Venta : null;
+
+    // Si no se pudo volver a leer o ya se eligió otra, solo se sabe lo que se cobró.
+    private bool QuedoSaldada(VentaDetalle venta, bool salda) =>
+        Releida(venta) is { } leida ? leida is { Anulada: false, Saldo: 0 } : salda;
 
     private void TerminarLoGuardado(VentaDetalle venta, string exito, Action? alGuardar)
     {

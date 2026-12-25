@@ -42,7 +42,7 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         Formularios.PropertyChanged += AlCambiarLosFormularios;
     }
 
-    public event EventHandler? Cambio;
+    public event EventHandler<CambioDeVenta>? Cambio;
 
     // Es la última que se pidió ver. Mientras se lee, Venta sigue siendo la anterior.
     public Guid? VentaPedida { get; private set; }
