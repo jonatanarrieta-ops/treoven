@@ -73,6 +73,16 @@ public sealed class ProductoRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ExisteCodigo_NoDistingueMayusculasConEnie()
+    {
+        var producto = await AgregarAsync("Piña", "PIÑA-É1", null);
+
+        (await _repositorio.ExisteCodigoAsync("piña-é1", null, Cancelacion)).ShouldBeTrue();
+        (await _repositorio.ExisteCodigoAsync("piña-é1", producto.Id, Cancelacion)).ShouldBeFalse();
+        (await _repositorio.ExisteCodigoAsync("PINA-E1", null, Cancelacion)).ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Guardar_y_leer_conserva_la_presentacion_y_su_stock()
     {
         var producto = await AgregarAsync("Libreta", "LIB-01", null, stockInicial: 9);

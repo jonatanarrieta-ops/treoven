@@ -43,8 +43,13 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
     public async Task<bool> ExisteCodigoAsync(string codigo, Guid? exceptoId, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
-        return await contexto.Presentaciones.AnyAsync(
-            p => p.Codigo == codigo && (exceptoId == null || p.ProductoId != exceptoId), cancellationToken);
+        var codigos = await contexto.Presentaciones.AsNoTracking()
+            .Where(p => p.Codigo != null && (exceptoId == null || p.ProductoId != exceptoId))
+            .Select(p => p.Codigo)
+            .ToListAsync(cancellationToken);
+
+        // Se compara aquí porque SQLite solo iguala mayúsculas y minúsculas sin ñ ni tildes.
+        return codigos.Contains(codigo, StringComparer.OrdinalIgnoreCase);
     }
 
     public async Task<bool> TieneHistorialAsync(Guid id, CancellationToken cancellationToken)
