@@ -1,6 +1,4 @@
-using System.IO;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Ledger.Application.Configuracion;
 using Ledger.Desktop.Tema;
@@ -36,7 +34,7 @@ public sealed partial class MarcaDelNegocio(
     {
         var identidad = await configuracion.ObtenerIdentidadAsync();
         NombreGuardado = identidad.NombreNegocio;
-        Logo = identidad.RutaDelLogo is null ? null : Cargar(identidad.RutaDelLogo);
+        Logo = LectorDeImagenes.Leer(identidad.RutaDelLogo, alFallar: error => LogLogoIlegible(logger, error));
         AplicarPaleta(identidad.Paleta);
     }
 
@@ -66,35 +64,6 @@ public sealed partial class MarcaDelNegocio(
     {
         tema.Aplicar(paleta);
         Paleta = paleta;
-    }
-
-    // LogoDelPdf.EsIlegible, en Infrastructure, usa la misma lista de errores.
-    private BitmapImage? Cargar(string ruta)
-    {
-        try
-        {
-            return LeerImagen(ruta);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException
-                                       or FormatException or ArgumentException or InvalidOperationException
-                                       or OverflowException
-                                       or System.Runtime.InteropServices.COMException)
-        {
-            LogLogoIlegible(logger, ex);
-            return null;
-        }
-    }
-
-    // OnLoad suelta el archivo apenas se lee, y así se puede reemplazar o restaurar.
-    private static BitmapImage LeerImagen(string ruta)
-    {
-        var imagen = new BitmapImage();
-        imagen.BeginInit();
-        imagen.UriSource = new Uri(Path.GetFullPath(ruta));
-        imagen.CacheOption = BitmapCacheOption.OnLoad;
-        imagen.EndInit();
-        imagen.Freeze();
-        return imagen;
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo leer el logo propio; se muestran las iniciales")]

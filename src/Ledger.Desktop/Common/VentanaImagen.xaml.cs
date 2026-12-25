@@ -9,20 +9,27 @@ public partial class VentanaImagen
 {
     private const double MargenPantalla = 0.85;
     private const double AltoBarras = 90;
+    private const double AnchoMinimo = 360;
+    private const double AltoMinimo = 300;
 
-    private VentanaImagen(BitmapSource imagen, string? titulo)
+    private VentanaImagen(BitmapSource? imagen, string? titulo)
     {
         InitializeComponent();
         Foto.Source = imagen;
         Title = titulo ?? "Imagen";
         Barra.Title = Title;
 
-        var area = SystemParameters.WorkArea;
-        double escala = Math.Min(
-            1,
-            Math.Min(area.Width * MargenPantalla / imagen.PixelWidth, (area.Height * MargenPantalla - AltoBarras) / imagen.PixelHeight));
-        Width = Math.Max(360, (imagen.PixelWidth * escala) + 24);
-        Height = Math.Max(300, (imagen.PixelHeight * escala) + AltoBarras);
+        if (imagen is null)
+        {
+            Foto.Visibility = Visibility.Collapsed;
+            NoSeLee.Visibility = Visibility.Visible;
+            ComoCerrar.Text = "Esc para cerrar";
+            (Width, Height) = (AnchoMinimo, AltoMinimo);
+        }
+        else
+        {
+            AjustarA(imagen);
+        }
 
         Foto.MouseLeftButtonUp += (_, _) => Close();
         KeyDown += (_, e) =>
@@ -34,6 +41,16 @@ public partial class VentanaImagen
         };
     }
 
+    private void AjustarA(BitmapSource imagen)
+    {
+        var area = SystemParameters.WorkArea;
+        double escala = Math.Min(
+            1,
+            Math.Min(area.Width * MargenPantalla / imagen.PixelWidth, (area.Height * MargenPantalla - AltoBarras) / imagen.PixelHeight));
+        Width = Math.Max(AnchoMinimo, (imagen.PixelWidth * escala) + 24);
+        Height = Math.Max(AltoMinimo, (imagen.PixelHeight * escala) + AltoBarras);
+    }
+
     public static void Mostrar(string? ruta, string? titulo)
     {
         if (ruta is null || !File.Exists(ruta))
@@ -41,20 +58,13 @@ public partial class VentanaImagen
             return;
         }
 
-        var imagen = new BitmapImage();
-        imagen.BeginInit();
-        imagen.UriSource = new Uri(ruta);
-        imagen.CacheOption = BitmapCacheOption.OnLoad;
-        imagen.EndInit();
-        imagen.Freeze();
-
-        var ventana = new VentanaImagen(imagen, titulo)
-        {
-            Owner = System.Windows.Application.Current.Windows.OfType<Window>().LastOrDefault(v => v.IsActive)
-                    ?? System.Windows.Application.Current.MainWindow,
-        };
+        var ventana = Crear(ruta, titulo);
+        ventana.Owner = System.Windows.Application.Current.Windows.OfType<Window>().LastOrDefault(v => v.IsActive)
+            ?? System.Windows.Application.Current.MainWindow;
         ventana.ShowDialog();
     }
+
+    public static VentanaImagen Crear(string ruta, string? titulo) => new(LectorDeImagenes.Leer(ruta), titulo);
 }
 
 public static class AmpliarImagen

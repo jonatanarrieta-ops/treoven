@@ -32,6 +32,23 @@ public sealed class RespaldosViewModelTests
         _vm.Respaldos[0].Tipo.ShouldBe("Automático");
     }
 
+    [Theory]
+    [InlineData("2026-12-01T09:00", "2026-12-02T07:00", "Hace 22 horas")]
+    [InlineData("2026-12-01T09:00", "2026-12-02T10:00", "Ayer")]
+    [InlineData("2026-11-30T08:00", "2026-12-02T07:00", "Hace 2 días")]
+    [InlineData("2026-11-30T08:00", "2026-12-02T09:00", "Hace 2 días")]
+    [InlineData("2026-11-29T23:00", "2026-12-02T07:00", "Hace 3 días")]
+    public async Task CuandoFueElUltimo_CuentaDiasDeCalendario(string respaldo, string ahora, string esperado)
+    {
+        _servicio.UltimoAutomatico = DateTime.Parse(respaldo, CultureInfo.InvariantCulture);
+        var reloj = new RelojFijo(DateTime.Parse(ahora, CultureInfo.InvariantCulture));
+        var vm = new RespaldosViewModel(_servicio, _dialogos, _sistema, _bloqueo, reloj);
+
+        await vm.CargarAsync();
+
+        vm.CuandoFueElUltimo.ShouldBe(esperado);
+    }
+
     [Fact]
     public async Task Restaurar_SiNoConfirma_NoPideContrasenaNiRestaura()
     {

@@ -21,8 +21,6 @@ public sealed partial class RespaldosViewModel(
 
     public Aviso Aviso { get; } = new();
 
-    public string Carpeta => respaldos.CarpetaPropia;
-
     [ObservableProperty]
     public partial string UltimoRespaldo { get; set; } = string.Empty;
 
@@ -207,15 +205,16 @@ public sealed partial class RespaldosViewModel(
 
     private string Hace(DateTime fecha)
     {
-        var diferencia = reloj.GetLocalNow().DateTime - fecha;
+        var ahora = reloj.GetLocalNow().DateTime;
+        var diferencia = ahora - fecha;
+        int dias = (ahora.Date - fecha.Date).Days;
         return diferencia.TotalMinutes switch
         {
             < 2 => "Hace un momento",
             < 60 => $"Hace {(int)diferencia.TotalMinutes} minutos",
             < 120 => "Hace una hora",
             < 60 * 24 => $"Hace {(int)diferencia.TotalHours} horas",
-            < 60 * 48 => "Ayer",
-            _ => $"Hace {(int)diferencia.TotalDays} días",
+            _ => dias == 1 ? "Ayer" : $"Hace {dias} días",
         };
     }
 }

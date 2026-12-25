@@ -63,7 +63,7 @@ public partial class FotoDeProducto
 
     private void MostrarFoto()
     {
-        var foto = ImagenDesdeArchivoConverter.Cargar(Ruta, AnchoDePixeles);
+        var foto = LectorDeImagenes.Leer(Ruta, AnchoDePixeles);
         Imagen.Background = foto is null ? null : new ImageBrush(foto) { Stretch = Stretch.UniformToFill };
         Iniciales.Visibility = foto is null ? Visibility.Visible : Visibility.Collapsed;
     }

@@ -1,8 +1,6 @@
 using System.Globalization;
-using System.IO;
 using System.Windows;
 using System.Windows.Data;
-using System.Windows.Media.Imaging;
 
 namespace Ledger.Desktop.Common;
 
@@ -27,34 +25,9 @@ public sealed class MonedaPromedioConverter : IValueConverter
 public sealed class ImagenDesdeArchivoConverter : IValueConverter
 {
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        Cargar(
+        LectorDeImagenes.Leer(
             value as string,
             int.TryParse(parameter as string, NumberStyles.Integer, CultureInfo.InvariantCulture, out int ancho) ? ancho : 0);
-
-    public static BitmapImage? Cargar(string? ruta, int anchoDePixeles)
-    {
-        if (ruta is null || !File.Exists(ruta))
-        {
-            return null;
-        }
-
-        try
-        {
-            var imagen = new BitmapImage();
-            imagen.BeginInit();
-            imagen.UriSource = new Uri(ruta);
-            imagen.CacheOption = BitmapCacheOption.OnLoad;
-            imagen.DecodePixelWidth = anchoDePixeles;
-            imagen.EndInit();
-            imagen.Freeze();
-            return imagen;
-        }
-        catch (Exception ex) when (ex is NotSupportedException or FileFormatException or IOException
-                                       or UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();

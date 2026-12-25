@@ -31,6 +31,8 @@ internal sealed class RespaldosFalsos : IServicioDeRespaldos
 
     public List<string?> CarpetasPedidas { get; } = [];
 
+    public DateTime UltimoAutomatico { get; set; } = new(2026, 12, 2, 15, 0, 0);
+
     public Exception? FallaAlListar { get; set; }
 
     public Task<IReadOnlyList<RespaldoResumen>> ListarAsync(CancellationToken cancellationToken = default)
@@ -43,7 +45,7 @@ internal sealed class RespaldosFalsos : IServicioDeRespaldos
         Lecturas++;
         return Task.FromResult<IReadOnlyList<RespaldoResumen>>(
         [
-            new(@"C:\datos\respaldos\respaldo-automatico-2026-12-02.zip", "respaldo-automatico-2026-12-02.zip", new DateTime(2026, 12, 2, 15, 0, 0), TipoDeRespaldo.Automatico, 2_000_000),
+            new(@"C:\datos\respaldos\respaldo-automatico-2026-12-02.zip", "respaldo-automatico-2026-12-02.zip", UltimoAutomatico, TipoDeRespaldo.Automatico, 2_000_000),
             new(@"C:\datos\respaldos\respaldo-automatico-2026-12-01.zip", "respaldo-automatico-2026-12-01.zip", new DateTime(2026, 12, 1, 9, 0, 0), TipoDeRespaldo.Automatico, 1_900_000),
         ]);
     }

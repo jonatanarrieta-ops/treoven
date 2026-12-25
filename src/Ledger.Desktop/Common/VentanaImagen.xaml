@@ -27,7 +27,19 @@
       Stretch="Uniform"
       StretchDirection="DownOnly" />
 
+    <TextBlock
+      x:Name="NoSeLee"
+      Grid.Row="1"
+      Margin="24,0"
+      HorizontalAlignment="Center"
+      VerticalAlignment="Center"
+      Text="No se pudo leer esta foto. Elija otra en los datos del producto."
+      TextAlignment="Center"
+      TextWrapping="Wrap"
+      Visibility="Collapsed" />
+
     <ui:TextBlock
+      x:Name="ComoCerrar"
       Grid.Row="2"
       Margin="0,8,0,10"
       HorizontalAlignment="Center"
