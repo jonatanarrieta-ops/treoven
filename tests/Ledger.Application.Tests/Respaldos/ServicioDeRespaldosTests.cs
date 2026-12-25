@@ -106,6 +106,18 @@ public sealed class ServicioDeRespaldosTests : IDisposable
     }
 
     [Fact]
+    public async Task Manual_ConLaBaseDeAhoraDanada_LoDiceSinPrometerQueSeGuardo()
+    {
+        _almacen.FallaAlCrear = new InvalidDataException("database disk image is malformed");
+
+        var resultado = await _servicio.CrearManualAsync(_carpeta, Cancelacion);
+
+        resultado.Error.ShouldBe(
+            "No se pudo hacer el respaldo porque la base de datos está dañada. Conserve los respaldos anteriores y pida ayuda " +
+            "técnica antes de seguir registrando datos.");
+    }
+
+    [Fact]
     public async Task Manual_CarpetaQueNoExiste_Falla() =>
         (await _servicio.CrearManualAsync(Path.Combine(_carpeta, "no-existe"), Cancelacion)).EsExitoso.ShouldBeFalse();
 

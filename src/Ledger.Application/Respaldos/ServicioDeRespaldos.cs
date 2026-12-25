@@ -25,9 +25,13 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
     private const string FormatoDia = "yyyy-MM-dd";
     private const string FormatoMomento = "yyyy-MM-dd_HHmm";
 
+    private const string QueHacerConDanos =
+        " Conserve los respaldos anteriores y pida ayuda técnica antes de seguir registrando datos.";
+
     private const string RespaldoConDanos =
-        "El respaldo se guardó, pero la revisión encontró daños en la base de datos. Conserve los respaldos anteriores " +
-        "y pida ayuda técnica antes de seguir registrando datos.";
+        "El respaldo se guardó, pero la revisión encontró daños en la base de datos." + QueHacerConDanos;
+
+    private const string BaseDanada = "No se pudo hacer el respaldo porque la base de datos está dañada." + QueHacerConDanos;
 
     private const string RespaldoSinRevisar =
         "El respaldo se guardó, pero no se pudo revisar. Revise que la memoria siga conectada y que el computador tenga " +
@@ -114,6 +118,10 @@ public sealed class ServicioDeRespaldos(IAlmacenDeRespaldos almacen, IServicioDe
         {
             ruta = await almacen.CrearAsync(
                 Path.Combine(carpeta, NombreConMomento(TipoDeRespaldo.Manual, Ahora())), cancellationToken);
+        }
+        catch (InvalidDataException)
+        {
+            return Resultado.Fallo<string>(BaseDanada);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
