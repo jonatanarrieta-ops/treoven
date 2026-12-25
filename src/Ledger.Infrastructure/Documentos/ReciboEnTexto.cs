@@ -17,7 +17,8 @@ internal sealed record CuentaDelRecibo(TipoDeCuenta Tipo, string Nombre, string 
 
 internal static class ReciboEnTexto
 {
-    public const string NoEsFactura = "Este documento no es una factura electrónica.";
+    public const string NoEsFactura =
+        "Recibo interno. No es factura electrónica de venta ni documento equivalente (tiquete\u00A0POS).";
 
     private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
 

@@ -31,11 +31,13 @@ internal static class ContenidoDelRespaldo
         archivo.Flush(flushToDisk: true);
     }
 
-    public static void ExtraerBase(string archivoZip, string destino)
+    // Devuelve cuándo se hizo el respaldo. Se toma de adentro porque el archivo se pudo copiar o cambiar de nombre.
+    public static DateTimeOffset ExtraerBase(string archivoZip, string destino)
     {
         using var zip = ZipFile.OpenRead(archivoZip);
         var entrada = zip.GetEntry(EntradaBase) ?? throw new InvalidDataException(NoEsRespaldo);
         Extraer(entrada, destino);
+        return entrada.LastWriteTime;
     }
 
     public static void ExtraerImagenes(string archivoZip, string destino)

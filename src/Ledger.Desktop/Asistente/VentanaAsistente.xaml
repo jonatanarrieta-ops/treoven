@@ -301,9 +301,15 @@
             </ListBox.ItemTemplate>
           </ListBox>
 
-          <ajustes:FormularioDeRecibo
-            DataContext="{Binding Recibo}"
-            Visibility="{Binding DataContext.EsRecibo, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolAVisibilidad}}" />
+          <StackPanel Visibility="{Binding EsRecibo, Converter={StaticResource BoolAVisibilidad}}">
+            <ajustes:FormularioDeRecibo DataContext="{Binding Recibo}" />
+            <ui:TextBlock
+              Margin="0,14,0,0"
+              Appearance="Secondary"
+              FontTypography="Caption"
+              Text="Este programa no hace factura electrónica ni tiquete POS electrónico. Si está obligado a facturar, hágalo además con un sistema autorizado. Si no sabe, pregúntele a su contador."
+              TextWrapping="Wrap" />
+          </StackPanel>
         </Grid>
       </ScrollViewer>
 

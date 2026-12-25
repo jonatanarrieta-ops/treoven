@@ -118,6 +118,10 @@
           </Border>
           <balance:LoQueTiene Grid.Column="2" />
         </Grid>
+        <TextBlock
+          Margin="0,12,0,0"
+          Style="{StaticResource NotaDelDetalle}"
+          Text="Este balance es un resumen para usted. No es un estado financiero." />
       </StackPanel>
     </ScrollViewer>
   </Grid>

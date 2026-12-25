@@ -1,7 +1,7 @@
 # Ledger
 
-Punto de venta y contabilidad de escritorio para pequeños negocios. Funciona 100 % en el equipo del negocio: no
-necesita servidores ni conexión a internet.
+Programa de escritorio para que una tienda pequeña lleve su registro de ventas, inventario, fiado y caja. Funciona 100 % en
+el equipo del negocio: no necesita servidores ni conexión a internet. No hace factura electrónica ni tiquete POS electrónico.
 
 ## Qué hace
 

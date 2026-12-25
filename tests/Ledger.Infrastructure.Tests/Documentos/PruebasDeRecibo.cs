@@ -14,7 +14,8 @@ public abstract class PruebasDeRecibo : IDisposable
 {
     protected const FormatoDeRecibo Tirilla = FormatoDeRecibo.Tirilla;
     protected const FormatoDeRecibo MediaCarta = FormatoDeRecibo.MediaCarta;
-    protected const string NoEsFactura = "Este documento no es una factura electrónica.";
+    protected const string NoEsFactura =
+        "Recibo interno. No es factura electrónica de venta ni documento equivalente (tiquete POS).";
 
     protected static readonly Recibo Contado = new(
         "13", new DateTime(2026, 12, 24, 10, 42, 0), ConHora: true, Cliente: null,

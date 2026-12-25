@@ -5,6 +5,7 @@ using Ledger.Infrastructure.Persistencia;
 using Ledger.Infrastructure.Respaldos;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ledger.Infrastructure.Tests.Respaldos;
@@ -13,6 +14,8 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
 {
     private readonly RutasDeDatos _rutas =
         new(Path.Combine(Path.GetTempPath(), "Ledger.Pruebas", Guid.NewGuid().ToString("N")));
+
+    private readonly RegistroEnMemoria _registro = new();
 
     private FabricaDeContextos _fabrica = null!;
     private AlmacenDeRespaldos _almacen = null!;
@@ -26,7 +29,7 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
         _fabrica = new FabricaDeContextos(_rutas.ArchivoBaseDeDatos);
         var cambio = new CambioDeDatos(_rutas, NullLogger<CambioDeDatos>.Instance);
         await new InicializadorBaseDeDatos(_fabrica, _rutas, cambio).InicializarAsync(Cancelacion);
-        _almacen = new AlmacenDeRespaldos(_rutas, _fabrica, cambio, NullLogger<AlmacenDeRespaldos>.Instance);
+        _almacen = new AlmacenDeRespaldos(_rutas, _fabrica, cambio, _registro);
         Directory.CreateDirectory(_rutas.CarpetaMiniaturas);
     }
 
@@ -35,6 +38,24 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
         SqliteConnection.ClearAllPools();
         Directory.Delete(_rutas.CarpetaRaiz, recursive: true);
         return ValueTask.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Restaurar_LoAnotaConLaFechaDelRespaldo_YLosRegistrosSeConservan()
+    {
+        Directory.CreateDirectory(_rutas.CarpetaLogs);
+        string registro = Path.Combine(_rutas.CarpetaLogs, "ledger-20261225.log");
+        await File.WriteAllTextAsync(registro, "Iniciado", Cancelacion);
+        await _almacen.CrearAsync(Zip, Cancelacion);
+        using (var zip = ZipFile.Open(Zip, ZipArchiveMode.Update))
+        {
+            zip.GetEntry("ledger.db")!.LastWriteTime = new DateTime(2026, 12, 10, 8, 30, 0);
+        }
+
+        await _almacen.RestaurarAsync(Zip, Cancelacion);
+
+        _registro.Mensajes.ShouldBe(["Restaurando el respaldo del 2026-12-10 08:30", "Respaldo restaurado"]);
+        (await File.ReadAllTextAsync(registro, Cancelacion)).ShouldBe("Iniciado");
     }
 
     [Fact]
@@ -187,5 +208,19 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
     {
         public LedgerDbContext CreateDbContext() => new(new DbContextOptionsBuilder<LedgerDbContext>()
             .UseSqlite(ConexionSqlite.CadenaPara(archivo)).Options);
+    }
+
+    private sealed class RegistroEnMemoria : ILogger<AlmacenDeRespaldos>
+    {
+        public List<string> Mensajes { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(
+            LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Mensajes.Add(formatter(state, exception));
     }
 }

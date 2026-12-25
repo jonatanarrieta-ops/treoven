@@ -18,6 +18,7 @@ Contenido:
   4. Letras (SIL Open Font License 1.1)
   5. Avisos que traen las propias bibliotecas
   6. Archivos de .NET con licencias propias de Microsoft
+  7. Marcas de otros
 
 ==============================================================================
 1. LICENCIA MIT
@@ -2231,3 +2232,11 @@ de fallas de Windows (Windows Error Reporting).
 
 Microsoft los entrega como están, sin garantía, y limita su responsabilidad.
 El texto que vale es el de cada licencia, en las direcciones de arriba.
+
+==============================================================================
+7. MARCAS DE OTROS
+==============================================================================
+
+Nequi, Daviplata y WhatsApp son marcas de sus dueños. Se nombran solo para
+decir cómo pagó el cliente o por dónde llegó la venta. Este programa no tiene
+relación con ellos ni cuenta con su respaldo.

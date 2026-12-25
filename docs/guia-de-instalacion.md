@@ -35,6 +35,9 @@ computador. Marque **Ya anoté el código en un lugar seguro** para continuar.
 saque otro código en **Ajustes**, **Seguridad**, **Generar código nuevo**. La única excepción es quedarse por fuera después
 de restaurar un respaldo: vea [Si no puede entrar después de restaurar](#si-no-puede-entrar-después-de-restaurar).
 
+**Ledger no hace factura electrónica ni tiquete POS electrónico.** Si su negocio está obligado a facturar, hágalo con un
+sistema autorizado, además de registrar aquí la venta. Si no sabe si está obligado, pregúntele a su contador.
+
 ## Copiar un respaldo a una USB
 
 Ledger guarda un respaldo cada día, aunque se quede abierto, pero en el mismo computador. Si el computador se daña o se lo
@@ -53,6 +56,38 @@ archivos: quien use su cuenta de Windows o tenga la USB puede leerlos.
 - Póngale contraseña a la cuenta de Windows y bloquee la pantalla al alejarse (tecla Windows + L).
 - Guarde la USB como si fuera plata.
 - Si su Windows ofrece BitLocker o "Cifrado de dispositivo", actívelo y guarde aparte la clave que le entrega.
+
+## Los datos de sus clientes
+
+El nombre, el contacto y las deudas de sus clientes son datos personales. **La tienda es la responsable de ellos** ante la ley
+(Ley 1581 de 2012): Ledger solo los guarda en su computador y no los envía a nadie.
+
+**Pida permiso antes de guardarlos.** Llene este aviso, póngalo en el mostrador y hágalo firmar o mándelo por mensaje al fiar.
+Guarde la respuesta.
+
+> [Nombre de la tienda], [NIT o cédula], [dirección], [teléfono y correo], guarda su nombre, su contacto, sus compras y lo que
+> debe, para llevar su cuenta, entregarle recibos y recordarle los pagos. No vendemos ni compartimos esos datos. Usted puede
+> pedir verlos, corregirlos, que los borremos cuando no haya una cuenta pendiente ni un deber legal de guardarlos, y quejarse
+> ante la Superintendencia de Industria y Comercio. Escríbanos a [contacto]. Política completa: [dónde].
+>
+> Autorizo el uso de mis datos para esto. Nombre: ________ Fecha: ________ Firma: ________
+
+**Si alguien pide que lo borre y no debe nada:**
+
+1. En **Clientes**, ábralo. Si no tiene ventas, toque **Eliminar** y listo.
+2. Si tiene ventas, cambie el nombre por "Cliente retirado 1" (el siguiente será el 2), deje vacío el contacto y toque
+   **Guardar**. Las ventas se conservan sin su nombre.
+3. Borre sus recibos en PDF de la carpeta `recibos`: vea [Si algo falla](#si-algo-falla).
+
+Los respaldos de antes y los recibos que ya envió conservan sus datos. Si restaura uno de esos respaldos, repita los pasos.
+
+**Al cobrar** (Ley 2300 de 2023), escriba o llame solo de lunes a viernes de 7 a. m. a 7 p. m. y los sábados de 8 a. m. a
+3 p. m., nunca domingos ni festivos, y no más de una vez al día. No les cobre a familiares ni publique listas de deudores.
+
+**No le mande un respaldo a nadie,** tampoco para pedir ayuda, sin acordar antes por escrito para qué lo usará y cuándo lo
+borrará: adentro van los datos de todos sus clientes.
+
+Esta guía no reemplaza a un abogado.
 
 ## Restaurar un respaldo
 
@@ -97,7 +132,7 @@ presione Entrar.
 | `imagenes` | Las fotos de los productos y el logo |
 | `respaldos` | Los respaldos hechos en este computador |
 | `recibos` | Los recibos en PDF |
-| `logs` | Los registros de errores, un archivo por día |
+| `logs` | Los registros de errores y de cada respaldo restaurado, un archivo por día |
 
 Si pide ayuda técnica, diga qué estaba haciendo y qué decía el mensaje, y envíe el archivo más reciente de `logs`.
 

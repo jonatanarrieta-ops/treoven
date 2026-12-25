@@ -117,7 +117,7 @@ Lo que queda para la segunda versión está en la sección final.
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-BAL-01 | Balance de un periodo elegido: ventas brutas, comisiones, ventas netas, costo de lo vendido, utilidad bruta, gastos fijos y variables, utilidad neta, dinero recibido, por cobrar, compras e inventario. Las ventas, compras y abonos anulados no cuentan. | Hecho |
+| RF-BAL-01 | Balance de un periodo elegido: ventas brutas, comisiones, ventas netas, costo de lo vendido, utilidad bruta, gastos fijos y variables, utilidad neta, dinero recibido, por cobrar, compras e inventario. Las ventas, compras y abonos anulados no cuentan. La página aclara que es un resumen para el dueño y no un estado financiero. | Hecho |
 | RF-BAL-02 | Utilidad neta = ventas brutas − comisiones − costo de lo vendido − gastos. Las compras no se restan: son inventario. | Hecho |
 | RF-BAL-03 | Gráficas: ventas por día, ventas por canal (una barra por cada uno), dinero recibido por método de pago y ventas por categoría. | Hecho |
 | RF-BAL-04 | Balances guardados: una copia de los indicadores de un periodo para consultarla después. No cierra nada; los datos se pueden seguir corrigiendo. | Hecho |
@@ -144,7 +144,7 @@ Lo que queda para la segunda versión está en la sección final.
 | RF-RES-01 | Un respaldo automático por día, al abrir el programa o al cambiar el día si se quedó abierto, conservado por niveles (diario, semanal, mensual) para poder volver a cualquier mes del último año. Los manuales nunca se borran solos. Si el respaldo nuevo no pasa la revisión, no se borra ninguno anterior. Si el reloj del computador se atrasó, se hace otro aunque ya haya uno con esa fecha. | Hecho |
 | RF-RES-02 | Un respaldo es un `.zip` con la base de datos y las fotos de los productos. | Hecho |
 | RF-RES-03 | Hacer un respaldo manual en una carpeta elegida. | Hecho |
-| RF-RES-04 | Restaurar desde un respaldo, pidiendo la contraseña: se revisa que sea de Ledger y que este programa sepa abrirlo, y se reemplazan la base y las fotos. Antes se guarda una copia para poder deshacerlo. El programa se bloquea mientras tanto y al terminar se reinicia. Vuelven también la contraseña y el código de recuperación de ese día, y se borran los PDF de `recibos`, que se vuelven a crear desde cada venta. | Hecho |
+| RF-RES-04 | Restaurar desde un respaldo, pidiendo la contraseña: se revisa que sea de Ledger y que este programa sepa abrirlo, y se reemplazan la base y las fotos. Antes se guarda una copia para poder deshacerlo. El programa se bloquea mientras tanto y al terminar se reinicia. Vuelven también la contraseña y el código de recuperación de ese día, y se borran los PDF de `recibos`, que se vuelven a crear desde cada venta. El registro diario anota la fecha del respaldo restaurado. | Hecho |
 | RF-RES-05 | Las copias de antes de restaurar o de actualizar se guardan aparte y se conservan solo un tiempo corto: sirven para deshacer algo reciente. | Hecho |
 
 ## 12. Instalación
@@ -183,7 +183,7 @@ Estas funciones completan la primera versión pública, además de los requisito
 | Id | Requisito | Estado |
 |---|---|---|
 | RF-REC-01 | Toda venta y todo abono tienen su recibo en PDF, que se crea al pedirlo: al cobrar, al registrar un abono o desde el detalle de la venta. Se puede volver a sacar cuando se quiera; cobrar no crea ningún archivo. | Hecho |
-| RF-REC-02 | El recibo **no es una factura**: se titula "Recibo de venta" o "Recibo de abono" y lleva al pie "Este documento no es una factura electrónica." | Hecho |
+| RF-REC-02 | El recibo **no es una factura**: se titula "Recibo de venta" o "Recibo de abono" y lleva al pie "Recibo interno. No es factura electrónica de venta ni documento equivalente (tiquete POS)." | Hecho |
 | RF-REC-03 | Contenido: logo y nombre del negocio; NIT o cédula, dirección y teléfono si se configuraron; número; fecha y hora (sin hora en un abono de otro día); cliente, si no es de mostrador; líneas (producto, cantidad, precio, subtotal); total; forma de pago; si es a crédito, lo abonado, lo que falta y la fecha acordada; mensaje del pie. El de un abono dice de qué venta es y cuánto se había pagado. Nunca muestra comisión, canal ni costo. | Hecho |
 | RF-REC-04 | El recibo de una venta lleva el número de la venta; el de un abono, ese número y su orden de registro (9-1, 9-2). Los abonos anulados cuentan, así que un número nunca cambia ni se repite. No hay numeración aparte. | Hecho |
 | RF-REC-05 | El recibo muestra la situación de ese momento: el saldo se calcula con los pagos registrados hasta el recibo. Lo que se corrige después (el nombre del cliente, el método de pago, los datos del negocio) sale corregido. | Hecho |
@@ -208,7 +208,7 @@ Estas funciones completan la primera versión pública, además de los requisito
 
 | Id | Requisito | Estado |
 |---|---|---|
-| RF-ASI-01 | Muestra el logo del programa hasta que la tienda tiene nombre. Paso a paso: nombre del negocio; contraseña y código de recuperación; logo y paleta con vista previa; tipo de tienda; datos del recibo (opcionales). | Hecho |
+| RF-ASI-01 | Muestra el logo del programa hasta que la tienda tiene nombre. Paso a paso: nombre del negocio; contraseña y código de recuperación; logo y paleta con vista previa; tipo de tienda; datos del recibo (opcionales), con el aviso de que el programa no hace factura electrónica. | Hecho |
 | RF-ASI-02 | Tipo de tienda: Ropa, Calzado, Ropa y calzado o General. Según el tipo se crean categorías iniciales, editables después. | Hecho |
 | RF-ASI-03 | Los métodos de pago iniciales (Efectivo, Nequi, Daviplata, Transferencia y Tarjeta) y los canales iniciales (Tienda presencial; WhatsApp y Redes sociales, virtuales) ya se crean con la base de datos; el asistente no los cambia. | Hecho |
 

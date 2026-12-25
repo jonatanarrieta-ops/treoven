@@ -132,9 +132,13 @@ public sealed partial class AlmacenDeRespaldos(
         try
         {
             cambio.Recuperar();
-            ContenidoDelRespaldo.ExtraerBase(archivoZip, temporal);
+            var fecha = ContenidoDelRespaldo.ExtraerBase(archivoZip, temporal);
             ContenidoDelRespaldo.ExtraerImagenes(archivoZip, cambio.CarpetaDeImagenesNuevas);
+
+            // La fecha se anota antes, para que quede aunque se vaya la luz a mitad del cambio.
+            LogRestaurando(logger, fecha);
             cambio.Reemplazar(temporal);
+            LogRestaurado(logger);
             return true;
         }
         catch (Exception ex)
@@ -251,6 +255,12 @@ public sealed partial class AlmacenDeRespaldos(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo borrar {Ruta}")]
     private static partial void LogSinBorrar(ILogger logger, Exception excepcion, string ruta);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Restaurando el respaldo del {Fecha:yyyy-MM-dd HH:mm}")]
+    private static partial void LogRestaurando(ILogger logger, DateTimeOffset fecha);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Respaldo restaurado")]
+    private static partial void LogRestaurado(ILogger logger);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo restaurar el respaldo")]
     private static partial void LogSinRestaurar(ILogger logger, Exception excepcion);

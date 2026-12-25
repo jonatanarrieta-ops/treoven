@@ -143,7 +143,7 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
         hoja.EnOrdenDeLectura.ShouldNotContain("Cliente");
         hoja.EnOrdenDeLectura.ShouldEndWith("$159.000" + PdfLeido.SinEspacios(NoEsFactura));
         double nombre = hoja.Textos.First(t => t.Texto == "Urbana").Y;
-        double titulo = hoja.Textos.First(t => t.Texto == "Recibo").Y;
+        double titulo = hoja.Textos.Where(t => t.Texto == "Recibo").Max(t => t.Y);
         (nombre - titulo).ShouldBeLessThan(60);
     }
 
@@ -173,7 +173,7 @@ public sealed class DocumentoDeReciboTests : PruebasDeRecibo
 
         // El recuadro empieza en el margen, igual que el título, y el texto queda adentro.
         var textos = pdf.Hojas[0].Textos;
-        textos.First(t => t.Texto == "ANULADO").X.ShouldBe(textos.First(t => t.Texto == "Recibo").X + 10.5, tolerance: 0.5);
+        textos.First(t => t.Texto == "ANULADO").X.ShouldBe(textos.Where(t => t.Texto == "Recibo").MaxBy(t => t.Y)!.X + 10.5, tolerance: 0.5);
     }
 
     // El gris de lo secundario es más oscuro que el de las cuentas anuladas.
