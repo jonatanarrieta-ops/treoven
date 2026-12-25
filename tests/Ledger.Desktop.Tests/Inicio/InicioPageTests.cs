@@ -39,10 +39,10 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
     [InlineData(true, -1)]
     public void LasCifrasEnormes_SeVenCompletas(bool enChica, int signo)
     {
-        const decimal enorme = 125_250_000m;
+        const decimal Enorme = 125_250_000m;
         _inicio.Resumen = _inicio.Resumen with
         {
-            VendidoHoy = enorme, GananciaDelMes = signo * enorme, GananciaDelMesAnterior = -enorme, PorCobrar = enorme,
+            VendidoHoy = Enorme, GananciaDelMes = signo * Enorme, GananciaDelMesAnterior = -Enorme, PorCobrar = Enorme,
         };
 
         ConLaPagina(enChica ? Chica : Grande, (marco, _) =>
