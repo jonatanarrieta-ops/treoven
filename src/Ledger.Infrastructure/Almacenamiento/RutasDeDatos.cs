@@ -38,4 +38,17 @@ public sealed class RutasDeDatos
     public string CarpetaMarca => Path.Combine(CarpetaRaiz, "imagenes", "marca");
 
     public string CarpetaMiniaturas => Path.Combine(CarpetaImagenesProductos, "miniaturas");
+
+    public long? BytesLibres()
+    {
+        try
+        {
+            return new DriveInfo(Path.GetPathRoot(Path.GetFullPath(CarpetaRaiz))!).AvailableFreeSpace;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            // Con los datos en una carpeta de red, Windows no lo dice.
+            return null;
+        }
+    }
 }

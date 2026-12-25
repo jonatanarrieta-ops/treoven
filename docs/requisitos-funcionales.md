@@ -22,7 +22,7 @@ Lo que queda para la segunda versión está en la sección final.
 | RF-GEN-04 | Los datos viven en `%LOCALAPPDATA%\Ledger`, fuera de la carpeta del programa. La variable `LEDGER_CARPETA_DATOS` permite usar otra carpeta (por ejemplo, para pruebas). | Hecho |
 | RF-GEN-05 | Solo se puede abrir una copia del programa por carpeta de datos. | Hecho |
 | RF-GEN-06 | La búsqueda de texto ignora tildes y mayúsculas. | Hecho |
-| RF-GEN-07 | Los errores esperados (validaciones) se muestran como avisos claros; los inesperados se anotan en un registro diario de errores. Si el disco no deja guardar, el aviso lo dice y no se pierde lo que está en pantalla. | Hecho |
+| RF-GEN-07 | Los errores esperados (validaciones) se muestran como avisos claros; los inesperados se anotan en un registro diario de errores, que al abrir también anota la versión del programa, la de Windows y el espacio libre. Si el disco no deja guardar, el aviso lo dice y no se pierde lo que está en pantalla. | Hecho |
 | RF-GEN-08 | Al abrir, si la fecha y la hora del computador son anteriores a lo último que se anotó, o pasaron más de 60 días, se pregunta si son correctas. No impide trabajar. | Hecho |
 
 ## 2. Acceso y seguridad

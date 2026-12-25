@@ -22,6 +22,14 @@ public sealed class RutasDeDatosTests
         RutasDeDatos.PorDefecto().CarpetaRaiz.ShouldBe(RutasDeDatos.CarpetaPorDefecto()));
 
     [Fact]
+    public void Bytes_libres_son_los_del_disco_de_los_datos_aunque_la_carpeta_no_exista_todavia() =>
+        new RutasDeDatos(Path.Combine(Path.GetTempPath(), "no-existe")).BytesLibres().ShouldNotBeNull().ShouldBeGreaterThan(0);
+
+    [Fact]
+    public void Bytes_libres_en_una_carpeta_de_red_no_se_saben() =>
+        new RutasDeDatos(@"\\servidor\tienda").BytesLibres().ShouldBeNull();
+
+    [Fact]
     public void La_variable_de_entorno_se_llama_LEDGER_CARPETA_DATOS()
     {
         RutasDeDatos.VariableCarpetaDatos.ShouldBe("LEDGER_CARPETA_DATOS");

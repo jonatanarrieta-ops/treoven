@@ -156,7 +156,8 @@ public partial class App : System.Windows.Application
         // Va antes de cualquier ventana, porque los recursos de la paleta no existen hasta aplicar una.
         Servicios.GetRequiredService<IAplicadorDeTema>().Aplicar(Paleta.Petroleo);
         RegistrarManejadoresDeErrores();
-        LogIniciado(_logger);
+        string equipo = LineaDeInicio.Texto(_rutas.BytesLibres());
+        LogIniciado(_logger, equipo);
 
         if (await PrepararBaseDeDatosAsync())
         {
@@ -270,8 +271,8 @@ public partial class App : System.Windows.Application
         : FalloDelDisco.Es(excepcion) ? AvisosDeArranque.FalloElDisco
         : AvisosDeArranque.ErrorInesperado;
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Ledger iniciado")]
-    private static partial void LogIniciado(ILogger logger);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Iniciado: {Equipo}")]
+    private static partial void LogIniciado(ILogger logger, string equipo);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Ledger cerrado (código {Codigo})")]
     private static partial void LogCerrado(ILogger logger, int codigo);
