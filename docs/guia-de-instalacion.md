@@ -102,23 +102,20 @@ Si pide ayuda técnica, diga qué estaba haciendo y qué decía el mensaje, y en
 No borre nada. Si puede, pida ayuda técnica antes de seguir. Si necesita volver a vender ya:
 
 1. **Copie todo.** Abra la carpeta de Ledger, como se explica arriba, y cópiela completa a una USB.
-2. **Anote el respaldo bueno antes de volver a abrir Ledger.** Entre a la carpeta `respaldos` y ordénela por fecha de
-   modificación. Anote en papel el nombre completo de los tres más recientes. Se llaman, por ejemplo,
-   `respaldo-automatico-2026-12-25` o `Ledger-respaldo-2026-12-25_0339`. Si no hay ninguno, use el que guardó en su USB.
-3. **Aparte los datos dañados.** Vuelva a la carpeta de Ledger, cree ahí una carpeta llamada `apartado` y mueva a ella
-   `ledger.db` y, si están, `ledger.db-wal` y `ledger.db-shm`. Si Windows no muestra las extensiones, el primero aparece
-   como `ledger`.
+2. **Anote los respaldos antes de volver a abrir Ledger.** Abra la carpeta `respaldos`, ordénela por fecha de modificación y
+   anote en papel el nombre de los tres más recientes. Anote también el más reciente de la USB donde los guarda. Se llaman,
+   por ejemplo, `respaldo-automatico-2026-12-25`. **Si no hay ninguno en ningún lado, no siga: pida ayuda técnica.**
+3. **Aparte los datos dañados.** En la carpeta de Ledger, cree una carpeta llamada `apartado` y mueva a ella `ledger.db`
+   (puede aparecer como `ledger`) y, si están, `ledger.db-wal` y `ledger.db-shm`.
 4. **Abra Ledger.** Empieza vacío, como nuevo. Complete el asistente y anote la contraseña que cree.
-5. **Restaure el que anotó.** Vaya a **Ajustes**, **Respaldos**, **Restaurar desde un archivo...** Entre a la carpeta
-   `respaldos` y elija el más reciente de los que anotó. No elija uno que no esté en su papel: al abrirse vacío, Ledger
-   pudo guardar ahí un respaldo de hoy, también vacío.
-6. Toque **Continuar**, escriba la contraseña que acaba de crear en el asistente y toque **Restaurar**. Si Ledger dice que
-   el archivo está dañado, pruebe con el siguiente de su papel.
-7. Ledger se reinicia. Entre con la contraseña que usaba el día de ese respaldo y revise **Ventas**. Lo registrado después
-   de ese respaldo no estará.
-8. **Si la tienda aparece vacía,** ese no era el respaldo bueno. Repita los pasos 5 a 7 con el siguiente de su papel.
-   Cuando le pida la contraseña para restaurar, escriba la última con la que entró.
-9. **Cuando todo esté bien, guarde un respaldo en la USB,** como se explica en "Copiar un respaldo a una USB". Ese día
-   Ledger puede no hacer otro por su cuenta.
+5. **Restaure.** Vaya a **Ajustes**, **Respaldos**, **Restaurar desde un archivo...** y elija el más reciente de su papel, en
+   la carpeta `respaldos` o en la USB. No elija uno de hoy que no esté en su papel: puede ser de la tienda vacía.
+6. Toque **Continuar**, escriba la última contraseña con la que entró (la primera vez, la del asistente) y toque
+   **Restaurar**. Ledger se reinicia. Entre con la contraseña del día de ese respaldo y revise **Ventas**: lo registrado
+   después no estará.
+7. **Si Ledger no acepta el archivo o la tienda aparece vacía,** repita los pasos 5 y 6 con el siguiente de su papel y
+   después con otros más viejos. **Si ninguno sirve, no registre ventas en la tienda vacía: cierre Ledger y pida ayuda
+   técnica.**
+8. **Cuando todo esté bien, guarde un respaldo en la USB.** Ese día Ledger puede no hacer otro por su cuenta.
 
 Guarde la carpeta `apartado` y la copia de la USB: con ellas, la ayuda técnica puede intentar recuperar lo que falta.
