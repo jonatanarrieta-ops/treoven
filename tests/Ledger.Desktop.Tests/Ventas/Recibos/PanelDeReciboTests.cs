@@ -154,6 +154,29 @@ public sealed class PanelDeReciboTests(AplicacionDePrueba aplicacion)
     }
 
     [Fact]
+    public void ElegirTirillaAntesDeQueLlegueAjustes_SeRespeta()
+    {
+        var ajustes = new TaskCompletionSource();
+        _recibos.Configuracion.Lectura = ajustes.Task;
+        _recibos.Configuracion.Formato = FormatoDeRecibo.MediaCarta;
+        ConElDetalle((panel, detalle) =>
+        {
+            detalle.VerReciboCommand.Execute(null);
+            AplicacionDePrueba.Esperar();
+            var tirilla = Descendientes<RadioButton>(panel).Single(b => Equals(b.Content, "Tirilla"));
+            tirilla.IsChecked.ShouldBe(true);
+            tirilla.Focus();
+            Teclado.Presionar(Key.Enter);
+
+            ajustes.SetResult();
+            AplicacionDePrueba.Esperar();
+
+            tirilla.IsChecked.ShouldBe(true);
+            detalle.Formularios.Recibo.EsTirilla.ShouldBeTrue();
+        });
+    }
+
+    [Fact]
     public void SinPoderLeerAjustes_SeLeeEnteroPorQueYElPieCabe()
     {
         _recibos.Configuracion.Lectura = Task.FromException(new InvalidOperationException());
