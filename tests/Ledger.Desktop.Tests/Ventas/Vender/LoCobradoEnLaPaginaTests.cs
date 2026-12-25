@@ -42,6 +42,25 @@ public sealed class LoCobradoEnLaPaginaTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
+    public void TrasCobrarLoBuscado_LaVitrinaSeAcomodaAntesDeDarleElFocoAlBuscador() => ConLaPagina((marco, vm) =>
+    {
+        vm.Texto = "libreta";
+        AplicacionDePrueba.Esperar();
+        vm.AgregarCommand.Execute(vm.Productos[0]);
+        AplicacionDePrueba.Esperar();
+        var ficha = Descendientes<Button>(marco).Single(b => b.DataContext is ProductoEnVitrina);
+        ficha.Focus().ShouldBeTrue();
+        int fichas = 0;
+        Buscador(marco).GotKeyboardFocus += (_, _) =>
+            fichas = Descendientes<Button>(marco).Count(b => b.DataContext is ProductoEnVitrina);
+
+        vm.CobrarCommand.Execute(null);
+
+        Buscador(marco).IsKeyboardFocused.ShouldBeTrue();
+        fichas.ShouldBe(2);
+    });
+
+    [Fact]
     public void TrasCobrar_OcupaElSitioDeLaVentaSinCorrerLaVitrina() => ConLaPagina((marco, vm) =>
     {
         vm.AgregarCommand.Execute(vm.Productos[0]);
