@@ -20,7 +20,7 @@ internal sealed class AccesoFalso : IServicioDeAcceso
         AlConfigurar?.Invoke(nombreNegocio, contrasena, confirmacion) ?? throw new NotSupportedException();
 
     public Task<Resultado> IniciarSesionAsync(string? contrasena, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException();
+        Task.FromResult(contrasena == Correcta ? Resultado.Exito() : Resultado.Fallo(Error));
 
     public Task<Resultado> CambiarContrasenaAsync(
         string? actual, string? nueva, string? confirmacion, CancellationToken cancellationToken = default) =>

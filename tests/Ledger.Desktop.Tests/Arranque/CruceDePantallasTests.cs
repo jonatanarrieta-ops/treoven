@@ -10,6 +10,7 @@ using Ledger.Desktop.Inventario;
 using Ledger.Desktop.Productos;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tests.Dobles;
+using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Desktop.Ventas.Clientes;
 using Ledger.Desktop.Ventas.Vender;
 using Ledger.Infrastructure.Almacenamiento;
@@ -21,6 +22,8 @@ namespace Ledger.Desktop.Tests.Arranque;
 
 public sealed class CruceDePantallasTests
 {
+    private static readonly DateTimeOffset Ahora = new(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5));
+
     [Fact]
     public Task RenombrarAlClienteDeUnaVentaAMedias_LaDeudaQuedaEnElMismoCliente() => ConElProgramaAsync(
         async (servicios, cancelacion) =>
@@ -125,7 +128,7 @@ public sealed class CruceDePantallasTests
 
             var bodega = servicios.GetRequiredService<ProductosViewModel>();
             await bodega.CargarAsync();
-            var hoy = DateOnly.FromDateTime(DateTime.Today);
+            var hoy = DateOnly.FromDateTime(Ahora.DateTime);
             var balance = (await servicios.GetRequiredService<IServicioDeBalance>().CalcularAsync(hoy, hoy, cancelacion)).Datos.Indicadores;
 
             (balance.UnidadesEnStock, balance.InventarioACosto.Valor).ShouldBe((2, 15_001m));
@@ -164,6 +167,7 @@ public sealed class CruceDePantallasTests
             // Sin pantalla no hay quien responda la pregunta de la caja: se cobra sin abrirla.
             var constructor = App.CrearConstructor(new RutasDeDatos(carpeta));
             constructor.Services.AddSingleton<IVentanasDeCaja>(ventanas ?? new VentanasDeCajaFalsas());
+            constructor.Services.AddSingleton<TimeProvider>(new RelojFijo(Ahora));
             using var host = constructor.Build();
             await host.Services.GetRequiredService<InicializadorBaseDeDatos>().InicializarAsync(cancelacion);
             await prueba(host.Services, cancelacion);

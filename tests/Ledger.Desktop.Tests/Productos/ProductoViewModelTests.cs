@@ -2,19 +2,16 @@ using System.Globalization;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Common;
 using Ledger.Desktop.Productos;
-using Ledger.Domain.Common;
 using Ledger.Desktop.Tests.Dobles;
+using static Ledger.Desktop.Tests.Productos.EdicionDeProductosFalsa;
 
 namespace Ledger.Desktop.Tests.Productos;
 
 public sealed class ProductoViewModelTests
 {
     private static readonly Guid Libreta = Guid.CreateVersion7();
-    private static readonly Guid Libretas = Guid.CreateVersion7();
-    private static readonly Guid Termos = Guid.CreateVersion7();
-    private static readonly Guid Marcadores = Guid.CreateVersion7();
 
-    private readonly ServicioFalso _servicio = new();
+    private readonly EdicionDeProductosFalsa _servicio = new();
     private readonly DialogosFalsos _dialogos = new();
     private readonly ProductoViewModel _viewModel;
     private bool? _cerradoConGuardado;
@@ -274,6 +271,21 @@ public sealed class ProductoViewModelTests
     }
 
     [Fact]
+    public async Task Guardar_AlEditar_CambiaEseProductoYNoCreaOtro()
+    {
+        await _viewModel.CargarAsync(Libreta);
+        _viewModel.Nombre = "Libreta corta";
+        _viewModel.PrecioVenta = "38.000";
+
+        await _viewModel.GuardarCommand.ExecuteAsync(null);
+
+        _servicio.Editado.ShouldBe(
+            (Libreta, new ProductoEditado("LIB-01", "Libreta corta", Libretas, 14_900m, 38_000m, 2)));
+        _servicio.Creado.ShouldBeNull();
+        _cerradoConGuardado.ShouldBe(true);
+    }
+
+    [Fact]
     public async Task AdvertenciaAlCerrar_AlEditar_DiceElProductoYDespuesDeGuardarNo()
     {
         await _viewModel.CargarAsync(Libreta);
@@ -318,82 +330,5 @@ public sealed class ProductoViewModelTests
         _viewModel.PrecioVenta = precio;
         _viewModel.StockInicial = stockInicial;
         _viewModel.StockMinimo = minimo;
-    }
-
-    private sealed class ServicioFalso : IServicioDeProductos
-    {
-        private int _imagenes;
-
-        public (ProductoEditado Datos, int Stock)? Creado { get; private set; }
-
-        public bool Existe { get; set; } = true;
-
-        public Guid? Eliminado { get; private set; }
-
-        public string? ErrorAlGuardar { get; set; }
-
-        public List<string> Descartadas { get; } = [];
-
-        public Task<IReadOnlyList<ProductoEnBodega>> ListarBodegaAsync(CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public Task<IReadOnlyList<ProductoResumen>> ListarActivosAsync(CancellationToken cancellationToken = default) =>
-            throw new NotSupportedException();
-
-        public Task<ProductoDetalle?> ObtenerAsync(Guid id, CancellationToken cancellationToken = default) =>
-            Task.FromResult<ProductoDetalle?>(!Existe ? null : new ProductoDetalle(
-                id, "LIB-01", "Libreta larga con pasta", Libretas, "Libretas", 14_900m, 35_000m, 9, 2, "imgExistente", true, true));
-
-        public Task<Resultado<Guid>> CrearAsync(ProductoEditado datos, int stockInicial, CancellationToken cancellationToken = default)
-        {
-            if (ErrorAlGuardar is not null)
-            {
-                return Task.FromResult(Resultado.Fallo<Guid>(ErrorAlGuardar));
-            }
-
-            Creado = (datos, stockInicial);
-            return Task.FromResult(Resultado.Exito(Guid.CreateVersion7()));
-        }
-
-        public Task<Resultado> EditarAsync(Guid id, ProductoEditado datos, CancellationToken cancellationToken = default) =>
-            Task.FromResult(Resultado.Exito());
-
-        public Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
-        {
-            Eliminado = id;
-            return Task.FromResult(Resultado.Exito());
-        }
-
-        public Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<OpcionDeLista>>([new(Libretas, "Libretas"), new(Termos, "Termos")]);
-
-        public Task<Resultado<OpcionDeLista>> CrearCategoriaAsync(string? nombre, CancellationToken cancellationToken = default) =>
-            Task.FromResult(string.IsNullOrWhiteSpace(nombre)
-                ? Resultado.Fallo<OpcionDeLista>("Escriba el nombre de la categoría.")
-                : Resultado.Exito(new OpcionDeLista(Marcadores, nombre.Trim())));
-
-        public TaskCompletionSource? PreparacionPendiente { get; set; }
-
-        public async Task<Resultado<string>> PrepararImagenAsync(string rutaOrigen, CancellationToken cancellationToken = default)
-        {
-            await (PreparacionPendiente?.Task ?? Task.CompletedTask);
-            return rutaOrigen.EndsWith(".txt", StringComparison.Ordinal)
-                ? Resultado.Fallo<string>("El archivo no es una imagen válida.")
-                : Resultado.Exito($"img{++_imagenes}");
-        }
-
-        public void DescartarImagen(string imagenId) => Descartadas.Add(imagenId);
-    }
-
-    private sealed class RutasFalsas : IAlmacenDeImagenes
-    {
-        public Task<Resultado<string>> GuardarAsync(string rutaOrigen, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public void Eliminar(string imagenId) => throw new NotSupportedException();
-
-        public string RutaDetalle(string imagenId) => $"detalle/{imagenId}";
-
-        public string RutaMiniatura(string imagenId) => $"miniatura/{imagenId}";
     }
 }

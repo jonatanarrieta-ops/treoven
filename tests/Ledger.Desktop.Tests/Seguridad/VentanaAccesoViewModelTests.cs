@@ -9,6 +9,24 @@ public sealed class VentanaAccesoViewModelTests
 
     private readonly VentanaAccesoViewModel _vm = new(new AccesoFalso());
 
+    [Theory]
+    [InlineData("Otra-1234", 0)]
+    [InlineData("", 0)]
+    [InlineData(AccesoFalso.Correcta, 1)]
+    public async Task IniciarSesion_SoloDejaEntrarConLaContrasenaCorrecta(string escrita, int entradas)
+    {
+        int entro = 0;
+        _vm.AccesoConcedido += (_, _) => entro++;
+        _vm.Contrasena = escrita;
+
+        await _vm.IniciarSesionCommand.ExecuteAsync(null);
+
+        entro.ShouldBe(entradas);
+        _vm.Contrasena.ShouldBeEmpty();
+        _vm.Aviso.EstaVisible.ShouldBe(entradas == 0);
+        _vm.Aviso.Mensaje.ShouldBe(entradas == 0 ? "La contraseña no es correcta." : string.Empty);
+    }
+
     [Fact]
     public async Task Recuperar_MuestraElCodigoNuevoYLimpiaLosCampos()
     {
