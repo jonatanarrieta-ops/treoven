@@ -36,6 +36,8 @@ public sealed class SaldarConElFiltroDebenTests
 
         _vm.Detalle.Aviso.EstaVisible.ShouldBeTrue();
         _vm.Detalle.Aviso.Mensaje.ShouldEndWith(" El recibo está en Todas.");
+        _vm.VentaSeleccionada.ShouldBeNull();
+        _vm.Detalle.HayVenta.ShouldBeFalse();
     }
 
     [Fact]

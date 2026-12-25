@@ -177,9 +177,10 @@ public sealed partial class VentasViewModel : ObservableObject
         });
     }
 
-    // La venta que se ve puede estar por cambiar, así que se compara con la última que se pidió.
+    // La venta que se ve puede estar por cambiar, así que se compara con la última que se pidió. Si no hay ninguna elegida y
+    // falló la última lectura, el panel sigue con la venta de antes y hay que vaciarlo.
     private Task MostrarDetalleAsync() =>
-        VentaSeleccionada?.Venta.Id == Detalle.VentaPedida
+        VentaSeleccionada?.Venta.Id == Detalle.VentaPedida && (VentaSeleccionada is not null || !Detalle.HayVenta)
             ? Task.CompletedTask
             : Detalle.CargarAsync(VentaSeleccionada?.Venta.Id);
 
