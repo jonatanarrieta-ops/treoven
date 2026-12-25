@@ -1,12 +1,14 @@
 ﻿using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Threading;
 using Ledger.Application;
 using Ledger.Application.Configuracion;
-using Ledger.Application.Respaldos;
+using Ledger.Desktop.Arranque;
 using Ledger.Desktop.Asistente;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Respaldos;
 using Ledger.Desktop.Seguridad;
 using Ledger.Desktop.Shell;
 using Ledger.Desktop.Tema;
@@ -28,29 +30,7 @@ public partial class App : System.Windows.Application
 {
     private const int DiasDeLogsConservados = 15;
 
-    private const string MensajeErrorInesperado =
-        "Ocurrió un error inesperado. El detalle quedó guardado en el registro de la aplicación.\n\n" +
-        "Si el problema continúa, cierre y vuelva a abrir Ledger.";
-
-    private const string MensajeErrorBaseDeDatos =
-        "No se pudo abrir la base de datos de Ledger, así que la aplicación se cerrará.\n\n" +
-        "El detalle quedó guardado en el registro. Sus datos no se modificaron.";
-
-    private const string MensajeErrorAlIniciar =
-        "Ledger no pudo abrirse por un error inesperado, así que se cerrará.\n\n" +
-        "El detalle quedó guardado en el registro. Sus datos no se modificaron.";
-
-    private const string MensajeErrorAlPreparar =
-        "Ledger no pudo abrirse por un error inesperado, así que se cerrará.\n\n" +
-        "Sus datos no se modificaron. Si vuelve a pasar, pida ayuda técnica.";
-
-    private const string MensajeRespaldoConDanos =
-        "La revisión del respaldo de hoy encontró daños en la base de datos de Ledger.\n\n" +
-        "Los respaldos anteriores se conservaron. Pida ayuda técnica antes de seguir registrando datos.";
-
     private const int CodigoSalidaErrorAlIniciar = 1;
-
-    private const string MensajeYaEstaAbierto = "Ledger ya está abierto. Búsquelo en la barra de tareas.";
 
     private readonly RutasDeDatos _rutas;
     private ILogger _logger = NullLogger.Instance;
@@ -70,23 +50,19 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
-        // Con OnExplicitShutdown, un error aquí dejaría el programa abierto sin ninguna ventana.
         try
         {
-            await IniciarAsync(e.Args);
+            _host = CrearConstructor(_rutas).Build();
         }
-        catch (Exception) when (_host is null)
+        catch (Exception)
         {
             // Todavía no hay registro propio. Al relanzarla, el detalle queda en el Visor de eventos de Windows.
-            MessageBox.Show(MensajeErrorAlPreparar, "Ledger", MessageBoxButton.OK, MessageBoxImage.Error);
+            MostrarError(AvisosDeArranque.NoAbrio);
             throw;
         }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            LogErrorAlIniciar(_logger, ex);
-            MessageBox.Show(MensajeErrorAlIniciar, "Ledger", MessageBoxButton.OK, MessageBoxImage.Error);
-            Shutdown(CodigoSalidaErrorAlIniciar);
-        }
+
+        await ArranqueVigilado.EjecutarAsync(
+            () => IniciarAsync(e.Args), AvisarQueNoAbrio, () => Shutdown(CodigoSalidaErrorAlIniciar));
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -111,7 +87,7 @@ public partial class App : System.Windows.Application
             // EF Core registra cada consulta como información.
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
             .WriteTo.File(
-                System.IO.Path.Combine(rutas.CarpetaLogs, "ledger-.log"),
+                Path.Combine(rutas.CarpetaLogs, "ledger-.log"),
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: DiasDeLogsConservados,
                 formatProvider: System.Globalization.CultureInfo.InvariantCulture));
@@ -151,15 +127,23 @@ public partial class App : System.Windows.Application
         LogYaEstabaAbierto(_logger);
         if (!InstanciaUnica.MostrarLaQueYaEstaAbierta())
         {
-            MessageBox.Show(MensajeYaEstaAbierto, "Ledger", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(AvisosDeArranque.YaEstaAbierto, "Ledger", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         return false;
     }
 
+    private void AvisarQueNoAbrio(Exception excepcion)
+    {
+        LogErrorAlIniciar(_logger, excepcion);
+        MostrarError(AvisosDeArranque.NoAbrio);
+    }
+
+    private static void MostrarError(string mensaje) =>
+        MessageBox.Show(mensaje, "Ledger", MessageBoxButton.OK, MessageBoxImage.Error);
+
     private async Task IniciarAsync(string[] argumentos)
     {
-        _host = CrearConstructor(_rutas).Build();
         _logger = Servicios.GetRequiredService<ILogger<App>>();
         if (!ReservarInstancia(argumentos))
         {
@@ -213,29 +197,7 @@ public partial class App : System.Windows.Application
         MainWindow = ventana;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         ventana.Show();
-        _ = Task.Run(CrearRespaldoAutomaticoAsync);
-    }
-
-    private async Task CrearRespaldoAutomaticoAsync()
-    {
-        try
-        {
-            var resultado = await Servicios.GetRequiredService<IServicioDeRespaldos>().CrearAutomaticoSiFaltaAsync();
-            if (!resultado.EsExitoso)
-            {
-                LogRespaldoAutomaticoConDanos(_logger);
-                await Dispatcher.InvokeAsync(() =>
-                    MessageBox.Show(MensajeRespaldoConDanos, "Ledger", MessageBoxButton.OK, MessageBoxImage.Warning));
-            }
-            else if (resultado.Valor)
-            {
-                LogRespaldoAutomatico(_logger);
-            }
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            LogErrorRespaldoAutomatico(_logger, ex);
-        }
+        _ = Servicios.GetRequiredService<RespaldoDelDia>().HacerAsync();
     }
 
     private async Task<bool> PrepararBaseDeDatosAsync()
@@ -251,10 +213,16 @@ public partial class App : System.Windows.Application
             MessageBox.Show(ex.Message, "Ledger", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            LogErrorBaseDeDatos(_logger, ex);
+            MostrarError(AvisosDeArranque.ProblemaDeDisco);
+            return false;
+        }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             LogErrorBaseDeDatos(_logger, ex);
-            MessageBox.Show(MensajeErrorBaseDeDatos, "Ledger", MessageBoxButton.OK, MessageBoxImage.Error);
+            MostrarError(AvisosDeArranque.BaseQueNoAbre(_rutas.CarpetaRespaldos));
             return false;
         }
     }
@@ -274,7 +242,7 @@ public partial class App : System.Windows.Application
     private void AlOcurrirErrorEnInterfaz(object sender, DispatcherUnhandledExceptionEventArgs args)
     {
         LogErrorEnInterfaz(_logger, args.Exception);
-        MessageBox.Show(MensajeErrorInesperado, "Ledger", MessageBoxButton.OK, MessageBoxImage.Error);
+        MostrarError(AvisosDeArranque.ErrorInesperado);
         args.Handled = true;
     }
 
@@ -298,15 +266,6 @@ public partial class App : System.Windows.Application
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Error en una tarea en segundo plano")]
     private static partial void LogErrorEnSegundoPlano(ILogger logger, Exception excepcion);
-
-    [LoggerMessage(Level = LogLevel.Information, Message = "Respaldo automático del día creado")]
-    private static partial void LogRespaldoAutomatico(ILogger logger);
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "El respaldo automático del día no pasó la revisión de integridad; no se borró ninguno anterior")]
-    private static partial void LogRespaldoAutomaticoConDanos(ILogger logger);
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "No se pudo crear el respaldo automático")]
-    private static partial void LogErrorRespaldoAutomatico(ILogger logger, Exception excepcion);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Error no controlado en la interfaz")]
     private static partial void LogErrorEnInterfaz(ILogger logger, Exception excepcion);

@@ -13,8 +13,15 @@ internal sealed class RespaldosFalsos : IServicioDeRespaldos
 
     public string CarpetaPropia => @"C:\datos\respaldos";
 
-    public Task<Resultado<bool>> CrearAutomaticoSiFaltaAsync(CancellationToken cancellationToken = default) =>
-        Task.FromResult(Resultado.Exito(false));
+    public Func<Resultado<bool>> Automatico { get; set; } = () => Resultado.Exito(false);
+
+    public int AutomaticosPedidos { get; private set; }
+
+    public Task<Resultado<bool>> CrearAutomaticoSiFaltaAsync(CancellationToken cancellationToken = default)
+    {
+        AutomaticosPedidos++;
+        return Task.FromResult(Automatico());
+    }
 
     public Task<Resultado<string>> CrearManualAsync(string? carpeta, CancellationToken cancellationToken = default) =>
         Task.FromResult(Resultado.Exito(carpeta ?? string.Empty));
