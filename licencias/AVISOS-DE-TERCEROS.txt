@@ -8,6 +8,9 @@ sección 6: ahí van la dirección de cada licencia y un resumen.
 
 No hay que hacer nada con este archivo: solo debe quedar junto al programa.
 
+Las condiciones de uso de Ledger están en CONDICIONES-DE-USO.txt, en esta
+carpeta. No cambian estas licencias: cada parte conserva la suya.
+
 Contenido:
   1. Licencia MIT
   2. Licencia Apache 2.0
@@ -2212,8 +2215,9 @@ https://learn.microsoft.com/legal/windows-sdk/license
 
   D3DCompiler_47_cor3.dll
 
-Ledger los reparte sin cambios y solo como parte del programa. Esas licencias
-no permiten:
+Ledger los reparte sin cambios y solo como parte del programa. Quien instala
+Ledger acepta cuidarlos así, en el punto 5 de sus condiciones de uso. Esas
+licencias no permiten:
 
   repartirlos o usarlos por separado, fuera del programa;
   descompilarlos ni investigar cómo están hechos por dentro, salvo donde la
