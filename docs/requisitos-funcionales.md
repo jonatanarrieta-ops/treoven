@@ -129,7 +129,7 @@ Lo que queda para la segunda versión está en la sección final.
 | Id | Requisito | Estado |
 |---|---|---|
 | RF-CFG-01 | Datos del negocio (nombre y contacto) y logo propio opcional; sin logo se muestran las iniciales del negocio. | Hecho |
-| RF-CFG-02 | Listas editables: métodos de pago, canales de venta (con marca de presencial o virtual) y categorías. Se pueden crear, renombrar, ordenar y desactivar; un elemento en uso no se borra, solo se desactiva. | Hecho |
+| RF-CFG-02 | Listas editables: métodos de pago, canales de venta (con una marca de virtual que no cambia ninguna cifra) y categorías. Se pueden crear, renombrar, ordenar y desactivar; un elemento en uso no se borra, solo se desactiva. | Hecho |
 | RF-CFG-03 | Hay una sola configuración por base de datos. | Hecho |
 | RF-CFG-04 | El negocio elige entre seis paletas de color probadas (con contraste suficiente para leer bien); el cambio se ve al instante, sin reiniciar. Ninguna paleta es la de otra marca. | Hecho |
 | RF-CFG-05 | Datos del recibo: NIT o cédula, dirección, teléfono, mensaje al pie y formato por defecto. | Hecho |

@@ -84,6 +84,16 @@ public sealed class ListasViewModelTests
         _vm.Elementos.Select(e => (e.TextoDeMarca, e.Marcado)).ShouldBe([("Es virtual", true), ("Es virtual", false)]);
     }
 
+    // La marca de virtual no entra en ninguna cuenta.
+    [Fact]
+    public void Canales_NoPrometenQueSerVirtualCambieElBalance()
+    {
+        _vm.EsCanales = true;
+
+        _vm.Explicacion.ShouldBe(
+            "Por dónde llegan las ventas. El Balance muestra cada canal por separado; «Es virtual» es solo una nota para usted.");
+    }
+
     [Fact]
     public void Categorias_NoMuestranMarca()
     {

@@ -55,7 +55,8 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
     {
         TipoDeLista.MetodosDePago =>
             "Las formas en que le pagan. Marque las que van al cajón: el cambio vale para lo que cobre desde ahora.",
-        TipoDeLista.CanalesDeVenta => "Por dónde llegan las ventas. Los virtuales cuentan aparte en el Balance.",
+        TipoDeLista.CanalesDeVenta =>
+            "Por dónde llegan las ventas. El Balance muestra cada canal por separado; «Es virtual» es solo una nota para usted.",
         _ => "Para agrupar los productos y filtrar al vender.",
     };
 
