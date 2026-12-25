@@ -1,14 +1,13 @@
 using System.Globalization;
 using Ledger.Desktop.Caja;
 using Ledger.Desktop.Tests.Dobles;
-using Ledger.Desktop.Tests.Gastos;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 
 namespace Ledger.Desktop.Tests.Caja;
 
 public abstract class PruebasDeCierre
 {
-    private protected readonly RelojDeGastos _reloj = new() { Ahora = new(2026, 12, 22, 19, 0, 0, TimeSpan.FromHours(-5)) };
+    private protected readonly RelojConCronometro _reloj = new() { Ahora = new(2026, 12, 22, 19, 0, 0, TimeSpan.FromHours(-5)) };
     private protected readonly CajaFalsa _servicio = new() { Estado = Abierta() };
     private protected readonly CerrarCajaViewModel _cierre;
 

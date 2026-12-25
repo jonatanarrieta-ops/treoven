@@ -167,7 +167,7 @@ public sealed class EditorDeClienteViewModelTests
         _clientes.Pendiente.SetResult();
         await Task.WhenAll(primera, segunda);
 
-        _clientes.Llamadas.ShouldBe(1);
+        _clientes.Cambios.ShouldBe(1);
     }
 
     [Fact]
@@ -208,7 +208,7 @@ public sealed class EditorDeClienteViewModelTests
         }
 
         sueltos.Errores.ShouldHaveSingleItem().Message.ShouldBe("No se pudo leer la lista.");
-        _clientes.Llamadas.ShouldBe(1);
+        _clientes.Cambios.ShouldBe(1);
         _editor.Aviso.Mensaje.ShouldBe(aviso);
         _editor.Aviso.Severidad.ShouldBe(InfoBarSeverity.Success);
         _editor.Aviso.EstaVisible.ShouldBeTrue();
@@ -289,7 +289,7 @@ public sealed class EditorDeClienteViewModelTests
 
     private void ElAfectado(string accion)
     {
-        _clientes.Llamadas.ShouldBe(1);
+        _clientes.Cambios.ShouldBe(1);
         _clientes.Creado.ShouldBe(accion == "crear" ? ("Marta", string.Empty) : null);
         _clientes.Editado.ShouldBe(accion == "editar" ? (Laura, "Laura Gómez", "300") : null);
         _clientes.Eliminado.ShouldBe(accion == "eliminar" ? Laura : null);

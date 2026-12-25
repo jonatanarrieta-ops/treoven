@@ -11,7 +11,7 @@ public sealed class FormularioDeGastoViewModelTests
 {
     private readonly GastosFalsos _servicio = new();
     private readonly DialogosFalsos _dialogos = new();
-    private readonly RelojDeGastos _reloj = new();
+    private readonly RelojConCronometro _reloj = new();
     private readonly FormularioDeGastoViewModel _formulario;
     private readonly List<CampoDeGasto> _enfocados = [];
     private int _cambios;

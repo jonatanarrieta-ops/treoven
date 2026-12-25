@@ -26,7 +26,7 @@ public sealed class ServicioDeCajaTests : PruebasDeCaja
         await AbrirElAsync(Ayer);
         (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeFalse();
 
-        await CerrarAsync(100_000m);
+        await CerrarCuadradaAsync(100_000m);
         Cobrar(Ayer, 20_000m);
         (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeTrue();
 
@@ -40,7 +40,7 @@ public sealed class ServicioDeCajaTests : PruebasDeCaja
         await AbrirAsync(100_000m);
         (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeFalse();
 
-        await CerrarAsync(100_000m);
+        await CerrarCuadradaAsync(100_000m);
         (await Servicio.EsPrimeraVentaSinCajaAsync(Cancelacion)).ShouldBeFalse();
     }
 
@@ -77,7 +77,7 @@ public sealed class ServicioDeCajaTests : PruebasDeCaja
     public async Task Abrir_ConLaDeHoyCerrada_NoDiceQueEstaAbierta()
     {
         await AbrirAsync(100_000m);
-        await CerrarAsync(100_000m);
+        await CerrarCuadradaAsync(100_000m);
 
         (await Servicio.AbrirAsync(50_000m, Cancelacion)).Error.ShouldBe("La caja de hoy ya está cerrada.");
 
@@ -171,7 +171,7 @@ public sealed class ServicioDeCajaTests : PruebasDeCaja
         estado.DeHoy!.Dia.ShouldBe(Hoy);
         estado.Hechos.ShouldHaveSingleItem().Momento.ShouldBe(Reloj.Ahora);
 
-        await CerrarAsync(130_000m);
+        await CerrarCuadradaAsync(130_000m);
         (await EstadoAsync()).DeHoy!.Cerrada.ShouldBe(Reloj.Ahora);
         (await Servicio.ReabrirAsync(Cancelacion)).EsExitoso.ShouldBeTrue();
     }
@@ -206,7 +206,7 @@ public sealed class ServicioDeCajaTests : PruebasDeCaja
     public async Task Reabrir_LaDeHoy_LaGuardaAbierta()
     {
         await AbrirAsync(100_000m);
-        await CerrarAsync(100_000m);
+        await CerrarCuadradaAsync(100_000m);
 
         (await Servicio.ReabrirAsync(Cancelacion)).EsExitoso.ShouldBeTrue();
 

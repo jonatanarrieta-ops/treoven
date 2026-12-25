@@ -99,7 +99,7 @@ internal sealed class CajaFalsa : IServicioDeCaja
 
 internal sealed class VentanasDeCajaFalsas : IVentanasDeCaja
 {
-    public List<decimal> Movidas { get; } = [];
+    public List<decimal> EsperadosAlMoverPlata { get; } = [];
 
     public List<(DiaDeCaja Caja, EstadoDeCaja Estado)> Cerradas { get; } = [];
 
@@ -107,7 +107,7 @@ internal sealed class VentanasDeCajaFalsas : IVentanasDeCaja
 
     public Task<bool> MoverPlataAsync(decimal esperado)
     {
-        Movidas.Add(esperado);
+        EsperadosAlMoverPlata.Add(esperado);
         return Ventana;
     }
 

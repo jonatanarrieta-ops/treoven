@@ -51,7 +51,7 @@ public sealed class OperacionesDeCajaTests
         ventana.SetResult(true);
         await primera;
 
-        caja.Ventanas.Movidas.ShouldBe([430_000m]);
+        caja.Ventanas.EsperadosAlMoverPlata.ShouldBe([430_000m]);
         caja.Servicio.Lecturas.ShouldBe(2);
     }
 
@@ -104,7 +104,7 @@ public sealed class OperacionesDeCajaTests
         caja.ViewModel.Vista.ShouldBe(VistaDeCaja.Abierta);
 
         await caja.ViewModel.MoverPlataCommand.ExecuteAsync(null);
-        caja.Ventanas.Movidas.ShouldHaveSingleItem();
+        caja.Ventanas.EsperadosAlMoverPlata.ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class OperacionesDeCajaTests
 
         await caja.ViewModel.MoverPlataCommand.ExecuteAsync(null);
 
-        caja.Ventanas.Movidas.ShouldBeEmpty();
+        caja.Ventanas.EsperadosAlMoverPlata.ShouldBeEmpty();
         caja.ViewModel.Vista.ShouldBe(VistaDeCaja.SinCerrar);
     }
 
@@ -204,7 +204,7 @@ public sealed class OperacionesDeCajaTests
         ];
         ventana.SetResult(false);
         await Task.WhenAll(alCerrar);
-        (caja.Ventanas.Cerradas.Count, caja.Ventanas.Movidas.Count).ShouldBe((1, 0));
+        (caja.Ventanas.Cerradas.Count, caja.Ventanas.EsperadosAlMoverPlata.Count).ShouldBe((1, 0));
 
         ventana = new TaskCompletionSource<bool>();
         caja.Ventanas.Ventana = ventana.Task;
@@ -214,7 +214,7 @@ public sealed class OperacionesDeCajaTests
         ];
         ventana.SetResult(false);
         await Task.WhenAll(alMover);
-        (caja.Ventanas.Cerradas.Count, caja.Ventanas.Movidas.Count).ShouldBe((1, 1));
+        (caja.Ventanas.Cerradas.Count, caja.Ventanas.EsperadosAlMoverPlata.Count).ShouldBe((1, 1));
         (caja.Servicio.Abiertas.Count, caja.Servicio.Reabiertas).ShouldBe((0, 0));
     }
 

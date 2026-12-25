@@ -6,7 +6,6 @@ using System.Windows.Input;
 using System.Windows.Media;
 using Ledger.Desktop.Caja;
 using Ledger.Desktop.Tests.Dobles;
-using Ledger.Desktop.Tests.Gastos;
 using Ledger.Desktop.Tests.Tema;
 using static Ledger.Desktop.Tests.Caja.CajaDePrueba;
 using static Ledger.Desktop.Tests.Caja.PantallaDeCaja;
@@ -130,12 +129,12 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
         cierre.Billetes[1].Cantidad = "3";
         var casilla = Casillas(ventana)[1];
 
-        Pulsar(casilla).ShouldBeTrue();
+        ElClicNoLlegaAlCampo(casilla).ShouldBeTrue();
         (casilla.IsKeyboardFocused, casilla.SelectedText).ShouldBe((true, "3"));
         Escribir(casilla, "5");
         cierre.Billetes[1].Cantidad.ShouldBe("5");
 
-        Pulsar(casilla).ShouldBeFalse();
+        ElClicNoLlegaAlCampo(casilla).ShouldBeFalse();
     });
 
     [Fact]
@@ -278,8 +277,8 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
         TextCompositionManager.StartComposition(new TextComposition(InputManager.Current, casilla, texto));
     }
 
-    // Verdadero si el clic no llega al campo, que pondría el cursor donde está el ratón.
-    private static bool Pulsar(TextBox casilla)
+    // Si llegara, el campo pondría el cursor donde está el ratón.
+    private static bool ElClicNoLlegaAlCampo(TextBox casilla)
     {
         var clic = new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Left) { RoutedEvent = Mouse.PreviewMouseDownEvent };
         casilla.RaiseEvent(clic);
@@ -315,7 +314,7 @@ public sealed class VentanaCerrarCajaTests(AplicacionDePrueba aplicacion)
             CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
             var servicio = new CajaFalsa { Estado = Abierta() };
             var cierre = new CerrarCajaViewModel(
-                servicio, new RelojDeGastos { Ahora = new(2026, 12, 22, 19, 0, 0, TimeSpan.FromHours(-5)) });
+                servicio, new RelojConCronometro { Ahora = new(2026, 12, 22, 19, 0, 0, TimeSpan.FromHours(-5)) });
             cierre.Mostrar(servicio.Estado.DeHoy!, servicio.Estado);
             var ventana = new VentanaCerrarCaja(cierre, _dialogos);
             ventana.AjustarA(programa ?? Pequena);

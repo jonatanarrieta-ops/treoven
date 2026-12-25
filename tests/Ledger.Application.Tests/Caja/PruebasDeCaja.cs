@@ -29,7 +29,7 @@ public abstract class PruebasDeCaja
     protected async Task MoverAsync(TipoDeMovimientoDeCaja tipo, decimal valor) =>
         (await Servicio.MoverAsync(tipo, valor, "Motivo", Cancelacion)).EsExitoso.ShouldBeTrue();
 
-    protected async Task CerrarAsync(decimal esperado) =>
+    protected async Task CerrarCuadradaAsync(decimal esperado) =>
         (await Servicio.CerrarAsync(Cajas.Cajas[^1].Id, esperado, esperado, null, Cancelacion)).EsExitoso.ShouldBeTrue();
 
     protected async Task AbrirElAsync(DateOnly dia, decimal baseInicial = 100_000m, bool cerrada = false)
@@ -40,7 +40,7 @@ public abstract class PruebasDeCaja
         if (cerrada)
         {
             var estado = await EstadoAsync();
-            await CerrarAsync(estado.DeHoy!.Cuenta.Esperado.Valor);
+            await CerrarCuadradaAsync(estado.DeHoy!.Cuenta.Esperado.Valor);
         }
 
         Reloj.Ahora = ahora;

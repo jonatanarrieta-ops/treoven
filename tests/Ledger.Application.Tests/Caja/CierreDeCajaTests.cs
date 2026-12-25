@@ -27,12 +27,12 @@ public sealed class CierreDeCajaTests : PruebasDeCaja
     [Fact]
     public async Task EfectivoDespuesDeSinCerrar_SumaTodosLosDiasQueSiguenALaSinCerrar()
     {
-        var lunes = Ayer.AddDays(-2);
-        await AbrirElAsync(lunes);
-        Cobrar(lunes, 40_000m);
-        Cobrar(lunes.AddDays(-1), 7_000m);
-        Cobrar(lunes.AddDays(1), 90_000m, 60_000m);
-        Consulta.Agregar(lunes.AddDays(1).ToDateTime(new TimeOnly(12, 0)), RubroDeCaja.Gastos, -18_000m);
+        var sinCerrar = Ayer.AddDays(-2);
+        await AbrirElAsync(sinCerrar);
+        Cobrar(sinCerrar, 40_000m);
+        Cobrar(sinCerrar.AddDays(-1), 7_000m);
+        Cobrar(sinCerrar.AddDays(1), 90_000m, 60_000m);
+        Consulta.Agregar(sinCerrar.AddDays(1).ToDateTime(new TimeOnly(12, 0)), RubroDeCaja.Gastos, -18_000m);
         Consulta.Agregar(Ayer.ToDateTime(new TimeOnly(23, 59)), RubroDeCaja.Devoluciones, -35_000m, esAnulacion: true);
         Cobrar(Hoy, 25_000m);
         Cobrar(Hoy.AddDays(1), 3_000m);
@@ -82,7 +82,7 @@ public sealed class CierreDeCajaTests : PruebasDeCaja
         await AbrirAsync(100_000m);
         Consulta.Agregar(Reloj.Ahora, RubroDeCaja.Ventas, 50_000.50m);
 
-        await CerrarAsync(150_001m);
+        await CerrarCuadradaAsync(150_001m);
 
         Cajas.Cajas[0].Cierre!.Esperado.ShouldBe(Money.De(150_000.50m));
     }
@@ -91,7 +91,7 @@ public sealed class CierreDeCajaTests : PruebasDeCaja
     public async Task Cerrar_DosVeces_DiceQueYaEstaCerrada()
     {
         await AbrirAsync(100_000m);
-        await CerrarAsync(100_000m);
+        await CerrarCuadradaAsync(100_000m);
         Consulta.Agregar(Reloj.Ahora, RubroDeCaja.Ventas, 50_000m);
 
         (await Servicio.CerrarAsync(Cajas.Cajas[0].Id, 100_000m, 100_000m, null, Cancelacion)).Error
@@ -108,7 +108,7 @@ public sealed class CierreDeCajaTests : PruebasDeCaja
     public async Task VentaDespuesDeCerrar_DejaLaGuardadaYDaCuentaCorregida()
     {
         await AbrirAsync(100_000m);
-        await CerrarAsync(100_000m);
+        await CerrarCuadradaAsync(100_000m);
         (await EstadoAsync()).DeHoy!.CuentaCorregida.ShouldBeNull();
 
         Consulta.Agregar(Reloj.Ahora, RubroDeCaja.Ventas, 62_000m);
@@ -124,7 +124,7 @@ public sealed class CierreDeCajaTests : PruebasDeCaja
     {
         await AbrirAsync(100_000m);
         var venta = Consulta.Agregar(Reloj.Ahora, RubroDeCaja.Ventas, 62_000m);
-        await CerrarAsync(162_000m);
+        await CerrarCuadradaAsync(162_000m);
 
         Consulta.Hechos.Remove(venta);
         Consulta.Agregar(Reloj.Ahora, RubroDeCaja.Abonos, 62_000m);

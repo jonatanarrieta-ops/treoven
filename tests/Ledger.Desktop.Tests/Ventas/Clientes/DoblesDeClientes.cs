@@ -51,7 +51,7 @@ internal sealed class ClientesFalsos : IServicioDeClientes
 
     public Guid? Eliminado { get; private set; }
 
-    public int Llamadas { get; private set; }
+    public int Cambios { get; private set; }
 
     public string? Error { get; set; }
 
@@ -131,7 +131,7 @@ internal sealed class ClientesFalsos : IServicioDeClientes
 
     private Task EsperarAsync()
     {
-        Llamadas++;
+        Cambios++;
         return Pendiente?.Task ?? Task.CompletedTask;
     }
 }

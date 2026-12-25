@@ -8,7 +8,7 @@ namespace Ledger.Desktop.Tests.Gastos;
 public sealed class FormularioConPlataDeLaCajaTests
 {
     private readonly GastosFalsos _servicio = new();
-    private readonly RelojDeGastos _reloj = new();
+    private readonly RelojConCronometro _reloj = new();
     private readonly FormularioDeGastoViewModel _formulario;
 
     public FormularioConPlataDeLaCajaTests()

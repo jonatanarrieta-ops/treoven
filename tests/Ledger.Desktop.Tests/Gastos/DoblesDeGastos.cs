@@ -2,7 +2,6 @@ using Ledger.Application.Gastos;
 using Ledger.Application.Productos;
 using Ledger.Desktop.Gastos;
 using Ledger.Desktop.Tests.Dobles;
-using Ledger.Desktop.Tests.Ventas.Lista;
 using Ledger.Domain.Common;
 using Ledger.Domain.Gastos;
 
@@ -124,33 +123,6 @@ internal sealed class GastosFalsos : IServicioDeGastos
     private static decimal Sumar(List<GastoResumen> gastos, TipoGasto tipo) => gastos.Where(g => g.Tipo == tipo).Sum(g => g.Valor);
 }
 
-// El cronómetro avanza a mano y las esperas se cumplen enseguida.
-internal sealed class RelojDeGastos() : RelojFijo(new DateTimeOffset(2026, 12, 15, 10, 0, 0, TimeSpan.FromHours(-5)))
-{
-    public TimeSpan Pasado { get; set; }
-
-    public override long TimestampFrequency => TimeSpan.TicksPerSecond;
-
-    public override long GetTimestamp() => Pasado.Ticks;
-
-    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
-    {
-        callback(state);
-        return new Cumplida();
-    }
-
-    private sealed class Cumplida : ITimer
-    {
-        public bool Change(TimeSpan dueTime, TimeSpan period) => false;
-
-        public void Dispose()
-        {
-        }
-
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
-    }
-}
-
 internal sealed class GastosDePrueba
 {
     public GastosDePrueba()
@@ -163,7 +135,7 @@ internal sealed class GastosDePrueba
 
     public DialogosFalsos Dialogos { get; } = new();
 
-    public RelojDeGastos Reloj { get; } = new();
+    public RelojConCronometro Reloj { get; } = new();
 
     public GastoPorRegistrar PorRegistrar { get; } = new();
 
