@@ -61,5 +61,5 @@ public sealed class RielDeMenuTests(AplicacionDePrueba aplicacion)
     });
 
     private static MainWindowViewModel Menu() =>
-        new(new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance));
+        new(new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance), new DialogosFalsos());
 }

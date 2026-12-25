@@ -43,8 +43,12 @@ public partial class MainWindow
             }
         };
         bloqueo.PropertyChanged += AlCambiarElBloqueo;
-        ConfirmacionDeCierre.Activar(this, dialogos, advertencia: () => vender.AdvertenciaAlCerrar);
+        viewModel.AdvertenciaDeLaPagina = () => AdvertenciaDeLaPagina;
+        ConfirmacionDeCierre.Activar(this, dialogos, advertencia: () => Unir(vender.AdvertenciaAlCerrar, AdvertenciaDeLaPagina));
     }
+
+    private string? AdvertenciaDeLaPagina =>
+        ((Contenido.Content as FrameworkElement)?.DataContext as IAvisaAlSalir)?.AdvertenciaAlSalir;
 
     // Va antes que ConfirmacionDeCierre, que no pregunta si el cierre ya está cancelado.
     protected override void OnClosing(CancelEventArgs e)
@@ -89,6 +93,12 @@ public partial class MainWindow
     }
 
     private void MostrarPaginaActual() => Contenido.Navigate(_servicios.GetRequiredService(_viewModel.PaginaActual));
+
+    private static string? Unir(params string?[] advertencias)
+    {
+        string unidas = string.Join("\n\n", advertencias.Where(a => a is not null));
+        return unidas.Length > 0 ? unidas : null;
+    }
 
     // El historial del Frame mantendría vivas todas las páginas visitadas.
     private void OlvidarPaginasAnteriores()

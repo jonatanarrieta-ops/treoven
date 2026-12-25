@@ -30,7 +30,7 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
     public void EnElRiel_CajaSigueMarcada()
     {
         var menu = new MainWindowViewModel(
-            new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance));
+            new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance), new DialogosFalsos());
 
         menu.IrA(typeof(DiasDeCajaPage));
 

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Ledger.Desktop.Common;
 using Ledger.Desktop.Respaldos;
 using Wpf.Ui.Controls;
 
@@ -7,7 +8,7 @@ namespace Ledger.Desktop.Ajustes;
 
 public sealed record PestanaDeAjustes(string Nombre, SymbolRegular Icono, ISeccionDeAjustes Seccion);
 
-public sealed partial class AjustesViewModel : ObservableObject
+public sealed partial class AjustesViewModel : ObservableObject, IAvisaAlSalir
 {
     private readonly HashSet<ISeccionDeAjustes> _cargadas = [];
 
@@ -33,6 +34,9 @@ public sealed partial class AjustesViewModel : ObservableObject
 
     [ObservableProperty]
     public partial PestanaDeAjustes Actual { get; private set; }
+
+    public string? AdvertenciaAlSalir =>
+        Pestanas.Select(p => p.Seccion).OfType<IAvisaAlSalir>().Select(s => s.AdvertenciaAlSalir).FirstOrDefault(a => a is not null);
 
     // Volver a leer una sección borraría lo que se escribió en ella.
     public async Task CargarAsync()

@@ -2,10 +2,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Ledger.Application.Seguridad;
 using Ledger.Desktop.Common;
+using Ledger.Desktop.Seguridad;
 
 namespace Ledger.Desktop.Ajustes;
 
-public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : ObservableObject, ISeccionDeAjustes
+public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : ObservableObject, ISeccionDeAjustes, IAvisaAlSalir
 {
     public Aviso Aviso { get; } = new();
 
@@ -27,6 +28,9 @@ public sealed partial class SeguridadViewModel(IServicioDeAcceso acceso) : Obser
     public partial bool CodigoAnotado { get; set; }
 
     public bool HayCodigoNuevo => CodigoNuevo.Length > 0;
+
+    public string? AdvertenciaAlSalir =>
+        HayCodigoNuevo && !CodigoAnotado ? CodigoDeRecuperacion.AdvertenciaSinAnotar : null;
 
     public Task CargarAsync() => Task.CompletedTask;
 

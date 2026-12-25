@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Ledger.Desktop.Ajustes;
 using Ledger.Desktop.Balance;
 using Ledger.Desktop.Caja;
@@ -15,7 +16,7 @@ using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Shell;
 
-public sealed partial class MainWindowViewModel(MarcaDelNegocio marca) : ObservableObject
+public sealed partial class MainWindowViewModel(MarcaDelNegocio marca, IDialogos dialogos) : ObservableObject
 {
     public MarcaDelNegocio Marca => marca;
 
@@ -36,6 +37,22 @@ public sealed partial class MainWindowViewModel(MarcaDelNegocio marca) : Observa
 
     [ObservableProperty]
     public partial Type PaginaActual { get; private set; } = typeof(InicioPage);
+
+    public Func<string?>? AdvertenciaDeLaPagina { get; set; }
+
+    [RelayCommand]
+    private async Task ElegirAsync(Type pagina)
+    {
+        if (pagina != PaginaActual
+            && AdvertenciaDeLaPagina?.Invoke() is { } advertencia
+            && !await dialogos.ConfirmarAsync(
+                $"Salir de {Opciones.Append(Ajustes).Single(o => o.EsActual).Texto}", advertencia, "Salir"))
+        {
+            return;
+        }
+
+        IrA(pagina);
+    }
 
     // Ir a la página en la que ya se está no avisa ningún cambio, y lo que hay en ella (una venta a medias) sigue ahí.
     public void IrA(Type pagina)

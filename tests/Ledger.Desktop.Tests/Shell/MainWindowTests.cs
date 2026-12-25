@@ -121,6 +121,38 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
     });
 
     [Fact]
+    public void PaginaConAlgoSinGuardar_PreguntaAlSalirYAlCerrar() => aplicacion.Ejecutar(() =>
+    {
+        var dialogos = new DialogosFalsos { Confirmar = false };
+        var menu = MenuDePrueba(dialogos);
+        var pagina = new PaginaPendiente { AdvertenciaAlSalir = "Falta anotar el código." };
+        var ventana = new MainWindow(
+            menu, new PaginasFalsas { Contexto = pagina }, dialogos, VenderDePrueba(), new BloqueoDelPrograma());
+        AplicacionDePrueba.Mostrar(ventana);
+        try
+        {
+            Elegir(ventana, "Vender");
+            dialogos.UltimoMensaje.ShouldBe("Falta anotar el código.");
+            Marcadas(ventana).ShouldBe(["Inicio"]);
+
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+            dialogos.UltimoMensaje.ShouldBe("Falta anotar el código.\n\n¿Seguro que quiere cerrar el programa?");
+            ventana.IsVisible.ShouldBeTrue();
+
+            pagina.AdvertenciaAlSalir = null;
+            Elegir(ventana, "Vender");
+            Marcadas(ventana).ShouldBe(["Vender"]);
+        }
+        finally
+        {
+            dialogos.Confirmar = true;
+            ventana.Close();
+            AplicacionDePrueba.Esperar();
+        }
+    });
+
+    [Fact]
     public void Bloqueado_NiTeclasNiMenuNiLaXSirven_YAlQuitarloSeSigue() => aplicacion.Ejecutar(() =>
     {
         var menu = MenuDePrueba();
@@ -193,8 +225,9 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
         new VentasFalsas(), new ProductosFalsos(), new ImagenesFalsas(), new VentanasDeCajaFalsas(),
         new RecibosFalsos().ViewModel(), new RegistroFalso<VenderViewModel>());
 
-    private static MainWindowViewModel MenuDePrueba() =>
-        new(new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance));
+    private static MainWindowViewModel MenuDePrueba(DialogosFalsos? dialogos = null) => new(
+        new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance),
+        dialogos ?? new DialogosFalsos());
 
     private void ConLaVentanaAbierta(Action<MainWindow, MainWindowViewModel, PaginasFalsas> prueba) =>
         aplicacion.Ejecutar(() =>
@@ -227,14 +260,21 @@ public class MainWindowTests(AplicacionDePrueba aplicacion)
     private static IEnumerable<string> Marcadas(MainWindow ventana) =>
         Descendientes<RadioButton>(ventana).Where(o => o.IsChecked == true).Select(o => ((OpcionDeMenu)o.DataContext).Texto);
 
+    private sealed class PaginaPendiente : IAvisaAlSalir
+    {
+        public string? AdvertenciaAlSalir { get; set; }
+    }
+
     private sealed class PaginasFalsas : IServiceProvider
     {
         public List<Type> Pedidas { get; } = [];
 
+        public object? Contexto { get; init; }
+
         public object GetService(Type serviceType)
         {
             Pedidas.Add(serviceType);
-            return new Page();
+            return new Page { DataContext = Contexto };
         }
     }
 }

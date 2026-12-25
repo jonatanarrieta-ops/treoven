@@ -99,7 +99,7 @@ public sealed class NombresEnLasVentanasTests(AplicacionDePrueba aplicacion)
             new RecibosFalsos().ViewModel(), new RegistroFalso<VenderViewModel>());
         var bloqueo = new BloqueoDelPrograma();
         var ventana = new MainWindow(
-            new MainWindowViewModel(Marca()), new PaginasVacias(), new DialogosFalsos(), vender, bloqueo);
+            new MainWindowViewModel(Marca(), new DialogosFalsos()), new PaginasVacias(), new DialogosFalsos(), vender, bloqueo);
         return (ventana, [() => bloqueo.Activar("Restaurando el respaldo…"), bloqueo.Quitar]);
     }
 

@@ -1,4 +1,5 @@
 using Ledger.Desktop.Ajustes;
+using Ledger.Desktop.Seguridad;
 using Ledger.Desktop.Tests.Dobles;
 
 namespace Ledger.Desktop.Tests.Ajustes;
@@ -62,6 +63,19 @@ public sealed class SeguridadViewModelTests
         Escribir(AccesoFalso.Correcta);
         await _vm.GenerarCodigoCommand.ExecuteAsync(null);
         _vm.OcultarCodigoCommand.CanExecute(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task CodigoSinAnotar_AvisaAlSalirYAnotadoNo()
+    {
+        _vm.AdvertenciaAlSalir.ShouldBeNull();
+        Escribir(AccesoFalso.Correcta);
+        await _vm.GenerarCodigoCommand.ExecuteAsync(null);
+
+        _vm.AdvertenciaAlSalir.ShouldBe(CodigoDeRecuperacion.AdvertenciaSinAnotar);
+
+        _vm.CodigoAnotado = true;
+        _vm.AdvertenciaAlSalir.ShouldBeNull();
     }
 
     private void Escribir(string actual)

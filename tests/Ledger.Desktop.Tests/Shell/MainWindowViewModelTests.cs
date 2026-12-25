@@ -18,8 +18,11 @@ namespace Ledger.Desktop.Tests.Shell;
 
 public class MainWindowViewModelTests
 {
-    private readonly MainWindowViewModel _menu =
-        new(new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance));
+    private readonly DialogosFalsos _dialogos = new();
+    private readonly MainWindowViewModel _menu;
+
+    public MainWindowViewModelTests() => _menu = new MainWindowViewModel(
+        new MarcaDelNegocio(new ConfiguracionFalsa(), new TemaFalso(), NullLogger<MarcaDelNegocio>.Instance), _dialogos);
 
     [Fact]
     public void Opciones_VanEnElOrdenAcordado()
@@ -91,6 +94,34 @@ public class MainWindowViewModelTests
 
         _menu.PaginaActual.ShouldBe(typeof(ProductosPage));
         Marcadas().ShouldBe(["Productos"]);
+    }
+
+    [Theory]
+    [InlineData(true, "Vender")]
+    [InlineData(false, "Ajustes")]
+    public async Task Elegir_ConAlgoSinGuardar_PreguntaYSoloSaleSiSeConfirma(bool confirmar, string esperada)
+    {
+        _menu.IrA(typeof(AjustesPage));
+        _menu.AdvertenciaDeLaPagina = () => "Falta anotar el código.";
+        _dialogos.Confirmar = confirmar;
+
+        await _menu.ElegirCommand.ExecuteAsync(typeof(AjustesPage));
+        _dialogos.Preguntas.ShouldBe(0);
+        await _menu.ElegirCommand.ExecuteAsync(typeof(VenderPage));
+
+        _dialogos.UltimoMensaje.ShouldBe("Falta anotar el código.");
+        Marcadas().ShouldBe([esperada]);
+    }
+
+    [Fact]
+    public async Task Elegir_SinNadaPendiente_NoPregunta()
+    {
+        _menu.AdvertenciaDeLaPagina = () => null;
+
+        await _menu.ElegirCommand.ExecuteAsync(typeof(VenderPage));
+
+        _dialogos.Preguntas.ShouldBe(0);
+        _menu.PaginaActual.ShouldBe(typeof(VenderPage));
     }
 
     [Fact]
