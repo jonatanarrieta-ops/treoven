@@ -157,6 +157,8 @@ public sealed class VentanaNuevaCompraTests(AplicacionDePrueba aplicacion)
     [InlineData(FormaDeCerrar.Equis)]
     public void Cerrar_Vacia_NoPregunta(FormaDeCerrar forma) => Abrir(aplicacion, abierta =>
     {
+        abierta.Vm.Proveedor = string.Empty;
+
         abierta.Cerrar(forma);
 
         abierta.Ventana.IsVisible.ShouldBeFalse();

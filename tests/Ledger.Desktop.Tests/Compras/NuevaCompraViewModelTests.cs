@@ -302,13 +302,28 @@ public sealed class NuevaCompraViewModelTests
         _compras.Registradas.ShouldBeEmpty();
     }
 
-    [Fact]
-    public async Task AdvertenciaAlCerrar_SoloMientrasHayaLineasSinGuardar()
+    [Theory]
+    [InlineData("Temu", "", "", "")]
+    [InlineData("", "300 000 0000", "", "")]
+    [InlineData("", "", "12.000", "")]
+    [InlineData("", "", "", "Llegó incompleta")]
+    public async Task AdvertenciaAlCerrar_SinProductosPeroConAlgoEscrito(string proveedor, string contacto, string cargos, string nota)
     {
+        await _nueva.CargarAsync();
+        (_nueva.Proveedor, _nueva.Contacto, _nueva.Cargos, _nueva.Nota) = (proveedor, contacto, cargos, nota);
+
+        _nueva.AdvertenciaAlCerrar.ShouldBe("¿Descartar esta compra? Lo que ya puso no se guardará.");
+    }
+
+    [Fact]
+    public async Task AdvertenciaAlCerrar_SoloConAlgoSinGuardar()
+    {
+        _nueva.Proveedor = " ";
         await _nueva.CargarAsync();
         _nueva.AdvertenciaAlCerrar.ShouldBeNull();
 
         Agregar("libreta");
+        _nueva.Proveedor = "Temu";
         _nueva.AdvertenciaAlCerrar.ShouldBe("¿Descartar esta compra? Lo que ya puso no se guardará.");
 
         await _nueva.GuardarCommand.ExecuteAsync(null);

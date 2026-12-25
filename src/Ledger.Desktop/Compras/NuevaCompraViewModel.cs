@@ -80,7 +80,9 @@ public sealed partial class NuevaCompraViewModel(
         LeerCargos() is null ? "Escriba los cargos como un valor, por ejemplo 12.000, o déjelos vacíos." : null;
 
     public string? AdvertenciaAlCerrar =>
-        SinLineas || NumeroRegistrado is not null ? null : "¿Descartar esta compra? Lo que ya puso no se guardará.";
+        NumeroRegistrado is not null || (SinLineas && string.IsNullOrWhiteSpace(Proveedor + Contacto + Cargos + Nota))
+            ? null
+            : "¿Descartar esta compra? Lo que ya puso no se guardará.";
 
     private decimal SumaDeLineas => Lineas.Sum(l => l.Subtotal);
 
