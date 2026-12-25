@@ -128,14 +128,15 @@ public sealed partial class DetalleVentaViewModel
                 return;
             }
 
-            // Antes de volver a leer: si la lectura falla o se está leyendo otra venta, lo guardado no se puede repetir.
+            // Se da por guardado antes de volver a leer, para que no se pueda repetir si la lectura falla o se está
+            // leyendo otra venta.
             guardado = true;
             TerminarLoGuardado(venta, exito, alGuardar);
             if (VentaPedida == venta.Id)
             {
                 await CargarAsync(venta.Id);
 
-                // Mientras se leía se pudo elegir otra: entonces la que se ve no es esta, o es la de antes de guardar.
+                // Mientras se leía se pudo elegir otra venta.
                 if (alReleer is not null && !Desactualizada && Venta is { } leida && leida.Id == venta.Id)
                 {
                     await alReleer(leida);
@@ -154,7 +155,7 @@ public sealed partial class DetalleVentaViewModel
 
     private void TerminarLoGuardado(VentaDetalle venta, string exito, Action? alGuardar)
     {
-        // Pudo crearse un cliente o cambiar su contacto.
+        // Al guardar pudo crearse un cliente o cambiar su contacto.
         _opcionesCargadas = false;
         string pendiente = string.Empty;
         if (Venta?.Id == venta.Id)

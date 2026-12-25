@@ -21,10 +21,10 @@ public sealed partial class ReciboViewModel(
     private Guid? _ventaId;
     private Guid? _pagoId;
 
-    // Ya se eligió un formato o se usó un botón: lo que diga Ajustes llega tarde.
+    // Si ya se eligió un formato o se usó un botón, lo que diga Ajustes llega tarde.
     private bool _tocado;
 
-    // El PDF que se espera, uno por clic. Al cambiar de recibo o de formato deja de esperarse, y otro puede empezar.
+    // Identifica el PDF que se espera, uno por clic. Al cambiar de recibo o de formato deja de esperarse, y otro puede empezar.
     private object? _enCurso;
 
     [ObservableProperty]
@@ -64,7 +64,7 @@ public sealed partial class ReciboViewModel(
         int turno = _turnos.Pedir();
         (_ventaId, _pagoId, Titulo, Detalle) = (ventaId, pagoId, FormatoMoneda.SinPartir(titulo), FormatoMoneda.SinPartir(detalle));
 
-        // Se puede usar desde ya, en tirilla: leer Ajustes solo cambia con cuál empieza.
+        // Se puede usar desde ya, en tirilla. Leer Ajustes solo cambia con cuál empieza.
         Formato = FormatoDeRecibo.Tirilla;
         _tocado = false;
         try
@@ -85,7 +85,7 @@ public sealed partial class ReciboViewModel(
         }
     }
 
-    // Ya no se ofrece ninguno: lo que se estuviera creando no se copia ni se abre.
+    // Ya no se ofrece ningún recibo, y el que se estuviera creando no se copia ni se abre.
     public void Olvidar()
     {
         _turnos.Pedir();
@@ -94,7 +94,7 @@ public sealed partial class ReciboViewModel(
         Decir(string.Empty);
     }
 
-    // Los botones no se apagan mientras se crea el PDF: el que se acaba de usar perdería el foco del teclado.
+    // Si los botones se apagaran mientras se crea el PDF, el que se acaba de usar perdería el foco del teclado.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task CopiarAsync() => UsarElPdfAsync(
         sistema.CopiarArchivo,
@@ -138,7 +138,7 @@ public sealed partial class ReciboViewModel(
                 _enCurso = null;
                 if (Creando)
                 {
-                    // Un error inesperado: lo anota y lo dice el manejador general.
+                    // Es un error inesperado, que anota y muestra el manejador general.
                     Decir(string.Empty);
                 }
             }
@@ -175,7 +175,7 @@ public sealed partial class ReciboViewModel(
         }
         catch (ExternalException)
         {
-            // Las de Windows: no hay con qué abrirlo (Win32Exception) o el portapapeles está ocupado (COMException).
+            // Llega Win32Exception si no hay con qué abrirlo, o COMException si el portapapeles está ocupado.
             Decir(alFallar(creado.Valor), fallo: true);
         }
     }
@@ -189,7 +189,7 @@ public sealed partial class ReciboViewModel(
         Decir(string.Empty);
     }
 
-    // Al elegir un formato, el otro botón avisa que se soltó: ese aviso no cambia nada.
+    // Al elegir un formato, el otro botón avisa que se soltó, y ese aviso no cambia nada.
     private void CambiarSi(bool elegido, FormatoDeRecibo formato)
     {
         if (elegido)

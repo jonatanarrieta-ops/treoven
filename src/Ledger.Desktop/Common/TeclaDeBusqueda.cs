@@ -13,7 +13,7 @@ public static class TeclaDeBusqueda
         ventana.PreviewKeyDown += (_, e) => LlevarAlBuscador(buscador, e);
     }
 
-    // Se escucha en la ventana, que vive más que la página: hay que soltarla. Loaded puede repetirse sin un Unloaded.
+    // Se escucha en la ventana, que vive más que la página, y por eso hay que soltarla. Loaded puede repetirse sin un Unloaded.
     public static void Conectar(Page pagina, TextBox buscador)
     {
         ArgumentNullException.ThrowIfNull(pagina);

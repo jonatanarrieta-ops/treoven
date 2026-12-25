@@ -58,7 +58,6 @@
           Command="{Binding DataContext.ElegirCommand, RelativeSource={RelativeSource AncestorType=Page}}"
           CommandParameter="{Binding}"
           Style="{StaticResource Tarjeta}">
-          <!-- El panel mide cada tarjeta sin límite de ancho; dentro del Canvas un nombre largo no la ensancha. -->
           <Canvas x:Name="Contenido">
             <StackPanel Width="{Binding ActualWidth, ElementName=Contenido}">
               <ContentPresenter Margin="0,0,0,8" Content="{Binding}" ContentTemplate="{StaticResource CabeceraDeCliente}" />

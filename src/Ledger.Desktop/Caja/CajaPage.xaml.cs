@@ -21,7 +21,7 @@ public partial class CajaPage
 
     protected override Task RevisarElDiaAsync() => _viewModel.RevisarElDiaAsync();
 
-    // Background: la vista nueva ya está dibujada y WPF ya notó, con prioridad Input, que el botón del foco no se ve.
+    // En Background la vista nueva ya está dibujada y WPF ya notó, con prioridad Input, que el botón del foco no se ve.
     private void AlCambiarDeVista(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(CajaViewModel.Vista))

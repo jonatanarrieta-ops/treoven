@@ -8,7 +8,7 @@ public enum TipoDeMovimientoDeCaja
     Retiro = 2,
 }
 
-// No se edita ni se borra: un error se corrige registrando el contrario.
+// No se edita ni se borra; un error se corrige registrando el movimiento contrario.
 public sealed class MovimientoDeCaja : Entidad
 {
     public const int LongitudMaximaMotivo = 120;
@@ -31,7 +31,7 @@ public sealed class MovimientoDeCaja : Entidad
 
     public TipoDeMovimientoDeCaja Tipo { get; private set; }
 
-    // Siempre positivo: si entra o sale lo dice el tipo.
+    // Siempre es positivo, y el tipo dice si entra o sale.
     public Money Valor { get; private set; }
 
     public string Motivo { get; private set; }

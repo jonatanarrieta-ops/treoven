@@ -47,7 +47,7 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
         return [.. datos.OfType<string>().Where(d => d.Length > 0)];
     }
 
-    // MigraDoc deja el mismo margen en todas las hojas: el del encabezado más alto.
+    // MigraDoc deja el mismo margen en todas las hojas, así que se reserva el del encabezado más alto.
     private void ReservarEncabezado(Section seccion, EncabezadoDelNegocio encabezado, double ancho)
     {
         encabezado.Agregar(seccion.Headers.FirstPage.Elements, ancho);
@@ -73,7 +73,7 @@ internal sealed class ReciboEnMediaCarta(Recibo recibo, DatosDelRecibo negocio, 
         hoja.BottomMargin = hoja.BottomMargin.Point + alto + 14;
     }
 
-    // MigraDoc no le aparta el sitio a un encabezado ni a un pie: se mide en una hoja sola.
+    // MigraDoc no les aparta sitio a los encabezados ni a los pies. Por eso se miden en una hoja sola.
     private static double Medir(Action<DocumentElements> agregar)
     {
         var prueba = HojaDelPdf.CrearDocumento(string.Empty, Tamanos.Normal);

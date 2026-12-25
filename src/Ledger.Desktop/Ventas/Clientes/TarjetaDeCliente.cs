@@ -59,7 +59,7 @@ public sealed record TarjetaDeCliente(
     private static string NotaSinDeuda(ClienteConSaldo cliente, DateOnly hoy) =>
         cliente.UltimaCompra is { } ultima ? $"Última compra: {DiaEnMedio(ultima, hoy)}" : "Sin compras";
 
-    // Lo vencido va antes, para que toda tarjeta contada como vencida se vea en rojo.
+    // Lo vencido va antes para que toda tarjeta contada como vencida se vea en rojo.
     private static (string Nota, bool EnRojo) NotaDeLaDeuda(DeudaDeCliente deuda, DateOnly hoy) => deuda switch
     {
         { Vencida: true } => ($"Hace {deuda.DiasSinAbonar} días sin abonar", true),

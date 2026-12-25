@@ -69,7 +69,7 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
         IEnumerable<string> Usados(RubroDeCaja rubro) => hechos.Where(h => h.Rubro == rubro).Select(h => h.Detalle).OfType<string>();
     }
 
-    // Se vuelve a poner después de cambiar la lista: la desplegable borra su texto cuando le cambian las opciones.
+    // La lista desplegable borra su texto cuando le cambian las opciones, y hay que volverlo a poner.
     partial void OnEsEntradaChanged(bool value)
     {
         Aviso.Ocultar();
@@ -82,7 +82,6 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
 
     partial void OnMotivoChanged(string value) => Aviso.Ocultar();
 
-    // Con ejecuciones a la vez, el botón no pierde el foco del teclado.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task RegistrarAsync()
     {
@@ -115,7 +114,6 @@ public sealed partial class MoverPlataViewModel(IServicioDeCaja servicio) : Obse
             Registrando = false;
             if (!SeRegistro)
             {
-                // Después de reactivar los campos: uno desactivado no recibe el foco.
                 CampoPorEnfocar?.Invoke(this, CampoDeMover.Valor);
             }
         }

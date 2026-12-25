@@ -12,7 +12,7 @@ public partial class AjustesPage
         DataContext = viewModel;
         InitializeComponent();
 
-        // Después de cargar la vista: al llenarse, la lista ya avisa que quedó elegida la primera.
+        // Se conecta después de cargar la vista porque la lista, al llenarse, ya avisa que quedó elegida la primera.
         Pestanas.SelectionChanged += AlElegirPestana;
         Loaded += async (_, _) => await viewModel.CargarAsync();
     }

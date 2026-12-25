@@ -11,7 +11,7 @@ public sealed partial class LineaPorComprar : ObservableObject
         ArgumentNullException.ThrowIfNull(producto);
         Producto = producto;
 
-        // Con sus centavos, porque es lo que se guarda si nadie lo cambia.
+        // Con sus centavos, que es lo que se guarda si nadie lo cambia.
         TextoCosto = FormatoMoneda.ParaEditar(producto.Producto.Costo);
     }
 

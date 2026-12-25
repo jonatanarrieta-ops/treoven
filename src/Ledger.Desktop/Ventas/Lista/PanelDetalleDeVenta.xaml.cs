@@ -10,7 +10,7 @@ public partial class PanelDetalleDeVenta
 {
     private Guid? _ventaMostrada;
 
-    // Mientras se presiona el botón del ratón, que es cuando lo presionado recibe el foco.
+    // Es verdadero mientras se presiona el botón del ratón, que es cuando el control presionado recibe el foco.
     private bool _presionando;
 
     public PanelDetalleDeVenta()
@@ -36,8 +36,8 @@ public partial class PanelDetalleDeVenta
         VentanaImagen.Mostrar(linea.RutaImagen, linea.Linea.Producto);
     }
 
-    // Al recibir el foco, WPF acerca solo el botón, y el borde le cortaría el marco: se acerca el pago entero, con ese margen.
-    // Con el ratón no se mueve nada: el botón ya no estaría debajo del puntero al soltarlo y el clic se perdería.
+    // Al recibir el foco, WPF acerca solo el botón y el borde le cortaría el marco. Se acerca el pago entero, con ese margen.
+    // Con el ratón no se mueve nada, porque el botón ya no estaría debajo del puntero al soltarlo y el clic se perdería.
     private void AlAcercarUnPago(object sender, RequestBringIntoViewEventArgs e)
     {
         const double Marco = 8;
@@ -56,7 +56,7 @@ public partial class PanelDetalleDeVenta
         }
     }
 
-    // Se espera a que tenga su tamaño. Al cerrarse solo, el foco no se pierde.
+    // Se espera a que el formulario tenga su tamaño.
     private void AlMostrarFormulario(object sender, DependencyPropertyChangedEventArgs e)
     {
         var formulario = (FrameworkElement)sender;

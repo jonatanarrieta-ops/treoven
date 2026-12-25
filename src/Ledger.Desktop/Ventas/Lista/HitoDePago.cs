@@ -11,7 +11,7 @@ public enum TipoDeHito
     Anulado,
 }
 
-// Pago nulo: es lo que falta. El pago hecho al vender no tiene recibo propio: va en el de la venta.
+// El hito sin pago es lo que falta. El pago hecho al vender no tiene recibo propio, porque va en el de la venta.
 public sealed record HitoDePago(
     TipoDeHito Tipo, string Titulo, string Cuando, decimal Monto, PagoRegistrado? Pago, bool TieneRecibo = false)
 {
@@ -42,7 +42,7 @@ public sealed record HitoDePago(
         : pago.EsDeLaVenta(venta) ? "Abono inicial"
         : "Abono";
 
-    // Un abono de otro día se guarda sin hora: decir "12:00 a. m." sería inventarla.
+    // Un abono de otro día se guarda sin hora, y decir "12:00 a. m." sería inventarla.
     private static string Momento(PagoRegistrado pago, DateOnly hoy) => pago.ConHora
         ? FechasEnTexto.Momento(pago.Fecha, hoy)
         : FechasEnTexto.DiaBreve(DateOnly.FromDateTime(pago.Fecha), hoy);

@@ -58,7 +58,7 @@ public sealed partial class AsistenteViewModel : ObservableObject
         Colores = colores;
         Recibo = recibo;
 
-        // Van en el mismo paso, donde no caben los dos avisos: queda solo el último.
+        // El logo y los colores van en el mismo paso, donde no caben los dos avisos. Queda solo el último.
         OcultarAlMostrar(logo.Aviso, colores.Aviso);
         OcultarAlMostrar(colores.Aviso, logo.Aviso);
     }
@@ -108,7 +108,7 @@ public sealed partial class AsistenteViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ContinuarCommand))]
     public partial OpcionDeTienda? TiendaElegida { get; set; }
 
-    // Mientras se guarda algo no se puede volver atrás ni cerrar: la respuesta llegaría a otro paso, o a ninguno.
+    // Mientras se guarda algo no se puede volver atrás ni cerrar, porque la respuesta llegaría a otro paso o a ninguno.
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(VolverCommand))]
     public partial bool Guardando { get; private set; }
@@ -125,7 +125,7 @@ public sealed partial class AsistenteViewModel : ObservableObject
 
     public bool EsRecibo => Paso == PasoDelAsistente.Recibo;
 
-    // Desde el código y desde Logo y colores no se vuelve: la contraseña ya quedó creada.
+    // Desde el código y desde Logo y colores no se vuelve, porque la contraseña ya quedó creada.
     public bool TienePasoAnterior =>
         Paso is PasoDelAsistente.Contrasena or PasoDelAsistente.TipoDeTienda or PasoDelAsistente.Recibo;
 
@@ -255,7 +255,7 @@ public sealed partial class AsistenteViewModel : ObservableObject
             return;
         }
 
-        // El código va primero: no se vuelve a mostrar, así que un error al cargar la marca no debe perderlo.
+        // El código no se vuelve a mostrar. Va primero para que un error al cargar la marca no lo pierda.
         LimpiarContrasenas();
         Codigo = resultado.Valor;
         Paso = PasoDelAsistente.Codigo;

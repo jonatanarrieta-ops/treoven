@@ -58,7 +58,7 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
 
         _diaLeido = hoy;
 
-        // Al reemplazar las filas, la lista suelta la elegida.
+        // Al reemplazar las filas, la lista suelta la que estaba elegida.
         var elegido = Elegido?.Dia;
         Dias.Reemplazar(dias);
         Elegido = Dias.FirstOrDefault(d => d.Dia == elegido) ?? Dias.FirstOrDefault();
@@ -79,7 +79,6 @@ public sealed partial class DiasDeCajaViewModel : ObservableObject
         return true;
     }
 
-    // Con ejecuciones a la vez, el botón no pierde el foco del teclado.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task GuardarEnPdfAsync()
     {

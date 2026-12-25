@@ -27,12 +27,12 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
 
         EscribirBrochas(recursos, colores);
 
-        // Se fijan los cuatro tonos para que el botón principal salga exactamente del color de la paleta; con un solo
-        // color WPF-UI lo oscurece en el tema claro.
+        // Se fijan los cuatro tonos para que el botón principal salga exactamente del color de la paleta. Con un solo
+        // color, WPF-UI lo oscurece en el tema claro.
         ApplicationAccentColorManager.Apply(
             colores.Principal, colores.Principal, Mezclar(colores.Principal, colores.Oscuro), colores.Oscuro);
 
-        // WPF-UI deja sus brochas ya creadas con el acento anterior: un diccionario nuevo las vuelve a crear.
+        // WPF-UI deja sus brochas ya creadas con el acento anterior, y un diccionario nuevo las vuelve a crear.
         var diccionarios = recursos.MergedDictionaries;
         int tema = diccionarios.IndexOf(diccionarios.OfType<ThemesDictionary>().Single());
         diccionarios[tema] = CrearTemaClaro(colores);
@@ -44,7 +44,7 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
         var principal = (Color)tema["TextFillColorPrimary"];
         var secundario = (Color)tema["TextFillColorSecondary"];
 
-        // Cada control tiene sus propias brochas (ButtonForeground, LabelForeground…) con estos mismos grises: se
+        // Cada control tiene sus propias brochas (ButtonForeground, LabelForeground…) con estos mismos grises. Se
         // cambian por su color y no por su nombre, para que no quede ninguna por fuera.
         foreach (var clave in tema.Keys.Cast<object>().ToList())
         {
@@ -61,10 +61,10 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
             }
         }
 
-        // El gris terciario también lo usan bordes y barras de desplazamiento: solo cambia el del texto.
+        // El gris terciario también lo usan bordes y barras de desplazamiento, así que solo cambia el del texto.
         tema["TextFillColorTertiaryBrush"] = Brocha(TextoTerciario);
 
-        // WPF-UI aclara el botón principal con transparencia y la letra blanca pierde contraste: aquí se oscurece.
+        // WPF-UI aclara el botón principal con transparencia y la letra blanca pierde contraste. Aquí se oscurece.
         tema["AccentButtonBackgroundPointerOver"] = Brocha(Mezclar(colores.Principal, colores.Oscuro));
         tema["AccentButtonBackgroundPressed"] = Brocha(colores.Oscuro);
 
@@ -87,7 +87,7 @@ public sealed class AplicadorDeTema : IAplicadorDeTema
         recursos["TonoMarcaFondo"] = suave;
         recursos["BrochaGraficaTenue"] = Brocha(colores.Tenue);
 
-        // Termina en el oscuro: hacia el claro el texto blanco no se leería.
+        // Hacia el claro no se leería el texto blanco.
         var degradado = new LinearGradientBrush(colores.Principal, colores.Oscuro, new Point(0, 0), new Point(1, 1));
         degradado.Freeze();
         recursos["DegradadoMarca"] = degradado;

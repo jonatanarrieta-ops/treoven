@@ -31,7 +31,7 @@ public static class ConfirmacionDeCierre
                 return;
             }
 
-            // WPF no deja cerrar mientras está cerrando: se pregunta cuando termina este cierre cancelado.
+            // WPF no deja cerrar mientras está cerrando. Se cancela este cierre y se pregunta cuando termina.
             e.Cancel = true;
             if (preguntando)
             {

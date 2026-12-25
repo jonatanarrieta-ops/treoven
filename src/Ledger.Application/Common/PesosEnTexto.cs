@@ -6,7 +6,7 @@ public static class PesosEnTexto
 {
     private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
 
-    // Con el signo menos y no el guion, que junto a una cifra grande casi no se ve.
+    // Lleva el signo menos y no el guion, que junto a una cifra grande casi no se ve.
     public static string Formatear(decimal valor) =>
         valor.ToString(valor == decimal.Truncate(valor) ? "$ #,0;−$ #,0" : "$ #,0.00;−$ #,0.00", Colombia);
 

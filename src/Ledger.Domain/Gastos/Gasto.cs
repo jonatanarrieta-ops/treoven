@@ -12,7 +12,7 @@ public enum TipoGasto
 public sealed record DatosDeGasto(
     TipoGasto Tipo, string? Concepto, DateOnly Fecha, Money Valor, Proveedor? Proveedor, string? Nota, bool DeCaja);
 
-// RF-GAS-05: la mercancía no es un gasto; va en Compras porque además sube el stock.
+// La mercancía no es un gasto. Va en Compras, que además sube el stock (RF-GAS-05).
 public sealed class Gasto : Entidad
 {
     public const int LongitudMaximaConcepto = 120;

@@ -5,7 +5,7 @@ using PdfSharp.Pdf;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// MigraDoc no redondea esquinas: el emblema se dibuja sobre la página ya terminada, en el sitio que se le guarda aquí.
+// MigraDoc no redondea esquinas. Aquí se le guarda el sitio al emblema, que se dibuja sobre la página ya terminada.
 public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
 {
     private const double Lado = 40;
@@ -16,7 +16,7 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
     private const double TamanoDelNombre = 13;
     private const double TamanoDeLosDatos = 8.5;
 
-    // Las proporciones del emblema del programa.
+    // Tiene las mismas proporciones que el emblema del programa.
     private const double Redondeo = 0.55 * Lado;
     private const double TamanoDeIniciales = 0.4 * Lado;
 
@@ -76,7 +76,7 @@ public sealed class EncabezadoDelNegocio(IdentidadEnPdf identidad)
         using var lienzo = XGraphics.FromPdfPage(pagina, XGraphicsPdfPageOptions.Append);
         var emblema = MedirEmblema();
 
-        // Con un encabezado propio, la primera hoja lo lleva ahí y no en el cuerpo.
+        // Si la primera hoja tiene un encabezado propio, el emblema va en él y no en el cuerpo.
         var hoja = seccion.PageSetup;
         double arriba = (hoja.DifferentFirstPageHeaderFooter ? hoja.HeaderDistance : hoja.TopMargin).Point;
         var cuadro = Centrado

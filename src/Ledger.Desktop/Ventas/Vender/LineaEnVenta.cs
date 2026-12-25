@@ -79,7 +79,6 @@ public sealed partial class LineaEnVenta : ObservableObject
         }
     }
 
-    // El precio que nadie tocó es el de la lista, y la sigue si cambia.
     internal void Actualizar(ProductoEnVitrina? vigente)
     {
         Disponible = vigente is not null;

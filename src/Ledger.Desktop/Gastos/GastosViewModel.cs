@@ -39,7 +39,6 @@ public sealed partial class GastosViewModel : ObservableObject
     [ObservableProperty]
     public partial string Texto { get; set; } = string.Empty;
 
-    // FilaDeGasto y, al final, FilaQueFalta.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SinFijos), nameof(SinResultados))]
     public partial IReadOnlyList<object> Fijos { get; private set; } = [];
@@ -95,7 +94,7 @@ public sealed partial class GastosViewModel : ObservableObject
         }
     }
 
-    // Los demás renglones siguen activos mientras se atiende uno: si no, el siguiente toque se perdería.
+    // Los demás renglones siguen activos mientras se atiende uno; si no, el siguiente toque se perdería.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task CorregirAsync(FilaDeGasto? fila) => fila is null ? Task.CompletedTask : Formulario.CorregirAsync(fila.Gasto);
 

@@ -89,8 +89,8 @@
   </Style>
 
   <!--
-    Sin GroupName: es de toda la ventana y, mientras se cambia de página, la vieja y la nueva conviven y se desmarcarían
-    la una a la otra sin fin.
+    No lleva GroupName porque vale para toda la ventana. Mientras se cambia de página, la vieja y la nueva conviven y se
+    desmarcarían la una a la otra sin fin.
   -->
   <Style x:Key="FiltroDeLista" BasedOn="{StaticResource PildoraDeLista}" TargetType="RadioButton">
     <Setter Property="Margin" Value="0,0,6,0" />
@@ -126,7 +126,7 @@
               BorderBrush="{StaticResource BrochaBordeSuave}"
               BorderThickness="1"
               CornerRadius="9" />
-            <!-- La marca va encima: engrosar el borde de la tarjeta movería su contenido. -->
+            <!-- Va encima de la tarjeta; engrosar su borde movería el contenido. -->
             <Border
               x:Name="Marca"
               BorderBrush="{DynamicResource BrochaMarca}"
@@ -151,8 +151,8 @@
   </Style>
 
   <!--
-    Sin CanContentScroll, una lista agrupada dibuja todas sus filas aunque no se vean. No se pone dentro de un
-    ScrollViewer: apagaría la virtualización.
+    Sin CanContentScroll, una lista agrupada dibuja todas sus filas aunque no se vean. No se debe poner dentro de un
+    ScrollViewer, que apagaría la virtualización.
   -->
   <Style x:Key="ListaDeTarjetas" BasedOn="{StaticResource {x:Type ListBox}}" TargetType="ListBox">
     <Setter Property="Background" Value="Transparent" />
@@ -174,8 +174,8 @@
   </Style>
 
   <!--
-    Sin el margen que la plantilla de WPF les pone a las filas. El ancho va puesto a mano: al achicar la ventana, un grupo
-    que no se ve conserva el suyo y ensancharía a los demás.
+    Quita el margen que la plantilla de WPF les pone a las filas. El ancho va puesto a mano porque, al achicar la
+    ventana, un grupo que no se ve conserva el suyo y ensancharía a los demás.
   -->
   <Style x:Key="GrupoDeLista" TargetType="GroupItem">
     <Setter Property="AutomationProperties.Name" Value="{Binding Name.Titulo}" />

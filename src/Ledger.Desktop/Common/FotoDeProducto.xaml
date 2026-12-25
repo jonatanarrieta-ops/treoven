@@ -4,7 +4,7 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   x:Name="Raiz">
 
-  <!-- El tamaño de partida va en el estilo: puesto en la raíz, le ganaría al que se escriba dentro de una plantilla. -->
+  <!-- El tamaño de partida va en el estilo porque, puesto en la raíz, le ganaría al que se escriba dentro de una plantilla. -->
   <UserControl.Style>
     <Style TargetType="UserControl">
       <Setter Property="FontSize" Value="11" />

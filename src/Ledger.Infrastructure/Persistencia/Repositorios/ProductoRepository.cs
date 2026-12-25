@@ -84,7 +84,7 @@ public sealed class ProductoRepository(IDbContextFactory<LedgerDbContext> fabric
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
 
-        // Solo llega aquí sin historial: lo único que puede tener es el stock inicial y cambios de precio real.
+        // Solo llegan aquí productos sin historial, que a lo sumo tienen el stock inicial y cambios de precio real.
         await contexto.MovimientosInventario
             .Where(m => m.Presentacion.ProductoId == producto.Id)
             .ExecuteDeleteAsync(cancellationToken);

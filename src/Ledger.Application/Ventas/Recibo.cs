@@ -6,7 +6,7 @@ public sealed record AnulacionDeRecibo(DateTime Fecha, string Motivo);
 
 public sealed record AbonoDelRecibo(DateTime FechaDeLaVenta, int NumeroDeVenta, decimal YaPagado);
 
-// Con las cuentas de ese momento, no las de hoy (ADR-0014).
+// Lleva las cuentas de ese momento, no las de hoy (ADR-0014).
 public sealed record Recibo(
     string Numero,
     DateTime Fecha,
@@ -72,7 +72,7 @@ public sealed record Recibo(
             abono.Anulado ? new AnulacionDeRecibo(abono.FechaAnulacion!.Value, abono.MotivoAnulacion!) : AnulacionDe(venta));
     }
 
-    // Los anulados también cuentan: así un número nunca cambia ni se repite.
+    // Los abonos anulados también cuentan, para que un número nunca cambie ni se repita.
     public static string? NumeroDelAbono(VentaDetalle venta, Guid pagoId)
     {
         ArgumentNullException.ThrowIfNull(venta);
@@ -88,7 +88,7 @@ public sealed record Recibo(
         return $"{venta.Numero}-{anteriores + 1}";
     }
 
-    // El hecho al vender siempre va primero, aunque después le hayan atrasado la hora al computador.
+    // El pago hecho al vender siempre va primero, aunque después le hayan atrasado la hora al computador.
     private static IEnumerable<PagoRegistrado> EnOrden(VentaDetalle venta, IEnumerable<PagoRegistrado> pagos) =>
         pagos.OrderByDescending(p => p.EsDeLaVenta(venta)).ThenBy(p => p.Registrado).ThenBy(p => p.Id);
 

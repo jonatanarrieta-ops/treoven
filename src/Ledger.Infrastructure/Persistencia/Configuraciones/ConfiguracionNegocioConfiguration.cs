@@ -8,7 +8,7 @@ public sealed class ConfiguracionNegocioConfiguration : IEntityTypeConfiguration
 {
     public void Configure(EntityTypeBuilder<ConfiguracionNegocio> builder)
     {
-        // La paleta no lleva restricción: agregar una no debe exigir una migración (ADR-0007).
+        // La paleta no lleva restricción para que agregar una no exija una migración (ADR-0007).
         builder.ToTable(tabla =>
         {
             tabla.HasCheckConstraint(

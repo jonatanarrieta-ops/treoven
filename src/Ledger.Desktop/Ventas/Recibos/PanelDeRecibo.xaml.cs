@@ -17,7 +17,7 @@ public partial class PanelDeRecibo
         set => SetValue(CopiarAparteProperty, value);
     }
 
-    // El foco sigue en el botón: sin este aviso, un lector de pantalla no diría en qué terminó.
+    // El foco sigue en el botón, y sin este aviso un lector de pantalla no diría en qué terminó.
     private void AlCambiarElMensaje(object? sender, DataTransferEventArgs e) =>
         UIElementAutomationPeer.FromElement((UIElement)e.TargetObject)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
 }

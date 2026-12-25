@@ -22,7 +22,7 @@ public interface IServicioDeProductos
 
     Task<IReadOnlyList<OpcionDeLista>> ListarCategoriasAsync(CancellationToken cancellationToken = default);
 
-    // Si ya existe devuelve esa, y la reactiva si estaba desactivada.
+    // Si ya existe devuelve esa misma, y la reactiva si estaba desactivada.
     Task<Resultado<OpcionDeLista>> CrearCategoriaAsync(string? nombre, CancellationToken cancellationToken = default);
 
     // Si al final no se guarda el producto, hay que llamar a DescartarImagen.

@@ -3,7 +3,7 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Ventas.Lista;
 
-// Total nulo: ese día solo tiene ventas anuladas.
+// El total es nulo cuando ese día solo tiene ventas anuladas.
 public sealed record DiaDeVentas(DateOnly Fecha, string Titulo, string? Total);
 
 public sealed record FilaDeVenta(

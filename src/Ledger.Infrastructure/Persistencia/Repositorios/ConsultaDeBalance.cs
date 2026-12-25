@@ -135,7 +135,7 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
         ];
     }
 
-    // RF-BAL-05: lo que se anuló después de esa fecha todavía contaba ese día.
+    // Lo que se anuló después de esa fecha todavía contaba ese día (RF-BAL-05).
     private static async Task<List<Money>> SaldosAlCierreAsync(
         LedgerDbContext contexto, DateTime fin, CancellationToken cancellationToken)
     {
@@ -153,8 +153,9 @@ public sealed class ConsultaDeBalance(IDbContextFactory<LedgerDbContext> fabrica
         return [.. ventas.Select(v => v.TotalBruto - Sumar(v.Pagos))];
     }
 
-    // Si no se ha movido después, vale lo que hay ahora: con el reloj atrasado, el último por fecha no es el último que se hizo.
-    // El precio de venta solo se conoce el de hoy.
+    // Lo que no se ha movido después vale lo que hay ahora, porque con el reloj atrasado el último movimiento por fecha
+    // no es el último que se hizo.
+    // Del precio de venta solo se conoce el de hoy.
     private static async Task<List<(int Unidades, Money Costo, Money PrecioVenta)>> InventarioAlCierreAsync(
         LedgerDbContext contexto, DateTime fin, CancellationToken cancellationToken)
     {

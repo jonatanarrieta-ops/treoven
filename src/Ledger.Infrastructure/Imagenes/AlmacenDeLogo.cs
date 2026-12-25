@@ -6,8 +6,8 @@ using Ledger.Infrastructure.Almacenamiento;
 
 namespace Ledger.Infrastructure.Imagenes;
 
-// Dentro de la carpeta de imágenes para que entre en los respaldos.
-// Cada logo nuevo lleva otro nombre, así la pantalla no muestra el anterior desde su caché.
+// Va dentro de la carpeta de imágenes para que entre en los respaldos.
+// Cada logo nuevo lleva otro nombre para que la pantalla no muestre el anterior desde su caché.
 public sealed class AlmacenDeLogo(RutasDeDatos rutas) : IAlmacenDeLogo
 {
     public const int LadoMaximo = 800;

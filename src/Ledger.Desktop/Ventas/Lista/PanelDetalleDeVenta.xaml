@@ -145,9 +145,7 @@
         Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidadInverso}}" />
 
       <DockPanel KeyboardNavigation.TabNavigation="Local" Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidad}}">
-        <!--
-          DockPanel reparte el alto en el orden en que está escrito: TabIndex devuelve el tabulador al orden en que se ve.
-        -->
+        <!-- DockPanel reparte el alto en el orden en que está escrito. TabIndex devuelve el tabulador al orden en que se ve. -->
         <Border
           Padding="18,0"
           BorderBrush="{StaticResource BrochaBordeSuave}"
@@ -328,7 +326,7 @@
             <Border Margin="0,12,0,0" Style="{StaticResource Separado}">
               <StackPanel>
                 <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="Pagos" />
-                <!-- En una anulada nada está pagado ni falta: los pagos solo quedan como historia. -->
+                <!-- En una venta anulada nada está pagado ni falta, y los pagos solo quedan como historia. -->
                 <StackPanel Margin="0,0,0,10" Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
                   <ProgressBar
                     AutomationProperties.Name="Parte de la venta que ya está pagada"

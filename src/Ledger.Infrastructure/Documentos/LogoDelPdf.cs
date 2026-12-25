@@ -6,7 +6,7 @@ namespace Ledger.Infrastructure.Documentos;
 
 public static class LogoDelPdf
 {
-    // En un PNG corriente: PDFsharp no lee todos los que Windows sí.
+    // Se pasa a un PNG corriente porque PDFsharp no lee todos los que Windows sí.
     public static MemoryStream Leer(string ruta)
     {
         var marco = BitmapFrame.Create(
@@ -21,7 +21,7 @@ public static class LogoDelPdf
         return png;
     }
 
-    // La misma lista de MarcaDelNegocio.Cargar, en Desktop: si cambia una, cambia la otra.
+    // MarcaDelNegocio.Cargar, en Desktop, usa la misma lista. Si cambia una, hay que cambiar la otra.
     public static bool EsIlegible(Exception error) => error is IOException or UnauthorizedAccessException or NotSupportedException
         or FormatException or ArgumentException or InvalidOperationException or OverflowException or COMException;
 }

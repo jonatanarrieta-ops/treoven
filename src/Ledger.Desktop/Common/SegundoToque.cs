@@ -1,6 +1,6 @@
 namespace Ledger.Desktop.Common;
 
-// El segundo toque de un doble clic llega con lo del primero ya guardado y el formulario vacío: parecería un error.
+// El segundo toque de un doble clic llega con lo del primero ya guardado y el formulario vacío, y parecería un error.
 public sealed class SegundoToque(TimeProvider reloj)
 {
     // Más largo que el doble clic más lento que deja poner Windows.

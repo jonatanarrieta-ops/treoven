@@ -115,7 +115,6 @@ public sealed partial class VentasViewModel : ObservableObject
 
     async partial void OnVentaSeleccionadaChanged(FilaDeVenta? value)
     {
-        // Al refrescar, la lista suelta la venta elegida y luego se vuelve a elegir: el detalle no se toca.
         if (!_recarga.EnCurso)
         {
             await MostrarDetalleAsync();
@@ -178,7 +177,7 @@ public sealed partial class VentasViewModel : ObservableObject
         });
     }
 
-    // Se compara con la última que se pidió: la que se ve puede estar por cambiar.
+    // La venta que se ve puede estar por cambiar, así que se compara con la última que se pidió.
     private Task MostrarDetalleAsync() =>
         VentaSeleccionada?.Venta.Id == Detalle.VentaPedida
             ? Task.CompletedTask

@@ -61,7 +61,6 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
         AplicarConvencionesDelProyecto(modelBuilder);
     }
 
-    // Nada se borra en cascada: el historial contable no se pierde.
     private static void AplicarConvencionesDelProyecto(ModelBuilder modelBuilder)
     {
         foreach (var entidad in modelBuilder.Model.GetEntityTypes())
@@ -94,6 +93,7 @@ public sealed class LedgerDbContext(DbContextOptions<LedgerDbContext> options) :
 
             foreach (var relacion in entidad.GetForeignKeys())
             {
+                // Nada se borra en cascada, para no perder el historial contable.
                 relacion.DeleteBehavior = DeleteBehavior.Restrict;
             }
         }

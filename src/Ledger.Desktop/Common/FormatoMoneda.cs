@@ -6,7 +6,7 @@ namespace Ledger.Desktop.Common;
 
 public static partial class FormatoMoneda
 {
-    // Solo para mostrar: lo que se va a volver a leer sale de ParaEditar.
+    // Es solo para mostrar. Lo que se va a volver a leer sale de ParaEditar.
     public static string Formatear(decimal valor) => PesosEnTexto.Formatear(valor);
 
     public static string FormatearPromedio(decimal valor) => Formatear(EnPesos(valor));
@@ -18,8 +18,8 @@ public static partial class FormatoMoneda
     public static string ParaEditar(decimal valor) =>
         valor.ToString(EsEntero(valor) ? "#,0" : "#,0.00", CultureInfo.CurrentCulture);
 
-    // El punto solo separa miles: .NET lo ignora esté donde esté, y "45.50" se guardaría como 4.550.
-    // En "35,000" y "0.500" no se sabe qué se quiso escribir.
+    // El punto solo separa miles, pero .NET lo ignora esté donde esté y guardaría "45.50" como 4.550.
+    // En "35,000" y "0.500" no se sabe qué se quiso escribir, y también se rechazan.
     public static bool TryInterpretar(string? texto, out decimal valor)
     {
         valor = 0m;

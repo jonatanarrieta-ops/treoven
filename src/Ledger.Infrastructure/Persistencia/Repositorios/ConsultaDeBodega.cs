@@ -26,7 +26,7 @@ public sealed class ConsultaDeBodega(IDbContextFactory<LedgerDbContext> fabrica)
     private static Task<Dictionary<Guid, Vendido>> LeerVentasAsync(
         LedgerDbContext contexto, DateOnly hoy, CancellationToken cancellationToken)
     {
-        // Hoy cuenta como uno de los días: lo que se vendió hace DiasQuieto días ya quedó por fuera.
+        // Hoy cuenta como uno de los días, así que lo vendido hace DiasQuieto días ya quedó por fuera.
         var inicio = hoy.AddDays(1 - Rotacion.DiasQuieto).ToDateTime(TimeOnly.MinValue);
         return contexto.Ventas.AsNoTracking()
             .Where(v => !v.Anulada)

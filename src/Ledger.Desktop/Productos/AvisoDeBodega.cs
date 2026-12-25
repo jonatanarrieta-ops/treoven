@@ -20,7 +20,7 @@ public sealed partial class AvisoDeBodega(TipoDeAviso tipo) : ObservableObject
 
     public void Contar(IEnumerable<ProductoEnBodega> productos) => Cantidad = productos.Count(Incluye);
 
-    // Solo los activos: así la cantidad es la de las filas que se ven al tocarlo.
+    // Solo cuentan los activos, para que la cantidad sea la de las filas que se ven al tocarlo.
     public bool Incluye(ProductoEnBodega producto)
     {
         ArgumentNullException.ThrowIfNull(producto);

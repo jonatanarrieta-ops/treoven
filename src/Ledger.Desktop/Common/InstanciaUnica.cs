@@ -41,7 +41,7 @@ public sealed partial class InstanciaUnica : IDisposable
         }
         catch (AbandonedMutexException)
         {
-            // El anterior se cerró sin soltarlo: ya no está.
+            // El programa anterior se cerró sin soltar el nombre, así que ya no está.
             reservado = true;
         }
 

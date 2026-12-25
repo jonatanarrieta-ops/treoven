@@ -5,7 +5,7 @@ namespace Ledger.Application.Caja;
 
 public sealed record OtroPago(string Metodo, decimal Valor);
 
-// Cuenta es la guardada al cerrar; CuentaCorregida, la de ahora si algo de ese día cambió después (ADR-0013).
+// Cuenta es la que se guardó al cerrar. CuentaCorregida es la de ahora, si algo de ese día cambió después (ADR-0013).
 public sealed record DiaDeCaja(
     Guid Id,
     DateOnly Dia,
@@ -36,7 +36,7 @@ public sealed record EstadoDeCaja(
 {
     public decimal EfectivoDeHoy => Hechos.Sum(h => h.Valor.Valor);
 
-    // Corregir un pago o un gasto de antes no cuenta: del cajón no salió nada (ADR-0013).
+    // Corregir un pago o un gasto de antes no cuenta, porque del cajón no salió nada (ADR-0013).
     public decimal EfectivoTrasElCierre =>
         Money.De(Hechos.Where(h => h.Momento > DeHoy?.Cerrada).Sum(h => h.Valor.Valor)).EnPesos().Valor;
 
@@ -64,7 +64,7 @@ public interface ICajaRepository
     Task ActualizarAsync(CajaDiaria caja, CancellationToken cancellationToken);
 }
 
-// Los movimientos no vienen aquí: los pone la propia caja.
+// Los movimientos no vienen aquí porque los tiene la propia caja.
 public interface IConsultaDeCaja
 {
     Task<IReadOnlyList<HechoDeCaja>> LeerHechosAsync(DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken);

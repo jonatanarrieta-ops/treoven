@@ -8,13 +8,13 @@ namespace Ledger.Infrastructure.Documentos;
 
 public static class TextoDelPdf
 {
-    // Pequeños, para llenar el renglón y caber en la columna más angosta, la que queda junto a una cifra de billones.
+    // Los trozos son pequeños para llenar el renglón y caber en la columna más angosta, junto a una cifra de billones.
     private const int LetrasPorTrozo = 4;
 
-    // Las tres de IBM Plex traen los mismos signos: con una se sabe de todas.
+    // Las tres variantes de IBM Plex traen los mismos signos, y con mirar una basta.
     private static readonly XFont Muestra = CrearMuestra();
 
-    // MigraDoc no parte una palabra, pero sí pasa de renglón entre un texto y el siguiente: la que no cabe va en trozos.
+    // MigraDoc no parte una palabra, pero sí pasa de renglón entre un texto y el siguiente. La que no cabe va en trozos.
     public static void AgregarTexto(this Paragraph parrafo, string texto, XFont letra, Unit ancho)
     {
         ArgumentNullException.ThrowIfNull(parrafo);
@@ -33,7 +33,7 @@ public static class TextoDelPdf
         }
     }
 
-    // Lo que la letra no tiene, como un emoji, saldría como un cuadro vacío.
+    // Un signo que la letra no tiene, como un emoji, saldría como un cuadro vacío.
     public static string? Dibujable(string? texto)
     {
         var limpio = new StringBuilder();

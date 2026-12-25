@@ -23,7 +23,7 @@ public sealed class VentaLinea : Entidad
 
     public Guid PresentacionId { get; private set; }
 
-    // Tal como eran al vender: cambiar el producto después no altera el historial.
+    // El nombre, el precio y el costo quedan como eran al vender, aunque el producto cambie después.
     public string NombreProducto { get; private set; }
 
     public int Cantidad { get; private set; }

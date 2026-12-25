@@ -59,7 +59,7 @@
       TextWrapping="Wrap" />
     <TextBlock Margin="0,1,0,0" Style="{StaticResource NotaDelDetalle}" Text="{Binding Detalle}" />
 
-    <!-- Más oscura que en otros sitios: este panel puede ir sobre gris. -->
+    <!-- Es más oscura que en otros sitios porque este panel puede ir sobre gris. -->
     <Border Margin="0,9,0,9" Background="{StaticResource BrochaBordeSuave}" Style="{StaticResource PistaDeSegmentos}">
       <UniformGrid Columns="2">
         <RadioButton

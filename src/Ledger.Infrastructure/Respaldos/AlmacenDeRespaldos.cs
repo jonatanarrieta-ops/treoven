@@ -131,7 +131,7 @@ public sealed class AlmacenDeRespaldos(
     {
         string imagenesViejas = carpetaImagenes + ".anteriores";
 
-        // Primero las fotos: si alguna está en uso falla aquí, antes de tocar la base.
+        // Las fotos van primero porque, si alguna está en uso, falla aquí, antes de tocar la base.
         BorrarCarpetaSiExiste(imagenesViejas);
         bool habiaImagenes = Directory.Exists(carpetaImagenes);
         if (habiaImagenes)
@@ -199,7 +199,7 @@ public sealed class AlmacenDeRespaldos(
         {
             string ruta = Path.GetFullPath(Path.Combine(destino, entrada.FullName[PrefijoImagenes.Length..]));
 
-            // Una entrada con "..\" no puede escribir fuera de la carpeta de imágenes.
+            // Una entrada con "..\" no debe escribir fuera de la carpeta de imágenes.
             if (!ruta.StartsWith(raiz, StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidDataException(NoEsRespaldo);
@@ -210,7 +210,7 @@ public sealed class AlmacenDeRespaldos(
         }
     }
 
-    // Una base dañada se copia tal cual: sin esta revisión, los respaldos nuevos y dañados irían reemplazando a los buenos.
+    // Una base dañada se copia tal cual. Sin esta revisión, los respaldos dañados irían reemplazando a los buenos.
     private static async Task<bool> EstaIntegraAsync(string archivo, CancellationToken cancellationToken)
     {
         await using var conexion = await AbrirSoloLecturaAsync(archivo, cancellationToken);
@@ -252,7 +252,7 @@ public sealed class AlmacenDeRespaldos(
         return conexion;
     }
 
-    // Al abrir una base en modo WAL, SQLite deja al lado los archivos -wal y -shm; hay que borrarlos con ella.
+    // Al abrir una base en modo WAL, SQLite deja al lado los archivos -wal y -shm, que hay que borrar con ella.
     private static void BorrarBaseTemporal(string archivo)
     {
         foreach (string sufijo in (string[])["", "-wal", "-shm", "-journal"])

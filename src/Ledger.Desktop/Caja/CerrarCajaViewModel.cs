@@ -23,7 +23,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
     private readonly SegundoToque _segundoToque;
     private DiaDeCaja? _caja;
 
-    // Con el programa abierto puede pasar la medianoche.
+    // Si era la de hoy cuando se leyó. Con el programa abierto puede pasar la medianoche.
     private bool _comoLaDeHoy;
 
     public CerrarCajaViewModel(IServicioDeCaja servicio, TimeProvider reloj)
@@ -92,7 +92,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
             ? "¿Salir sin cerrar la caja? Lo que contó no se guardará."
             : null;
 
-    // La nota escrita antes de que cuadrara ya no se ve: no se guarda.
+    // Si la cuenta ya cuadra, la nota escrita antes no se ve y tampoco se guarda.
     private string? NotaPorGuardar => PideNota ? Nota : null;
 
     private IEnumerable<Denominacion> Casillas => Billetes.Concat(Monedas);
@@ -126,7 +126,7 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         AlContar();
     }
 
-    // Sin nada contado, se queda el total que se había escrito.
+    // Si no se ha contado nada, se queda el total que se había escrito.
     partial void OnSoloElTotalChanged(bool value)
     {
         if (value && Casillas.Any(c => !c.EstaVacia))
@@ -149,7 +149,6 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         OnPropertyChanged(nameof(PideNota));
     }
 
-    // Con ejecuciones a la vez, el botón no pierde el foco del teclado.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task CerrarAsync()
     {
@@ -186,12 +185,12 @@ public sealed partial class CerrarCajaViewModel : ObservableObject
         Aviso.MostrarError(error);
         if (SoloElTotal)
         {
-            // Después de reactivar los campos: uno desactivado no recibe el foco.
+            // Se pide después de reactivar los campos, porque uno desactivado no recibe el foco.
             CampoPorEnfocar?.Invoke(this, CampoDeCierre.Total);
         }
     }
 
-    // Con la cuenta o el día cambiados no se cierra: primero hay que verlos.
+    // Si cambió la cuenta o el día, primero hay que verlos.
     private async Task<string?> IntentarCerrarAsync(DiaDeCaja caja, decimal contado, string? nota)
     {
         if (_comoLaDeHoy && caja.Dia != Hoy)

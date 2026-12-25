@@ -3,7 +3,7 @@ using System.Windows.Controls;
 
 namespace Ledger.Desktop.Common;
 
-// No pide alto para la barra: si lo pidiera, un gráfico que creció con la ventana no volvería a encogerse.
+// No pide alto para la barra. Si lo pidiera, un gráfico que creció con la ventana no volvería a encogerse.
 public sealed class AreaDeBarra : Decorator
 {
     public static readonly DependencyProperty ParteProperty = DependencyProperty.Register(

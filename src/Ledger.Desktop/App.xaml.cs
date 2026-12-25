@@ -69,7 +69,7 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        // Antes de cualquier ventana: hasta aplicar una paleta, sus recursos no existen.
+        // Va antes de cualquier ventana, porque los recursos de la paleta no existen hasta aplicar una.
         _host.Services.GetRequiredService<IAplicadorDeTema>().Aplicar(Paleta.Petroleo);
         RegistrarManejadoresDeErrores();
         LogIniciado(_logger);
@@ -139,7 +139,7 @@ public partial class App : System.Windows.Application
         var idioma = XmlLanguage.GetLanguage(colombia.IetfLanguageTag);
         FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(idioma));
 
-        // Los Run son FrameworkContentElement: sin esto sus fechas salen en inglés.
+        // Los Run son FrameworkContentElement y sin esto sus fechas salen en inglés.
         FrameworkContentElement.LanguageProperty.OverrideMetadata(
             typeof(System.Windows.Documents.TextElement), new FrameworkPropertyMetadata(idioma));
     }
@@ -175,7 +175,7 @@ public partial class App : System.Windows.Application
         AbrirVentanaPrincipal();
     }
 
-    // Las ventanas se piden al contenedor solo cuando hacen falta: usan la marca que se acaba de publicar.
+    // Las ventanas se piden al contenedor solo cuando hacen falta, para que usen la marca que se acaba de publicar.
     private async Task<bool> EntrarAsync()
     {
         var estado = await _host.Services.GetRequiredService<IServicioDeAsistente>().ObtenerEstadoAsync();

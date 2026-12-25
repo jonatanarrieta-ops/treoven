@@ -4,7 +4,7 @@ using PdfSharp.Pdf.IO;
 
 namespace Ledger.Infrastructure.Tests.Documentos;
 
-// Sin decir cuál, es la primera hoja, y sus medidas van en milímetros.
+// Lo que no dice de qué hoja es sale de la primera. Ancho y Alto van en milímetros.
 internal sealed class PdfLeido
 {
     private PdfLeido(PdfDocument pdf)

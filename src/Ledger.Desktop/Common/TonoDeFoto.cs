@@ -7,7 +7,7 @@ public static class TonoDeFoto
 {
     public const int Cantidad = 8;
 
-    // GetHashCode cambia en cada arranque: con SHA-256 un producto conserva su color.
+    // GetHashCode cambia en cada arranque. Con SHA-256 un producto conserva su color.
     public static string Recurso(string nombre)
     {
         byte[] huella = SHA256.HashData(Encoding.UTF8.GetBytes(nombre.Trim().ToUpperInvariant()));

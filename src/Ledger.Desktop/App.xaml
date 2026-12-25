@@ -5,7 +5,7 @@
   xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
   xmlns:comun="clr-namespace:Ledger.Desktop.Common"
   ShutdownMode="OnExplicitShutdown">
-  <!-- Con otro modo, al cerrar la ventana de acceso se cerraría el programa. -->
+  <!-- OnExplicitShutdown: con otro modo, cerrar la ventana de acceso cerraría el programa. -->
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>

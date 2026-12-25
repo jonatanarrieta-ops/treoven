@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace Ledger.Desktop.Common;
 
-// Una lista guarda la posición aunque cambien sus filas: al filtrarla o recargarla abriría por la mitad.
+// Una lista guarda la posición aunque cambien sus filas, y al filtrarla o recargarla abriría por la mitad.
 public static class ListaDesdeArriba
 {
     public static void Conectar(ListBox lista)

@@ -27,7 +27,7 @@ public sealed partial class InicioViewModel(
     TimeProvider reloj,
     ILogger<InicioViewModel> logger) : ObservableObject
 {
-    // Un día con pocas ventas se distingue de uno sin ninguna, aunque otro sea enorme.
+    // Un día con pocas ventas tiene que distinguirse de uno sin ninguna, aunque otro sea enorme.
     private const double AltoSinVentas = 2;
     private const double AltoMinimoConVentas = 7;
 
@@ -139,7 +139,7 @@ public sealed partial class InicioViewModel(
     [RelayCommand]
     private void VerProductos() => navegador.IrA(typeof(ProductosPage));
 
-    // Una falla de la caja no esconde las demás cifras.
+    // Una falla de la caja no debe esconder las demás cifras.
     private async Task<CajaAhora> LeerLaCajaAsync()
     {
         try

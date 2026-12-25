@@ -56,7 +56,7 @@ public sealed class CajaRepository(IDbContextFactory<LedgerDbContext> fabrica) :
         await contexto.SaveChangesAsync(cancellationToken);
     }
 
-    // Se copia sobre la guardada: con Update, EF no borra la cuenta del cierre al volver a abrir la caja.
+    // Se copia sobre la guardada porque con Update EF no borra la cuenta del cierre al volver a abrir la caja.
     public async Task ActualizarAsync(CajaDiaria caja, CancellationToken cancellationToken)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);

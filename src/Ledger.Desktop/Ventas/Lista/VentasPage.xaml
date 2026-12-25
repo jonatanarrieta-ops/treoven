@@ -136,7 +136,7 @@
       </comun:SelectorDePeriodo>
     </DockPanel>
 
-    <!-- Sobre una vista agrupada, la lista elegiría sola la primera venta si siguiera al elemento actual de la vista. -->
+    <!-- Si la lista siguiera al elemento actual de la vista agrupada, elegiría sola la primera venta. -->
     <ListBox
       x:Name="Lista"
       Grid.Row="2"
@@ -155,7 +155,7 @@
       </ListBox.GroupStyle>
     </ListBox>
 
-    <!-- Fuera del detalle: se ve aunque la venta ya no entre en los filtros. -->
+    <!-- Va fuera del detalle para que se vea aunque la venta ya no entre en los filtros. -->
     <DockPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,16">
       <ui:InfoBar
         Margin="0,0,0,8"

@@ -12,8 +12,8 @@ public sealed record TramoDeExistencias(IReadOnlyList<PuntoDeExistencias> Puntos
             [.. kardex.Movimientos.Reverse().Select(m => new PuntoDeExistencias(m.Fecha, m.StockResultante))];
         var fin = hasta is DateOnly dia && dia < DateOnly.FromDateTime(ahora) ? dia.ToDateTime(TimeOnly.MaxValue) : ahora;
 
-        // Con el stock inicial nace el producto: antes no hay nada que dibujar. Si se creó sin unidades no lo tiene, y lo
-        // primero es una compra que sube desde cero.
+        // El producto nace con el stock inicial, y antes no hay nada que dibujar. Si se creó sin unidades no lo tiene,
+        // y lo primero es una compra que sube desde cero.
         bool empiezaConElProducto = kardex.Movimientos is [.., { Tipo: TipoMovimiento.StockInicial }];
         var inicio = desde?.ToDateTime(TimeOnly.MinValue) ?? puntos.FirstOrDefault()?.Fecha;
         if (inicio is DateTime momento && !empiezaConElProducto)

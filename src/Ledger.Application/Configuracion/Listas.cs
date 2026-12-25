@@ -10,7 +10,7 @@ public enum TipoDeLista
     Categorias = 3,
 }
 
-// Marcado: "virtual" en un canal y "va al cajón" en un método de pago; las categorías no llevan marca.
+// Marcado quiere decir "virtual" en un canal y "va al cajón" en un método de pago. Las categorías no llevan marca.
 public sealed record ElementoDeLista(Guid Id, string Nombre, bool Activo, bool Marcado, int Orden, int Usos);
 
 public interface IListasRepository

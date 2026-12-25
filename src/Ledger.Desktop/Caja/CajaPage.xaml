@@ -233,7 +233,7 @@
               <StackPanel Style="{StaticResource Interior}">
                 <TextBlock Text="¿Con cuánta plata empieza hoy?">
                   <TextBlock.Style>
-                    <!-- Sin atenuarla mientras no se puede usar: tiene que leerse. -->
+                    <!-- Tiene que leerse aunque todavía no se pueda usar. -->
                     <Style BasedOn="{StaticResource Pregunta}" TargetType="TextBlock">
                       <Style.Triggers>
                         <DataTrigger Binding="{Binding EstaSinCerrar}" Value="True">

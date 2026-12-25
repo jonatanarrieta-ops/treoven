@@ -25,7 +25,6 @@ public sealed partial class CajaViewModel(
     TimeProvider reloj)
     : ObservableObject
 {
-    // Los que se reconocen sin decir el mes.
     private const int DiasQueSeRevisan = FechasEnTexto.CuatroSemanas - 1;
 
     private readonly TurnoDeConsulta _turnos = new();
@@ -111,7 +110,6 @@ public sealed partial class CajaViewModel(
 
     public Task CargarAsync() => LeerAsync();
 
-    // Con el programa abierto puede pasar la medianoche.
     public async Task RevisarElDiaAsync()
     {
         if (!_ocupado && EsOtroDia)
@@ -123,7 +121,7 @@ public sealed partial class CajaViewModel(
 
     partial void OnBaseChanged(string value) => Aviso.Ocultar();
 
-    // Los botones siguen activos para no perder el foco del teclado: HacerAsync detiene el segundo toque.
+    // Los botones siguen activos para no perder el foco del teclado. HacerAsync detiene el segundo toque.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private Task AbrirAsync() => HacerAsync(VistaDeCaja.SinAbrir, async () =>
     {
@@ -171,7 +169,7 @@ public sealed partial class CajaViewModel(
     [RelayCommand]
     private void VerDiasAnteriores() => navegador.IrA(typeof(DiasDeCajaPage));
 
-    // Una sola a la vez y solo desde su vista: un doble clic no abre dos cajas ni registra dos movimientos.
+    // Corre una sola a la vez y solo desde su vista, para que un doble clic no abra dos cajas ni registre dos movimientos.
     private async Task HacerAsync(VistaDeCaja desde, Func<Task> operacion)
     {
         if (_ocupado)
@@ -244,7 +242,7 @@ public sealed partial class CajaViewModel(
         Subtitulo = Titular(estado);
         Cierre = vista == VistaDeCaja.Cerrada ? ResultadoDelCierre.De(estado.DeHoy!) : null;
 
-        // De última: al cambiar de vista, lo que se ve ya es lo nuevo.
+        // Va al final para que la vista nueva no se dibuje con los datos anteriores.
         Vista = vista;
     }
 
@@ -298,7 +296,7 @@ public sealed partial class CajaViewModel(
             + "Cuente el cajón y ciérrela para poder abrir la de hoy.");
     }
 
-    // Lo que ya se escribió no se cambia por volver a leer.
+    // Volver a leer no cambia lo que ya se escribió.
     private void ProponerLaBase(EstadoDeCaja estado)
     {
         if (Base == _basePropuesta)

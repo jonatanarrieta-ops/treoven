@@ -11,10 +11,10 @@
   d:DataContext="{d:DesignInstance Type=caja:CerrarCajaViewModel}">
 
   <UserControl.Resources>
-    <!-- Solo el papel se ve apagado: el número encima conserva su contraste. -->
+    <!-- Solo se apaga el papel, para que el número que va encima conserve su contraste. -->
     <sys:Double x:Key="OpacidadSinContar">0.45</sys:Double>
 
-    <!-- Con el teclado, las flechas hacen lo mismo dentro de la casilla. -->
+    <!-- No reciben el foco: con el teclado se usan las flechas dentro de la casilla. -->
     <Style x:Key="BotonDeCasilla" TargetType="Button">
       <Setter Property="Width" Value="24" />
       <Setter Property="Height" Value="27" />
@@ -42,10 +42,10 @@
       </Style.Triggers>
     </Style>
 
-    <!-- Blanco y por fuera: el de la marca casi no se vería sobre el cajón. -->
+    <!-- El marco del foco es blanco porque el color de la marca casi no se ve sobre el cajón. -->
     <Style x:Key="CampoDeCasilla" TargetType="TextBox">
       <Setter Property="Height" Value="27" />
-      <!-- Una más de las que admite una cantidad: lo que se recorte no puede pasar por una. -->
+      <!-- Una cifra más de las que admite una cantidad, para que un código de barras recortado no parezca una. -->
       <Setter Property="MaxLength" Value="6" />
       <Setter Property="FontSize" Value="14" />
       <Setter Property="FontWeight" Value="SemiBold" />
@@ -224,7 +224,6 @@
       <Border Style="{StaticResource Hueco}">
         <Grid>
           <Grid.RowDefinitions>
-            <!-- El billete crece hasta donde quepa. -->
             <RowDefinition Height="1000*" MaxHeight="150" />
             <RowDefinition Height="*" MinHeight="53" />
           </Grid.RowDefinitions>

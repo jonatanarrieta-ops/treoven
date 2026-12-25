@@ -16,8 +16,8 @@ public static class CursorEnCampo
         }
     }
 
-    // GotFocus no se da al volver de otra ventana o de un menú: ahí se sigue escribiendo.
-    // Se selecciona en GotKeyboardFocus, que llega después: los campos de WPF-UI quitan ahí la selección.
+    // GotFocus no llega al volver de otra ventana o de un menú, y así no se selecciona lo que se estaba escribiendo.
+    // Se selecciona en GotKeyboardFocus, que llega después, porque los campos de WPF-UI quitan la selección al recibir el foco.
     public static void SeleccionarAlLlegarConTab(FrameworkElement raiz)
     {
         ArgumentNullException.ThrowIfNull(raiz);

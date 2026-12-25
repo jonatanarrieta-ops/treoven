@@ -29,7 +29,6 @@ public interface IServicioDeConfiguracion
 
     Task<Resultado> CambiarPaletaAsync(Paleta paleta, CancellationToken cancellationToken = default);
 
-    // Con ruta nula quita el logo propio.
     Task<Resultado> CambiarLogoAsync(string? rutaOrigen, CancellationToken cancellationToken = default);
 
     Task<DatosNegocio> ObtenerAsync(CancellationToken cancellationToken = default);
@@ -82,7 +81,7 @@ public sealed class ServicioDeConfiguracion(IConfiguracionNegocioRepository repo
         string? anterior;
         try
         {
-            // Se lee después de procesar la imagen, que demora: lo leído antes desharía otro ajuste cambiado mientras tanto.
+            // Se lee después de procesar la imagen, que demora. Lo leído antes desharía otro ajuste cambiado mientras tanto.
             var configuracion = await ObtenerConfiguracionAsync(cancellationToken);
             anterior = configuracion.Logo;
             configuracion.CambiarLogo(nuevo);

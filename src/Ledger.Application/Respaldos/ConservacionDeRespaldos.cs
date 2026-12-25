@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Ledger.Application.Respaldos;
 
-// RF-RES-01: por niveles, para poder volver a cualquier mes del último año. Los manuales nunca se borran solos.
+// Se guardan por niveles para poder volver a cualquier mes del último año (RF-RES-01). Los manuales nunca se borran solos.
 public static class ConservacionDeRespaldos
 {
     public const int Diarios = 7;

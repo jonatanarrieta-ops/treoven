@@ -30,7 +30,7 @@ public sealed partial class FormulariosDeVentaViewModel(ReciboViewModel recibo, 
         Abierto = Abierto == formulario ? FormularioDeVenta.Ninguno : formulario;
     }
 
-    // Pago nulo: el recibo de la venta.
+    // Con pagoId nulo es el recibo de la venta.
     public Task AlternarReciboAsync(VentaDetalle venta, Guid? pagoId)
     {
         bool yaSeVe = Abierto == FormularioDeVenta.Recibo && _pagoDelRecibo == pagoId;

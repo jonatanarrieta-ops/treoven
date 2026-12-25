@@ -2,7 +2,7 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Domain.Ventas;
 
-// El saldo siempre es el total bruto menos los pagos vigentes.
+// El saldo siempre debe ser el total bruto menos los pagos vigentes.
 public sealed partial class Venta
 {
     public Resultado<Pago> RegistrarAbono(Money monto, FormaDePago forma, DateOnly fecha, DateTime ahora)

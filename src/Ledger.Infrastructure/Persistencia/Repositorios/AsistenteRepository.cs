@@ -13,7 +13,7 @@ public sealed class AsistenteRepository(IDbContextFactory<LedgerDbContext> fabri
         contexto.Categorias.AddRange(nuevas);
         contexto.ConfiguracionesNegocio.Update(configuracion);
 
-        // Un solo SaveChanges es una sola transacción: si una categoría falla, el asistente sigue sin completar.
+        // Un solo SaveChanges es una sola transacción. Si una categoría falla, el asistente sigue sin completar.
         await contexto.SaveChangesAsync(cancellationToken);
     }
 }

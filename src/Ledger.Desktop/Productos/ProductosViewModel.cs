@@ -25,7 +25,6 @@ public enum OrdenDeBodega
     MasVendidos,
 }
 
-// Vive mientras el programa esté abierto: al volver de otra pantalla siguen los filtros y el producto elegido.
 public sealed partial class ProductosViewModel : ObservableObject
 {
     public const string SinCategoria = "Sin categoría";
@@ -84,7 +83,7 @@ public sealed partial class ProductosViewModel : ObservableObject
     [ObservableProperty]
     public partial bool MostrarInactivos { get; set; }
 
-    // Los demás avisos son solo de activos: ahí la opción no haría nada, y se guarda para cuando se vuelva a "Todos".
+    // Los demás avisos son solo de activos y ahí la opción no haría nada. Se guarda para cuando se vuelva a "Todos".
     public bool PuedeMostrarInactivos => AvisoElegido.Tipo == TipoDeAviso.Todos;
 
     [ObservableProperty]
@@ -122,7 +121,7 @@ public sealed partial class ProductosViewModel : ObservableObject
         Mostrar();
         OnPropertyChanged(nameof(SinProductos));
 
-        // El producto de la ficha puede no estar en la lista: el recién repuesto ya no entra en "Por reponer".
+        // El producto de la ficha puede no estar en la lista. Uno recién repuesto, por ejemplo, ya no entra en "Por reponer".
         await Ficha.MostrarAsync(productos.FirstOrDefault(p => p.Producto.Id == Ficha.Id));
     }
 
@@ -175,7 +174,7 @@ public sealed partial class ProductosViewModel : ObservableObject
         {
             Filas.Reemplazar(masVendidos ? PorVentas(visibles) : PorCategoria(visibles));
 
-            // Se suelta primero: si la fila es igual a la de antes, la lista no se enteraría de que hay que elegirla.
+            // Se suelta primero porque, si la fila es igual a la de antes, la lista no se enteraría de que hay que elegirla.
             FilaSeleccionada = null;
             FilaSeleccionada = Filas.FirstOrDefault(f => f.Producto.Id == Ficha.Id);
         });

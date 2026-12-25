@@ -5,7 +5,7 @@ namespace Ledger.Desktop.Inicio;
 
 public partial class InicioPage
 {
-    // Con menos ancho, una cifra de cientos de millones y su signo ya no caben en la cuarta parte.
+    // Con menos ancho, una cifra de cientos de millones con su signo ya no cabe en la cuarta parte.
     private const double AnchoParaCuatroCifras = 880;
 
     public InicioPage(InicioViewModel viewModel)

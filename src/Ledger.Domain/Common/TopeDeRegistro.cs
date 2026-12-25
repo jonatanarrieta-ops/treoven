@@ -1,6 +1,6 @@
 namespace Ledger.Domain.Common;
 
-// Cada cifra puede caber por su lado y no el resultado.
+// Cantidad y precio pueden ser válidos por separado y pasarse del tope al multiplicarlos o sumarlos.
 internal static class TopeDeRegistro
 {
     public static Resultado Validar(

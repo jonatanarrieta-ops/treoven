@@ -7,7 +7,7 @@ public partial class RielDeMenu
 {
     public RielDeMenu() => InitializeComponent();
 
-    // El ScrollViewer se queda con las flechas aunque no haya nada que desplazar: aquí se atienden antes que él.
+    // El ScrollViewer se queda con las flechas aunque no haya nada que desplazar, y por eso se atienden antes que él.
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);
@@ -19,7 +19,7 @@ public partial class RielDeMenu
         }
     }
 
-    // El clic y no la marca: en una página interior la opción ya está marcada, y tocarla vuelve a la suya.
+    // Se usa Click y no Checked, porque en una página interior la opción ya está marcada y tocarla debe volver a la suya.
     private void AlElegirOpcion(object sender, RoutedEventArgs e)
     {
         var opcion = (OpcionDeMenu)((FrameworkElement)sender).DataContext;

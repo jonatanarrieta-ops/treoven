@@ -25,7 +25,7 @@ public interface IServicioDeCaja
 
 public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja consulta, TimeProvider reloj) : IServicioDeCaja
 {
-    // La ventana de cerrar lo distingue de los demás errores: vuelve a leer la cuenta y conserva lo contado.
+    // La ventana de cerrar reconoce este error para volver a leer la cuenta sin perder lo contado.
     public const string CambioLoEsperado = "Entró o salió plata mientras contaba. Revise la cuenta y ciérrela otra vez.";
 
     private static readonly CultureInfo Colombia = CultureInfo.GetCultureInfo("es-CO");
@@ -62,7 +62,7 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
     public async Task<HistorialDeCaja> ListarAsync(
         DateOnly? desde, DateOnly? hasta, CancellationToken cancellationToken = default)
     {
-        // Antes de la primera caja el negocio no la usaba: esos días no cuentan como "sin caja".
+        // Los días anteriores a la primera caja no cuentan como "sin caja", porque el negocio todavía no la usaba.
         if (await repositorio.PrimerDiaAsync(cancellationToken) is not DateOnly primerDia)
         {
             return new HistorialDeCaja([], []);
@@ -133,8 +133,8 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
             return Resultado.Fallo("La caja no existe.");
         }
 
-        // Si ya está cerrada, el error lo da Cerrar.
         var cuenta = await CalcularAsync(caja, cancellationToken);
+        // Si ya está cerrada, el error lo da Cerrar.
         if (!caja.EstaCerrada && Money.De(esperadoMostrado).EnPesos() != cuenta.Esperado.EnPesos())
         {
             return Resultado.Fallo(CambioLoEsperado);
@@ -146,7 +146,7 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
 
     public async Task<Resultado> ReabrirAsync(CancellationToken cancellationToken = default)
     {
-        // La última, y no la de hoy: si ya pasó la medianoche, el dominio explica por qué no se puede.
+        // Se busca la última y no la de hoy. Si ya pasó la medianoche, el dominio explica por qué no se puede.
         var caja = await repositorio.UltimaAsync(cancellationToken);
         return caja is null
             ? Resultado.Fallo("Todavía no se ha abierto ninguna caja.")
@@ -184,7 +184,7 @@ public sealed class ServicioDeCaja(ICajaRepository repositorio, IConsultaDeCaja 
 
     private static DiaDeCaja Resumir(CajaDiaria caja, IReadOnlyList<HechoDeCaja> hechos)
     {
-        // Se compara la cuenta entera: un cambio de rubro puede dejar el mismo total.
+        // Un cambio de rubro puede dejar el mismo total, así que se compara la cuenta entera.
         var actual = CuentaDeCaja.De(caja.Base, hechos);
         return new DiaDeCaja(
             caja.Id,

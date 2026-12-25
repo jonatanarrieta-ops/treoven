@@ -7,7 +7,7 @@ public static partial class FormatoPorcentaje
 {
     public static string Formatear(int valor) => $"{valor.ToString("0;−0", CultureInfo.InvariantCulture)} %";
 
-    // No lleva miles: la coma y el punto son ambos el separador decimal.
+    // Un porcentaje no lleva miles, así que la coma y el punto son ambos el separador decimal.
     public static bool TryInterpretar(string? texto, out decimal valor)
     {
         valor = 0m;

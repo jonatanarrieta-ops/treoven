@@ -161,7 +161,7 @@
           AutomationProperties.Name="Productos de la compra"
           VerticalScrollBarVisibility="Auto">
           <ScrollViewer.Style>
-            <!-- Las fotos sin imagen no reciben el foco: si la compra no cabe, el teclado la recorre desde aquí. -->
+            <!-- Las fotos sin imagen no reciben el foco. Si la compra no cabe, el teclado la recorre desde aquí. -->
             <Style BasedOn="{StaticResource {x:Type ScrollViewer}}" TargetType="ScrollViewer">
               <Setter Property="Focusable" Value="False" />
               <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />

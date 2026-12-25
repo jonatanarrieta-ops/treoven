@@ -31,7 +31,7 @@
     </Style>
 
     <ControlTemplate x:Key="ConGlobo" TargetType="UserControl">
-      <!-- El fondo hace que el globo salga en toda la columna: una barra de 2 de alto no se alcanza con el ratón. -->
+      <!-- Sin fondo, el globo solo saldría sobre la barra, y una de 2 de alto no se alcanza con el ratón. -->
       <Grid Margin="{Binding Separacion, ElementName=Raiz}" Background="Transparent">
         <Grid.RowDefinitions>
           <RowDefinition Height="*" />
@@ -43,7 +43,7 @@
           Parte="{Binding Parte}">
           <Border CornerRadius="3,3,0,0" Style="{StaticResource Barra}" />
         </comun:AreaDeBarra>
-        <!-- Con muchas barras el número es más ancho que la suya: el margen lo deja salirse. -->
+        <!-- Con muchas barras el número es más ancho que la suya, y el margen lo deja salirse. -->
         <TextBlock
           Grid.Row="1"
           Margin="-8,4,-8,0"
@@ -67,7 +67,7 @@
     </ItemsControl.ItemsPanel>
     <ItemsControl.ItemTemplate>
       <DataTemplate DataType="{x:Type comun:BarraVertical}">
-        <!-- Lo que hay dentro de una plantilla de control no se lee aparte: cada barra es una sola lectura. -->
+        <!-- Un lector de pantalla no lee aparte lo que hay en una plantilla de control, y cada barra es una sola lectura. -->
         <UserControl AutomationProperties.Name="{Binding Lectura}">
           <UserControl.Style>
             <Style TargetType="UserControl">

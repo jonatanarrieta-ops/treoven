@@ -8,7 +8,7 @@ public interface IServicioDeRespaldos
 {
     string CarpetaPropia { get; }
 
-    // Falso si ya existía el de hoy. Si el nuevo no pasa la revisión, no se borra ninguno de los anteriores.
+    // Devuelve falso si ya existía el de hoy. Si el nuevo no pasa la revisión, no se borra ninguno de los anteriores.
     Task<Resultado<bool>> CrearAutomaticoSiFaltaAsync(CancellationToken cancellationToken = default);
 
     Task<Resultado<string>> CrearManualAsync(string? carpeta, CancellationToken cancellationToken = default);

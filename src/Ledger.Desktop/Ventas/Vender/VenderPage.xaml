@@ -107,7 +107,7 @@
           </StackPanel>
         </Border>
         <DataTemplate.Triggers>
-          <!-- Tenues y no deshabilitados: al llegar al límite, el botón perdería el foco del teclado. -->
+          <!-- Deshabilitado al llegar al límite, el botón perdería el foco del teclado. -->
           <DataTrigger Binding="{Binding PuedeRestar}" Value="False">
             <Setter TargetName="Restar" Property="Opacity" Value="0.4" />
           </DataTrigger>
@@ -184,7 +184,7 @@
         </comun:ListaSinEnvoltorio>
       </ScrollViewer>
 
-      <!-- Dentro de un ScrollViewer dejaría de dibujar solo las fichas que se ven. -->
+      <!-- Dentro de un ScrollViewer dibujaría todas las fichas y no solo las que se ven. -->
       <comun:ListaDeFichas
         Grid.Row="3"
         Focusable="False"
@@ -210,7 +210,7 @@
         Mensaje="{Binding MensajeSinProductos}"
         Visibility="{Binding SinProductos, Converter={StaticResource BoolAVisibilidad}}" />
 
-      <!-- Encima y no entre las fichas: si las moviera, el siguiente clic caería en otro producto. -->
+      <!-- Va encima y no entre las fichas. Si las moviera, el siguiente clic caería en otro producto. -->
       <ui:InfoBar
         Grid.Row="3"
         Margin="0,0,14,14"
@@ -261,7 +261,7 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
-          <!-- Las barras de desplazamiento van en el margen del panel: encima taparían los botones de las líneas. -->
+          <!-- Encima del contenido, las barras de desplazamiento taparían los botones de las líneas. -->
           <ScrollViewer Margin="0,0,-15,0" Focusable="False" VerticalScrollBarVisibility="Auto">
             <comun:ListaSinEnvoltorio
               x:Name="Lineas"

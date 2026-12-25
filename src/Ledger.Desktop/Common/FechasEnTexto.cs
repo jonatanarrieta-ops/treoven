@@ -48,7 +48,7 @@ public static class FechasEnTexto
 
     public static string Hora(DateTime fecha) => $"{fecha.ToString("h:mm", Colombia)} {fecha.ToString("tt", Colombia)}";
 
-    // La abreviatura con punto ("dic."): la que .NET pone junto al número del día va sin él.
+    // Con punto ("dic."); la abreviatura que .NET pone junto al número del día va sin él.
     public static string DiaCorto(DateOnly dia, DateOnly hoy)
     {
         string corto = $"{dia.Day} {Colombia.DateTimeFormat.GetAbbreviatedMonthName(dia.Month)}";

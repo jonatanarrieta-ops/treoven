@@ -65,7 +65,7 @@ public sealed class ServicioDeAsistente(
     {
         var actuales = await listas.ListarAsync(TipoDeLista.Categorias, cancellationToken);
 
-        // Las desactivadas también cuentan: el nombre no se puede repetir.
+        // El nombre no se puede repetir, ni siquiera el de una desactivada.
         var yaEstan = actuales.Select(c => TextoDeBusqueda.Normalizar(c.Nombre)).ToHashSet();
         int orden = actuales.Count == 0 ? 0 : actuales.Max(c => c.Orden);
         return

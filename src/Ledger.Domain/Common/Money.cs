@@ -11,7 +11,7 @@ public readonly record struct Money : IComparable<Money>
 
     public static Money Cero => default;
 
-    // Muy por encima de cualquier monto real: deja sumar muchos sin pasar lo que cabe en la base.
+    // Es mucho más que cualquier monto real y deja sumar muchos sin pasar lo que cabe en la base.
     public static Money MaximoRegistrable => new(999_999_999_999m);
 
     public decimal Valor { get; }

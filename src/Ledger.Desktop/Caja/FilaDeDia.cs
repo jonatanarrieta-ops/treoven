@@ -35,7 +35,7 @@ public sealed record FilaDeDia(DateOnly Dia, MesDeCaja Mes, string Titulo, strin
 
     public string Lectura => $"{Fecha}, {EnMedio(Titulo)}, {EnMedio(Estado.Texto)}, {Detalle}";
 
-    // La de hoy sale cuando ya está cerrada: mientras tanto se ve en Caja.
+    // La caja de hoy sale cuando ya está cerrada; mientras tanto se ve en Caja.
     public static IReadOnlyList<FilaDeDia> De(HistorialDeCaja historial, DateOnly hoy)
     {
         ArgumentNullException.ThrowIfNull(historial);

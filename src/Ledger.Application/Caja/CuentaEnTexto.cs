@@ -4,7 +4,7 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Application.Caja;
 
-// Rubro nulo: la plata con la que se empezó.
+// El rubro es nulo en el renglón de la plata con la que se empezó.
 public sealed record RenglonDeCuenta(RubroDeCaja? Rubro, string Nombre, string Valor, string Detalle = "");
 
 public static class CuentaEnTexto

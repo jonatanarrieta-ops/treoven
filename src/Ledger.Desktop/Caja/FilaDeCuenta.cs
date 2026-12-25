@@ -8,7 +8,6 @@ public sealed record FilaDeCuenta(string Rubro, string Valor, string Detalle = "
 {
     public static IReadOnlyList<FilaDeCuenta> De(CuentaDeCaja cuenta, IEnumerable<HechoDeCaja> hechos)
     {
-        // La que se cobró y se anuló hoy no cuenta.
         int ventas = hechos.Where(h => h.Rubro == RubroDeCaja.Ventas).Sum(h => h.EsAnulacion ? -1 : 1);
         return
         [

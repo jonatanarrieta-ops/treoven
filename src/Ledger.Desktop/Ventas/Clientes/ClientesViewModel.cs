@@ -62,7 +62,6 @@ public sealed partial class ClientesViewModel : ObservableObject
 
     public Task CargarAsync() => BuscarAsync();
 
-    // Las demás tarjetas siguen activas mientras se leen las compras de una: si no, el siguiente toque se perdería.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task ElegirAsync(TarjetaDeCliente? cliente)
     {
@@ -129,7 +128,7 @@ public sealed partial class ClientesViewModel : ObservableObject
         }
     }
 
-    // Un cliente nuevo no debe nada: si los filtros lo esconden, se quitan para poder mostrarlo.
+    // Un cliente nuevo no debe nada. Si los filtros lo esconden, se quitan para poder mostrarlo.
     private async Task MostrarElNuevoAsync()
     {
         if (_porMostrar is not { } id)

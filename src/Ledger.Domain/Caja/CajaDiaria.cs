@@ -2,7 +2,7 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Domain.Caja;
 
-// No se llama Caja: chocaría con el nombre del módulo.
+// No se llama Caja porque chocaría con el nombre del módulo.
 public sealed class CajaDiaria : Entidad
 {
     public const int LongitudMaximaNota = 200;
@@ -27,7 +27,7 @@ public sealed class CajaDiaria : Entidad
 
     public string? Nota { get; private set; }
 
-    // Lo que se corrija después de cerrar no la cambia (ADR-0013).
+    // No cambia aunque después se corrija algo de ese día (ADR-0013).
     public CuentaDeCaja? Cierre { get; private set; }
 
     public IReadOnlyList<MovimientoDeCaja> Movimientos => _movimientos;

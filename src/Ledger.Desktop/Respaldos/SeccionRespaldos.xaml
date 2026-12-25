@@ -69,7 +69,6 @@
       </UniformGrid>
     </ui:Card>
 
-    <!-- Copia fuera del computador -->
     <ui:Card Margin="0,16,0,0">
       <Grid>
         <Grid.ColumnDefinitions>

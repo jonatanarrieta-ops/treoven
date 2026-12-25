@@ -8,7 +8,7 @@ namespace Ledger.Domain.Productos;
 public sealed record DatosDeProducto(
     string? Codigo, string? Nombre, Guid? CategoriaId, Money Costo, Money PrecioVenta, int? StockMinimo);
 
-// RF-PRO-05: en la primera versión cada producto tiene una sola presentación, oculta en pantalla.
+// En la primera versión cada producto tiene una sola presentación, oculta en pantalla (RF-PRO-05).
 public sealed class Producto : Entidad
 {
     public const int LongitudMaximaCodigo = 30;
@@ -70,7 +70,7 @@ public sealed class Producto : Entidad
         return resultado.EsExitoso ? Resultado.Exito(producto) : Resultado.Fallo<Producto>(resultado.Error!);
     }
 
-    // RF-PRO-04: con unidades en la tienda, cambiar el precio real cambia lo que vale el inventario y queda en el kardex.
+    // Con unidades en la tienda, cambiar el precio real cambia lo que vale el inventario y queda en el kardex (RF-PRO-04).
     public Resultado<MovimientoInventario?> Actualizar(DatosDeProducto datos, DateTime fecha)
     {
         ArgumentNullException.ThrowIfNull(datos);
@@ -182,7 +182,7 @@ public sealed class Producto : Entidad
 
     public void Desactivar() => Activo = false;
 
-    // Único punto donde cambia el stock: siempre queda un movimiento que lo explica.
+    // El stock solo cambia aquí, para que siempre quede un movimiento que lo explique.
     private static MovimientoInventario Mover(
         Presentacion presentacion,
         TipoMovimiento tipo,

@@ -25,7 +25,7 @@ public interface IServicioDeGastos
 
 public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider reloj) : IServicioDeGastos
 {
-    // La pantalla lo distingue de los demás errores: ya no hay qué corregir.
+    // La pantalla distingue este error de los demás porque ya no hay qué corregir.
     public const string GastoNoExiste = "El gasto no existe.";
 
     public Task<ResultadoDeGastos> BuscarAsync(FiltroGastos filtro, CancellationToken cancellationToken = default)
@@ -81,7 +81,7 @@ public sealed class ServicioDeGastos(IGastoRepository repositorio, TimeProvider 
         return resultado;
     }
 
-    // Un gasto no mueve inventario ni saldos: si se registró por error se puede borrar.
+    // Un gasto registrado por error se puede borrar, porque no mueve inventario ni saldos.
     public async Task<Resultado> EliminarAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var gasto = await repositorio.ObtenerAsync(id, cancellationToken);

@@ -90,7 +90,7 @@ public sealed partial class KardexViewModel : ObservableObject
         }
     }
 
-    // La página puede cargarse más de una vez; el producto pedido se toma en la primera.
+    // La página puede cargarse más de una vez, y el producto pedido se toma en la primera.
     public async Task CargarAsync()
     {
         _abierta = true;
@@ -101,7 +101,7 @@ public sealed partial class KardexViewModel : ObservableObject
         await ConsultarAsync();
     }
 
-    // Quien ya salió está en otra pantalla: lo que se siga leyendo no debe avisarle ni sacarlo de ella.
+    // Quien salió ya está en otra pantalla, y lo que se siga leyendo no debe avisarle ni sacarlo de ella.
     public void AlSalir() => _abierta = false;
 
     [RelayCommand]

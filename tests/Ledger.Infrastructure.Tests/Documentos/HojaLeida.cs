@@ -5,7 +5,7 @@ using PdfSharp.Pdf;
 
 namespace Ledger.Infrastructure.Tests.Documentos;
 
-// En puntos y desde abajo a la izquierda. Y es la línea sobre la que se apoyan las letras.
+// Medidas en puntos, desde abajo a la izquierda. La coordenada Y es la línea sobre la que se apoyan las letras.
 internal sealed record TextoEscrito(string Texto, double X, double Y, double Ancho, double Tamano, string Color)
 {
     public double Derecha => X + Ancho;

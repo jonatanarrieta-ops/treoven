@@ -34,7 +34,8 @@ public partial class GraficoDeBarras
         set => SetValue(SeparacionProperty, value);
     }
 
-    // Aquí y no en la navegación de WPF: la barra de desplazamiento de la página se queda antes con las flechas.
+    // Las flechas se atienden aquí porque la barra de desplazamiento de la página se queda con ellas antes que la
+    // navegación de WPF.
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);

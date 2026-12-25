@@ -28,7 +28,7 @@ public sealed partial class AbonoViewModel(TimeProvider reloj) : ObservableObjec
     [ObservableProperty]
     public partial DateTime? Fecha { get; set; }
 
-    // El campo de fecha descarta lo que no entiende y vuelve a la anterior: sin esto el abono quedaría con otra fecha.
+    // El campo de fecha descarta lo que no entiende y vuelve a la anterior. Sin esto el abono quedaría con otra fecha.
     public void AvisarFechaNoEntendida() => _fechaNoEntendida = true;
 
     public Resultado<AbonoEscrito> Armar()

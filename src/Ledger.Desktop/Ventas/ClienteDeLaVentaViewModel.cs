@@ -6,12 +6,12 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Desktop.Ventas;
 
-// El contacto se guarda en la ficha del cliente: con un cliente guardado se ve siempre el suyo, y lo que se le cambie se
-// descarta al cambiar el nombre.
+// El contacto se guarda en la ficha del cliente. Con un cliente guardado se ve siempre el suyo, y lo que se le cambie
+// se descarta al cambiar el nombre.
 public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
 {
-    // Vuelve cada vez que el nombre deja de ser de un cliente guardado: al escribir uno nuevo, la lista lo completa y se
-    // pasa por clientes guardados sin haberlos elegido.
+    // Al escribir un nombre nuevo, la lista lo autocompleta y pasa por clientes guardados. Por eso se conserva el
+    // contacto escrito.
     private string _contactoDeNuevo = string.Empty;
 
     public ObservableCollection<ClienteResumen> Clientes { get; } = [];
@@ -38,7 +38,7 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
         ProponerContacto();
     }
 
-    // Uno recién creado aún no está en la lista: se agrega sin su Id, que llega cuando la lista se vuelve a leer.
+    // Un cliente recién creado aún no está en la lista. Se agrega sin su Id, que llega cuando la lista se vuelve a leer.
     protected void AnotarContactoGuardado(string? cliente, string? contacto)
     {
         if (string.IsNullOrWhiteSpace(cliente))
@@ -55,8 +55,8 @@ public abstract partial class ClienteDeLaVentaViewModel : ObservableObject
         }
     }
 
-    // La lista de la pantalla borra el nombre escrito al vaciarse: se guarda antes y se repone después. Si al cliente elegido
-    // le cambiaron el nombre, se sigue por su Id: con el de antes se crearía otro cliente.
+    // La lista de la pantalla borra el nombre escrito al vaciarse, así que se guarda antes y se repone después. Si al
+    // cliente elegido le cambiaron el nombre, se sigue por su Id, porque con el de antes se crearía otro cliente.
     protected void ReemplazarClientes(IEnumerable<ClienteResumen> clientes)
     {
         string cliente = Cliente;

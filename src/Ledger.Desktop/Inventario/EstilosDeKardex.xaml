@@ -31,7 +31,7 @@
     <Setter Property="Background" Value="{StaticResource BrochaBordeSuave}" />
   </Style>
 
-  <!-- Sin espacio entre los grupos: el hilo no se corta al pasar de un día a otro. -->
+  <!-- Los grupos van sin espacio entre ellos para que el hilo no se corte al pasar de un día a otro. -->
   <Style x:Key="GrupoDelDia" BasedOn="{StaticResource GrupoDeLista}" TargetType="GroupItem">
     <Setter Property="Template">
       <Setter.Value>
@@ -39,7 +39,7 @@
           <StackPanel Margin="8,0,10,0">
             <ContentPresenter x:Name="PART_Header" />
             <ItemsPresenter />
-            <!-- Con la última fila pegada al borde de la lista, la tecla Fin se queda en la anterior: WPF la da por tapada. -->
+            <!-- Con la última fila pegada al borde de la lista, WPF la da por tapada y la tecla Fin se queda en la anterior. -->
             <Border Height="2" Style="{StaticResource HiloDelTiempo}" />
           </StackPanel>
         </ControlTemplate>

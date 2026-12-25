@@ -91,7 +91,7 @@
         <ControlTemplate TargetType="RadioButton">
           <Border Background="{TemplateBinding Background}" CornerRadius="12">
             <Grid>
-              <!-- En Carbón y Vino el fondo casi no se distingue del riel: la barra marca la opción activa. -->
+              <!-- En Carbón y Vino el fondo casi no se distingue del riel, y la barra marca la opción activa. -->
               <Border
                 x:Name="Barra"
                 Width="3"
@@ -229,7 +229,7 @@
     </Style.Triggers>
   </Style>
 
-  <!-- El Padding lo aplica WPF dentro de PART_ContentHost: ponerlo también como margen lo duplica y corta las cifras. -->
+  <!-- WPF ya aplica el Padding dentro de PART_ContentHost. Ponerlo también como margen lo duplica y corta las cifras. -->
   <Style x:Key="CampoDeLinea" TargetType="TextBox">
     <Setter Property="Height" Value="24" />
     <Setter Property="Padding" Value="4,0" />

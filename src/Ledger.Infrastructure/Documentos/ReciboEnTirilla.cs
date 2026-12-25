@@ -6,7 +6,7 @@ namespace Ledger.Infrastructure.Documentos;
 
 internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, IdentidadEnPdf identidad)
 {
-    // Un PDF no admite hojas de más de 14.400 puntos; de ahí en adelante sigue en otra página.
+    // Un PDF no admite hojas de más de 14.400 puntos. De ahí en adelante sigue en otra página.
     private const double AltoMaximo = 14_000;
     private const double MargenVertical = 16;
 
@@ -14,7 +14,7 @@ internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, Ide
 
     public void Escribir(Stream destino)
     {
-        // MigraDoc no dibuja dos veces el mismo documento: uno se mide y otro se escribe.
+        // MigraDoc no dibuja dos veces el mismo documento, así que se arma uno para medir y otro para escribir.
         double alto = PiezasDeRecibo.MedirAlto(Armar(AltoMaximo).Documento) + MargenVertical;
         var (documento, encabezado) = Armar(Math.Min(alto, AltoMaximo));
         HojaDelPdf.Escribir(documento, encabezado, destino);
@@ -67,7 +67,7 @@ internal sealed class ReciboEnTirilla(Recibo recibo, DatosDelRecibo negocio, Ide
         ultimo.Format.SpaceAfter = 6;
     }
 
-    // Cada producto es su propia tabla: así el nombre usa todo lo que su cifra le deja.
+    // Cada producto va en su propia tabla para que el nombre use todo lo que su cifra le deja.
     private void AgregarProductos(DocumentElements elementos, double ancho, PiezasDeRecibo piezas)
     {
         var letra = PiezasDeRecibo.Letra(Tamanos.Normal);

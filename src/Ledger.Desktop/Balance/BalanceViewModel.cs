@@ -22,7 +22,8 @@ public sealed partial class BalanceViewModel : ObservableObject
         _reloj = reloj;
         Guardados = guardados;
 
-        // Un balance siempre es de un periodo con su anterior. "Últimos 3 meses" es para buscar compras y movimientos.
+        // Un balance siempre se compara con el periodo anterior, y "Todo" no tiene uno. "Últimos 3 meses" es para
+        // buscar compras y movimientos.
         Fechas = new PeriodoElegido(
             reloj, [.. Periodos.Opciones.Where(p => p.Periodo is not (Periodo.Todo or Periodo.UltimosTresMeses))], Periodo.EsteMes);
         Fechas.Cambio += async (_, _) => await CalcularAsync();
@@ -218,7 +219,7 @@ public sealed partial class BalanceViewModel : ObservableObject
             FormatoMoneda.Formatear(indicadores.InventarioACosto.Valor),
             CantidadEnTexto.EnUnidades(indicadores.UnidadesEnStock));
 
-        // El precio de venta de una fecha pasada no se conoce: solo se guarda el de ahora.
+        // El precio de venta de fechas pasadas no se guarda.
         if (esDeHoy)
         {
             yield return new("Si la vende toda", FormatoMoneda.Formatear(indicadores.InventarioAPrecioDeVenta.Valor));

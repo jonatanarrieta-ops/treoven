@@ -25,7 +25,7 @@ public partial class VentanaAbrirAntesDeCobrar
         ShowDialog();
     }
 
-    // El Enter con el que se cobró, si sigue presionado, no responde la pregunta.
+    // Si sigue presionado el Enter con el que se cobró, no debe responder la pregunta.
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);

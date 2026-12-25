@@ -64,7 +64,7 @@
     </Border>
   </DataTemplate>
 
-  <!-- Solo se leen: no se marcan al elegirlos, pero muestran el foco al recorrerlos con las flechas. -->
+  <!-- Los renglones solo se leen. No se marcan al elegirlos, pero muestran el foco al recorrerlos con las flechas. -->
   <Style x:Key="RenglonDeHecho" TargetType="ListBoxItem">
     <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
     <Setter Property="Margin" Value="8,1" />
@@ -191,7 +191,7 @@
               BorderBrush="{StaticResource BrochaBordeSuave}"
               BorderThickness="1"
               CornerRadius="8" />
-            <!-- Los marcos van encima: engrosar el borde movería la cifra. -->
+            <!-- Engrosar el borde movería la cifra, así que los marcos van encima. -->
             <Border BorderBrush="{DynamicResource BrochaMarca}" BorderThickness="0,0,0,2" CornerRadius="8" />
             <Border
               x:Name="Foco"
@@ -257,7 +257,7 @@
     <Setter Property="Foreground" Value="{StaticResource TonoAdvertenciaTexto}" />
   </Style>
 
-  <!-- El teclado entra en ella solo cuando no cabe, para poder bajar. -->
+  <!-- El teclado entra en la columna solo cuando no cabe, para poder bajar. -->
   <Style x:Key="ColumnaDeslizable" BasedOn="{StaticResource {x:Type ScrollViewer}}" TargetType="ScrollViewer">
     <Setter Property="Focusable" Value="False" />
     <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />

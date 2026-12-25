@@ -28,7 +28,7 @@ public sealed class VentanasDeCaja(IServiceProvider servicios) : IVentanasDeCaja
 
     public Task<AntesDeCobrar> PreguntarPorLaCajaAsync(Func<Task<bool>> sePuedeVender)
     {
-        // La ventana se crea solo si hay que preguntar: WPF retiene la que se crea y nunca se abre, y esto pasa en cada venta.
+        // La ventana se crea solo si hay que preguntar. WPF retiene la que se crea y nunca se abre, y esto pasa en cada venta.
         var pregunta = servicios.GetRequiredService<AbrirAntesDeCobrarViewModel>();
         return pregunta.PreguntarAsync(sePuedeVender, () => new VentanaAbrirAntesDeCobrar(pregunta).Mostrar());
     }

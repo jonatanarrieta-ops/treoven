@@ -31,7 +31,7 @@ public sealed partial class AlmacenDeImagenes(RutasDeDatos rutas, ILogger<Almace
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                // El producto ya quedó guardado; un archivo que no se pudo borrar no debe deshacer eso.
+                // El producto ya quedó guardado, y un archivo que no se pudo borrar no debe deshacer eso.
                 LogNoSePudoBorrar(logger, ex, ruta);
             }
         }
@@ -109,7 +109,7 @@ public sealed partial class AlmacenDeImagenes(RutasDeDatos rutas, ILogger<Almace
         return AplanarSobreBlanco(Orientar(imagen, LeerOrientacion(marco)));
     }
 
-    // Los celulares guardan la foto "acostada" y anotan en EXIF cómo girarla; WPF no lo aplica solo.
+    // Los celulares guardan la foto acostada y anotan en EXIF cómo girarla. WPF no lo aplica solo.
     private static ushort LeerOrientacion(BitmapFrame marco)
     {
         try
@@ -153,7 +153,7 @@ public sealed partial class AlmacenDeImagenes(RutasDeDatos rutas, ILogger<Almace
     private static TransformGroup Combinar(Transform primera, Transform segunda) =>
         new() { Children = { primera, segunda } };
 
-    // JPEG no tiene transparencia: sin esto, las zonas transparentes de un PNG quedarían negras.
+    // JPEG no tiene transparencia, y las zonas transparentes de un PNG quedarían negras.
     private static BitmapSource AplanarSobreBlanco(BitmapSource imagen)
     {
         var bgra = new FormatConvertedBitmap(imagen, PixelFormats.Bgra32, null, 0);
@@ -192,7 +192,7 @@ public sealed partial class AlmacenDeImagenes(RutasDeDatos rutas, ILogger<Almace
         codificador.Save(archivo);
     }
 
-    // El identificador termina siendo parte de una ruta: solo se aceptan GUID, nunca texto arbitrario.
+    // El identificador termina siendo parte de una ruta, por eso solo se aceptan GUID y nunca texto arbitrario.
     private static string ValidarId(string imagenId) =>
         Guid.TryParseExact(imagenId, "N", out _)
             ? imagenId

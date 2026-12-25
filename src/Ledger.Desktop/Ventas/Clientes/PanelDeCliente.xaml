@@ -16,7 +16,7 @@
         <ResourceDictionary Source="EstilosDeClientes.xaml" />
       </ResourceDictionary.MergedDictionaries>
 
-      <!-- CollectionContainer no hereda el DataContext: las compras le llegan por aquí. -->
+      <!-- CollectionContainer no hereda el DataContext, y las compras le llegan por aquí. -->
       <CollectionViewSource x:Key="Compras" Source="{Binding Historial}" />
 
       <Style x:Key="Titulo" TargetType="TextBlock">
@@ -79,7 +79,7 @@
 
   <Border PreviewKeyDown="AlPresionarTecla" Style="{StaticResource Panel}">
     <DockPanel KeyboardNavigation.TabNavigation="Local">
-      <!-- DockPanel reparte el alto en el orden en que está escrito: TabIndex devuelve el tabulador al orden en que se ve. -->
+      <!-- DockPanel reparte el alto en el orden en que está escrito. TabIndex devuelve el tabulador al orden en que se ve. -->
       <DockPanel
         Margin="16,14,8,0"
         DockPanel.Dock="Top"
@@ -103,7 +103,7 @@
             Style="{StaticResource Titulo}"
             Text="{Binding Titulo}"
             Visibility="{Binding CreandoCliente, Converter={StaticResource BoolAVisibilidad}}" />
-          <!-- ContentControl y no ContentPresenter: este cambia su DataContext y no encontraría HayCliente. -->
+          <!-- Es un ContentControl porque ContentPresenter cambia su DataContext y no encontraría HayCliente. -->
           <ContentControl
             Content="{Binding Cliente}"
             ContentTemplate="{StaticResource CabeceraDeCliente}"
@@ -136,7 +136,7 @@
         </StackPanel>
       </Border>
 
-      <!-- El formulario es el primer elemento de la lista: dentro de un ScrollViewer se dibujarían todas las compras. -->
+      <!-- El formulario es el primer elemento de la lista porque dentro de un ScrollViewer se dibujarían todas las compras. -->
       <comun:ListaSinEnvoltorio
         x:Name="Contenido"
         Margin="0,10,0,0"

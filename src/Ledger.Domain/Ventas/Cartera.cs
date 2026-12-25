@@ -4,7 +4,7 @@ public static class Cartera
 {
     public const int DiasDeVencimiento = 30;
 
-    // Se comparan los días: el abono que se anota después, con la fecha de la venta, se guarda a medianoche.
+    // Se comparan los días porque un abono anotado después, con la fecha de la venta, se guarda a medianoche.
     public static DateTime? AbonoDeLaDeuda(DateTime ventaConSaldoMasAntigua, DateTime? ultimoAbono) =>
         ultimoAbono?.Date >= ventaConSaldoMasAntigua.Date ? ultimoAbono : null;
 
@@ -16,7 +16,7 @@ public static class Cartera
 
     public static bool EstaVencida(int diasSinAbonar) => diasSinAbonar > DiasDeVencimiento;
 
-    // Hacia abajo: mientras deba un peso no llega a 100.
+    // Se redondea hacia abajo para que no llegue a 100 mientras se deba un peso.
     public static int PorcentajePagado(decimal total, decimal saldo) =>
         total > 0 ? (int)Math.Floor((total - saldo) * 100 / total) : 100;
 }

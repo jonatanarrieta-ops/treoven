@@ -44,7 +44,6 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
 
     partial void OnBaseChanged(string value) => Aviso.Ocultar();
 
-    // Con ejecuciones a la vez, el botón no pierde el foco del teclado.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task AbrirYCobrarAsync()
     {
@@ -84,7 +83,6 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
             Abriendo = false;
             if (!abierta)
             {
-                // Después de reactivar el campo: desactivado no recibe el foco.
                 BasePorCorregir?.Invoke(this, EventArgs.Empty);
             }
         }
@@ -107,7 +105,7 @@ public sealed partial class AbrirAntesDeCobrarViewModel(
         Decidida?.Invoke(this, EventArgs.Empty);
     }
 
-    // Una falla de la caja no impide vender.
+    // Una falla de la caja no debe impedir vender.
     private async Task<bool> HayQuePreguntarAsync()
     {
         try

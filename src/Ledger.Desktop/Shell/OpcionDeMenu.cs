@@ -3,7 +3,7 @@ using Wpf.Ui.Controls;
 
 namespace Ledger.Desktop.Shell;
 
-// Las páginas interiores no salen en el menú. Mientras se ven, esta opción sigue marcada.
+// Las páginas interiores no salen en el menú, pero mientras se ven esta opción sigue marcada.
 public sealed partial class OpcionDeMenu(string texto, SymbolRegular icono, Type pagina, params Type[] interiores)
     : ObservableObject
 {

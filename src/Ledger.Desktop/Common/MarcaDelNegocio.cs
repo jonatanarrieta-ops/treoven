@@ -68,7 +68,7 @@ public sealed partial class MarcaDelNegocio(
         Paleta = paleta;
     }
 
-    // La misma lista de errores de LogoDelPdf.EsIlegible, en Infrastructure.
+    // LogoDelPdf.EsIlegible, en Infrastructure, usa la misma lista de errores.
     private BitmapImage? Cargar(string ruta)
     {
         try
@@ -85,7 +85,7 @@ public sealed partial class MarcaDelNegocio(
         }
     }
 
-    // OnLoad suelta el archivo apenas se lee: así se puede reemplazar o restaurar.
+    // OnLoad suelta el archivo apenas se lee, y así se puede reemplazar o restaurar.
     private static BitmapImage LeerImagen(string ruta)
     {
         var imagen = new BitmapImage();

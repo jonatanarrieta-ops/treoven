@@ -18,7 +18,7 @@ public sealed record NuevaVenta(
     IReadOnlyList<LineaVentaNueva> Lineas,
     DateOnly? FechaAcordada);
 
-// Un contacto vacío deja el que tenga el cliente; para quitárselo está BorrarContacto.
+// Un contacto vacío deja el que tenga el cliente. Para quitárselo está BorrarContacto.
 public sealed record DatosDeVentaEditados(
     string? Cliente, string? Contacto, Guid CanalVentaId, Guid? MetodoPagoDeContado, DateOnly? FechaAcordada,
     bool BorrarContacto = false);

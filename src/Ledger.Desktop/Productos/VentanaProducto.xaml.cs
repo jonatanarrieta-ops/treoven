@@ -15,7 +15,7 @@ public partial class VentanaProducto
 
     public async Task<bool> EditarAsync(Guid? productoId)
     {
-        // Si ya no existe, la lista se refresca para que desaparezca.
+        // Si el producto ya no existe, la lista se refresca para que desaparezca.
         if (!await _viewModel.CargarAsync(productoId))
         {
             return true;

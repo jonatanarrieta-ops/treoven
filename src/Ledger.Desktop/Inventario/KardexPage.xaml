@@ -53,7 +53,7 @@
 
       <Border x:Name="Tarjeta" Padding="16,14" Style="{StaticResource Panel}">
         <Grid>
-          <!-- Si falta alto se achica la foto: los datos y el formulario se ven siempre. -->
+          <!-- Si falta alto se achica la foto, para que los datos y el formulario se vean siempre. -->
           <Grid.RowDefinitions>
             <RowDefinition Height="1000*" MaxHeight="104" />
             <RowDefinition Height="Auto" />

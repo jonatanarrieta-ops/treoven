@@ -18,9 +18,7 @@
   <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="{StaticResource ColorControlSecundario}" />
   <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="{StaticResource ColorControlTerciario}" />
 
-  <!--
-    Los colores solo adornan: lo escrito en cada billete y moneda mantiene un contraste de 4,5 también cuando está atenuado.
-  -->
+  <!-- Lo escrito en billetes y monedas debe mantener un contraste de 4,5, también atenuado. -->
   <SolidColorBrush x:Key="BrochaCajon" Color="#30363D" />
   <SolidColorBrush x:Key="BrochaHuecoDelCajon" Color="#22272D" />
   <SolidColorBrush x:Key="BrochaBotonDelCajon" Color="#3B424A" />

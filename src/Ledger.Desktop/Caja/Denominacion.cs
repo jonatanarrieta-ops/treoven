@@ -7,10 +7,10 @@ namespace Ledger.Desktop.Caja;
 
 public sealed partial class Denominacion(int valor, bool esBillete) : ObservableObject
 {
-    // Un código de barras leído aquí por error no pasa por una cantidad.
+    // Es el tope para que un código de barras leído aquí por error no pase por una cantidad.
     private const int CantidadMaxima = 99_999;
 
-    // Con los ceros de adelante: de 012345678905 la casilla deja 012345, que no es una cantidad.
+    // También cuenta los ceros de adelante. De 012345678905 la casilla deja 012345, que no es una cantidad.
     private const int CifrasMaximas = 5;
 
     private const string SinSubtotal = "–";

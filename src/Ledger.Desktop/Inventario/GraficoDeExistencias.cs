@@ -30,7 +30,7 @@ public sealed class GraficoDeExistencias : FrameworkElement
     public static readonly DependencyProperty BrochaTextoProperty = Registrar<Brush?>(nameof(BrochaTexto), Brushes.DimGray);
     public static readonly DependencyProperty BrochaTextoMinimoProperty = Registrar<Brush?>(nameof(BrochaTextoMinimo), Brushes.SaddleBrown);
 
-    // En orden de fecha; el primero está en Desde.
+    // Van en orden de fecha, y el primero está en Desde.
     public IReadOnlyList<PuntoDeExistencias>? Puntos
     {
         get => (IReadOnlyList<PuntoDeExistencias>?)GetValue(PuntosProperty);
@@ -95,7 +95,6 @@ public sealed class GraficoDeExistencias : FrameworkElement
         ? $"De {puntos[0].Unidades:N0} a {CantidadEnTexto.EnUnidades(puntos[^1].Unidades)}{(Minimo > 0 ? $"; mínimo {Minimo:N0}" : null)}"
         : string.Empty;
 
-    // Un número redondo cuya mitad también es entera.
     public static long TopeDe(int maximo)
     {
         for (long potencia = 1; ; potencia *= 10)

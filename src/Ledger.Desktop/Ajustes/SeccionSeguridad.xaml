@@ -56,7 +56,7 @@
         Command="{Binding CambiarContrasenaCommand}"
         Content="Cambiar contraseña" />
 
-      <!-- Entre las dos acciones, para que se vea con cualquiera aunque la ventana sea baja. -->
+      <!-- Va entre las dos acciones para que se vea con cualquiera aunque la ventana sea baja. -->
       <ui:InfoBar
         Margin="0,16,0,0"
         IsClosable="True"

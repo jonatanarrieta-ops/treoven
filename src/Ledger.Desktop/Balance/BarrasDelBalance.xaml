@@ -20,7 +20,6 @@
             FontWeight="SemiBold"
             Style="{StaticResource TextoDelDetalle}"
             Text="{Binding Valor}" />
-          <!-- Si no caben, se corta la etiqueta y no la nota. -->
           <DockPanel HorizontalAlignment="Left">
             <TextBlock
               Margin="5,0,0,0"
@@ -58,7 +57,6 @@
       </Setter>
     </Style>
 
-    <!-- Seis columnas: cada panel ocupa dos o, cuando no caben los tres, tres. -->
     <Style x:Key="PanelDeBarras" BasedOn="{StaticResource Panel}" TargetType="Border">
       <Setter Property="Margin" Value="7,0" />
       <Setter Property="Grid.ColumnSpan" Value="2" />

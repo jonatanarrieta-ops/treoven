@@ -19,7 +19,6 @@ public sealed partial class DetalleCompraViewModel(
 
     public event EventHandler? Cambio;
 
-    // La última que se pidió ver. Mientras se lee, Compra sigue siendo la anterior.
     public Guid? CompraPedida { get; private set; }
 
     public Aviso Aviso { get; } = new();
@@ -59,7 +58,6 @@ public sealed partial class DetalleCompraViewModel(
         CompraPedida = compraId;
         if (compraId is not Guid id)
         {
-            // El aviso se queda: al anular, la compra puede salir de la lista y es lo único que lo confirma.
             Mostrar(null);
             return;
         }
@@ -79,7 +77,6 @@ public sealed partial class DetalleCompraViewModel(
         }
         catch when (_turnos.EsVigente(turno))
         {
-            // Sin esto, al refrescar la lista parecería que ya se pidió y no se volvería a intentar.
             CompraPedida = null;
             throw;
         }

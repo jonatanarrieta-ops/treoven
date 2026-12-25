@@ -33,7 +33,7 @@ public sealed class ServicioDeInicio(
 {
     private const int DiasRecientes = 14;
 
-    // Cada cifra sale de la misma consulta que usa su pantalla: así coinciden.
+    // Cada cifra sale de la misma consulta que usa su pantalla, para que coincidan.
     public async Task<ResumenDeInicio> ObtenerAsync(CancellationToken cancellationToken = default)
     {
         var hoy = DateOnly.FromDateTime(reloj.GetLocalNow().DateTime);
@@ -55,7 +55,7 @@ public sealed class ServicioDeInicio(
             cartera.PorCobrar,
             cartera.ClientesQueDeben,
             cartera.ClientesVencidos,
-            // Un mes tiene al menos 28 días: entre los dos caben siempre los días recientes.
+            // Un mes tiene al menos 28 días, así que entre los dos siempre caben los días recientes.
             UltimosDias([.. delAnterior.PorDia, .. delMes.PorDia], hoy),
             PorReponer(await productos.ListarActivosAsync(cancellationToken)),
             await ventas.HayVentasAsync(cancellationToken));

@@ -53,7 +53,7 @@ public sealed partial class BalancesGuardadosViewModel(IServicioDeBalance servic
         Elegido?.Invoke(this, fila.Balance);
     }
 
-    // La lista se cierra antes de preguntar: es una ventana propia y quedaría encima de la pregunta.
+    // La lista es una ventana propia y, si no se cierra antes, quedaría encima de la pregunta.
     [RelayCommand]
     private async Task EliminarAsync(FilaDeGuardado fila)
     {

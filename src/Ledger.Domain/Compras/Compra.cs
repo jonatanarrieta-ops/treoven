@@ -31,10 +31,10 @@ public sealed class CompraLinea : Entidad
 
     public Money CostoUnitario { get; private set; }
 
-    // Con su parte de los cargos adicionales.
+    // Incluye la parte de los cargos adicionales que le toca a cada unidad.
     public Money CostoUnitarioFinal { get; private set; }
 
-    // Precio real del producto antes y después de esta compra: permiten deshacerla con exactitud al anular.
+    // Precio real del producto antes y después de esta compra. Permiten deshacerla con exactitud al anular.
     public Money CostoAnterior { get; private set; }
 
     public Money CostoResultante { get; private set; }
@@ -172,7 +172,7 @@ public sealed class Compra : Entidad
         return Resultado.Exito<IReadOnlyList<MovimientoInventario>>(movimientos);
     }
 
-    // La última línea recibe lo que sobre del redondeo, para que la suma sea exacta.
+    // La última línea recibe lo que sobre o falte del redondeo, para que la suma sea exacta.
     public static IReadOnlyList<Money> RepartirCargos(Money cargos, IReadOnlyList<(Money Valor, int Unidades)> lineas)
     {
         ArgumentNullException.ThrowIfNull(lineas);

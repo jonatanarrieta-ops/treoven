@@ -17,7 +17,7 @@ public sealed record FilaDeHecho(
 {
     private const string SinCliente = "De mostrador";
 
-    // La apertura va de última aunque antes ya se hubiera vendido: es la plata con la que empieza la cuenta.
+    // La apertura va de última aunque ya se hubiera vendido, porque es la plata con la que empieza la cuenta.
     public static IReadOnlyList<FilaDeHecho> De(DiaDeCaja caja, IReadOnlyList<HechoDeCaja> hechos)
     {
         ArgumentNullException.ThrowIfNull(caja);
@@ -33,7 +33,7 @@ public sealed record FilaDeHecho(
         return filas;
     }
 
-    // Debajo de una venta más temprana, su hora parecería un error.
+    // Debajo de una venta más temprana, la hora de la apertura parecería un error.
     private static FilaDeHecho Apertura(DiaDeCaja caja, bool conHora)
     {
         const string Titulo = "Abrió la caja";
@@ -64,7 +64,7 @@ public sealed record FilaDeHecho(
                 + $"{(entra ? "entraron" : "salieron")} {FormatoMoneda.Formatear(Math.Abs(valor))}, van {queda}");
     }
 
-    // De un pago anulado no se sabe si se anuló solo él o la venta entera: "Anulación en la venta" sirve para los dos.
+    // De un pago anulado no se sabe si se anuló solo él o la venta entera, y "Anulación en la venta" sirve para los dos.
     private static (string Titulo, string Detalle) Contar(HechoDeCaja hecho)
     {
         string venta = $"venta N° {hecho.NumeroDeVenta}";

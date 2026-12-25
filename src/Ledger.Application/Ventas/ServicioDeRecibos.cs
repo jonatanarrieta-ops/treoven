@@ -5,13 +5,13 @@ namespace Ledger.Application.Ventas;
 
 public interface IDocumentoDeRecibo
 {
-    // Si no se puede escribir lanza IOException o UnauthorizedAccessException, y el archivo anterior queda igual.
+    // Si no puede escribir lanza IOException o UnauthorizedAccessException, y el archivo anterior queda igual.
     Task<string> GuardarAsync(Recibo recibo, FormatoDeRecibo formato, CancellationToken cancellationToken = default);
 }
 
 public interface IServicioDeRecibos
 {
-    // Con pagoId nulo, el recibo de la venta.
+    // Con pagoId nulo crea el recibo de la venta.
     Task<Resultado<string>> CrearAsync(
         Guid ventaId, Guid? pagoId, FormatoDeRecibo formato, CancellationToken cancellationToken = default);
 }

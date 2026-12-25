@@ -19,7 +19,7 @@ public sealed record ProductoResumen(
 {
     public bool StockBajo => Producto.EsStockBajo(StockActual, StockMinimo);
 
-    // Lo agotado hay que reponerlo aunque no tenga mínimo.
+    // Un producto agotado hay que reponerlo aunque no tenga mínimo.
     public bool PorReponer => StockBajo || StockActual <= 0;
 }
 

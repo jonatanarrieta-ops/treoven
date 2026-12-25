@@ -33,7 +33,7 @@ public partial class ClientesPage
         }
     }
 
-    // El tamaño de la página y no el de la lista, que también cambia al salir un aviso: eso no debe deslizarla.
+    // Se mira el tamaño de la página y no el de la lista, que también cambia al salir un aviso. Eso no debe deslizarla.
     private void AlCambiarElTamano(object sender, SizeChangedEventArgs e)
     {
         if (_viewModel.Editor.HayCliente)
@@ -51,8 +51,8 @@ public partial class ClientesPage
         }
     }
 
-    // Al abrir el panel o cambiar el tamaño, las tarjetas pasan a otra fila o quedan fuera: la elegida, o la que se acaba de
-    // cerrar, tiene que seguir a la vista.
+    // Al abrir el panel o cambiar el tamaño, las tarjetas pasan a otra fila o quedan fuera. La elegida, o la que se
+    // acaba de cerrar, tiene que seguir a la vista.
     private void Acomodar()
     {
         _porAcomodar = false;
@@ -110,7 +110,7 @@ public partial class ClientesPage
         return -1;
     }
 
-    // El clic llega antes que la orden: se espera a que el panel esté abierto.
+    // El clic llega antes que la orden, así que se espera a que el panel esté abierto.
     private void AlCrearUnCliente(object sender, RoutedEventArgs e) =>
         Dispatcher.InvokeAsync(Panel.EscribirElNombre, DispatcherPriority.Loaded);
 }

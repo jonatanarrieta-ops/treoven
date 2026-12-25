@@ -21,12 +21,12 @@ public sealed partial class EditorDeClienteViewModel(
 
     private readonly TurnoDeConsulta _turnosDelHistorial = new();
 
-    // Cambia cada vez que el panel cambia de cliente: así una acción sabe si lo que empezó sigue a la vista.
+    // Cambia cada vez que el panel cambia de cliente. Así una acción sabe si lo que empezó sigue a la vista.
     private object _apertura = new();
     private (string Nombre, string Contacto) _sinCambios = (string.Empty, string.Empty);
     private bool _yaSeGuardo;
 
-    // El dato es el cliente recién creado, si hay que mostrarlo.
+    // Lleva el Id del cliente recién creado, si hay que mostrarlo.
     public event EventHandler<Guid?>? Cambio;
 
     public Aviso Aviso { get; } = new();
@@ -87,7 +87,7 @@ public sealed partial class EditorDeClienteViewModel(
         }
     }
 
-    // Nulo: el cliente ya no entra en los filtros.
+    // Llega nulo cuando el cliente ya no entra en los filtros.
     public void Refrescar(TarjetaDeCliente? cliente)
     {
         if (cliente is null)
@@ -131,7 +131,6 @@ public sealed partial class EditorDeClienteViewModel(
             return Task.CompletedTask;
         }
 
-        // Un segundo Intro sobre lo que se acaba de guardar.
         if (_yaSeGuardo && !TieneCambios)
         {
             Aviso.MostrarExito(DatosGuardados);
@@ -144,7 +143,7 @@ public sealed partial class EditorDeClienteViewModel(
     [RelayCommand(CanExecute = nameof(PuedeActuar))]
     private async Task EliminarAsync()
     {
-        // Se toma antes de preguntar: con la pregunta abierta puede cambiar el cliente que se ve.
+        // Con la pregunta abierta puede cambiar el cliente que se ve.
         object apertura = _apertura;
         if (!PuedeActuar
             || Cliente?.Cliente is not { } cliente
@@ -183,7 +182,7 @@ public sealed partial class EditorDeClienteViewModel(
             return creado.Valor;
         });
 
-    // Se anota lo que se envió, no lo que se ve: mientras se guardaba pudo escribirse algo más.
+    // Es lo que se envió, no lo que se ve. Mientras se guardaba pudo escribirse algo más.
     private Task EditarAsync(ClienteConSaldo cliente, string nombre, string contacto) => AplicarAsync(
         _apertura,
         cliente.Nombre,
@@ -196,7 +195,7 @@ public sealed partial class EditorDeClienteViewModel(
             return null;
         });
 
-    // Lo guardado se da por hecho antes de refrescar la lista: si esa lectura falla, no se puede repetir.
+    // Se da por guardado antes de refrescar la lista, para que no se pueda repetir si esa lectura falla.
     private async Task AplicarAsync<T>(
         object apertura, string nombre, Func<Task<T>> accion, string exito, Func<T, Guid?> alGuardar)
         where T : Resultado

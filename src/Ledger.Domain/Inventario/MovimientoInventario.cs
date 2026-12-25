@@ -17,7 +17,7 @@ public enum TipoMovimiento
     AjusteDeCosto = 8,
 }
 
-// La cantidad lleva signo: positiva entra, negativa sale.
+// La cantidad es positiva cuando entra mercancía y negativa cuando sale.
 public sealed class MovimientoInventario : Entidad
 {
     public const int LongitudMaximaMotivo = 200;
@@ -70,7 +70,7 @@ public sealed class MovimientoInventario : Entidad
 
     public int StockResultante { get; private set; }
 
-    // Con él y el stock resultante se sabe cuánto valía el inventario en cualquier fecha (RF-BAL-05).
+    // Con este costo y el stock resultante se sabe cuánto valía el inventario en cualquier fecha (RF-BAL-05).
     public Money CostoPromedioResultante { get; private set; }
 
     public DateTime Fecha { get; private set; }

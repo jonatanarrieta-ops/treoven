@@ -22,8 +22,8 @@
 
   <StackPanel>
     <!--
-      Sin GroupName: al volver a la pantalla, la página anterior y la nueva conviven un momento con el mismo cobro y se
-      cambiarían la condición una a la otra sin fin.
+      No lleva GroupName porque, al volver a la pantalla, la página anterior y la nueva conviven un momento con el mismo
+      cobro y se cambiarían la condición una a la otra sin fin.
     -->
     <Border Style="{StaticResource PistaDeSegmentos}">
       <UniformGrid Columns="2">

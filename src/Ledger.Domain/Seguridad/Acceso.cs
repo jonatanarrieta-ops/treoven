@@ -18,7 +18,7 @@ public sealed class Acceso : Entidad
         FechaUltimoCambio = fecha;
     }
 
-    // Para EF Core: las propiedades compuestas no se pueden pasar por el constructor.
+    // EF Core no puede pasar las propiedades compuestas por el constructor.
     private Acceso()
     {
         Contrasena = null!;

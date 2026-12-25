@@ -70,7 +70,7 @@ public sealed class VentaRepository(IDbContextFactory<LedgerDbContext> fabrica) 
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
         await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
 
-        // El cliente y los productos van antes que la venta: si no, EF intenta insertarlos de nuevo al recorrer las relaciones.
+        // El cliente y los productos van antes que la venta para que EF no los inserte de nuevo al recorrer las relaciones.
         if (venta.Cliente is { } cliente)
         {
             await contexto.AgregarOActualizarAsync(cliente, cancellationToken);

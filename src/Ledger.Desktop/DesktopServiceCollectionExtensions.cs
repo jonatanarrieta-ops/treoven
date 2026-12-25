@@ -73,7 +73,7 @@ public static class DesktopServiceCollectionExtensions
 
     private static IServiceCollection AddProductos(this IServiceCollection services)
     {
-        // Singleton para que al volver de otra pantalla sigan los filtros y el elegido.
+        // Singleton para que al volver de otra pantalla sigan los filtros y el producto elegido.
         services.AddSingleton<ProductosViewModel>();
         services.AddTransient<FichaDeProductoViewModel>();
         services.AddTransient<ProductosPage>();

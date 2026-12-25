@@ -267,9 +267,7 @@
                 <Run Text="se repiten cada mes" />
               </TextBlock>
             </DockPanel>
-            <!--
-              Sin reciclar: un renglón de gasto que pasara a ser de uno que falta recibiría, por un momento, la orden del otro.
-            -->
+            <!-- Sin reciclar: un renglón de gasto que pasara a uno que falta recibiría por un momento la orden del otro. -->
             <comun:ListaDeFichas
               x:Name="Fijos"
               Grid.Row="1"

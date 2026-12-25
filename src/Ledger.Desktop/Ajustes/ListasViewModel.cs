@@ -158,7 +158,7 @@ public sealed partial class ListasViewModel(IServicioDeListas listas, IDialogos 
         {
             Aviso.MostrarError(resultado.Error!);
 
-            // La casilla ya cambió en pantalla: se vuelve a leer para que muestre lo guardado.
+            // La casilla ya cambió en pantalla, así que se vuelve a leer para que muestre lo guardado.
             await CargarAsync();
             return false;
         }

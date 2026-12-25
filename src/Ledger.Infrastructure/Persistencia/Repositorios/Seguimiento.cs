@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
-// El Id lo asigna el dominio, así que EF no distingue por la clave lo nuevo de lo ya guardado: se le pregunta a la base.
+// El Id lo asigna el dominio, así que EF no distingue por la clave lo nuevo de lo ya guardado y hay que preguntarle a la base.
 internal static class Seguimiento
 {
     public static async Task AgregarOActualizarAsync<T>(
@@ -21,7 +21,7 @@ internal static class Seguimiento
         }
     }
 
-    // Después de un Update, que marca todo como modificado: lo que aún no está en la base se pasa a insertar.
+    // Va después de un Update, que marca todo como modificado, y pasa a insertar lo que aún no está en la base.
     public static async Task InsertarLasNuevasAsync<T>(
         this LedgerDbContext contexto, IReadOnlyCollection<T> entidades, CancellationToken cancellationToken)
         where T : Entidad

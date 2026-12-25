@@ -27,7 +27,8 @@ public partial class MainWindow
         };
         Loaded += (_, _) =>
         {
-            // Puede repetirse, por ejemplo al cambiar el tema de Windows: otra página nueva perdería una venta a medias.
+            // Loaded puede repetirse, por ejemplo al cambiar el tema de Windows, y otra página nueva perdería una venta
+            // a medias.
             if (Contenido.Content is null)
             {
                 MostrarPaginaActual();

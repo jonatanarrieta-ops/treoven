@@ -4,7 +4,7 @@ using Ledger.Desktop.Common;
 
 namespace Ledger.Desktop.Compras;
 
-// Total nulo: ese mes solo tiene compras anuladas.
+// El total es nulo cuando ese mes solo tiene compras anuladas.
 public sealed record MesDeCompras(string Titulo, string? Total);
 
 public sealed record FilaDeCompra(CompraResumen Compra, MesDeCompras Mes, DateOnly Hoy, IReadOnlyList<FotoDeMuestra> Fotos)

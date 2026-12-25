@@ -4,7 +4,7 @@ using Ledger.Domain.Productos;
 
 namespace Ledger.Domain.Ventas;
 
-// Los productos y el total no se editan: si hubo un error se anula y se vende de nuevo.
+// Los productos y el total no se editan. Si hubo un error, la venta se anula y se hace de nuevo.
 public sealed partial class Venta
 {
     // Sus pagos dejan de contar porque la venta queda anulada (RF-CON-05 y 06).
@@ -60,7 +60,7 @@ public sealed partial class Venta
             return Resultado.Fallo("Una venta a crédito necesita el cliente: escriba su nombre.");
         }
 
-        // Una fecha ya vencida se conserva: solo se exige que no sea pasada al ponerla o cambiarla.
+        // Una fecha ya vencida se conserva; solo se exige que no sea pasada al ponerla o cambiarla.
         if (Condicion == CondicionDePago.Credito && fechaAcordada != FechaAcordada)
         {
             var fecha = ValidarFechaAcordada(fechaAcordada, hoy);

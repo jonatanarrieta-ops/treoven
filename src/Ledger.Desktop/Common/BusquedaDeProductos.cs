@@ -14,7 +14,6 @@ public static class BusquedaDeProductos
         bool Contiene(string? dato) => TextoDeBusqueda.Normalizar(dato).Contains(texto, StringComparison.Ordinal);
     }
 
-    // Un lector de barras escribe el código completo: manda sobre los que solo lo contienen.
     public static bool EsSuCodigo(ProductoResumen producto, string escrito)
     {
         ArgumentNullException.ThrowIfNull(producto);

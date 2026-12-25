@@ -33,10 +33,10 @@ public static class AyudaDeTexto
         }
     }
 
-    // Darla por atendida evita que se muestre.
+    // Dar la ayuda por atendida evita que se muestre.
     private static void AlAbrirse(object sender, ToolTipEventArgs e) => e.Handled |= !EstaRecortado((TextBlock)sender);
 
-    // WPF no dice si un texto termina en puntos: se compara con lo que mediría sin límite de ancho.
+    // WPF no dice si un texto termina en puntos, así que se compara con lo que mediría sin límite de ancho.
     private static bool EstaRecortado(TextBlock texto)
     {
         var completo = new TextBlock

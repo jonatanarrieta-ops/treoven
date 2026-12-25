@@ -6,7 +6,6 @@ namespace Ledger.Desktop.Caja;
 
 public partial class CajonDeEfectivo
 {
-    // En la ventana de cerrar se pasa de este ancho con el programa a 1100 x 700; a 900 x 600, no.
     private const double AnchoCompleto = 640;
 
     public static readonly DependencyProperty EstrechoProperty = DependencyProperty.Register(

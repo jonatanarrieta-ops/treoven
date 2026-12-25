@@ -7,7 +7,7 @@ public sealed record CuentaDeCaja(
 {
     public Money Esperado => Base + Ventas + Abonos + Gastos + Entradas + Retiros + Devoluciones;
 
-    // Negativa si falta plata. En el cajón no hay centavos: se compara en pesos enteros.
+    // Se compara en pesos enteros porque en el cajón no hay centavos.
     public Money DiferenciaCon(Money contado) => contado.EnPesos() - Esperado.EnPesos();
 
     public static CuentaDeCaja De(Money baseInicial, IEnumerable<HechoDeCaja> hechos)

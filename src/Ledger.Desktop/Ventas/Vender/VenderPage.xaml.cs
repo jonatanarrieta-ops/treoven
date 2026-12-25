@@ -31,9 +31,9 @@ public partial class VenderPage
         };
     }
 
-    // El ViewModel y la ventana viven más que la página: lo que se les suscribe hay que soltarlo. Loaded puede repetirse
-    // sin un Unloaded antes (al cambiar el tema de Windows). Las teclas se escuchan en la ventana porque el foco sale de
-    // la página cuando desaparece lo que lo tenía.
+    // El ViewModel y la ventana viven más que la página, así que hay que soltar lo que se les suscribe. Loaded puede
+    // repetirse sin un Unloaded antes (al cambiar el tema de Windows). Las teclas se escuchan en la ventana porque el
+    // foco sale de la página cuando desaparece el control que lo tenía.
     private void Conectar()
     {
         Desconectar();
@@ -98,13 +98,13 @@ public partial class VenderPage
         }
     }
 
-    // Escribir con el foco en un botón busca. Un lector de barras termina en Enter: sobre la última ficha tocada
+    // Escribir con el foco en un botón busca. Un lector de barras termina en Enter, que sobre la última ficha tocada
     // sumaría otra unidad de ese producto en vez del que se leyó.
     private void AlEscribir(object sender, TextCompositionEventArgs e)
     {
         if (Keyboard.FocusedElement is ButtonBase or Window && !string.IsNullOrWhiteSpace(e.Text) && !char.IsControl(e.Text[0]))
         {
-            // Lo seleccionado se reemplaza, como en cualquier campo. Se mira antes: al recibir el foco se suelta.
+            // Lo seleccionado se reemplaza, como en cualquier campo. Se mira antes porque al recibir el foco se suelta.
             int seleccionado = Buscador.SelectionLength;
             int inicio = seleccionado > 0 ? Buscador.SelectionStart : Buscador.Text.Length;
             Buscador.Focus();
@@ -141,7 +141,7 @@ public partial class VenderPage
 
     private void AlMostrarLinea(object sender, RoutedEventArgs e) => ((FrameworkElement)sender).BringIntoView();
 
-    // Con la línea, o con la última, se va el botón que tiene el foco.
+    // Al quitar una línea o todas se va el botón que tiene el foco.
     private void AlQuitarLasLineas(object sender, RoutedEventArgs e) => Buscador.Focus();
 
     private void AlCambiarElAlto(object sender, SizeChangedEventArgs e) =>

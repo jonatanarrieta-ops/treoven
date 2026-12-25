@@ -6,8 +6,8 @@ public static class Rentabilidad
 {
     public const int MinimoAceptable = 25;
 
-    // Hacia abajo, para que un 24,9 % no se lea como el 25 % que no alcanza.
-    // Un precio de $ 1 en algo que costó millones se sale de un entero: se deja en el menor que cabe.
+    // Se redondea hacia abajo para que un 24,9 % no se lea como el 25 % que no alcanza.
+    // Con un precio de $ 1 en algo que costó millones el resultado no cabe en un entero, y se deja en el menor posible.
     public static int? Porcentaje(Money costo, Money precioVenta) =>
         precioVenta == Money.Cero
             ? null

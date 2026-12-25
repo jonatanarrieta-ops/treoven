@@ -68,7 +68,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
     [ObservableProperty]
     public partial string Nota { get; set; } = string.Empty;
 
-    // Con el formulario abierto puede pasar la medianoche: al tocar la casilla, la pista se vuelve a leer.
+    // Con el formulario abierto puede pasar la medianoche. Por eso la pista se vuelve a leer al tocar la casilla.
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PistaDeCaja))]
     public partial bool DeCaja { get; set; }
@@ -84,14 +84,14 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
 
     public string PistaDeConcepto => EsFijo ? "Arriendo, luz, internet…" : "Bolsas, publicidad…";
 
-    // La caja que cambia es la del día en que se registró, aunque el gasto tenga otra fecha (ADR-0013).
+    // Cambia la caja del día en que se registró, aunque el gasto tenga otra fecha (ADR-0013).
     public string PistaDeCaja => Gasto is { } gasto && gasto.Registrado.Date != _reloj.GetLocalNow().Date
         ? "Cambia la cuenta del día en que lo registró, no la de hoy."
         : "Se resta de lo que debe haber hoy en el cajón.";
 
     public bool PuedeCancelar => Editando || EsPropuesto;
 
-    // Cambiar solo el tipo, la fecha o la casilla de la caja de uno nuevo no es haber escrito algo.
+    // En un gasto nuevo, cambiar solo el tipo, la fecha o la casilla de la caja no es haber escrito algo.
     public bool HayCambios => EnPantalla != _sinCambios && (Editando || !EnBlanco);
 
     [ObservableProperty]
@@ -167,7 +167,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         CampoPorEnfocar?.Invoke(this, CampoDeGasto.Concepto);
     }
 
-    // Con ejecuciones a la vez, el botón ya sirve cuando se le devuelve el cursor.
+    // Sin AllowConcurrentExecutions el botón seguiría apagado cuando se le devuelve el cursor.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task GuardarAsync()
     {
@@ -212,7 +212,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
         }
     }
 
-    // Lo guardado se da por hecho antes de refrescar las listas: si esa lectura falla, no se puede repetir.
+    // Se da por guardado antes de refrescar las listas, para que no se pueda repetir si esa lectura falla.
     private async Task AplicarAsync(Func<Task<Resultado>> accion, string exito)
     {
         Resultado? resultado = null;
@@ -230,7 +230,7 @@ public sealed partial class FormularioDeGastoViewModel : ObservableObject
             }
         }
 
-        // Si el gasto ya no existe, insistir daría siempre el mismo error: también se suelta.
+        // Si el gasto ya no existe también se suelta, porque insistir daría siempre el mismo error.
         if (!resultado.EsExitoso && resultado.Error != ServicioDeGastos.GastoNoExiste)
         {
             Aviso.MostrarError(resultado.Error!);

@@ -40,7 +40,7 @@ public sealed class ProtectorPbkdf2 : IProtectorDeSecretos
         return Task.Run(
             () =>
             {
-                // Se usan las iteraciones con que se guardó, no las actuales: así subirlas no invalida nada.
+                // Se usan las iteraciones con que se guardó y no las actuales, para que subirlas no invalide nada.
                 byte[] calculado = Derivar(secreto, protegido.Sal, protegido.Iteraciones, protegido.Hash.Length);
                 return CryptographicOperations.FixedTimeEquals(calculado, protegido.Hash);
             },

@@ -90,7 +90,7 @@ internal static class ReciboEnTexto
 
     private static string Dia(DateTime fecha) => fecha.ToString("d 'de' MMMM 'de' yyyy", Colombia);
 
-    // En Ajustes se escribe libre: si ya empieza con letras ("NIT 900...", "WhatsApp 300..."), trae su propio rótulo.
+    // En Ajustes se escribe libre. Si el dato ya empieza con letras ("NIT 900...", "WhatsApp 300..."), trae su propio rótulo.
     private static string? ConRotulo(string rotulo, string? dato) =>
         TextoDelPdf.Dibujable(dato) is not { } texto ? null : char.IsLetter(texto[0]) ? texto : $"{rotulo} {texto}";
 }

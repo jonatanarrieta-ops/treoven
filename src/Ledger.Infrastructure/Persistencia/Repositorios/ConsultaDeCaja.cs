@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ledger.Infrastructure.Persistencia.Repositorios;
 
-// Por el momento en que se registró o se anuló, y no por la fecha del documento (RF-CAJ-03).
+// Cuenta el momento en que algo se registró o se anuló, no la fecha del documento (RF-CAJ-03).
 public sealed class ConsultaDeCaja(IDbContextFactory<LedgerDbContext> fabrica) : IConsultaDeCaja
 {
     public async Task<IReadOnlyList<HechoDeCaja>> LeerHechosAsync(
@@ -68,7 +68,7 @@ public sealed class ConsultaDeCaja(IDbContextFactory<LedgerDbContext> fabrica) :
 
     private static DateTime Inicio(DateOnly dia) => dia.ToDateTime(TimeOnly.MinValue);
 
-    // Un abono anulado antes que su venta se devolvió cuando se anuló el abono: su fecha manda.
+    // Si un abono se anuló antes que su venta, la plata se devolvió ese día y vale la fecha del abono.
     private static IQueryable<PagoLeido> Pagos(LedgerDbContext contexto) =>
         contexto.Ventas.AsNoTracking().SelectMany(v => v.Pagos, (v, p) => new PagoLeido
         {
@@ -85,7 +85,7 @@ public sealed class ConsultaDeCaja(IDbContextFactory<LedgerDbContext> fabrica) :
     private static HechoDeCaja ComoCobro(PagoLeido pago) =>
         new(pago.Registrado, Rubro(pago), pago.Monto, NumeroDeVenta: pago.NumeroDeVenta, Detalle: pago.Cliente);
 
-    // El mismo día resta de su propio rubro; otro día es una devolución de ese día (ADR-0013).
+    // Una anulación del mismo día resta de su propio rubro. La de otro día es una devolución de ese otro día (ADR-0013).
     private static HechoDeCaja ComoAnulacion(PagoLeido pago, DateTime momento) => new(
         momento,
         momento.Date == pago.Registrado.Date ? Rubro(pago) : RubroDeCaja.Devoluciones,

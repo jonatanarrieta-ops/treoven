@@ -5,7 +5,7 @@ using System.Windows.Input;
 
 namespace Ledger.Desktop.Common;
 
-// En WPF las flechas solo mueven el foco; aquí también eligen, como en cualquier grupo de opciones.
+// En WPF las flechas solo mueven el foco. Aquí también eligen, como en cualquier grupo de opciones.
 public static class PistaConFlechas
 {
     public static readonly DependencyProperty EligenProperty = DependencyProperty.RegisterAttached(

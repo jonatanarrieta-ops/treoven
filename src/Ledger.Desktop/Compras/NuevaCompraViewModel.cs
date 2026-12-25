@@ -96,14 +96,14 @@ public sealed partial class NuevaCompraViewModel(
         OnPropertyChanged(nameof(MensajeSinLineas));
     }
 
-    // Con la fecha de antes se guardaría una que nadie escribió.
+    // Si se dejara la fecha de antes, se guardaría una que nadie escribió.
     public void AvisarFechaNoEntendida()
     {
         Fecha = null;
         Aviso.MostrarError(FechasEnTexto.NoEntendida);
     }
 
-    // Sin espera, porque Enter puede llegar pegado a la última letra, como lo manda un lector de barras.
+    // Sin espera: un lector de barras manda Enter pegado a la última letra.
     partial void OnTextoChanged(string value) => Resultados = Buscando
         ? BusquedaDeProductos.Buscar(_todos, p => p.Producto, value)
         : [];
@@ -148,11 +148,9 @@ public sealed partial class NuevaCompraViewModel(
         }
     }
 
-    // Con ejecuciones a la vez, el botón ya sirve cuando se le devuelve el cursor.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task GuardarAsync()
     {
-        // El segundo toque de un doble clic, mientras se guarda o recién guardada.
         if (Guardando || NumeroRegistrado is not null || !SePuedeGuardar())
         {
             return;

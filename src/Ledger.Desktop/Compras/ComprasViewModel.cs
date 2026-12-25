@@ -81,7 +81,6 @@ public sealed partial class ComprasViewModel : ObservableObject
 
     async partial void OnCompraSeleccionadaChanged(FilaDeCompra? value)
     {
-        // Al refrescar, la lista suelta la compra elegida y luego se vuelve a elegir: el detalle no se toca.
         if (!_recarga.EnCurso)
         {
             await MostrarDetalleAsync();
@@ -93,7 +92,7 @@ public sealed partial class ComprasViewModel : ObservableObject
     {
         if (await _ventanas.RegistrarAsync() is int numero)
         {
-            // Va antes de volver a leer: si la lectura falla, la compra ya está guardada.
+            // La compra ya está guardada, aunque falle la lectura que sigue.
             Detalle.Aviso.MostrarExito($"Compra N° {numero} registrada.");
             await BuscarAsync();
         }
@@ -138,7 +137,6 @@ public sealed partial class ComprasViewModel : ObservableObject
         });
     }
 
-    // Se compara con la última que se pidió: la que se ve puede estar por cambiar.
     private Task MostrarDetalleAsync() =>
         CompraSeleccionada?.Compra.Id == Detalle.CompraPedida
             ? Task.CompletedTask

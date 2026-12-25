@@ -5,12 +5,12 @@
 
   <FontFamily x:Key="FuenteInterfaz">pack://application:,,,/Ledger;component/Tema/Fuentes/#IBM Plex Sans</FontFamily>
   <FontFamily x:Key="FuenteCifras">pack://application:,,,/Ledger;component/Tema/Fuentes/#IBM Plex Mono</FontFamily>
-  <!-- Solo el título y el total de Vender. -->
+  <!-- La usan solo el título y el total de Vender. -->
   <FontFamily x:Key="FuenteVitrina">pack://application:,,,/Ledger;component/Tema/Fuentes/#Bricolage Grotesque</FontFamily>
 
   <!--
     Las páginas y ventanas ponen la fuente en su raíz. Los globos, los menús y los diálogos de WPF-UI no cuelgan de
-    ninguna: la reciben aquí.
+    ninguna y la reciben aquí.
   -->
   <Style BasedOn="{StaticResource {x:Type ToolTip}}" TargetType="ToolTip">
     <Setter Property="FontFamily" Value="{StaticResource FuenteInterfaz}" />

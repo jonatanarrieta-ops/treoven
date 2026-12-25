@@ -26,7 +26,7 @@ public partial class VentanaAsistente
         viewModel.Terminado += (_, _) => DialogResult = true;
         Loaded += (_, _) => EmpezarElPaso();
 
-        // Al terminar, el asistente se cierra mientras guarda: por eso se mira DialogResult.
+        // Al terminar, el asistente se cierra mientras guarda, y ese cierre no se debe cancelar.
         Closing += (_, e) => e.Cancel = viewModel.Guardando && DialogResult != true;
         ConfirmacionDeCierre.Activar(
             this, dialogos, () => DialogResult != true, () => viewModel.AdvertenciaAlCerrar);
@@ -38,7 +38,7 @@ public partial class VentanaAsistente
         return ShowDialog() == true;
     }
 
-    // Antes de verse, el paso nuevo no puede recibir el teclado.
+    // El paso nuevo no puede recibir el teclado antes de verse.
     private void EmpezarElPaso() =>
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {
@@ -46,7 +46,7 @@ public partial class VentanaAsistente
             Contenido.MoveFocus(new TraversalRequest(FocusNavigationDirection.First));
         });
 
-    // El aviso sale debajo de las paletas: sin desplazarse, no se vería.
+    // El aviso sale debajo de las paletas y no se vería sin desplazarse.
     private void MostrarElAvisoDeColores() =>
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () =>
         {

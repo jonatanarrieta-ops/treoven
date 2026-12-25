@@ -1,6 +1,6 @@
 namespace Ledger.Infrastructure.Documentos;
 
-// Escribe al lado y reemplaza al final: si algo falla, no queda un archivo a medias ni se daña el que ya estaba.
+// Escribe en un archivo aparte y reemplaza al final. Si algo falla, no queda uno a medias ni se daña el que ya estaba.
 public static class ArchivoCompleto
 {
     public static void Escribir(string ruta, Action<Stream> escribir, CancellationToken cancellationToken)

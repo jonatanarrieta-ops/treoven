@@ -56,7 +56,7 @@ public sealed class InventarioRepository(IDbContextFactory<LedgerDbContext> fabr
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
 
-        // Uno de más: el último que se muestra saca de él su costo anterior.
+        // Se lee uno de más para sacar de él el costo anterior del último que se muestra.
         var leidos = await LeerAsync(DelProducto(contexto, productoId).Take(cantidad + 1), null, cancellationToken);
         return [.. leidos.Take(cantidad)];
     }
@@ -67,7 +67,7 @@ public sealed class InventarioRepository(IDbContextFactory<LedgerDbContext> fabr
             .OrderByDescending(m => m.Fecha)
             .ThenByDescending(m => m.Id);
 
-    // El costo anterior de cada movimiento es el que dejó el siguiente de la lista; el del último llega de afuera.
+    // El costo anterior de cada movimiento es el que dejó el siguiente de la lista. El del último llega en costoPrevio.
     private static async Task<IReadOnlyList<MovimientoDeKardex>> LeerAsync(
         IQueryable<MovimientoInventario> movimientos, Money? costoPrevio, CancellationToken cancellationToken)
     {

@@ -2,7 +2,7 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Domain.Seguridad;
 
-// Según NIST SP 800-63B lo que importa es el largo; no se exigen mayúsculas, números ni símbolos.
+// No se exigen mayúsculas, números ni símbolos porque, según NIST SP 800-63B, lo que importa es el largo.
 public static class PoliticaDeContrasena
 {
     public const int LongitudMinima = 8;

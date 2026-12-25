@@ -86,7 +86,7 @@ public partial class VentanaNuevaCompra
         campo.Focus();
         campo.SelectAll();
 
-        // De última: al recibir el foco, el campo se trae a la vista él solo y dejaría la línea cortada.
+        // Al recibir el foco, el campo se trae a la vista él solo y dejaría la línea cortada.
         fila.BringIntoView();
     }
 

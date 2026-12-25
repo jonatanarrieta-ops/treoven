@@ -2,7 +2,7 @@ using Ledger.Domain.Common;
 
 namespace Ledger.Domain.Ventas;
 
-// Un abono registrado por error no se borra: se anula con motivo (RF-CRE-08).
+// Un abono registrado por error no se borra, se anula con motivo (RF-CRE-08).
 public sealed class Pago : Entidad
 {
     public const int LongitudMaximaNota = 200;
@@ -25,7 +25,7 @@ public sealed class Pago : Entidad
 
     public DateTime Fecha { get; private set; }
 
-    // El momento real en que se anotó, aunque Fecha sea de otro día.
+    // Es el momento real en que se anotó, aunque Fecha sea de otro día.
     public DateTime Registrado { get; private set; }
 
     public Money Monto { get; private set; }
@@ -49,7 +49,7 @@ public sealed class Pago : Entidad
         MotivoAnulacion = motivo;
     }
 
-    // Con el mismo método no cambia nada: su marca pudo cambiar en Ajustes después de este pago.
+    // Con el mismo método no se cambia nada, porque su marca pudo cambiar en Ajustes después de este pago.
     internal void CambiarForma(FormaDePago forma)
     {
         if (forma.MetodoPagoId != MetodoPagoId)

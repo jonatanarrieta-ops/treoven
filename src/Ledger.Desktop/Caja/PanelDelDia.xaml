@@ -78,7 +78,7 @@
           Style="{StaticResource ColumnaDeslizable}"
           Visibility="{Binding TieneCuenta, Converter={StaticResource BoolAVisibilidad}}">
           <StackPanel Margin="16,8">
-            <!-- Recorta la línea del primer renglón: la del encabezado está justo encima. -->
+            <!-- Recorta la línea del primer renglón, que quedaría pegada a la del encabezado. -->
             <Border ClipToBounds="True">
               <comun:ListaSinEnvoltorio
                 Margin="0,-1,0,0"

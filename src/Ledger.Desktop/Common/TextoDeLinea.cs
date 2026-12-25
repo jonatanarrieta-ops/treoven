@@ -7,7 +7,7 @@ public static class TextoDeLinea
 {
     public const string CantidadMalEscrita = "La cantidad debe ser un número entero mayor que cero.";
 
-    // Un lector de barras con el cursor en la cantidad escribiría ahí el código.
+    // Un lector de barras escribiría el código en la cantidad si el cursor está en ella.
     public const int CantidadMaxima = 999_999;
 
     public static string CantidadDeMas => $"La cantidad no puede pasar de {CantidadMaxima:N0}.";

@@ -33,7 +33,7 @@ public static class TextosDeBalance
         return EsUnAnio(desde, hasta) ? Anio(desde) : RangoCorto(desde, hasta, hoy);
     }
 
-    // Lo que va del mes contra un mes entero no es parejo: hay que decirlo.
+    // Dice "completo" cuando se compara un periodo en curso con uno entero.
     public static string NombreDelAnterior(BalanceDelPeriodo balance, DateOnly hoy)
     {
         ArgumentNullException.ThrowIfNull(balance);

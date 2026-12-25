@@ -9,7 +9,7 @@
   mc:Ignorable="d"
   d:DataContext="{d:DesignInstance Type=comun:PeriodoElegido}">
 
-  <!-- Si las fechas no caben al lado de la lista pasan abajo, desde el borde izquierdo: por eso ALaIzquierda va en esta fila. -->
+  <!-- Si las fechas no caben al lado de la lista pasan abajo, desde el borde izquierdo. Por eso ALaIzquierda va en esta fila. -->
   <WrapPanel Margin="0,0,-12,-8">
     <ContentPresenter Content="{Binding ALaIzquierda, ElementName=Raiz}" />
     <ComboBox

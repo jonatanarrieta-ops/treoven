@@ -14,7 +14,7 @@ public sealed class CajaDiariaConfiguration : IEntityTypeConfiguration<CajaDiari
         builder.Property(c => c.Nota).HasMaxLength(CajaDiaria.LongitudMaximaNota);
         builder.HasMany(c => c.Movimientos).WithOne().HasForeignKey(m => m.CajaId);
 
-        // Con nombre propio: la base de la cuenta guardada chocaría con la de la caja.
+        // Las columnas llevan nombre propio porque la base de la cuenta guardada chocaría con la de la caja.
         builder.OwnsOne(c => c.Cierre, cierre =>
         {
             cierre.Ignore(c => c.Esperado);

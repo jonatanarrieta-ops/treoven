@@ -44,7 +44,7 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
 
     public event EventHandler? Cambio;
 
-    // La última que se pidió ver. Mientras se lee, Venta sigue siendo la anterior.
+    // Es la última que se pidió ver. Mientras se lee, Venta sigue siendo la anterior.
     public Guid? VentaPedida { get; private set; }
 
     public Aviso Aviso { get; } = new();
@@ -60,7 +60,7 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         nameof(HayVenta), nameof(Textos), nameof(PuedeCobrar), nameof(PuedeModificar), nameof(EsCreditoModificable))]
     public partial VentaDetalle? Venta { get; private set; }
 
-    // Una acción a la vez: abonar y saldar juntas cobrarían dos veces.
+    // Corre una sola acción a la vez, porque abonar y saldar juntas cobrarían dos veces.
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(
         nameof(RegistrarAbonoCommand), nameof(SaldarCommand), nameof(AnularAbonoCommand), nameof(GuardarComisionCommand),
@@ -77,7 +77,7 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
 
     private bool PuedeAbrir => !Desactualizada;
 
-    // El botón de un formulario ya cerrado conserva el foco un instante: un segundo Intro no debe volver a usarlo.
+    // El botón de un formulario ya cerrado conserva el foco un instante, y un segundo Intro no debe volver a usarlo.
     private bool PuedeAbonar => PuedeActuar && Formularios.Abierto == FormularioDeVenta.Abono;
 
     private bool PuedeCorregir => PuedeActuar && Formularios.Abierto == FormularioDeVenta.Correccion;
@@ -102,7 +102,7 @@ public sealed partial class DetalleVentaViewModel : ObservableObject
         VentaPedida = ventaId;
         if (ventaId is not Guid id)
         {
-            // El aviso se queda: al saldar con el filtro "Deben", la venta sale de la lista y es lo único que lo confirma.
+            // Al saldar con el filtro "Deben", la venta sale de la lista y este aviso es lo único que lo confirma.
             Mostrar(null);
             return;
         }

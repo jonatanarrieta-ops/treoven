@@ -19,7 +19,7 @@ public partial class DiasDeCajaPage
         {
             await viewModel.CargarAsync();
 
-            // El botón que trajo hasta aquí se fue con su página.
+            // El botón que trajo hasta aquí tenía el foco y se fue con su página.
             await RecuperarElFocoAsync();
         };
     }
@@ -36,7 +36,7 @@ public partial class DiasDeCajaPage
     private async Task RecuperarElFocoAsync() =>
         await Dispatcher.InvokeAsync(RecuperarElFoco, DispatcherPriority.Background);
 
-    // Si se va la fila que lo tenía, WPF se lo deja a la lista entera.
+    // Si se va la fila que tenía el foco, WPF se lo deja a la lista entera.
     private void RecuperarElFoco()
     {
         if (FocoPerdido.En(this) || Lista.IsKeyboardFocused)

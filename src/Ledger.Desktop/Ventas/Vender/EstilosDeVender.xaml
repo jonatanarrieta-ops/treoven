@@ -67,7 +67,7 @@
             Foreground="{DynamicResource SystemFillColorCautionBrush}"
             Text="{Binding AvisoDeStock}" />
         </Border>
-        <!-- El panel mide cada ficha sin límite de ancho; dentro del Canvas un nombre largo no la ensancha. -->
+        <!-- El panel mide cada ficha sin límite de ancho. Dentro del Canvas, un nombre largo no la ensancha. -->
         <Canvas x:Name="Textos" Grid.Row="1" Height="42">
           <StackPanel Width="{Binding ActualWidth, ElementName=Textos}">
             <TextBlock

@@ -33,7 +33,7 @@ public sealed record VentaResumen(
     public EstadoVenta Estado => Anulada ? EstadoVenta.Anulada : Saldo > 0 ? EstadoVenta.ConSaldo : EstadoVenta.Pagada;
 }
 
-// Lo vendido es del filtro; lo que se debe es de toda la cartera, sin importar fechas.
+// Lo vendido depende del filtro. Lo que se debe es de toda la cartera, sin importar fechas.
 public sealed record ResultadoDeVentas(
     IReadOnlyList<VentaResumen> Ventas, decimal TotalVendido, decimal PorCobrar, int ClientesQueDeben);
 
@@ -53,7 +53,7 @@ public sealed record PagoRegistrado(
     DateTime? FechaAnulacion,
     string? MotivoAnulacion)
 {
-    // El de otro día guarda el inicio de ese día, no la hora en que se pagó.
+    // Un pago de otro día guarda el inicio de ese día y no la hora en que se pagó.
     public bool ConHora => Fecha == Registrado;
 
     public bool EsDeLaVenta(VentaDetalle venta)

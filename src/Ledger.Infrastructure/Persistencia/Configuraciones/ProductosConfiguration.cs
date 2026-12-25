@@ -12,7 +12,7 @@ public sealed class ProductoConfiguration : IEntityTypeConfiguration<Producto>
     {
         builder.ToTable(tabla => tabla.HasCheckConstraint("CK_Producto_Precios", "\"PrecioVentaCentavos\" >= 0"));
 
-        // El producto siempre se lee con sus presentaciones: sin ellas no tiene código, stock ni precio real.
+        // El producto siempre se lee con sus presentaciones, porque sin ellas no tiene código, stock ni precio real.
         builder.HasMany(p => p.Presentaciones).WithOne().HasForeignKey(p => p.ProductoId);
         builder.Navigation(p => p.Presentaciones).AutoInclude();
 

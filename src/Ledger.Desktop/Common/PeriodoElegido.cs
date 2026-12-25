@@ -33,7 +33,7 @@ public sealed partial class PeriodoElegido : ObservableObject
     [ObservableProperty]
     public partial DateTime? Hasta { get; set; }
 
-    // Aparte de Seleccionado, que la lista desplegable deja nulo al soltarse de la pantalla.
+    // Va aparte de Seleccionado, que la lista desplegable deja nulo al soltarse de la pantalla.
     public Periodo Periodo { get; private set; }
 
     public bool EligeFechas => Periodo == Periodo.Rango;
@@ -54,7 +54,7 @@ public sealed partial class PeriodoElegido : ObservableObject
 
     public void ElegirRango(DateOnly desde, DateOnly hasta) => ElegirRango(desde, hasta, Periodo.Rango);
 
-    // El rango de antes se calcula justo antes de cambiar y no se guarda: el de "Este mes" es otro al pasar de mes.
+    // Se calcula aquí y no al elegir el periodo, porque "Este mes" es otro rango al pasar de mes.
     partial void OnSeleccionadoChanging(OpcionDePeriodo? value) => _rangoAnterior = Rango;
 
     partial void OnDesdeChanging(DateTime? value) => _rangoAnterior = Rango;

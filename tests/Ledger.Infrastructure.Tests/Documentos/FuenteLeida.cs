@@ -9,7 +9,7 @@ namespace Ledger.Infrastructure.Tests.Documentos;
 // Los anchos, en milésimas del tamaño.
 internal sealed partial class FuenteLeida
 {
-    // El que da el formato PDF a un dibujo sin ancho propio: el del cuadro de una letra que la tipografía no tiene.
+    // El ancho que el formato PDF da a un dibujo sin ancho propio, como el cuadro de una letra que la tipografía no tiene.
     private const double AnchoPorDefecto = 1000;
 
     private readonly Dictionary<int, string> _letras = [];

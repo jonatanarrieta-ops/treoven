@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Ledger.Domain.Seguridad;
 
-// Sin 0/O ni 1/I/L para que no se confundan al copiarlo a mano. 20 símbolos de 31 posibles: unos 99 bits.
+// Sin 0/O ni 1/I/L, que se confunden al copiarlo a mano. Son 20 símbolos de 31 posibles, unos 99 bits.
 public static class CodigoRecuperacion
 {
     public const string Alfabeto = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";

@@ -184,7 +184,7 @@ public sealed class ServicioDeVentas(IVentaRepository repositorio, TimeProvider 
         return canales.All(c => c.Id != datos.CanalVentaId) ? Resultado.Fallo(FaltaElCanal) : Resultado.Exito();
     }
 
-    // Sin método no falla aquí: el dominio decide si hacía falta.
+    // Sin método no falla aquí, porque el dominio decide si hacía falta.
     private async Task<Resultado<FormaDePago?>> ElegirFormaDePagoAsync(Guid? metodoPagoId, CancellationToken cancellationToken)
     {
         if (metodoPagoId is not Guid id)

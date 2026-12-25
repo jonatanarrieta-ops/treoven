@@ -3,10 +3,10 @@ using System.Windows.Controls;
 
 namespace Ledger.Desktop.Balance;
 
-// No pide ancho para la barra: lo que manda es la pista.
+// No pide ancho, porque el tramo se calcula sobre el que le den.
 public sealed class TramoDeBarra : Decorator
 {
-    // Un valor muy pequeño junto a uno enorme desaparecería.
+    // Un valor muy pequeño desaparecería junto a uno enorme.
     private const double AnchoMinimo = 2;
 
     public static readonly DependencyProperty InicioProperty = Registrar(nameof(Inicio));

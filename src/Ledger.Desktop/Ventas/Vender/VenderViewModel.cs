@@ -10,7 +10,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Ledger.Desktop.Ventas.Vender;
 
-// Vive mientras el programa esté abierto: la venta a medias sigue ahí al volver de otra pantalla.
 public sealed partial class VenderViewModel : ObservableObject
 {
     private readonly IServicioDeVentas _ventas;
@@ -24,7 +23,7 @@ public sealed partial class VenderViewModel : ObservableObject
     private bool _leidos;
     private bool _cobrando;
 
-    // Lo que se lee de fondo cambia las líneas, pero no quita un error que todavía no se ha leído.
+    // Lo que se lee de fondo cambia las líneas, pero no debe quitar un error que todavía no se ha leído.
     private bool _releyendo;
 
     public VenderViewModel(
@@ -88,7 +87,8 @@ public sealed partial class VenderViewModel : ObservableObject
         await RefrescarAsync(_turno.Pedir());
     }
 
-    // Al salir de la pantalla, y no al volver: si se salió antes de que terminara de guardar, nadie la ha visto todavía.
+    // Se olvida al salir de la pantalla y no al volver. Si se salió antes de que terminara de guardar, nadie la ha
+    // visto todavía.
     public void OlvidarLoCobrado()
     {
         Cobrada = null;
@@ -112,7 +112,7 @@ public sealed partial class VenderViewModel : ObservableObject
         }
     }
 
-    // Un lector de barras escribe el código completo: manda sobre los que solo lo contienen y sobre la categoría elegida.
+    // Un lector de barras escribe el código completo, que manda sobre los que solo lo contienen y sobre la categoría elegida.
     [RelayCommand]
     private void AgregarBuscado()
     {
@@ -138,11 +138,11 @@ public sealed partial class VenderViewModel : ObservableObject
         Cobro.Limpiar();
     }
 
-    // Con ejecuciones a la vez, el botón no pierde el foco del teclado al cancelar la pregunta de la caja.
+    // Sin AllowConcurrentExecutions el botón se apaga mientras corre y pierde el foco del teclado.
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task CobrarAsync()
     {
-        // F12 otra vez tras vender: pedir productos haría creer que la venta falló.
+        // Si se presiona F12 otra vez tras vender, pedir productos haría creer que la venta falló.
         if (_cobrando || HayCobrada)
         {
             return;
@@ -162,7 +162,7 @@ public sealed partial class VenderViewModel : ObservableObject
             _cobrando = false;
         }
 
-        // Ya sin impedir otro cobro: la venta siguiente no espera a estas lecturas.
+        // Aquí ya se puede cobrar otra vez, para que la venta siguiente no espere a estas lecturas.
         if (guardada is not null)
         {
             var recibo = Recibo.MostrarAsync(guardada.Id, pagoId: null, $"Recibo N° {guardada.Numero}", "Si el cliente lo pide");
@@ -186,12 +186,12 @@ public sealed partial class VenderViewModel : ObservableObject
             return null;
         }
 
-        // El error anterior ya se corrigió: si se cancela el cobro, no puede quedar como la razón.
+        // El error anterior ya se corrigió. Si se cancela el cobro, no puede quedar como la razón.
         Aviso.Ocultar();
         return datos.Valor;
     }
 
-    // Antes de ofrecer abrir la caja: si la venta no se pudiera registrar, quedaría abierta sin haber vendido.
+    // Va antes de ofrecer abrir la caja. Si la venta no se pudiera registrar, la caja quedaría abierta sin haber vendido.
     private async Task<bool> RevisarAsync(NuevaVenta venta)
     {
         var revision = await _ventas.RevisarAsync(venta);
@@ -213,7 +213,7 @@ public sealed partial class VenderViewModel : ObservableObject
             return null;
         }
 
-        // La venta ya está guardada: se limpia antes de releer, para que un error al leer no deje cobrarla dos veces.
+        // La venta ya está guardada. Se limpia antes de releer para que un error al leer no deje cobrarla dos veces.
         var cobrada = VentaCobrada.De(resultado.Valor.Numero, venta, metodo);
         Vaciar();
         Texto = string.Empty;
@@ -222,7 +222,8 @@ public sealed partial class VenderViewModel : ObservableObject
         return resultado.Valor;
     }
 
-    // El error general, justo después de cobrar, haría creer que la venta no se guardó. Dice cuál: la siguiente ya pudo empezar.
+    // El error general, justo después de cobrar, haría creer que la venta no se guardó. El aviso dice cuál, porque la
+    // siguiente ya pudo empezar.
     private async Task ReleerAsync(int numero)
     {
         int turno = _turno.Pedir();

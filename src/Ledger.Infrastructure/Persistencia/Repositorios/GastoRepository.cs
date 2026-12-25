@@ -42,7 +42,7 @@ public sealed class GastoRepository(IDbContextFactory<LedgerDbContext> fabrica) 
             })
             .ToListAsync(cancellationToken);
 
-        // El texto se compara sin tildes; con los pocos gastos de un periodo es más simple filtrarlo aquí.
+        // El texto se compara sin tildes, y con los pocos gastos de un periodo es más simple filtrarlo aquí.
         string texto = TextoDeBusqueda.Normalizar(filtro.Texto);
         var lista = filas
             .Where(f => texto.Length == 0

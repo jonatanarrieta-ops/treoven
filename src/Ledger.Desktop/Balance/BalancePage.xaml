@@ -66,7 +66,7 @@
       Message="{Binding Aviso.Mensaje}"
       Severity="{Binding Aviso.Severidad}" />
 
-    <!-- Recibe el foco para poder bajar con el teclado: casi nada de lo que tiene dentro lo recibe. -->
+    <!-- Recibe el foco para poder bajar con el teclado, porque casi nada de lo que tiene dentro lo recibe. -->
     <ScrollViewer
       x:Name="Contenido"
       Grid.Row="2"

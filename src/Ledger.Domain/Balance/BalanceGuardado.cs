@@ -26,7 +26,7 @@ public sealed record IndicadoresDeBalance(
 
     public bool TieneMovimientos => VentasBrutas > Money.Cero || Gastos > Money.Cero;
 
-    // Se redondea cada componente y los subtotales salen de ahí, así lo que se ve suma exacto.
+    // Los subtotales salen de los componentes ya redondeados, para que las filas sumen exactamente lo que se ve.
     public IndicadoresDeBalance EnPesos() => new(
         VentasBrutas.EnPesos(),
         Comisiones.EnPesos(),
@@ -41,7 +41,7 @@ public sealed record IndicadoresDeBalance(
         InventarioAPrecioDeVenta.EnPesos());
 }
 
-// RF-BAL-04: es una copia, no un cierre; los datos del periodo se pueden seguir corrigiendo.
+// Es una copia de las cifras y no cierra el periodo, cuyos datos se pueden seguir corrigiendo (RF-BAL-04).
 public sealed class BalanceGuardado : Entidad
 {
     private BalanceGuardado()

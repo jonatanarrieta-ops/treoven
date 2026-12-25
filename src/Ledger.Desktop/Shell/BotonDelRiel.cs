@@ -5,8 +5,7 @@ using System.Windows.Controls;
 
 namespace Ledger.Desktop.Shell;
 
-// Para un lector de pantalla, elegirla es hacer clic aunque ya esté marcada: desde una página interior, así se vuelve
-// a la suya.
+// Un lector de pantalla no vuelve a elegir una opción ya marcada. Aquí debe poder, para salir de una página interior.
 public sealed class BotonDelRiel : RadioButton
 {
     protected override AutomationPeer OnCreateAutomationPeer() => new Automatizacion(this);

@@ -1,6 +1,6 @@
 namespace Ledger.Infrastructure.Almacenamiento;
 
-// En LocalAppData y no en la carpeta de instalación: reinstalar o actualizar no toca los datos.
+// Los datos van en LocalAppData para que reinstalar o actualizar el programa no los toque.
 public sealed class RutasDeDatos
 {
     private const string NombreCarpetaRaiz = "Ledger";
@@ -28,7 +28,7 @@ public sealed class RutasDeDatos
 
     public string CarpetaRespaldos => Path.Combine(CarpetaRaiz, "respaldos");
 
-    // No entra al respaldo: cada recibo se vuelve a crear desde su venta (ADR-0014).
+    // No entra al respaldo porque cada recibo se vuelve a crear desde su venta (ADR-0014).
     public string CarpetaRecibos => Path.Combine(CarpetaRaiz, "recibos");
 
     public string ArchivoBaseDeDatos => Path.Combine(CarpetaRaiz, "ledger.db");

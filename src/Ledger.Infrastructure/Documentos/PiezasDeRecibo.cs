@@ -59,8 +59,8 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
         Escribir(celda.AddParagraph(), ReciboEnTexto.Anulacion(anulacion), Letra(tamanos.Normal), libre);
     }
 
-    // En una sola tabla: MigraDoc solo mantiene juntas en una hoja las filas de una misma tabla.
-    // Las columnas son los cortes de todos los renglones, para que cada nombre use lo que su cifra le deja.
+    // Todo va en una sola tabla porque MigraDoc solo mantiene juntas en una hoja las filas de una misma tabla.
+    // Hay una columna por cada corte de los renglones, para que cada nombre use lo que su cifra le deja.
     public void AgregarCuentas(Recibo recibo, double anchoDelBloque)
     {
         var cuentas = ReciboEnTexto.Cuentas(recibo)
@@ -166,7 +166,7 @@ internal sealed class PiezasDeRecibo(DocumentElements elementos, double ancho, T
         fila.Borders.Bottom.Color = Colors.LightGray;
     }
 
-    // Una tabla no tiene margen de arriba: el espacio va antes, en un párrafo vacío.
+    // Una tabla no tiene margen de arriba, así que el espacio se pone antes con un párrafo vacío.
     public void AgregarEspacio(double alto)
     {
         var espacio = elementos.AddParagraph();

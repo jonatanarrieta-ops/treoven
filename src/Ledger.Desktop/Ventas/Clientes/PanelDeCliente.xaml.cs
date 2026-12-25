@@ -27,8 +27,8 @@ public partial class PanelDeCliente
         (Contenido.Template.FindName("Desplazamiento", Contenido) as ScrollViewer)?.ScrollToTop();
     }
 
-    // WPF solo sabe moverse entre las compras ya dibujadas y se saltaría las demás. Ninguna es parada del tabulador: así,
-    // desde cualquiera, Tab sale a los botones y Mayús+Tab vuelve al formulario.
+    // WPF solo sabe moverse entre las compras ya dibujadas y se saltaría las demás. El tabulador no para en ninguna, y
+    // así desde cualquiera Tab sale a los botones y Mayús+Tab vuelve al formulario.
     private void AlPresionarTecla(object sender, KeyEventArgs e)
     {
         bool atras = e.KeyboardDevice.Modifiers == ModifierKeys.Shift;

@@ -27,7 +27,7 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
     [ObservableProperty]
     public partial CanalResumen? Canal { get; set; }
 
-    // Nulo: el que tenía ya no se usa en el negocio, y se conserva mientras no se elija otro.
+    // Queda nulo si el método de la venta ya no se usa en el negocio, y se conserva el que tenía mientras no se elija otro.
     [ObservableProperty]
     public partial OpcionDeLista? MetodoContado { get; set; }
 
@@ -44,7 +44,7 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
 
     public bool TieneCambios => CambiaronLosDatos() || ComisionEnPantalla != _comisionGuardada;
 
-    // Las listas de la pantalla sueltan lo elegido al vaciarse: por eso se guarda antes y se repone después.
+    // Las listas de la pantalla sueltan lo elegido al vaciarse, así que se guarda antes y se repone después.
     public void MostrarOpciones(OpcionesDeVenta opciones)
     {
         ArgumentNullException.ThrowIfNull(opciones);
@@ -54,7 +54,7 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         Canales.Reemplazar(opciones.Canales);
         MetodosPago.Reemplazar(opciones.MetodosPago);
 
-        // Que a su cliente le cambien el nombre no es corregir la venta.
+        // Si al cliente le cambiaron el nombre, eso no es corregir la venta.
         bool esElDeLaVenta = Cliente == _datosGuardados.Cliente;
         ReemplazarClientes(opciones.Clientes);
         if (esElDeLaVenta)
@@ -129,7 +129,7 @@ public sealed partial class CorreccionDeVentaViewModel : ClienteDeLaVentaViewMod
         EsCredito && FechaAcordada is { } fecha ? DateOnly.FromDateTime(fecha) : null,
         PideBorrarContacto);
 
-    // El contacto que propone el programa no lo cambió nadie.
+    // El contacto que propone el programa no cuenta como un cambio.
     private bool CambiaronLosDatos()
     {
         var datos = Datos();

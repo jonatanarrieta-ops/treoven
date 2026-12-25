@@ -29,13 +29,12 @@ public sealed class Presentacion : Entidad
 
     internal void SumarStock(int cantidad) => StockActual += cantidad;
 
-    // Costo promedio ponderado (RF-COM-02).
     internal void PromediarCosto(int cantidad, Money costoUnitario) =>
         Costo = StockActual == 0
             ? costoUnitario
             : Money.De(((StockActual * Costo.Valor) + (cantidad * costoUnitario.Valor)) / (StockActual + cantidad));
 
-    // Si nada cambió el precio real después de la compra, vuelve exactamente al de antes.
+    // Si el precio real no ha cambiado desde la compra, se vuelve al anterior exacto en vez de recalcularlo.
     internal void DescontarCompraDelCosto(CompraLinea linea)
     {
         int restante = StockActual - linea.Cantidad;

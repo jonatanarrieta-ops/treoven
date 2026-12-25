@@ -122,7 +122,7 @@
           <TextBlock Style="{StaticResource TituloDePanel}" Text="De lo que vendió a lo que ganó" />
         </Border>
         <comun:ListaSinEnvoltorio Focusable="False" Grid.IsSharedSizeScope="True" ItemsSource="{Binding Cascada}">
-          <!-- El último, que es el resultado, se queda con el alto que sobre. -->
+          <!-- El resultado es el último y se queda con el alto que sobre. -->
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <DockPanel />

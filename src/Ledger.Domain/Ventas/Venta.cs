@@ -45,7 +45,7 @@ public sealed partial class Venta : Entidad
 
     public CondicionDePago Condicion { get; private set; }
 
-    // Lo que paga el cliente: la comisión no lo cambia.
+    // Es lo que paga el cliente; la comisión no lo cambia.
     public Money TotalBruto { get; private set; }
 
     public Percentage PorcentajeComision { get; private set; }

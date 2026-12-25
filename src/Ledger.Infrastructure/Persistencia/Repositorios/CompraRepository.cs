@@ -51,8 +51,8 @@ public sealed class CompraRepository(IDbContextFactory<LedgerDbContext> fabrica)
     {
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
 
-        // El proveedor y los productos van antes que la compra: si no, EF intenta insertarlos de nuevo al recorrer las relaciones.
         await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
+        // El proveedor y los productos van antes que la compra para que EF no los inserte de nuevo al recorrer las relaciones.
         await contexto.AgregarOActualizarAsync(compra.Proveedor, cancellationToken);
 
         compra.AsignarNumero((await contexto.Compras.MaxAsync(c => (int?)c.Numero, cancellationToken) ?? 0) + 1);

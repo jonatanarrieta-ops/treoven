@@ -26,7 +26,7 @@
 
       <Style x:Key="TarjetaDeDia" BasedOn="{StaticResource TarjetaDeLista}" TargetType="ListBoxItem">
         <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
-        <!-- Los 2 de la izquierda evitan que el marco del foco quede en el filo donde la lista recorta. -->
+        <!-- Los 2 de la izquierda evitan que la lista recorte el marco del foco. -->
         <Setter Property="Margin" Value="2,0,0,6" />
       </Style>
 
@@ -136,7 +136,6 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
 
-      <!-- La barra de desplazamiento va en el espacio entre las dos columnas. -->
       <ListBox
         x:Name="Lista"
         Margin="-2,0,-14,0"
@@ -156,7 +155,7 @@
 
       <caja:PanelDelDia Grid.Column="2" Margin="0,0,0,16" DataContext="{Binding Elegido.Cuenta}">
         <caja:PanelDelDia.Style>
-          <!-- Mientras se lee no hay ninguno elegido, y con Ctrl se puede soltar. -->
+          <!-- No hay ninguno elegido mientras se lee, ni cuando se suelta con Ctrl. -->
           <Style TargetType="caja:PanelDelDia">
             <Style.Triggers>
               <DataTrigger Binding="{Binding}" Value="{x:Null}">

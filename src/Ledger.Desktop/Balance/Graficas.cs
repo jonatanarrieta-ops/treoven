@@ -82,7 +82,7 @@ public static class Graficas
         })];
     }
 
-    // Con cero los meses sin ventas: si no, desaparecen del eje.
+    // Los meses sin ventas van en cero; si no, desaparecerían del eje.
     private static List<(string Etiqueta, string Nombre, decimal Monto, bool EsActual)> PorMes(
         IReadOnlyList<VentasDelDia> dias, DateOnly desde, DateOnly hasta, DateOnly hoy)
     {
@@ -103,7 +103,7 @@ public static class Graficas
         })];
     }
 
-    // Se mide con el cero incluido: una pérdida queda a la izquierda del cero y no se sale del dibujo.
+    // Se mide con el cero incluido para que una pérdida quede a su izquierda y no se salga del dibujo.
     public static IReadOnlyList<EscalonDeBalance> Cascada(IndicadoresDeBalance indicadores)
     {
         ArgumentNullException.ThrowIfNull(indicadores);
@@ -134,7 +134,7 @@ public static class Graficas
             Negativo: p.Clase is ClaseDeEscalon.Subtotal or ClaseDeEscalon.Resultado && p.Despues < 0))];
     }
 
-    // Se corta hacia el cero: "ganó $ 17" no puede ser más de lo que ganó.
+    // Se corta hacia el cero porque "ganó $ 17" no puede ser más de lo que ganó.
     public static DeCadaCien? DeCadaCien(Money ventas, Money ganancia)
     {
         if (ventas <= Money.Cero)

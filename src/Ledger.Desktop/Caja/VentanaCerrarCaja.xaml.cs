@@ -52,7 +52,7 @@ public partial class VentanaCerrarCaja
         }
     }
 
-    // Quien cuenta escribe y da Enter: no debe cerrar a medio contar.
+    // Quien cuenta escribe y da Enter, y eso no debe cerrar la caja a medio contar.
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
         base.OnPreviewKeyDown(e);

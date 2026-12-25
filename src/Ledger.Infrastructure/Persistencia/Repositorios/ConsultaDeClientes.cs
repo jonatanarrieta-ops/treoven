@@ -12,7 +12,7 @@ public sealed class ConsultaDeClientes(IDbContextFactory<LedgerDbContext> fabric
         ArgumentNullException.ThrowIfNull(filtro);
         await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
 
-        // El resumen es de toda la cartera: se arma con todos los clientes y el filtro se aplica al final.
+        // El resumen es de toda la cartera, por eso se arma con todos los clientes y el filtro se aplica al final.
         var todos = await ListarAsync(contexto, hoy, cancellationToken);
         var deudas = todos.Select(c => c.Cliente.Deuda).OfType<DeudaDeCliente>().ToList();
 

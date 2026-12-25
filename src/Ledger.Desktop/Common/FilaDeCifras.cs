@@ -3,12 +3,11 @@ using System.Windows.Controls;
 
 namespace Ledger.Desktop.Common;
 
-// Si una cifra no cabe en su columna, el ancho se reparte según lo que pide cada una; si ni así caben, van de a dos.
 public sealed class FilaDeCifras : Panel
 {
     private const double Espacio = 8;
 
-    // Se deciden al medir y sirven al acomodar: el cuadro que no cupo se mide de nuevo, pide menos y daría otro reparto.
+    // Se guardan al medir para usarlos al acomodar. El cuadro que no cupo se mide de nuevo, pide menos y daría otro reparto.
     private double[] _pedidos = [];
     private int _porLinea = 1;
 
@@ -29,7 +28,7 @@ public sealed class FilaDeCifras : Panel
         _porLinea = _pedidos.Sum() <= Libre(ancho, _pedidos.Length) ? _pedidos.Length : 2;
         var lineas = Repartir(ancho);
 
-        // Con el ancho que le toca, para que lo que no quepa salga con puntos suspensivos.
+        // Se mide con el ancho que le toca, para que lo que no quepa salga con puntos suspensivos.
         foreach (var (cuadro, suAncho) in lineas.SelectMany(l => l).Where(c => c.Cuadro.DesiredSize.Width > c.Ancho))
         {
             cuadro.Measure(new Size(suAncho, double.PositiveInfinity));

@@ -22,7 +22,7 @@ public sealed record GrupoDeBodega(string Titulo, string Cantidad, string? Unida
             FormatoMoneda.Formatear(valor));
     }
 
-    // Lo de los inactivos sale de restar para que los centavos no lo descuadren con Balance, que los cuenta a todos.
+    // Lo de los inactivos sale de restar, para que los centavos no lo descuadren con Balance, que los cuenta a todos.
     public static string Resumir(IReadOnlyCollection<ProductoEnBodega> productos)
     {
         var (unidades, valor) = Sumar(productos.Where(p => p.Producto.Activo));

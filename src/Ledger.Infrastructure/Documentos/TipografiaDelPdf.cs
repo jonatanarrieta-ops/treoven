@@ -3,7 +3,7 @@ using PdfSharp.Fonts;
 
 namespace Ledger.Infrastructure.Documentos;
 
-// Cualquier otra letra es un error: PDFsharp la buscaría en Windows y el PDF saldría distinto en cada computador.
+// Pedir cualquier otra letra es un error. PDFsharp la buscaría en Windows y el PDF saldría distinto en cada computador.
 public sealed class TipografiaDelPdf : IFontResolver
 {
     public const string Normal = "IBM Plex Sans";
@@ -16,12 +16,12 @@ public sealed class TipografiaDelPdf : IFontResolver
     {
     }
 
-    // PDFsharp guarda una sola para todo el programa, y no deja cambiarla después de usarla.
+    // PDFsharp guarda un solo FontResolver para todo el programa y no deja cambiarlo después de usarlo.
     public static void Registrar()
     {
         if (GlobalFontSettings.FontResolver != Unica)
         {
-            // Con la que MigraDoc escribiría sus propios errores: la pide siempre, aunque no la use.
+            // MigraDoc pide siempre la letra con la que escribiría sus propios errores, aunque no la use.
             PredefinedFontsAndChars.ErrorFontName = Normal;
             GlobalFontSettings.FontResolver = Unica;
         }
