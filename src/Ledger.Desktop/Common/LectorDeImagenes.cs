@@ -6,7 +6,6 @@ namespace Ledger.Desktop.Common;
 
 public static class LectorDeImagenes
 {
-    // OnLoad suelta el archivo apenas se lee, y así se puede reemplazar o restaurar.
     public static BitmapImage? Leer(string? ruta, int anchoDePixeles = 0, Action<Exception>? alFallar = null)
     {
         if (ruta is null || !File.Exists(ruta))
@@ -18,7 +17,9 @@ public static class LectorDeImagenes
         {
             var imagen = new BitmapImage();
             imagen.BeginInit();
-            imagen.UriSource = new Uri(Path.GetFullPath(ruta));
+
+            // Por su ruta, WPF tarda varias veces más y sigue mostrando la anterior aunque el archivo cambie.
+            imagen.StreamSource = new MemoryStream(File.ReadAllBytes(ruta));
             imagen.CacheOption = BitmapCacheOption.OnLoad;
             imagen.DecodePixelWidth = anchoDePixeles;
             imagen.EndInit();
