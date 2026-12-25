@@ -58,7 +58,6 @@ public sealed partial class VenderViewModel : ObservableObject
     public ObservableCollection<OpcionDeFiltro<Guid?>> Categorias => _categorias.Opciones;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SinProductos), nameof(MensajeSinProductos))]
     public partial IReadOnlyList<ProductoEnVitrina> Productos { get; private set; } = [];
 
     [ObservableProperty]
@@ -312,8 +311,18 @@ public sealed partial class VenderViewModel : ObservableObject
     private void Filtrar()
     {
         string? categoria = _categorias.Elegida;
-        Productos = BusquedaDeProductos.Buscar(
+        var encontrados = BusquedaDeProductos.Buscar(
             _todos.Where(p => categoria is null || p.Producto.Categoria == categoria), p => p.Producto, Texto);
+
+        // Cambiar la lista, aunque sea por otra igual, dibuja otra vez todas las fichas.
+        if (!encontrados.SequenceEqual(Productos))
+        {
+            Productos = encontrados;
+        }
+
+        // También dependen de si ya se leyó y de la búsqueda, que cambian sin que cambie la lista.
+        OnPropertyChanged(nameof(SinProductos));
+        OnPropertyChanged(nameof(MensajeSinProductos));
     }
 
     private void AvisarQueEspere() => Aviso.MostrarAdvertencia(MensajesDeVenta.EspereAQueSeGuarde);
