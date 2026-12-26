@@ -5,6 +5,20 @@ Para quien instala Ivranoq en el computador de la tienda. No hace falta internet
 Ivranoq es gratuito y de código abierto: nadie tiene que pagar ni pedir permiso para usarlo. Lo hizo Jonatan David Arrieta
 Escobar. Contacto: jonatanarrietaescobar@gmail.com
 
+## Antes de instalar en Windows 11
+
+Windows 11 trae una protección llamada **Control inteligente de aplicaciones**, que Windows 10 no tiene. Cuando está activada,
+solo deja abrir los programas que Microsoft reconoce como seguros o que tienen una firma digital válida. Ivranoq todavía no
+está firmado, así que puede bloquearlo al instalar, o más adelante aunque ya funcionara.
+
+**Mírelo antes de instalar.** Abra **Seguridad de Windows**, entre a **Control de aplicaciones y navegador** y busque
+**Control inteligente de aplicaciones**:
+
+- **Si está desactivado o no aparece,** puede instalar.
+- **Si está activado,** no instale todavía: escriba al correo de contacto.
+- **Si está en evaluación,** por ahora no bloquea nada, pero Windows puede activarlo solo después. Escriba al correo antes de
+  empezar a usar Ivranoq en la tienda.
+
 ## Instalar
 
 Necesita Windows 10 (versión 1607 o posterior) o Windows 11, y el archivo `Ivranoq-Instalador-1.0.0.exe`.
@@ -20,8 +34,8 @@ Necesita Windows 10 (versión 1607 o posterior) o Windows 11, y el archivo `Ivra
 6. Siga con **Siguiente** e **Instalar**.
 7. Al final, deje marcado **Abrir Ivranoq** y toque **Finalizar**.
 
-Si Windows 11 lo bloquea y no ofrece **Ejecutar de todas formas**, puede ser el Control inteligente de aplicaciones. No
-desactive ninguna protección: escriba al correo de contacto.
+Si Windows 11 lo bloquea y no ofrece **Ejecutar de todas formas**, vea
+[Si Windows no deja abrir Ivranoq](#si-windows-no-deja-abrir-ivranoq).
 
 Microsoft ya no da soporte a Windows 10 Home y Pro. Ivranoq está hecho para funcionar ahí, pero todavía no se ha probado en
 un computador real con Windows 10. Si el suyo lo permite, conviene pasar a Windows 11.
@@ -149,6 +163,16 @@ presione Entrar.
 | `logs` | Los registros de errores y de cada respaldo restaurado, un archivo por día |
 
 Si pide ayuda técnica, diga qué estaba haciendo y qué decía el mensaje, y envíe el archivo más reciente de `logs`.
+
+### Si Windows no deja abrir Ivranoq
+
+Puede ser el [Control inteligente de aplicaciones](#antes-de-instalar-en-windows-11) si aparece uno de estos mensajes:
+
+- "Una directiva de Control de aplicaciones bloqueó este archivo."
+- "Ivranoq no pudo abrirse por un error inesperado, así que se cerrará." Este también puede salir por otras causas.
+
+El bloqueo no daña los datos: siguen en su computador. No desinstale Ivranoq, no borre su carpeta y no desactive ninguna
+protección. Mire si ese control está activado y escriba al correo de contacto con el mensaje que le salió.
 
 ### Si avisa que queda poco espacio
 
