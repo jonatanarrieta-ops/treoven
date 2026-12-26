@@ -62,6 +62,8 @@ $programa = (Get-Item (Join-Path $publicado 'win-x64\Treoven.exe')).VersionInfo
 & $iscc "/DVersion=$version" "/DTitular=$($programa.CompanyName)" "/DDerechos=$($programa.LegalCopyright)" "/DEspacio=$espacio" (Join-Path $PSScriptRoot 'Treoven.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Falló Inno Setup' }
 $conVersion = Join-Path $raiz "artefactos\instalador\Treoven-Instalador-$version.exe"
+# El botón de descarga del README apunta a este nombre, igual en todas las versiones.
+Copy-Item $conVersion (Join-Path $raiz 'artefactos\instalador\Treoven-Instalador.exe') -Force
 "Commit: $commit"
 Get-Item $conVersion |
     Select-Object Name, Length, @{ Name = 'SHA256'; Expression = { (Get-FileHash $_.FullName -Algorithm SHA256).Hash } } |

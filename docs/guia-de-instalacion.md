@@ -21,7 +21,7 @@ está firmado, así que puede bloquearlo al instalar, o más adelante aunque ya 
 
 ## Instalar
 
-Necesita Windows 10 (versión 1607 o posterior) o Windows 11, y el archivo `Treoven-Instalador-1.0.0.exe`.
+Necesita Windows 10 (versión 1607 o posterior) o Windows 11, y el archivo `Treoven-Instalador.exe`.
 
 1. Entre a Windows con la cuenta que va a usar la tienda. Los datos quedan en esa cuenta.
 2. Abra el instalador con doble clic.

@@ -4,120 +4,101 @@
 
 <h1 align="center">Treoven</h1>
 
-<p align="center">
-  Ventas, fiado, inventario y caja para tiendas pequeñas.<br>
-  Programa de escritorio para Windows, gratuito, de código abierto y sin internet.
-</p>
+<p align="center"><b>El cuaderno de la tienda, pero que hace las cuentas.</b></p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-0f7490" alt="Licencia MIT"></a>
-  <img src="https://img.shields.io/badge/versi%C3%B3n-1.0.0-0f7490" alt="Versión 1.0.0">
-  <img src="https://img.shields.io/badge/.NET-10-512bd4" alt=".NET 10">
-  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-262b33" alt="Windows 10 y 11">
+  <a href="https://github.com/jonatanarrieta-ops/ledger/releases/latest/download/Treoven-Instalador.exe"><img src="https://img.shields.io/badge/Descargar-Treoven%20para%20Windows-0f7490?style=for-the-badge" alt="Descargar Treoven para Windows"></a>
 </p>
 
-![Inicio: lo vendido hoy, la ganancia del mes, lo que deben los clientes y la plata en caja](docs/imagenes/inicio.png)
+Usted anota la venta y Treoven hace el resto: descuenta la mercancía, le suma la deuda al cliente si fue fiada y la mete en
+la cuenta de la caja. Al final del mes le dice cuánto ganó de verdad, ya sin lo que costó la mercancía ni los gastos.
 
-Treoven reemplaza el cuaderno de una tienda local: qué se vendió, quién debe, qué se está acabando, cuánta plata debe
-haber en el cajón y cuánto quedó de ganancia. Todo se guarda en el computador del negocio, sin cuentas, servidores ni
-mensualidades. Cada tienda le pone su nombre, su logo y sus colores.
+Funciona en el computador de la tienda, así se caiga el internet. Es gratis, no pide crear una cuenta y cada negocio le pone
+su nombre, su logo y sus colores.
 
-> [!IMPORTANT]
-> Treoven no hace factura electrónica ni tiquete POS electrónico. Sus recibos son internos.
+![Pantalla de inicio de una tienda de ejemplo](docs/imagenes/inicio.png)
 
-## Contenido
+## Descargar
 
-- [Qué hace](#qué-hace)
-- [Capturas](#capturas)
-- [Instalar en una tienda](#instalar-en-una-tienda)
-- [Compilar y ejecutar](#compilar-y-ejecutar)
-- [Arquitectura](#arquitectura)
-- [Pruebas y calidad](#pruebas-y-calidad)
-- [Datos, respaldos y privacidad](#datos-respaldos-y-privacidad)
-- [Crear el instalador](#crear-el-instalador)
-- [Limitaciones y lo que sigue](#limitaciones-y-lo-que-sigue)
-- [Documentación](#documentación)
-- [Licencia y autor](#licencia-y-autor)
+El [botón de arriba](https://github.com/jonatanarrieta-ops/ledger/releases/latest/download/Treoven-Instalador.exe) baja
+siempre la última versión. Sirve en Windows 10 (1607 o posterior) y Windows 11, y no hay que instalar nada más. Ábralo cuando
+termine de bajar y siga los pasos.
 
-## Qué hace
+Dos cosas antes de instalar:
 
-| Módulo | Para qué sirve |
+- El instalador no está firmado con un certificado pago. Si sale "Windows protegió su PC", toque **Más información** y después
+  **Ejecutar de todas formas**.
+- Algunos equipos con Windows 11 lo bloquean del todo, por el Control inteligente de aplicaciones.
+  [Revíselo primero](docs/guia-de-instalacion.md#antes-de-instalar-en-windows-11).
+
+La [guía de instalación](docs/guia-de-instalacion.md) explica todo con calma. Las versiones anteriores están en
+[Releases](https://github.com/jonatanarrieta-ops/ledger/releases).
+
+## Qué trae
+
+| Módulo | |
 |---|---|
-| **Inicio** | Lo vendido hoy, la ganancia del mes, lo que falta por cobrar, la plata en caja y lo que hay que reponer |
-| **Vender** | Vitrina con fotos, venta de contado o a crédito y varios métodos de pago. Con F2 se busca y con F12 se cobra |
-| **Ventas** | Historial por día, abonos, correcciones y anulaciones que devuelven la mercancía al inventario |
-| **Clientes** | Cuánto debe cada uno, cuándo quedó de pagar y quiénes llevan más de 30 días sin abonar |
-| **Productos** | Existencias, costo, ganancia, mínimo para reponer e historial de movimientos (kardex) |
-| **Compras** | Mercancía que llega, con envío e impuestos repartidos en el costo de cada producto |
-| **Gastos** | Fijos y variables, con aviso de los fijos que faltan por registrar este mes |
-| **Caja** | Apertura, entradas y salidas de efectivo, y cierre contando billetes y monedas |
-| **Balance** | De lo que se vendió a lo que se ganó, comparado con el periodo anterior |
-| **Ajustes** | Datos del negocio, seis paletas de color, listas, contraseña y respaldos |
+| Inicio | Lo vendido hoy, la ganancia del mes, lo que le deben, la plata en caja y lo que se está acabando |
+| Vender | Los productos con su foto. Se vende de contado o fiado, y se cobra con F12 |
+| Ventas | Todas las ventas por día. Desde aquí se registran abonos y se anula lo que salió mal |
+| Clientes | Cuánto debe cada uno, cuándo quedó de pagar y quién lleva más de 30 días sin abonar |
+| Productos | Existencias, costo, ganancia y el historial de cada producto |
+| Compras | La mercancía que llega. El envío se reparte en el costo de cada producto |
+| Gastos | Arriendo, luz, bolsas… y avisa si falta registrar alguno de los fijos del mes |
+| Caja | Se abre, se cierra contando los billetes y dice si cuadra, sobra o falta |
+| Balance | De lo que se vendió a lo que quedó, comparado con el periodo anterior |
 
-Además:
+También saca recibos en PDF para mandar por mensaje o imprimir, pide contraseña al entrar y hace un respaldo cada día.
 
-- Recibos en PDF, en tirilla para enviar por mensaje o en media carta para imprimir.
-- Acceso con contraseña y código de recuperación.
-- Respaldo automático cada día, y restauración desde el mismo programa.
-- Un asistente que deja la tienda lista la primera vez.
+**No hace factura electrónica ni tiquete POS electrónico.** Los recibos son internos.
 
-El detalle, requisito por requisito, está en [docs/requisitos-funcionales.md](docs/requisitos-funcionales.md).
-
-## Capturas
-
-La tienda, los clientes y las cifras de las imágenes son inventados.
+## Cómo se ve
 
 | | |
 |---|---|
-| ![Vender](docs/imagenes/vender.png)<br>**Vender:** la vitrina y la venta en curso | ![Ventas](docs/imagenes/ventas.png)<br>**Ventas:** por día, con sus abonos al lado |
-| ![Clientes](docs/imagenes/clientes.png)<br>**Clientes:** quién debe y cuánto ha pagado | ![Productos](docs/imagenes/productos.png)<br>**Productos:** existencias, ganancia y avisos |
-| ![Caja](docs/imagenes/caja.png)<br>**Caja:** lo que debe haber en el cajón | ![Cerrar caja](docs/imagenes/cerrar-caja.png)<br>**Cerrar caja:** contar y ver si cuadra |
+| ![Vender](docs/imagenes/vender.png) Vender | ![Ventas](docs/imagenes/ventas.png) Ventas |
+| ![Clientes](docs/imagenes/clientes.png) Clientes | ![Productos](docs/imagenes/productos.png) Productos |
+| ![Caja](docs/imagenes/caja.png) Caja | ![Cerrar caja](docs/imagenes/cerrar-caja.png) Cerrar caja |
 
-![Balance: el camino de las ventas a la ganancia del mes](docs/imagenes/balance.png)
+![Balance](docs/imagenes/balance.png)
 
-## Instalar en una tienda
+La tienda, los clientes y las cifras son inventados.
 
-Hace falta Windows 10 (versión 1607 o posterior) o Windows 11. No necesita internet ni instalar nada más.
+## Sus datos
 
-1. Consiga `Treoven-Instalador-1.0.0.exe`. Todavía no hay una descarga publicada: se genera desde el código, como se
-   explica en [Crear el instalador](#crear-el-instalador).
-2. Siga la [guía de instalación](docs/guia-de-instalacion.md), escrita para quien atiende la tienda. También explica cómo
-   guardar respaldos en una USB, cuidar los datos de los clientes y qué hacer si algo falla.
+Todo queda en `%LOCALAPPDATA%\Treoven`: la base de datos, las fotos, los respaldos y los recibos. Desinstalar o actualizar el
+programa no los borra, y Treoven no le envía nada a nadie.
 
-> [!WARNING]
-> El programa no tiene firma digital. En Windows 11, el **Control inteligente de aplicaciones** puede bloquearlo si está
-> activado. [Cómo revisarlo antes de instalar](docs/guia-de-instalacion.md#antes-de-instalar-en-windows-11).
+Los archivos no están cifrados y los respaldos quedan en el mismo computador. Guarde una copia por fuera cada semana, desde
+**Ajustes**, **Respaldos**.
 
-## Compilar y ejecutar
+## Para desarrolladores
 
-Requisitos: Windows, Git y el [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) (10.0.404 o una versión
-posterior de .NET 10).
+Está hecho en C# con .NET 10 y WPF, y guarda en SQLite con Entity Framework Core. Para compilarlo hace falta Windows y el
+[SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 git clone https://github.com/jonatanarrieta-ops/ledger.git treoven
 cd treoven
 dotnet build Treoven.slnx
+dotnet test --solution Treoven.slnx
 ```
 
-Para probar sin tocar los datos reales de ese computador, indique otra carpeta antes de abrirlo:
+Si ya usa Treoven en ese computador, ábralo con otra carpeta de datos para no tocar los suyos:
 
 ```powershell
 $env:TREOVEN_CARPETA_DATOS = "C:\temp\treoven-pruebas"
 dotnet run --project src/Treoven.Desktop
 ```
 
-La base de datos se crea sola la primera vez. No hay que instalar ni configurar un motor de base de datos.
-
-## Arquitectura
-
-Cuatro proyectos en capas. Las reglas del negocio no conocen la pantalla ni la base de datos, así que se prueban solas.
+### Cómo está organizado
 
 ```mermaid
 flowchart TD
-    Desktop["<b>Desktop</b><br>Ventanas y ViewModels (WPF)"]
-    Infrastructure["<b>Infrastructure</b><br>SQLite, PDF, fotos y respaldos"]
-    Application["<b>Application</b><br>Casos de uso y contratos"]
-    Domain["<b>Domain</b><br>Entidades y reglas"]
+    Desktop["<b>Desktop</b><br>Ventanas y ViewModels"]
+    Infrastructure["<b>Infrastructure</b><br>SQLite, PDF, fotos, respaldos"]
+    Application["<b>Application</b><br>Casos de uso"]
+    Domain["<b>Domain</b><br>Reglas del negocio"]
 
     Desktop --> Application
     Desktop --> Infrastructure
@@ -125,126 +106,43 @@ flowchart TD
     Application --> Domain
 ```
 
-| Proyecto | Responsabilidad | Depende de |
-|---|---|---|
-| `Treoven.Domain` | Ventas, abonos, costo promedio, caja y demás reglas. Sin bibliotecas externas | Nada |
-| `Treoven.Application` | Qué se puede hacer (vender, comprar, cerrar caja) y qué necesita de afuera, como interfaces | Domain |
-| `Treoven.Infrastructure` | Cómo se guarda: Entity Framework Core sobre SQLite, PDF, imágenes, contraseñas y respaldos | Application |
-| `Treoven.Desktop` | Lo que se ve, con MVVM, y el arranque que une las piezas | Application e Infrastructure |
+`Domain` no depende de nadie: ni de WPF, ni de la base de datos, ni de ninguna biblioteca. Dentro de cada proyecto, las
+carpetas llevan el nombre de los módulos (`Ventas`, `Caja`, `Compras`…), y cada uno tiene su proyecto de pruebas en `tests/`.
 
-Reglas que sostienen el diseño:
+Si va a cambiar algo, tenga en cuenta:
 
-- **El inventario solo cambia con movimientos.** El stock nunca se edita directo ni queda negativo.
-- **Todo o nada.** Una venta guarda juntos el cobro, el cliente, el stock y sus movimientos.
-- **Lo registrado no se borra, se anula.** Las ventas, las compras y los abonos anulados quedan con su historia.
-- **El dinero se calcula exacto,** hasta el centavo.
+- El stock no se edita directo. Cambia con un movimiento de inventario, y nunca queda negativo.
+- Una venta se guarda completa o no se guarda: cobro, cliente, stock y movimientos van en la misma transacción.
+- Las ventas, las compras y los abonos no se borran, se anulan con su motivo.
+- Las advertencias del compilador detienen la compilación.
+- La base de la 1.0.0 tiene que poder abrirse siempre. Cada cambio del modelo es una migración nueva.
 
-### Estructura del repositorio
+Usa [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet), [WPF-UI](https://github.com/lepoco/wpfui),
+[PDFsharp y MigraDoc](https://github.com/empira/PDFsharp), [Serilog](https://serilog.net/),
+[xUnit](https://github.com/xunit/xunit) y [Shouldly](https://github.com/shouldly/shouldly). Las letras son
+[IBM Plex](https://github.com/IBM/plex) y [Bricolage Grotesque](https://github.com/ateliertriay/bricolage). Lo que hace el
+programa, regla por regla, está en los [requisitos funcionales](docs/requisitos-funcionales.md).
 
-```text
-├── src/
-│   ├── Treoven.Domain/
-│   ├── Treoven.Application/
-│   ├── Treoven.Infrastructure/
-│   └── Treoven.Desktop/
-├── tests/               Un proyecto de pruebas por cada capa
-├── docs/                Requisitos, guía de instalación e imágenes
-├── instalador/          Script de Inno Setup y el que lo compila
-├── licencias/           Condiciones de uso y avisos de terceros
-├── Directory.Build.props      Versión, autor y opciones comunes
-├── Directory.Packages.props   Versiones de todas las bibliotecas
-└── Treoven.slnx
-```
+### Publicar una versión
 
-Dentro de cada proyecto, las carpetas siguen los módulos de la tienda: `Ventas`, `Caja`, `Productos`, `Compras`…
+1. Cambie la versión en `Directory.Build.props` y confirme los cambios en Git.
+2. Con [Inno Setup](https://jrsoftware.org/isinfo.php) 6.6 o posterior, corra `.\instalador\crear-instalador.ps1`.
+3. Cree un Release en GitHub con la etiqueta `v<versión>` y adjunte `artefactos\instalador\Treoven-Instalador.exe`. No le
+   cambie el nombre: el botón de descarga apunta a él.
 
-### Tecnologías
+El autor y el contacto están en `Directory.Build.props`, `LICENSE`, `licencias/CONDICIONES-DE-USO.txt`, la guía y este
+archivo. Una prueba avisa si las condiciones, `LICENSE` y el programa no coinciden.
 
-| Uso | Tecnología |
-|---|---|
-| Lenguaje y plataforma | C# sobre .NET 10 |
-| Interfaz | WPF con [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) y [WPF-UI](https://github.com/lepoco/wpfui) |
-| Base de datos | SQLite embebida, con Entity Framework Core y migraciones |
-| Documentos PDF | [PDFsharp y MigraDoc](https://github.com/empira/PDFsharp) |
-| Registro de errores | [Serilog](https://serilog.net/), un archivo por día |
-| Pruebas | [xUnit v3](https://github.com/xunit/xunit) y [Shouldly](https://github.com/shouldly/shouldly) |
-| Instalador | [Inno Setup](https://jrsoftware.org/isinfo.php) |
-| Tipografías | [IBM Plex](https://github.com/IBM/plex) y [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) |
+## Lo que sigue
 
-## Pruebas y calidad
+Respaldos más livianos y fuera del computador, código de barras, tallas y colores, cambios y devoluciones, e impresora
+térmica. No hay fechas.
 
-```powershell
-dotnet test --solution Treoven.slnx
-```
+Si algo le falla o tiene una idea, escriba a [jonatanarrietaescobar@gmail.com](mailto:jonatanarrietaescobar@gmail.com). No
+mande respaldos: llevan los datos de sus clientes.
 
-Son más de 2.800 pruebas automáticas: reglas, casos de uso, base de datos, PDF, respaldos y ventanas. Entre otras cosas,
-comprueban que los datos guardados por la 1.0.0 se puedan seguir abriendo y que las paletas tengan contraste suficiente
-para leer bien.
+## Licencia
 
-Las advertencias del compilador se tratan como errores y el estilo del `.editorconfig` se revisa al compilar.
-
-## Datos, respaldos y privacidad
-
-Los datos se guardan en `%LOCALAPPDATA%\Treoven`, fuera de la carpeta del programa, para que actualizar o desinstalar no
-los toque.
-
-| Archivo o carpeta | Contenido |
-|---|---|
-| `treoven.db` | La base de datos |
-| `imagenes` | Fotos de los productos y logo del negocio |
-| `respaldos` | Copias automáticas y las que se hacen antes de restaurar o actualizar |
-| `recibos` | Recibos en PDF, que se pueden volver a crear |
-| `logs` | Registro de errores |
-
-- **Nada sale del computador.** Treoven no envía datos ni estadísticas y no busca actualizaciones.
-- **Los datos no están cifrados.** La contraseña impide abrir el programa, pero no protege los archivos.
-- **Los respaldos automáticos quedan en el mismo disco.** Conviene guardar uno por semana en una USB.
-- **La tienda responde por los datos de sus clientes.** La guía explica
-  [cómo pedir permiso y cómo borrarlos](docs/guia-de-instalacion.md#los-datos-de-sus-clientes).
-
-## Crear el instalador
-
-Necesita Inno Setup 6.6 o posterior y no tener cambios sin confirmar en Git.
-
-```powershell
-.\instalador\crear-instalador.ps1
-```
-
-Deja `Treoven-Instalador-<versión>.exe` en `artefactos\instalador\` y muestra su tamaño y su SHA-256.
-
-**Para sacar otra versión o una copia propia,** la versión, el autor y el contacto se cambian en `Directory.Build.props`,
-`licencias/CONDICIONES-DE-USO.txt` y la guía de instalación. El autor también está en `LICENSE`, y todo eso, en este
-archivo. Si las condiciones, `LICENSE` y el programa no coinciden, falla una prueba.
-
-## Limitaciones y lo que sigue
-
-La 1.0.0 es para un computador y una caja. Todavía no se ha probado en un equipo real con Windows 10.
-
-Previsto para más adelante, sin fecha:
-
-- Respaldos más livianos, con frecuencia a elección de la tienda.
-- Lector de código de barras y etiquetas.
-- Tallas y colores.
-- Cambios y devoluciones parciales.
-- Impresora térmica.
-- Copia en la nube.
-
-## Documentación
-
-| Documento | Para quién |
-|---|---|
-| [Guía de instalación](docs/guia-de-instalacion.md) | Quien instala o usa Treoven en la tienda |
-| [Requisitos funcionales](docs/requisitos-funcionales.md) | Quien quiere saber exactamente qué hace |
-| [Condiciones de uso](licencias/CONDICIONES-DE-USO.txt) | Quien lo va a usar en su negocio |
-| [Avisos de terceros](licencias/AVISOS-DE-TERCEROS.txt) | Quien lo va a repartir o modificar |
-
-¿Encontró un error o tiene una idea? Escriba al correo de abajo con lo que estaba haciendo y lo que decía el mensaje. No
-envíe respaldos: llevan los datos de los clientes de la tienda.
-
-## Licencia y autor
-
-© 2026 **Jonatan David Arrieta Escobar** · [jonatanarrietaescobar@gmail.com](mailto:jonatanarrietaescobar@gmail.com)
-
-Treoven se distribuye con la [licencia MIT](LICENSE): cualquiera puede usarlo, cambiarlo y repartirlo si conserva el nombre
-del autor y el texto de la licencia. Las bibliotecas y las tipografías de otros autores conservan la suya; las dos familias
-tipográficas usan la SIL Open Font License 1.1.
+[MIT](LICENSE) © 2026 Jonatan David Arrieta Escobar. Puede usarlo, cambiarlo y repartirlo si conserva el nombre del autor y
+el texto de la licencia. Las bibliotecas y las letras tienen la suya, en los
+[avisos de terceros](licencias/AVISOS-DE-TERCEROS.txt).
