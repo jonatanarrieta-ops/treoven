@@ -63,8 +63,10 @@ public sealed class CajaPageTests(AplicacionDePrueba aplicacion)
     [InlineData(AnchoGrande, AltoGrande)]
     public void Abierta_NoCortaNingunaCifra(double ancho, double alto) => Abrir(
         aplicacion,
-        Abierta([.. Hechos.Select(h => h with { Valor = Money.De(h.Valor < Money.Cero ? -Millones : Millones) })], Millones)
-            with { OtrosPagos = [new("Transferencia", Millones), new("Nequi", Millones), new("Daviplata", Millones)] },
+        Abierta([.. Hechos.Select(h => h with { Valor = Money.De(h.Valor < Money.Cero ? -Millones : Millones) })], Millones) with
+        {
+            OtrosPagos = [new("Transferencia", Millones), new("Nequi", Millones), new("Daviplata", Millones)],
+        },
         (marco, _) =>
         {
             Descendientes<TextBlock>(marco).Where(t => t.IsVisible && t.Text.Contains("$ ")).ToList()

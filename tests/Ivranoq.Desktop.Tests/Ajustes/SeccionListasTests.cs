@@ -65,7 +65,10 @@ public sealed class SeccionListasTests(AplicacionDePrueba aplicacion)
         nombre.TextTrimming.ShouldBe(TextTrimming.CharacterEllipsis);
         var entero = new TextBlock
         {
-            Text = nombre.Text, FontFamily = nombre.FontFamily, FontSize = nombre.FontSize, FontWeight = nombre.FontWeight,
+            Text = nombre.Text,
+            FontFamily = nombre.FontFamily,
+            FontSize = nombre.FontSize,
+            FontWeight = nombre.FontWeight,
         };
         entero.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         entero.DesiredSize.Width.ShouldBeGreaterThan(nombre.ActualWidth);

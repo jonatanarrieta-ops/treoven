@@ -236,7 +236,9 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
     {
         _consulta.AlLeer = v => v with
         {
-            Anulada = true, FechaAnulacion = new DateTime(2026, 12, 15, 9, 30, 0), MotivoAnulacion = "Devolvió el producto",
+            Anulada = true,
+            FechaAnulacion = new DateTime(2026, 12, 15, 9, 30, 0),
+            MotivoAnulacion = "Devolvió el producto",
         };
 
         ConElPanel((panel, _) =>
@@ -300,7 +302,10 @@ public sealed class PanelDetalleDeVentaTests(AplicacionDePrueba aplicacion)
     {
         var copia = new TextBlock
         {
-            Text = texto.Text, FontFamily = texto.FontFamily, FontSize = texto.FontSize, FontWeight = texto.FontWeight,
+            Text = texto.Text,
+            FontFamily = texto.FontFamily,
+            FontSize = texto.FontSize,
+            FontWeight = texto.FontWeight,
         };
         copia.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         return copia.DesiredSize.Width;

@@ -90,7 +90,9 @@ internal sealed class ComprasFalsas : IServicioDeCompras
         int indice = Guardadas.FindIndex(c => c.Id == id);
         Guardadas[indice] = Guardadas[indice] with
         {
-            Anulada = true, FechaAnulacion = ComprasDePrueba.Ahora, MotivoAnulacion = motivo,
+            Anulada = true,
+            FechaAnulacion = ComprasDePrueba.Ahora,
+            MotivoAnulacion = motivo,
         };
         return Task.FromResult(Resultado.Exito());
     }
@@ -174,7 +176,9 @@ internal sealed class ComprasDePrueba
 
     public static CompraDetalle Anulada(CompraDetalle compra) => compra with
     {
-        Anulada = true, FechaAnulacion = new DateTime(2026, 11, 6, 9, 5, 0), MotivoAnulacion = "Se registró dos veces",
+        Anulada = true,
+        FechaAnulacion = new DateTime(2026, 11, 6, 9, 5, 0),
+        MotivoAnulacion = "Se registró dos veces",
     };
 
     public static LineaDetalle Linea(string producto, int cantidad, decimal costo, decimal? final = null, string? imagen = null) =>

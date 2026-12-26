@@ -42,7 +42,10 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
         const decimal Enorme = 125_250_000m;
         _inicio.Resumen = _inicio.Resumen with
         {
-            VendidoHoy = Enorme, GananciaDelMes = signo * Enorme, GananciaDelMesAnterior = -Enorme, PorCobrar = Enorme,
+            VendidoHoy = Enorme,
+            GananciaDelMes = signo * Enorme,
+            GananciaDelMesAnterior = -Enorme,
+            PorCobrar = Enorme,
         };
 
         ConLaPagina(enChica ? Chica : Grande, (marco, _) =>
@@ -217,7 +220,8 @@ public sealed class InicioPageTests(AplicacionDePrueba aplicacion)
     {
         var enfocado = (UIElement)Keyboard.FocusedElement;
         InputManager.Current.ProcessInput(new KeyEventArgs(
-            Keyboard.PrimaryDevice, PresentationSource.FromVisual(enfocado), 0, tecla) { RoutedEvent = Keyboard.KeyDownEvent });
+            Keyboard.PrimaryDevice, PresentationSource.FromVisual(enfocado), 0, tecla)
+        { RoutedEvent = Keyboard.KeyDownEvent });
         AplicacionDePrueba.Esperar();
     }
 

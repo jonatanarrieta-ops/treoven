@@ -58,7 +58,9 @@ public sealed class TextosDeReciboTests
         var anulado = DeHoy with { Anulado = true, FechaAnulacion = new DateTime(2026, 12, 24, 12, 0, 0), MotivoAnulacion = "Error" };
         var venta = Venta(100_000m, Inicial, DeHoy) with
         {
-            Anulada = true, FechaAnulacion = new DateTime(2026, 12, 24, 12, 0, 0), MotivoAnulacion = "Error",
+            Anulada = true,
+            FechaAnulacion = new DateTime(2026, 12, 24, 12, 0, 0),
+            MotivoAnulacion = "Error",
         };
 
         TextosDeRecibo.De(Venta(180_000m, Inicial, anulado), anulado.Id, Hoy).Detalle

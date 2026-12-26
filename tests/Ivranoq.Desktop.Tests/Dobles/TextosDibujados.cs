@@ -22,7 +22,10 @@ internal static class TextosDibujados
     {
         var copia = new TextBlock
         {
-            Text = texto.Text, FontFamily = texto.FontFamily, FontSize = texto.FontSize, FontWeight = texto.FontWeight,
+            Text = texto.Text,
+            FontFamily = texto.FontFamily,
+            FontSize = texto.FontSize,
+            FontWeight = texto.FontWeight,
             TextWrapping = TextWrapping.Wrap,
         };
         copia.Measure(new Size(texto.ActualWidth + Holgura, double.PositiveInfinity));
@@ -34,7 +37,10 @@ internal static class TextosDibujados
     {
         var copia = new TextBlock
         {
-            Text = texto.Text, FontFamily = texto.FontFamily, FontSize = texto.FontSize, FontWeight = texto.FontWeight,
+            Text = texto.Text,
+            FontFamily = texto.FontFamily,
+            FontSize = texto.FontSize,
+            FontWeight = texto.FontWeight,
         };
         copia.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         texto.ActualWidth.ShouldBeGreaterThanOrEqualTo(copia.DesiredSize.Width - Holgura, texto.Text);

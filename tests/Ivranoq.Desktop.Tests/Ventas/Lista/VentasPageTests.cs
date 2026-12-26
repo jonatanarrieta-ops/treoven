@@ -322,7 +322,10 @@ public sealed class VentasPageTests(AplicacionDePrueba aplicacion)
     {
         var copia = new TextBlock
         {
-            Text = texto.Text, FontFamily = texto.FontFamily, FontSize = texto.FontSize, FontWeight = texto.FontWeight,
+            Text = texto.Text,
+            FontFamily = texto.FontFamily,
+            FontSize = texto.FontSize,
+            FontWeight = texto.FontWeight,
         };
         copia.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         return copia.DesiredSize.Width;

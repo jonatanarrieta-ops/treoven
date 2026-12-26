@@ -146,8 +146,18 @@ public sealed class ProductoRepository(IDbContextFactory<IvranoqDbContext> fabri
             orderby p.NombreBusqueda
             select new
             {
-                p.Id, PresentacionId = presentacion.Id, presentacion.Codigo, p.Nombre, Categoria = c != null ? c.Nombre : null,
-                presentacion.Costo, p.PrecioVenta, presentacion.StockActual, p.StockMinimo, p.ImagenId, p.Activo, p.FechaCreacion,
+                p.Id,
+                PresentacionId = presentacion.Id,
+                presentacion.Codigo,
+                p.Nombre,
+                Categoria = c != null ? c.Nombre : null,
+                presentacion.Costo,
+                p.PrecioVenta,
+                presentacion.StockActual,
+                p.StockMinimo,
+                p.ImagenId,
+                p.Activo,
+                p.FechaCreacion,
             }).ToListAsync(cancellationToken);
 
         return [.. filas.Select(f => (f.PresentacionId, f.FechaCreacion, new ProductoResumen(

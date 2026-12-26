@@ -60,8 +60,10 @@ public sealed class VentaTests
     [Fact]
     public void Registrar_DeContado_IgnoraLaFechaAcordada()
     {
-        var datos = Contado(Linea(Producto(1, 1_000m, 2_000m, stock: 2), 1, 2_000m))
-            with { FechaAcordada = DateOnly.FromDateTime(Ahora).AddDays(-1) };
+        var datos = Contado(Linea(Producto(1, 1_000m, 2_000m, stock: 2), 1, 2_000m)) with
+        {
+            FechaAcordada = DateOnly.FromDateTime(Ahora).AddDays(-1),
+        };
 
         Venta.Registrar(datos, Ahora).Valor.Venta.FechaAcordada.ShouldBeNull();
     }

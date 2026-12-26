@@ -57,7 +57,11 @@ public sealed class AjusteALaPantallaTests(AplicacionDePrueba aplicacion)
     {
         var ventana = new FluentWindow
         {
-            Width = 9000, Height = 9000, MinWidth = 8000, MinHeight = 8000, WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            Width = 9000,
+            Height = 9000,
+            MinWidth = 8000,
+            MinHeight = 8000,
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
         };
         new WindowInteropHelper(ventana).EnsureHandle();
         try
@@ -77,7 +81,11 @@ public sealed class AjusteALaPantallaTests(AplicacionDePrueba aplicacion)
         var contenido = new Border { Height = 200 };
         var ventana = new FluentWindow
         {
-            Width = 300, MinWidth = 0, MinHeight = 0, ResizeMode = ResizeMode.NoResize, SizeToContent = SizeToContent.Height,
+            Width = 300,
+            MinWidth = 0,
+            MinHeight = 0,
+            ResizeMode = ResizeMode.NoResize,
+            SizeToContent = SizeToContent.Height,
             Content = contenido,
         };
         AplicacionDePrueba.Mostrar(ventana);
@@ -142,7 +150,9 @@ public sealed class AjusteALaPantallaTests(AplicacionDePrueba aplicacion)
     {
         var caja = new MessageBox
         {
-            Title = "Aviso", Content = string.Join(' ', Enumerable.Repeat("Una advertencia muy larga.", 200)), CloseButtonText = "Aceptar",
+            Title = "Aviso",
+            Content = string.Join(' ', Enumerable.Repeat("Una advertencia muy larga.", 200)),
+            CloseButtonText = "Aceptar",
         };
         AplicacionDePrueba.Mostrar(caja);
         try

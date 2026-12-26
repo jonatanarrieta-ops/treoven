@@ -29,7 +29,11 @@ public sealed class CanalVentaConfiguration : CatalogoConfiguration<CanalVenta>
             new { Id = CatalogosIniciales.WhatsApp, Nombre = "WhatsApp", Activo = true, Orden = 2, EsVirtual = true },
             new
             {
-                Id = CatalogosIniciales.RedesSociales, Nombre = "Redes sociales", Activo = true, Orden = 3, EsVirtual = true,
+                Id = CatalogosIniciales.RedesSociales,
+                Nombre = "Redes sociales",
+                Activo = true,
+                Orden = 3,
+                EsVirtual = true,
             });
     }
 }

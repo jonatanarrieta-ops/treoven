@@ -36,7 +36,9 @@ internal sealed class PantallaDeBalance
                 new RelojFijo(new DateTimeOffset(2026, 12, 15, 9, 0, 0, TimeSpan.FromHours(-5))));
             var marco = new Frame
             {
-                NavigationUIVisibility = NavigationUIVisibility.Hidden, Width = tamano.Width, Height = tamano.Height,
+                NavigationUIVisibility = NavigationUIVisibility.Hidden,
+                Width = tamano.Width,
+                Height = tamano.Height,
             };
             var ventana = new Window { Content = marco, Width = tamano.Width + 40, Height = tamano.Height + 60 };
             AplicacionDePrueba.Mostrar(ventana);

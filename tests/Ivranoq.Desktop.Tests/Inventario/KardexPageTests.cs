@@ -34,7 +34,11 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
         {
             kardex.Inventario.Producto = kardex.Inventario.Producto with
             {
-                Nombre = NombreLargo, Costo = 11_250_000m, PrecioVenta = 12_500_000m, StockActual = 12_500, StockMinimo = 1_200,
+                Nombre = NombreLargo,
+                Costo = 11_250_000m,
+                PrecioVenta = 12_500_000m,
+                StockActual = 12_500,
+                StockMinimo = 1_200,
             };
             kardex.Inventario.Movimientos.Clear();
             kardex.Inventario.Movimientos.Add(
@@ -256,7 +260,10 @@ public sealed class KardexPageTests(AplicacionDePrueba aplicacion)
         preparar(kardex);
         var marco = new Frame
         {
-            Name = "Marco", NavigationUIVisibility = NavigationUIVisibility.Hidden, Width = ancho, Height = alto,
+            Name = "Marco",
+            NavigationUIVisibility = NavigationUIVisibility.Hidden,
+            Width = ancho,
+            Height = alto,
         };
         var ventana = new Window { Content = marco, Width = ancho + 40, Height = alto + 60 };
         AplicacionDePrueba.Mostrar(ventana);

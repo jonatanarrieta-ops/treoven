@@ -74,7 +74,12 @@ public sealed class InventarioRepository(IDbContextFactory<IvranoqDbContext> fab
         var filas = await movimientos
             .Select(m => new
             {
-                m.Fecha, m.Tipo, m.Cantidad, m.StockResultante, m.CostoPromedioResultante, m.Motivo,
+                m.Fecha,
+                m.Tipo,
+                m.Cantidad,
+                m.StockResultante,
+                m.CostoPromedioResultante,
+                m.Motivo,
                 NumeroCompra = m.Compra == null ? (int?)null : m.Compra.Numero,
                 NumeroVenta = m.Venta == null ? (int?)null : m.Venta.Numero,
                 Proveedor = m.Compra == null ? null : m.Compra.Proveedor.Nombre,

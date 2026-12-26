@@ -19,8 +19,16 @@ public sealed class ConsultaDeVentas(IDbContextFactory<IvranoqDbContext> fabrica
             .ThenByDescending(v => v.Id)
             .Select(v => new
             {
-                v.Id, v.Numero, v.Fecha, Cliente = v.Cliente == null ? null : v.Cliente.Nombre, v.CanalVentaId, v.Condicion,
-                v.TotalBruto, v.Comision, v.Saldo, v.Anulada,
+                v.Id,
+                v.Numero,
+                v.Fecha,
+                Cliente = v.Cliente == null ? null : v.Cliente.Nombre,
+                v.CanalVentaId,
+                v.Condicion,
+                v.TotalBruto,
+                v.Comision,
+                v.Saldo,
+                v.Anulada,
                 Lineas = v.Lineas.OrderBy(l => l.Id).Select(l => new { l.PresentacionId, l.NombreProducto, l.Cantidad }).ToList(),
             })
             .ToListAsync(cancellationToken);

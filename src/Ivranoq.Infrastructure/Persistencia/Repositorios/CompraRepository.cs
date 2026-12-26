@@ -67,7 +67,12 @@ public sealed class CompraRepository(IDbContextFactory<IvranoqDbContext> fabrica
             .ThenByDescending(c => c.Id)
             .Select(c => new
             {
-                c.Id, c.Numero, c.Fecha, Proveedor = c.Proveedor.Nombre, c.CargosAdicionales, c.Anulada,
+                c.Id,
+                c.Numero,
+                c.Fecha,
+                Proveedor = c.Proveedor.Nombre,
+                c.CargosAdicionales,
+                c.Anulada,
                 Lineas = c.Lineas.OrderBy(l => l.Id).Select(l => new { l.PresentacionId, l.Cantidad, l.CostoUnitario }).ToList(),
             })
             .ToListAsync(cancellationToken);

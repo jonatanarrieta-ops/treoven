@@ -62,7 +62,8 @@ public sealed class FormularioConPlataDeLaCajaTests
     {
         await _formulario.CorregirAsync(Bolsas with
         {
-            Registrado = new DateTime(2026, 12, dia, hora, 0, 0), Fecha = new DateOnly(2026, 12, fecha),
+            Registrado = new DateTime(2026, 12, dia, hora, 0, 0),
+            Fecha = new DateOnly(2026, 12, fecha),
         });
 
         _formulario.PistaDeCaja.ShouldBe(pista);

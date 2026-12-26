@@ -162,8 +162,12 @@ public sealed class CerrarCajaViewModelTests : PruebasDeCierre
     {
         Contar(4, 0, 1, 1);
         _reloj.Ahora = _reloj.Ahora.AddHours(6);
-        _servicio.Estado = SinAbrir(Venta(89_000m))
-            with { Hoy = Hoy.AddDays(1), SinCerrar = _servicio.Estado.DeHoy, EfectivoDespuesDeSinCerrar = 89_000m };
+        _servicio.Estado = SinAbrir(Venta(89_000m)) with
+        {
+            Hoy = Hoy.AddDays(1),
+            SinCerrar = _servicio.Estado.DeHoy,
+            EfectivoDespuesDeSinCerrar = 89_000m,
+        };
 
         await _cierre.CerrarCommand.ExecuteAsync(null);
 

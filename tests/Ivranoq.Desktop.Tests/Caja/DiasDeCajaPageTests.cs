@@ -286,7 +286,10 @@ public sealed class DiasDeCajaPageTests(AplicacionDePrueba aplicacion)
             var dias = new DiasDePrueba(historial);
             var marco = new Frame
             {
-                Name = "Marco", NavigationUIVisibility = NavigationUIVisibility.Hidden, Width = ancho, Height = alto,
+                Name = "Marco",
+                NavigationUIVisibility = NavigationUIVisibility.Hidden,
+                Width = ancho,
+                Height = alto,
             };
             var ventana = new Window { Content = marco, Width = ancho + 40, Height = alto + 60 };
             AplicacionDePrueba.Mostrar(ventana);

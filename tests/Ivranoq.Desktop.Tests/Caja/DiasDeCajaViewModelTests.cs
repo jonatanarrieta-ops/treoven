@@ -105,7 +105,8 @@ public sealed class DiasDeCajaViewModelTests
         var caja = Cerrada(19, 566_000m, 566_000m);
         var corregida = caja.Cuenta with
         {
-            Ventas = caja.Cuenta.Ventas - Money.De(50_000m), Abonos = Money.De(50_000m + (decimal)centavos),
+            Ventas = caja.Cuenta.Ventas - Money.De(50_000m),
+            Abonos = Money.De(50_000m + (decimal)centavos),
         };
         var dias = await DiasDePrueba.CargarAsync(new([caja with { CuentaCorregida = corregida }], []));
 

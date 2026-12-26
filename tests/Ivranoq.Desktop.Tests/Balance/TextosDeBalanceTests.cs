@@ -51,7 +51,8 @@ public sealed class TextosDeBalanceTests
     {
         var balance = await BalanceDe("2026-11-01", "2026-11-30") with
         {
-            DesdeAnterior = Fecha("2026-08-01"), HastaAnterior = Fecha("2026-08-31"),
+            DesdeAnterior = Fecha("2026-08-01"),
+            HastaAnterior = Fecha("2026-08-31"),
         };
 
         TextosDeBalance.NombreDelAnterior(balance, Hoy).ShouldBe("Agosto");
