@@ -7,20 +7,20 @@
 <p align="center"><b>El cuaderno de la tienda, pero que hace las cuentas.</b></p>
 
 <p align="center">
-  <a href="https://github.com/jonatanarrieta-ops/ledger/releases/latest/download/Treoven-Instalador.exe"><img src="https://img.shields.io/badge/Descargar-Treoven%20para%20Windows-0f7490?style=for-the-badge" alt="Descargar Treoven para Windows"></a>
+  <a href="https://github.com/jonatanarrieta-ops/treoven/releases/latest/download/Treoven-Instalador.exe"><img src="https://img.shields.io/badge/Descargar-Treoven%20para%20Windows-0f7490?style=for-the-badge" alt="Descargar Treoven para Windows"></a>
 </p>
 
 Usted anota la venta y Treoven hace el resto: descuenta la mercancía, le suma la deuda al cliente si fue fiada y la mete en
 la cuenta de la caja. Al final del mes le dice cuánto ganó de verdad, ya sin lo que costó la mercancía ni los gastos.
 
-Funciona en el computador de la tienda, así se caiga el internet. Es gratis, no pide crear una cuenta y cada negocio le pone
+Funciona en el equipo de la tienda, así se caiga el internet. Es gratis, no pide crear una cuenta y cada negocio le pone
 su nombre, su logo y sus colores.
 
 ![Pantalla de inicio de una tienda de ejemplo](docs/imagenes/inicio.png)
 
 ## Descargar
 
-El [botón de arriba](https://github.com/jonatanarrieta-ops/ledger/releases/latest/download/Treoven-Instalador.exe) baja
+El [botón de arriba](https://github.com/jonatanarrieta-ops/treoven/releases/latest/download/Treoven-Instalador.exe) baja
 siempre la última versión. Sirve en Windows 10 (1607 o posterior) y Windows 11, y no hay que instalar nada más. Ábralo cuando
 termine de bajar y siga los pasos.
 
@@ -32,7 +32,7 @@ Dos cosas antes de instalar:
   [Revíselo primero](docs/guia-de-instalacion.md#antes-de-instalar-en-windows-11).
 
 La [guía de instalación](docs/guia-de-instalacion.md) explica todo con calma. Las versiones anteriores están en
-[Releases](https://github.com/jonatanarrieta-ops/ledger/releases).
+[Releases](https://github.com/jonatanarrieta-ops/treoven/releases).
 
 ## Qué trae
 
@@ -69,7 +69,7 @@ La tienda, los clientes y las cifras son inventados.
 Todo queda en `%LOCALAPPDATA%\Treoven`: la base de datos, las fotos, los respaldos y los recibos. Desinstalar o actualizar el
 programa no los borra, y Treoven no le envía nada a nadie.
 
-Los archivos no están cifrados y los respaldos quedan en el mismo computador. Guarde una copia por fuera cada semana, desde
+Los archivos no están cifrados y los respaldos quedan en el mismo equipo. Guarde una copia por fuera cada semana, desde
 **Ajustes**, **Respaldos**.
 
 ## Para desarrolladores
@@ -78,13 +78,13 @@ Está hecho en C# con .NET 10 y WPF, y guarda en SQLite con Entity Framework Cor
 [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
-git clone https://github.com/jonatanarrieta-ops/ledger.git treoven
+git clone https://github.com/jonatanarrieta-ops/treoven.git
 cd treoven
 dotnet build Treoven.slnx
 dotnet test --solution Treoven.slnx
 ```
 
-Si ya usa Treoven en ese computador, ábralo con otra carpeta de datos para no tocar los suyos:
+Si ya usa Treoven en ese equipo, ábralo con otra carpeta de datos para no tocar los suyos:
 
 ```powershell
 $env:TREOVEN_CARPETA_DATOS = "C:\temp\treoven-pruebas"
@@ -135,7 +135,7 @@ archivo. Una prueba avisa si las condiciones, `LICENSE` y el programa no coincid
 
 ## Lo que sigue
 
-Respaldos más livianos y fuera del computador, código de barras, tallas y colores, cambios y devoluciones, e impresora
+Respaldos más livianos y fuera del equipo, código de barras, tallas y colores, cambios y devoluciones, e impresora
 térmica. No hay fechas.
 
 Si algo le falla o tiene una idea, escriba a [jonatanarrietaescobar@gmail.com](mailto:jonatanarrietaescobar@gmail.com). No
