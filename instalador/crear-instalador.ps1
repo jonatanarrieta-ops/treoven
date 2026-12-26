@@ -1,5 +1,5 @@
-﻿# Publica Ivranoq para Windows de 64 y 32 bits y arma el instalador con Inno Setup 6.
-# Uso, sin cambios por confirmar: .\instalador\crear-instalador.ps1   ->   artefactos\instalador\Ivranoq-Instalador-<versión>.exe
+﻿# Publica Treoven para Windows de 64 y 32 bits y arma el instalador con Inno Setup 6.
+# Uso, sin cambios por confirmar: .\instalador\crear-instalador.ps1   ->   artefactos\instalador\Treoven-Instalador-<versión>.exe
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot -Parent
 $proyecto = Join-Path $raiz 'src\Treoven.Desktop\Treoven.Desktop.csproj'
@@ -61,7 +61,7 @@ $espacio = 'win-x64', 'win-x86' |
 $programa = (Get-Item (Join-Path $publicado 'win-x64\Treoven.exe')).VersionInfo
 & $iscc "/DVersion=$version" "/DTitular=$($programa.CompanyName)" "/DDerechos=$($programa.LegalCopyright)" "/DEspacio=$espacio" (Join-Path $PSScriptRoot 'Treoven.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Falló Inno Setup' }
-$conVersion = Join-Path $raiz "artefactos\instalador\Ivranoq-Instalador-$version.exe"
+$conVersion = Join-Path $raiz "artefactos\instalador\Treoven-Instalador-$version.exe"
 "Commit: $commit"
 Get-Item $conVersion |
     Select-Object Name, Length, @{ Name = 'SHA256'; Expression = { (Get-FileHash $_.FullName -Algorithm SHA256).Hash } } |

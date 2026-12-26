@@ -1,4 +1,4 @@
-﻿; Instalador de Ivranoq (Inno Setup 6). Se compila con instalador\crear-instalador.ps1, que publica antes las dos
+﻿; Instalador de Treoven (Inno Setup 6). Se compila con instalador\crear-instalador.ps1, que publica antes las dos
 ; versiones del programa y le pasa la versión, el titular, los derechos y el espacio que ocupa.
 ;
 ; Un solo instalador para cualquier Windows 10 u 11:
@@ -8,26 +8,26 @@
 
 [Setup]
 AppId={{BE154EF7-5919-413C-B714-C2A9B21E5099}
-AppName=Ivranoq
+AppName=Treoven
 AppVersion={#Version}
-AppVerName=Ivranoq {#Version}
+AppVerName=Treoven {#Version}
 AppPublisher={#Titular}
 AppCopyright={#Derechos}
 LicenseFile=..\licencias\CONDICIONES-DE-USO.txt
-DefaultDirName={autopf}\Ivranoq
-DefaultGroupName=Ivranoq
+DefaultDirName={autopf}\Treoven
+DefaultGroupName=Treoven
 DisableProgramGroupPage=yes
-; Los datos no van en la carpeta del programa sino en la del usuario (AppData\Local\Ivranoq): actualizar o
+; Los datos no van en la carpeta del programa sino en la del usuario (AppData\Local\Treoven): actualizar o
 ; desinstalar no los toca.
 OutputDir=..\artefactos\instalador
-OutputBaseFilename=Ivranoq-Instalador-{#Version}
+OutputBaseFilename=Treoven-Instalador-{#Version}
 SetupIconFile=..\src\Treoven.Desktop\Tema\Treoven.ico
 ; Son los tamaños del área al 100, 125, 150, 200 y 250 % desde Inno Setup 6.6: con otros, la imagen se estira.
 WizardSmallImageFile=asistente-58.png,asistente-77.png,asistente-97.png,asistente-124.png,asistente-159.png
 ; La de la última página: es el tamaño del área al 250 %, y en las demás escalas Inno la reduce.
 WizardImageFile=asistente-lateral.png
 UninstallDisplayIcon={app}\Treoven.exe
-UninstallDisplayName=Ivranoq
+UninstallDisplayName=Treoven
 WizardStyle=modern
 ; Inno no suma los archivos que llevan Check. Los bytes los calcula crear-instalador.ps1 con lo publicado.
 ExtraDiskSpaceRequired={#Espacio}
@@ -59,11 +59,11 @@ Source: "..\artefactos\publicado\win-x64\*"; DestDir: "{app}"; Check: Is64BitIns
 Source: "..\artefactos\publicado\win-x86\*"; DestDir: "{app}"; Check: not Is64BitInstallMode; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Ivranoq"; Filename: "{app}\Treoven.exe"
-Name: "{autodesktop}\Ivranoq"; Filename: "{app}\Treoven.exe"; Tasks: escritorio
+Name: "{autoprograms}\Treoven"; Filename: "{app}\Treoven.exe"
+Name: "{autodesktop}\Treoven"; Filename: "{app}\Treoven.exe"; Tasks: escritorio
 
 [Run]
-Filename: "{app}\Treoven.exe"; Description: "Abrir Ivranoq"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Treoven.exe"; Description: "Abrir Treoven"; Flags: nowait postinstall skipifsilent
 
 [Messages]
-spanish.FinishedLabel=Ivranoq quedó instalado. Sus datos y respaldos se guardan aparte y no se borran al actualizar ni al desinstalar el programa.
+spanish.FinishedLabel=Treoven quedó instalado. Sus datos y respaldos se guardan aparte y no se borran al actualizar ni al desinstalar el programa.
