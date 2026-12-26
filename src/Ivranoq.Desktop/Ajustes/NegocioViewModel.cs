@@ -22,6 +22,10 @@ public sealed partial class NegocioViewModel(
     public string Derechos { get; } =
         Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? string.Empty;
 
+    public string Licencia { get; } =
+        "Código abierto, licencia MIT. Contacto: " +
+        Assembly.GetExecutingAssembly().GetCustomAttributes<AssemblyMetadataAttribute>().Single(d => d.Key == "Contacto").Value;
+
     [ObservableProperty]
     public partial string NombreNegocio { get; set; } = string.Empty;
 

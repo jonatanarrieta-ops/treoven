@@ -89,6 +89,10 @@ public sealed class NegocioViewModelTests
     public void Derechos_DiceElTitularDelPrograma() =>
         _vm.Derechos.ShouldBe("© 2026 Jonatan David Arrieta Escobar");
 
+    [Fact]
+    public void Licencia_DiceCualEsYComoEscribirAlAutor() =>
+        _vm.Licencia.ShouldBe("Código abierto, licencia MIT. Contacto: jonatanarrietaescobar@gmail.com");
+
     private sealed class RepositorioEnMemoria : IConfiguracionNegocioRepository
     {
         public ConfiguracionNegocio Configuracion { get; private set; } = ConfiguracionNegocio.Crear("Moda Urbana").Valor;

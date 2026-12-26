@@ -69,6 +69,20 @@
           FontTypography="Caption"
           Text="{Binding Derechos}"
           TextWrapping="Wrap" />
+        <!-- Sin el estilo del tema, que le pone fondo y borde de campo. El margen quita los 2 px que TextBox deja a los lados. -->
+        <TextBox
+          Margin="-2,2,0,0"
+          Padding="0"
+          AutomationProperties.Name="Licencia y contacto"
+          Background="Transparent"
+          BorderThickness="0"
+          FontSize="12"
+          Foreground="{DynamicResource TextFillColorTertiaryBrush}"
+          IsReadOnly="True"
+          IsReadOnlyCaretVisible="True"
+          Style="{x:Null}"
+          Text="{Binding Licencia, Mode=OneWay}"
+          TextWrapping="Wrap" />
       </StackPanel>
     </DockPanel>
   </StackPanel>
