@@ -1,4 +1,4 @@
-# Ivranoq
+# Treoven
 
 Programa de escritorio, gratuito y de código abierto, para que una tienda pequeña lleve su registro de ventas, inventario,
 fiado y caja. Funciona 100 % en el equipo del negocio: no necesita servidores ni conexión a internet. No hace factura
@@ -26,15 +26,15 @@ Para instalarlo en una tienda, siga la [guía de instalación](docs/guia-de-inst
 | Instalador | Inno Setup 6.6 o posterior |
 
 El programa lleva embebidas las tipografías [IBM Plex](https://github.com/IBM/plex) Sans y Mono, bajo la licencia
-[SIL Open Font License 1.1](src/Ivranoq.Desktop/Tema/Fuentes/LICENCIA-IBM-Plex.txt), y
+[SIL Open Font License 1.1](src/Treoven.Desktop/Tema/Fuentes/LICENCIA-IBM-Plex.txt), y
 [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), bajo la
-[misma licencia](src/Ivranoq.Desktop/Tema/Fuentes/LICENCIA-Bricolage-Grotesque.txt). Los avisos de todas las bibliotecas
+[misma licencia](src/Treoven.Desktop/Tema/Fuentes/LICENCIA-Bricolage-Grotesque.txt). Los avisos de todas las bibliotecas
 están en [licencias/AVISOS-DE-TERCEROS.txt](licencias/AVISOS-DE-TERCEROS.txt) y se instalan con el programa, en la
 carpeta `licencias`.
 
 ## Licencia
 
-Ivranoq es de código abierto, con la [licencia MIT](LICENSE). Cualquiera puede usarlo, cambiarlo y repartirlo si conserva el
+Treoven es de código abierto, con la [licencia MIT](LICENSE). Cualquiera puede usarlo, cambiarlo y repartirlo si conserva el
 nombre del autor y el texto de la licencia. © 2026 Jonatan David Arrieta Escobar.
 
 Las partes de otros autores conservan su propia licencia: están en los
@@ -49,25 +49,25 @@ Requisito: [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) e
 
 ```powershell
 dotnet tool restore
-dotnet build Ivranoq.slnx
-dotnet test --solution Ivranoq.slnx
-dotnet run --project src/Ivranoq.Desktop
+dotnet build Treoven.slnx
+dotnet test --solution Treoven.slnx
+dotnet run --project src/Treoven.Desktop
 ```
 
 Para crear el instalador (requiere Inno Setup 6.6 o posterior y no tener cambios sin confirmar en Git):
-`.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Ivranoq-Instalador-<versión>.exe` y muestra
+`.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Treoven-Instalador-<versión>.exe` y muestra
 su tamaño y su SHA-256. La versión, el autor y el correo de contacto se cambian en `Directory.Build.props`,
 `licencias/CONDICIONES-DE-USO.txt` y la guía de instalación; el autor y el correo, también en este archivo, y el autor en
 `LICENSE`. Si las condiciones, `LICENSE` y el programa no coinciden, falla una prueba.
 
 ## Datos
 
-Los datos se guardan en `%LOCALAPPDATA%\Ivranoq`, fuera de la carpeta del programa, para que reinstalar o actualizar no
-los toque: la base `ivranoq.db`, las imágenes, los recibos, los respaldos y los registros.
+Los datos se guardan en `%LOCALAPPDATA%\Treoven`, fuera de la carpeta del programa, para que reinstalar o actualizar no
+los toque: la base `treoven.db`, las imágenes, los recibos, los respaldos y los registros.
 
 Para probar sin tocar los datos reales, se abre el programa con otra carpeta mediante la variable
-`IVRANOQ_CARPETA_DATOS`:
+`TREOVEN_CARPETA_DATOS`:
 
 ```powershell
-$env:IVRANOQ_CARPETA_DATOS = "C:\temp\ivranoq-pruebas"; dotnet run --project src/Ivranoq.Desktop
+$env:TREOVEN_CARPETA_DATOS = "C:\temp\treoven-pruebas"; dotnet run --project src/Treoven.Desktop
 ```

@@ -1,10 +1,10 @@
-LICENCIA Y CONDICIONES DE USO DE IVRANOQ
+LICENCIA Y CONDICIONES DE USO DE TREOVEN
 
 Versión 1.0.0, diciembre de 2026.
 Autor: Jonatan David Arrieta Escobar.
 Contacto: jonatanarrietaescobar@gmail.com
 
-Ivranoq es gratuito y de código abierto. Al instalarlo, usted acepta la
+Treoven es gratuito y de código abierto. Al instalarlo, usted acepta la
 licencia y las notas de este archivo.
 
 1. Qué puede hacer
@@ -13,7 +13,7 @@ ganar plata. La única condición es conservar el nombre del autor y el texto de
 la licencia MIT, que está en el punto 6.
 
 2. Sus datos
-Los datos que registra son suyos. Ivranoq los guarda en su computador y no los
+Los datos que registra son suyos. Treoven los guarda en su computador y no los
 envía al autor. No están cifrados: usted cuida el acceso al computador, la
 contraseña, el código de recuperación y los respaldos.
 Usted decide qué datos de sus clientes guarda, y es responsable de ellos ante
@@ -22,26 +22,26 @@ Si el programa falla, Windows puede enviar a Microsoft un informe de la falla,
 según la configuración de su computador.
 
 3. Cuentas e impuestos
-Ivranoq no hace factura electrónica ni documento equivalente (tiquete POS). Si
+Treoven no hace factura electrónica ni documento equivalente (tiquete POS). Si
 está obligado a facturar, debe hacerlo aparte. Las cifras y los balances son
 una ayuda para llevar su negocio y no reemplazan a un contador.
 
 4. Garantía
-Ivranoq se entrega gratis y como está. Hasta donde la ley lo permita, el autor
+Treoven se entrega gratis y como está. Hasta donde la ley lo permita, el autor
 no da garantía ni responde por pérdidas de datos, de ventas o de ganancias.
 Nada de esto quita los derechos que la ley le da. Haga respaldos.
 
 5. Partes hechas por otros
-Ivranoq incluye partes de otros autores, cada una con su licencia. Están en
+Treoven incluye partes de otros autores, cada una con su licencia. Están en
 AVISOS-DE-TERCEROS.txt, en la carpeta "licencias" del programa. La licencia
-MIT de Ivranoq no las cambia.
+MIT de Treoven no las cambia.
 Unos pocos archivos de .NET son de Microsoft y no son de código abierto. Usted
 acepta no repartirlos ni usarlos por separado de un programa como este, no
 descompilarlos salvo donde la ley o su licencia lo permita, y no quitar sus
 avisos de derechos. Microsoft no da garantía ni responde por ellos ante usted.
 
 6. Licencia MIT
-Este es el texto oficial, en inglés. Es el que vale para el código de Ivranoq.
+Este es el texto oficial, en inglés. Es el que vale para el código de Treoven.
 
 MIT License
 

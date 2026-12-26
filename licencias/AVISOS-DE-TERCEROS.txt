@@ -1,6 +1,6 @@
-AVISOS DE TERCEROS DE IVRANOQ
+AVISOS DE TERCEROS DE TREOVEN
 
-Ivranoq usa bibliotecas y letras hechas por otras personas. Sus licencias
+Treoven usa bibliotecas y letras hechas por otras personas. Sus licencias
 permiten usarlas y repartirlas con el programa, y casi todas piden que las
 acompañe este aviso. Aquí están los nombres, las versiones, los dueños de los
 derechos y el texto de cada licencia en su idioma original. La excepción es la
@@ -8,7 +8,7 @@ sección 6: ahí van la dirección de cada licencia y un resumen.
 
 No hay que hacer nada con este archivo: solo debe quedar junto al programa.
 
-La licencia de Ivranoq (MIT) y sus condiciones de uso están en
+La licencia de Treoven (MIT) y sus condiciones de uso están en
 CONDICIONES-DE-USO.txt, en esta carpeta. No cambian estas licencias: cada parte
 conserva la suya.
 
@@ -2217,15 +2217,15 @@ https://learn.microsoft.com/legal/windows-sdk/license
 
   D3DCompiler_47_cor3.dll
 
-Ivranoq los reparte sin cambios y solo como parte del programa. Quien instala
-Ivranoq acepta cuidarlos así, en el punto 5 de sus condiciones de uso. Esas
+Treoven los reparte sin cambios y solo como parte del programa. Quien instala
+Treoven acepta cuidarlos así, en el punto 5 de sus condiciones de uso. Esas
 licencias no permiten:
 
   repartirlos o usarlos por separado, fuera del programa;
   descompilarlos ni investigar cómo están hechos por dentro, salvo donde la
   ley o las licencias de sus partes abiertas lo permitan;
   quitar o cambiar sus avisos de derechos;
-  usar las marcas de Microsoft como si Ivranoq fuera suyo o lo respaldara.
+  usar las marcas de Microsoft como si Treoven fuera suyo o lo respaldara.
 
 Según la página nombrada al comienzo de esta sección, coreclr.dll lleva la
 licencia de la biblioteca de .NET porque .NET agrega datos suyos a los informes
