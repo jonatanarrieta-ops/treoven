@@ -1,4 +1,4 @@
-﻿using Ivranoq.Application.Balance;
+using Ivranoq.Application.Balance;
 using Ivranoq.Application.Caja;
 using Ivranoq.Application.Compras;
 using Ivranoq.Application.Configuracion;

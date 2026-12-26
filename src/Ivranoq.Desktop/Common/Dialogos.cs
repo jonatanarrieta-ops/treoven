@@ -6,8 +6,8 @@ using System.Windows.Controls;
 using Microsoft.Win32;
 using MessageBox = Wpf.Ui.Controls.MessageBox;
 using MessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
-using TextBlock = System.Windows.Controls.TextBlock;
 using PasswordBox = Wpf.Ui.Controls.PasswordBox;
+using TextBlock = System.Windows.Controls.TextBlock;
 using TextBox = Wpf.Ui.Controls.TextBox;
 
 namespace Ivranoq.Desktop.Common;
