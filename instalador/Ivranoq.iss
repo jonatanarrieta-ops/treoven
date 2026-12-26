@@ -1,4 +1,4 @@
-﻿; Instalador de Ledger (Inno Setup 6). Se compila con instalador\crear-instalador.ps1, que publica antes las dos
+﻿; Instalador de Ivranoq (Inno Setup 6). Se compila con instalador\crear-instalador.ps1, que publica antes las dos
 ; versiones del programa y le pasa la versión, el titular, los derechos y el espacio que ocupa.
 ;
 ; Un solo instalador para cualquier Windows 10 u 11:
@@ -7,25 +7,25 @@
 ; Las dos versiones son autocontenidas: traen .NET adentro y no hay que instalar nada más.
 
 [Setup]
-AppId={{07E09C90-5ADF-425E-A1E9-7F1E71F1B455}
-AppName=Ledger
+AppId={{BE154EF7-5919-413C-B714-C2A9B21E5099}
+AppName=Ivranoq
 AppVersion={#Version}
-AppVerName=Ledger {#Version}
+AppVerName=Ivranoq {#Version}
 AppPublisher={#Titular}
 AppCopyright={#Derechos}
 LicenseFile=..\licencias\CONDICIONES-DE-USO.txt
-DefaultDirName={autopf}\Ledger
-DefaultGroupName=Ledger
+DefaultDirName={autopf}\Ivranoq
+DefaultGroupName=Ivranoq
 DisableProgramGroupPage=yes
-; Los datos no van en la carpeta del programa sino en la del usuario (AppData\Local\Ledger): actualizar o
+; Los datos no van en la carpeta del programa sino en la del usuario (AppData\Local\Ivranoq): actualizar o
 ; desinstalar no los toca.
 OutputDir=..\artefactos\instalador
-OutputBaseFilename=Ledger-Instalador-{#Version}
+OutputBaseFilename=Ivranoq-Instalador-{#Version}
 SetupIconFile=..\src\Ivranoq.Desktop\Tema\Ivranoq.ico
 ; Son los tamaños del área al 100, 125, 150, 200 y 250 % desde Inno Setup 6.6: con otros, la imagen se estira.
 WizardSmallImageFile=asistente-58.png,asistente-77.png,asistente-97.png,asistente-124.png,asistente-159.png
 UninstallDisplayIcon={app}\Ivranoq.exe
-UninstallDisplayName=Ledger
+UninstallDisplayName=Ivranoq
 WizardStyle=modern
 ; Inno no suma los archivos que llevan Check. Los bytes los calcula crear-instalador.ps1 con lo publicado.
 ExtraDiskSpaceRequired={#Espacio}
@@ -43,7 +43,6 @@ PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ; Con el programa abierto, instalar y desinstalar piden cerrarlo. El nombre es el de InstanciaUnica.cs.
 AppMutex=Global\Ivranoq-abierto
-; La 0.1.0 no crea ese nombre: al actualizarla, el programa abierto se detecta por sus archivos en uso.
 CloseApplications=yes
 RestartApplications=no
 
@@ -53,24 +52,16 @@ Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
 [Tasks]
 Name: "escritorio"; Description: "Crear un acceso directo en el escritorio"; GroupDescription: "Accesos directos:"
 
-; Archivos que ya no se entregan. Se nombran uno por uno: aquí no van comodines.
-[InstallDelete]
-Type: files; Name: "{app}\PdfSharp.WPFonts.dll"
-Type: files; Name: "{app}\Tema\Fuentes\LICENCIA-IBM-Plex.txt"
-Type: files; Name: "{app}\Tema\Fuentes\LICENCIA-Bricolage-Grotesque.txt"
-Type: dirifempty; Name: "{app}\Tema\Fuentes"
-Type: dirifempty; Name: "{app}\Tema"
-
 [Files]
 Source: "..\artefactos\publicado\win-x64\*"; DestDir: "{app}"; Check: Is64BitInstallMode; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\artefactos\publicado\win-x86\*"; DestDir: "{app}"; Check: not Is64BitInstallMode; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\Ledger"; Filename: "{app}\Ivranoq.exe"
-Name: "{autodesktop}\Ledger"; Filename: "{app}\Ivranoq.exe"; Tasks: escritorio
+Name: "{autoprograms}\Ivranoq"; Filename: "{app}\Ivranoq.exe"
+Name: "{autodesktop}\Ivranoq"; Filename: "{app}\Ivranoq.exe"; Tasks: escritorio
 
 [Run]
-Filename: "{app}\Ivranoq.exe"; Description: "Abrir Ledger"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\Ivranoq.exe"; Description: "Abrir Ivranoq"; Flags: nowait postinstall skipifsilent
 
 [Messages]
-spanish.FinishedLabel=Ledger quedó instalado. Sus datos y respaldos se guardan aparte y no se borran al actualizar ni al desinstalar el programa.
+spanish.FinishedLabel=Ivranoq quedó instalado. Sus datos y respaldos se guardan aparte y no se borran al actualizar ni al desinstalar el programa.
