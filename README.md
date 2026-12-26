@@ -1,7 +1,8 @@
 # Ivranoq
 
-Programa de escritorio para que una tienda pequeña lleve su registro de ventas, inventario, fiado y caja. Funciona 100 % en
-el equipo del negocio: no necesita servidores ni conexión a internet. No hace factura electrónica ni tiquete POS electrónico.
+Programa de escritorio, gratuito y de código abierto, para que una tienda pequeña lleve su registro de ventas, inventario,
+fiado y caja. Funciona 100 % en el equipo del negocio: no necesita servidores ni conexión a internet. No hace factura
+electrónica ni tiquete POS electrónico.
 
 ## Qué hace
 
@@ -31,11 +32,16 @@ El programa lleva embebidas las tipografías [IBM Plex](https://github.com/IBM/p
 están en [licencias/AVISOS-DE-TERCEROS.txt](licencias/AVISOS-DE-TERCEROS.txt) y se instalan con el programa, en la
 carpeta `licencias`.
 
-## Condiciones de uso
+## Licencia
 
-© 2026 Jonatan David Arrieta Escobar. Todos los derechos reservados. El instalador pide aceptar las
-[condiciones de uso](licencias/CONDICIONES-DE-USO.txt), que quedan en la carpeta `licencias` del programa. Las partes de
-otros autores conservan su propia licencia.
+Ivranoq es de código abierto, con la [licencia MIT](LICENSE). Cualquiera puede usarlo, cambiarlo y repartirlo si conserva el
+nombre del autor y el texto de la licencia. © 2026 Jonatan David Arrieta Escobar.
+
+Las partes de otros autores conservan su propia licencia: están en los
+[avisos de terceros](licencias/AVISOS-DE-TERCEROS.txt). El instalador pide aceptar la
+[licencia y las condiciones de uso](licencias/CONDICIONES-DE-USO.txt), que quedan en la carpeta `licencias` del programa.
+
+Contacto: [jonatanarrietaescobar@gmail.com](mailto:jonatanarrietaescobar@gmail.com)
 
 ## Compilar y probar
 
@@ -50,8 +56,9 @@ dotnet run --project src/Ivranoq.Desktop
 
 Para crear el instalador (requiere Inno Setup 6.6 o posterior y no tener cambios sin confirmar en Git):
 `.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Ivranoq-Instalador-<versión>.exe` y muestra
-su tamaño y su SHA-256. La versión se cambia en `Directory.Build.props`. El titular de los derechos también, y además en
-`licencias/CONDICIONES-DE-USO.txt` y en este archivo.
+su tamaño y su SHA-256. La versión, el autor y el correo de contacto se cambian en `Directory.Build.props`,
+`licencias/CONDICIONES-DE-USO.txt` y la guía de instalación; el autor y el correo, también en este archivo, y el autor en
+`LICENSE`. Si las condiciones, `LICENSE` y el programa no coinciden, falla una prueba.
 
 ## Datos
 

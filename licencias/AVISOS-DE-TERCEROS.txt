@@ -8,8 +8,9 @@ sección 6: ahí van la dirección de cada licencia y un resumen.
 
 No hay que hacer nada con este archivo: solo debe quedar junto al programa.
 
-Las condiciones de uso de Ivranoq están en CONDICIONES-DE-USO.txt, en esta
-carpeta. No cambian estas licencias: cada parte conserva la suya.
+La licencia de Ivranoq (MIT) y sus condiciones de uso están en
+CONDICIONES-DE-USO.txt, en esta carpeta. No cambian estas licencias: cada parte
+conserva la suya.
 
 Contenido:
   1. Licencia MIT

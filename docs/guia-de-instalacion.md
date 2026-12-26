@@ -2,23 +2,26 @@
 
 Para quien instala Ivranoq en el computador de la tienda. No hace falta internet ni instalar nada más.
 
+Ivranoq es gratuito y de código abierto: nadie tiene que pagar ni pedir permiso para usarlo. Lo hizo Jonatan David Arrieta
+Escobar. Contacto: jonatanarrietaescobar@gmail.com
+
 ## Instalar
 
 Necesita Windows 10 (versión 1607 o posterior) o Windows 11, y el archivo `Ivranoq-Instalador-1.0.0.exe`.
 
 1. Entre a Windows con la cuenta que va a usar la tienda. Los datos quedan en esa cuenta.
 2. Abra el instalador con doble clic.
-3. El instalador no está firmado, así que Windows puede mostrar un aviso azul: "Windows protegió su PC". Si el archivo se
-   lo entregó directamente quien le da Ivranoq, toque **Más información** y después **Ejecutar de todas formas**. Si lo
-   recibió de otra parte, no lo abra.
+3. El instalador no está firmado, así que Windows puede mostrar un aviso azul: "Windows protegió su PC". Si lo
+   descargó de la página del proyecto o se lo entregó alguien de confianza, toque **Más información** y después **Ejecutar de
+   todas formas**. Si lo recibió de otra parte, no lo abra.
 4. Elija **Instalar para mí solamente**.
-5. En **Acuerdo de Licencia**, lea las condiciones de uso, marque **Acepto el acuerdo** y toque **Siguiente**. Si no las
-   acepta, el instalador no sigue. Después quedan en la carpeta `licencias` del programa.
+5. En **Acuerdo de Licencia**, lea la licencia y las condiciones de uso, marque **Acepto el acuerdo** y toque **Siguiente**.
+   Si no las acepta, el instalador no sigue. Después quedan en la carpeta `licencias` del programa.
 6. Siga con **Siguiente** e **Instalar**.
 7. Al final, deje marcado **Abrir Ivranoq** y toque **Finalizar**.
 
 Si Windows 11 lo bloquea y no ofrece **Ejecutar de todas formas**, puede ser el Control inteligente de aplicaciones. No
-desactive ninguna protección: avísele a quien le entregó el programa.
+desactive ninguna protección: escriba al correo de contacto.
 
 Microsoft ya no da soporte a Windows 10 Home y Pro. Ivranoq está hecho para funcionar ahí, pero todavía no se ha probado en
 un computador real con Windows 10. Si el suyo lo permite, conviene pasar a Windows 11.
@@ -119,8 +122,8 @@ que creó en el asistente. Al terminar, revise **Ventas** y guarde un respaldo n
 
 ## Actualizar o desinstalar
 
-Para actualizar, guarde un respaldo en la USB, cierre Ivranoq y abra el instalador nuevo. También pide aceptar las
-condiciones de uso. Se instala encima y sus datos siguen ahí. Ivranoq no busca versiones nuevas por su cuenta.
+Para actualizar, guarde un respaldo en la USB, cierre Ivranoq y abra el instalador nuevo. También pide aceptar la
+licencia y las condiciones de uso. Se instala encima y sus datos siguen ahí. Ivranoq no busca versiones nuevas por su cuenta.
 
 Para desinstalar, use la configuración de Windows, en **Aplicaciones**. Los datos y los respaldos **no se borran**: si
 vuelve a instalar Ivranoq en la misma cuenta de Windows, aparecen otra vez.
