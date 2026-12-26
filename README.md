@@ -130,13 +130,8 @@ programa, regla por regla, está en los [requisitos funcionales](docs/requisitos
 3. Cree un Release en GitHub con la etiqueta `v<versión>` y adjunte `artefactos\instalador\Treoven-Instalador.exe`. No le
    cambie el nombre: el botón de descarga apunta a él.
 
-El autor y el contacto están en `Directory.Build.props`, `LICENSE`, `licencias/CONDICIONES-DE-USO.txt`, la guía y este
-archivo. Una prueba avisa si las condiciones, `LICENSE` y el programa no coinciden.
-
-## Contacto
-
-Si algo le falla o tiene una idea, escriba a [jonatanarrietaescobar@gmail.com](mailto:jonatanarrietaescobar@gmail.com). No
-mande respaldos: llevan los datos de sus clientes.
+El autor está en `Directory.Build.props`, `LICENSE`, `licencias/CONDICIONES-DE-USO.txt`, la guía y este archivo. El correo de
+contacto, en los mismos menos `LICENSE` y este. Una prueba avisa si las condiciones, `LICENSE` y el programa no coinciden.
 
 ## Licencia
 
