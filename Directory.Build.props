@@ -18,6 +18,8 @@
     <NeutralLanguage>es-CO</NeutralLanguage>
 
     <Deterministic>true</Deterministic>
+    <!-- Lo publicado no lleva la ruta de este computador. En Debug sí: el depurador la usa para encontrar el código. -->
+    <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildThisFileDirectory)=/_/</PathMap>
     <!-- El autor: lo muestran las propiedades de Ivranoq.exe, Ajustes y el instalador. -->
     <Company>Jonatan David Arrieta Escobar</Company>
     <Copyright>© 2026 $(Company)</Copyright>
