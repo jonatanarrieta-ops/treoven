@@ -8,7 +8,7 @@ namespace Treoven.Desktop.Tests.Arranque;
 
 public sealed class AvisosDeArranqueTests : IDisposable
 {
-    private readonly string _carpeta = Directory.CreateTempSubdirectory("ivranoq-avisos-").FullName;
+    private readonly string _carpeta = Directory.CreateTempSubdirectory("treoven-avisos-").FullName;
 
     [Fact]
     public void BaseQueNoAbre_ConRespaldos_DiceDondeEstanYQuePidaAyuda()
@@ -43,14 +43,14 @@ public sealed class AvisosDeArranqueTests : IDisposable
         alGuardar.ShouldContain("no quedó guardado");
         sinSaber.ShouldContain("revise si quedó");
         sinSaber.ShouldNotContain("no quedó guardado");
-        new[] { alGuardar, sinSaber }.ShouldAllBe(t => t.Contains("espacio") && t.Contains("No cierre Ivranoq"));
+        new[] { alGuardar, sinSaber }.ShouldAllBe(t => t.Contains("espacio") && t.Contains("No cierre Treoven"));
     }
 
     [Fact]
     public void OtroError_SoloPideCerrarSinUnaVentaEnPantalla() =>
         App.AvisoPara(new InvalidOperationException()).ShouldBe(
             "Ocurrió un error inesperado.\n\n" +
-            "Si el problema continúa, cierre y vuelva a abrir Ivranoq cuando no tenga una venta en pantalla.");
+            "Si el problema continúa, cierre y vuelva a abrir Treoven cuando no tenga una venta en pantalla.");
 
     [Fact]
     public void Ninguno_PrometeUnRegistroQueTalVezNoExiste()

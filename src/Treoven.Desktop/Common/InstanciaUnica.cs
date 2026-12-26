@@ -8,14 +8,14 @@ using System.Text;
 
 namespace Treoven.Desktop.Common;
 
-// Con dos Ivranoq en la misma carpeta, restaurar un respaldo en uno reemplazaría la base mientras el otro la usa.
+// Con dos Treoven en la misma carpeta, restaurar un respaldo en uno reemplazaría la base mientras el otro la usa.
 public sealed partial class InstanciaUnica : IDisposable
 {
     // Al reiniciar después de restaurar, el programa anterior todavía se está cerrando y conserva el nombre un momento.
     public const string ArgumentoReinicio = "--reinicio";
 
     // Es el AppMutex de Treoven.iss. Con Global se ve también desde la sesión de otra cuenta de Windows.
-    public const string NombreParaElInstalador = @"Global\Ivranoq-abierto";
+    public const string NombreParaElInstalador = @"Global\Treoven-abierto";
 
     private static readonly TimeSpan EsperaAlReiniciar = TimeSpan.FromSeconds(15);
 
@@ -33,7 +33,7 @@ public sealed partial class InstanciaUnica : IDisposable
     public static string Nombre(string carpetaDeDatos)
     {
         string carpeta = Path.TrimEndingDirectorySeparator(Path.GetFullPath(carpetaDeDatos)).ToUpperInvariant();
-        return @"Local\Ivranoq-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(carpeta)));
+        return @"Local\Treoven-" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(carpeta)));
     }
 
     public static InstanciaUnica? Reservar(string carpetaDeDatos, IEnumerable<string> argumentos)
@@ -93,7 +93,7 @@ public sealed partial class InstanciaUnica : IDisposable
         _avisoAlInstalador?.Dispose();
     }
 
-    // Que exista ya es el aviso: nadie lo toma, así que no impide abrir otro Ivranoq con otra carpeta de datos.
+    // Que exista ya es el aviso: nadie lo toma, así que no impide abrir otro Treoven con otra carpeta de datos.
     private static Mutex? AvisarAlInstalador()
     {
         try

@@ -12,7 +12,7 @@ namespace Treoven.Desktop.Tests.Common;
 [Collection(nameof(AplicacionDePrueba))]
 public sealed class FotoDeProductoTests(AplicacionDePrueba aplicacion) : IDisposable
 {
-    private readonly string _carpeta = Directory.CreateTempSubdirectory("ivranoq-foto-").FullName;
+    private readonly string _carpeta = Directory.CreateTempSubdirectory("treoven-foto-").FullName;
 
     public void Dispose() => Directory.Delete(_carpeta, recursive: true);
 

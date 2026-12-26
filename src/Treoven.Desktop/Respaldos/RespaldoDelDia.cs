@@ -15,7 +15,7 @@ public sealed partial class RespaldoDelDia(
     private const string Titulo = "Respaldo de hoy";
 
     private const string ConDanos =
-        "La revisión del respaldo de hoy encontró daños en la base de datos de Ivranoq.\n\n" +
+        "La revisión del respaldo de hoy encontró daños en la base de datos de Treoven.\n\n" +
         "Los respaldos anteriores se conservaron. Pida ayuda técnica antes de seguir registrando datos.";
 
     private DateOnly? _ultimoDia;

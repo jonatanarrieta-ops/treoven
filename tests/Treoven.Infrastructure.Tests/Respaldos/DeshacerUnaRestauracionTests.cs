@@ -17,7 +17,7 @@ public sealed class DeshacerUnaRestauracionTests : IAsyncLifetime
     private const string AntesDeRestaurar = "respaldo-antes-de-restaurar-2026-12-02_1530";
 
     private readonly RutasDeDatos _rutas =
-        new(Path.Combine(Path.GetTempPath(), "Ivranoq.Pruebas", Guid.NewGuid().ToString("N")));
+        new(Path.Combine(Path.GetTempPath(), "Treoven.Pruebas", Guid.NewGuid().ToString("N")));
 
     private FabricaDeContextos _fabrica = null!;
     private ServicioDeRespaldos _servicio = null!;
@@ -63,7 +63,7 @@ public sealed class DeshacerUnaRestauracionTests : IAsyncLifetime
         await _servicio.CrearManualAsync(_rutas.CarpetaRespaldos, Cancelacion);
         var segundo = await _servicio.CrearManualAsync(_rutas.CarpetaRespaldos, Cancelacion);
 
-        Path.GetFileName(segundo.Valor).ShouldBe("Ivranoq-respaldo-2026-12-02_1530-2.zip");
+        Path.GetFileName(segundo.Valor).ShouldBe("Treoven-respaldo-2026-12-02_1530-2.zip");
         (await _servicio.ListarAsync(Cancelacion)).Count(r => r.Tipo == TipoDeRespaldo.Manual).ShouldBe(2);
     }
 

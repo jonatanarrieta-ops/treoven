@@ -200,10 +200,10 @@ public sealed class RespaldosViewModelTests
         await _vm.RestaurarDesdeArchivoCommand.ExecuteAsync(null);
         _dialogos.Preguntas.ShouldBe(0);
 
-        _dialogos.Archivo = @"E:\Ivranoq-respaldo-2026-11-30_1800.zip";
+        _dialogos.Archivo = @"E:\Treoven-respaldo-2026-11-30_1800.zip";
         await _vm.RestaurarDesdeArchivoCommand.ExecuteAsync(null);
 
-        _dialogos.UltimoMensaje!.ShouldContain("del respaldo Ivranoq-respaldo-2026-11-30_1800.zip.");
+        _dialogos.UltimoMensaje!.ShouldContain("del respaldo Treoven-respaldo-2026-11-30_1800.zip.");
         _servicio.Restaurado.ShouldBe(_dialogos.Archivo);
         _sistema.Reiniciado.ShouldBeTrue();
     }

@@ -8,6 +8,6 @@ public sealed class FabricaDeDisenio : IDesignTimeDbContextFactory<TreovenDbCont
 {
     public TreovenDbContext CreateDbContext(string[] args) =>
         new(new DbContextOptionsBuilder<TreovenDbContext>()
-            .UseSqlite(ConexionSqlite.CadenaPara("ivranoq-disenio.db"))
+            .UseSqlite(ConexionSqlite.CadenaPara("treoven-disenio.db"))
             .Options);
 }

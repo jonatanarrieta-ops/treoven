@@ -19,7 +19,7 @@ public sealed partial class AlmacenDeRespaldos(
 {
     private const string ExtensionTemporal = ".tmp";
 
-    // Un corte puede dejar temporales con una copia completa de los datos. Los recientes podrían ser de otro Ivranoq abierto.
+    // Un corte puede dejar temporales con una copia completa de los datos. Los recientes podrían ser de otro Treoven abierto.
     private static readonly TimeSpan EdadDeUnTemporalOlvidado = TimeSpan.FromDays(1);
 
     private readonly string _carpetaTemporal = carpetaTemporal ?? Path.GetTempPath();
@@ -166,7 +166,7 @@ public sealed partial class AlmacenDeRespaldos(
         var conocidas = contexto.Database.GetMigrations().ToHashSet(StringComparer.Ordinal);
         return migraciones.All(conocidas.Contains)
             ? Resultado.Exito()
-            : Resultado.Fallo("Ese respaldo es de una versión más nueva de Ivranoq. Actualice el programa antes de restaurarlo.");
+            : Resultado.Fallo("Ese respaldo es de una versión más nueva de Treoven. Actualice el programa antes de restaurarlo.");
     }
 
     // Una base dañada se copia tal cual. Sin esta revisión, los respaldos dañados irían reemplazando a los buenos.
@@ -211,7 +211,7 @@ public sealed partial class AlmacenDeRespaldos(
         return conexion;
     }
 
-    private string NuevoTemporal() => Path.Combine(_carpetaTemporal, $"ivranoq-{Guid.NewGuid():N}.db");
+    private string NuevoTemporal() => Path.Combine(_carpetaTemporal, $"treoven-{Guid.NewGuid():N}.db");
 
     private void BorrarTemporalesOlvidados(string carpetaDelRespaldo)
     {
@@ -221,7 +221,7 @@ public sealed partial class AlmacenDeRespaldos(
             .Where(a => ServicioDeRespaldos.EsNombrePropio(a.Name));
 
         // La de creación, porque la de modificación puede venir de adentro de un respaldo viejo.
-        var bases = new DirectoryInfo(_carpetaTemporal).EnumerateFiles("ivranoq-*.db*", opciones)
+        var bases = new DirectoryInfo(_carpetaTemporal).EnumerateFiles("treoven-*.db*", opciones)
             .Where(a => NombreDeTemporal().IsMatch(a.Name) && a.CreationTimeUtc < limite);
         foreach (var olvidado in zips.Concat(bases).ToList())
         {
@@ -250,7 +250,7 @@ public sealed partial class AlmacenDeRespaldos(
         }
     }
 
-    [GeneratedRegex(@"^ivranoq-[0-9a-f]{32}\.db(-wal|-shm|-journal)?$")]
+    [GeneratedRegex(@"^treoven-[0-9a-f]{32}\.db(-wal|-shm|-journal)?$")]
     private static partial Regex NombreDeTemporal();
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "No se pudo borrar {Ruta}")]

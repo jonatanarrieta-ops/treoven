@@ -12,7 +12,7 @@ public sealed class LineaDeInicioTests
         string version = typeof(App).Assembly.GetName().Version!.ToString(3);
 
         LineaDeInicio.Texto(5 * UnGiga / 2).ShouldBe(
-            $"Ivranoq {version} de {(Environment.Is64BitProcess ? 64 : 32)} bits, en Windows {Environment.OSVersion.Version} de " +
+            $"Treoven {version} de {(Environment.Is64BitProcess ? 64 : 32)} bits, en Windows {Environment.OSVersion.Version} de " +
             $"{(Environment.Is64BitOperatingSystem ? 64 : 32)} bits, con 2.5 GB libres");
     }
 

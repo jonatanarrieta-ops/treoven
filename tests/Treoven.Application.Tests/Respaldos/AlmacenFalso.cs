@@ -49,7 +49,7 @@ internal sealed class AlmacenFalso(string carpeta) : IAlmacenDeRespaldos
     public Task<Resultado> ValidarAsync(string archivoZip, CancellationToken cancellationToken) =>
         FallaAlValidar is not null
             ? Task.FromException<Resultado>(FallaAlValidar)
-            : Task.FromResult(Danado ? Resultado.Fallo("Ese archivo no es un respaldo de Ivranoq o está dañado.") : Resultado.Exito());
+            : Task.FromResult(Danado ? Resultado.Fallo("Ese archivo no es un respaldo de Treoven o está dañado.") : Resultado.Exito());
 
     public Task RestaurarAsync(string archivoZip, CancellationToken cancellationToken)
     {

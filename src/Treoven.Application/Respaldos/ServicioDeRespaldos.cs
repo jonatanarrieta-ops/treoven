@@ -54,14 +54,14 @@ public sealed class ServicioDeRespaldos(
 
     private const string FaltaDevolverLasFotos =
         "No se pudo restaurar el respaldo. Las ventas y los demás datos siguen como estaban, pero otro programa no dejó " +
-        "devolver las fotos a su sitio.\n\nIvranoq se va a reiniciar para devolverlas.";
+        "devolver las fotos a su sitio.\n\nTreoven se va a reiniciar para devolverlas.";
 
     private static readonly (string Prefijo, TipoDeRespaldo Tipo)[] Prefijos =
     [
         ("respaldo-automatico-", TipoDeRespaldo.Automatico),
         ("respaldo-antes-de-restaurar-", TipoDeRespaldo.AntesDeRestaurar),
         ("respaldo-antes-de-actualizar-", TipoDeRespaldo.AntesDeActualizar),
-        ("Ivranoq-respaldo-", TipoDeRespaldo.Manual),
+        ("Treoven-respaldo-", TipoDeRespaldo.Manual),
     ];
 
     public string CarpetaPropia => almacen.CarpetaPropia;

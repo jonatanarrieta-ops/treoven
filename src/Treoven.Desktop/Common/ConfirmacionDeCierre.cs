@@ -14,7 +14,7 @@ public static class ConfirmacionDeCierre
             ventana,
             () => !Omitir && debePreguntar?.Invoke() != false,
             () => dialogos.ConfirmarAsync(
-                "Cerrar Ivranoq",
+                "Cerrar Treoven",
                 advertencia?.Invoke() is { } aviso ? $"{aviso}\n\n{Pregunta}" : Pregunta,
                 "Cerrar",
                 conSonido: true));

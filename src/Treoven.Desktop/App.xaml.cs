@@ -89,7 +89,7 @@ public partial class App : System.Windows.Application
             // EF Core registra cada consulta como información.
             .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
             .WriteTo.File(
-                Path.Combine(rutas.CarpetaLogs, "ivranoq-.log"),
+                Path.Combine(rutas.CarpetaLogs, "treoven-.log"),
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: DiasDeLogsConservados,
                 formatProvider: System.Globalization.CultureInfo.InvariantCulture));
@@ -126,11 +126,11 @@ public partial class App : System.Windows.Application
             return true;
         }
 
-        // El archivo de hoy lo tiene ocupado el otro Ivranoq, y Serilog partiría el registro en dos.
+        // El archivo de hoy lo tiene ocupado el otro Treoven, y Serilog partiría el registro en dos.
         _logger = NullLogger.Instance;
         if (!InstanciaUnica.MostrarLaQueYaEstaAbierta())
         {
-            MessageBox.Show(AvisosDeArranque.YaEstaAbierto, "Ivranoq", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(AvisosDeArranque.YaEstaAbierto, "Treoven", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         return false;
@@ -143,7 +143,7 @@ public partial class App : System.Windows.Application
     }
 
     private static void MostrarError(string mensaje) =>
-        MessageBox.Show(mensaje, "Ivranoq", MessageBoxButton.OK, MessageBoxImage.Error);
+        MessageBox.Show(mensaje, "Treoven", MessageBoxButton.OK, MessageBoxImage.Error);
 
     private async Task IniciarAsync(string[] argumentos)
     {
@@ -231,7 +231,7 @@ public partial class App : System.Windows.Application
         catch (DatosQueNoSeAbrenException ex)
         {
             LogErrorBaseDeDatos(_logger, ex);
-            MessageBox.Show(ex.Message, "Ivranoq", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(ex.Message, "Treoven", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -275,7 +275,7 @@ public partial class App : System.Windows.Application
     [LoggerMessage(Level = LogLevel.Information, Message = "Iniciado: {Equipo}")]
     private static partial void LogIniciado(ILogger logger, string equipo);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Ivranoq cerrado (código {Codigo})")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Treoven cerrado (código {Codigo})")]
     private static partial void LogCerrado(ILogger logger, int codigo);
 
     [LoggerMessage(Level = LogLevel.Critical, Message = "No se pudo abrir el programa")]

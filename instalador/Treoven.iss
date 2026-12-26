@@ -44,7 +44,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ; Con el programa abierto, instalar y desinstalar piden cerrarlo. El nombre es el de InstanciaUnica.cs.
-AppMutex=Global\Ivranoq-abierto
+AppMutex=Global\Treoven-abierto
 CloseApplications=yes
 RestartApplications=no
 

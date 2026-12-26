@@ -16,7 +16,7 @@ public sealed class DocumentoDeCajaTests : IDisposable
 {
     private const decimal Millones = 12_500_000m;
 
-    private readonly string _carpeta = Directory.CreateTempSubdirectory("ivranoq-pdf-").FullName;
+    private readonly string _carpeta = Directory.CreateTempSubdirectory("treoven-pdf-").FullName;
 
     private IdentidadDelNegocio _identidad = new("Miscelánea La Esquina", RutaDelLogo: null, Paleta.Vino);
 

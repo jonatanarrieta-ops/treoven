@@ -4,9 +4,9 @@ namespace Treoven.Infrastructure.Respaldos;
 
 internal static class ContenidoDelRespaldo
 {
-    public const string NoEsRespaldo = "Ese archivo no es un respaldo de Ivranoq o está dañado.";
+    public const string NoEsRespaldo = "Ese archivo no es un respaldo de Treoven o está dañado.";
 
-    private const string EntradaBase = "ivranoq.db";
+    private const string EntradaBase = "treoven.db";
     private const string PrefijoImagenes = "imagenes/";
 
     public static void Escribir(

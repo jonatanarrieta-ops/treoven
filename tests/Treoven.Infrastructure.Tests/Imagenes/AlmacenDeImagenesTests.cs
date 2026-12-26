@@ -7,7 +7,7 @@ namespace Treoven.Infrastructure.Tests.Imagenes;
 
 public sealed class AlmacenDeImagenesTests : IDisposable
 {
-    private readonly string _carpeta = Path.Combine(Path.GetTempPath(), "Ivranoq.Pruebas", Guid.NewGuid().ToString("N"));
+    private readonly string _carpeta = Path.Combine(Path.GetTempPath(), "Treoven.Pruebas", Guid.NewGuid().ToString("N"));
     private readonly AlmacenDeImagenes _almacen;
 
     public AlmacenDeImagenesTests()

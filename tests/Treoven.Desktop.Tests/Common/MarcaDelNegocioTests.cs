@@ -18,12 +18,12 @@ public sealed class MarcaDelNegocioTests : IDisposable
         _marca = new MarcaDelNegocio(_configuracion, _tema, NullLogger<MarcaDelNegocio>.Instance);
 
     [Fact]
-    public async Task Cargar_AntesDelPrimerUso_SeLlamaIvranoqYAplicaPetroleo()
+    public async Task Cargar_AntesDelPrimerUso_SeLlamaTreovenYAplicaPetroleo()
     {
         await _marca.CargarAsync();
 
-        _marca.Nombre.ShouldBe("Ivranoq");
-        _marca.Iniciales.ShouldBe("I");
+        _marca.Nombre.ShouldBe("Treoven");
+        _marca.Iniciales.ShouldBe("T");
         _marca.TieneLogo.ShouldBeFalse();
         _marca.EsDeLaTienda.ShouldBeFalse();
         _marca.Paleta.ShouldBe(Paleta.Petroleo);

@@ -11,7 +11,7 @@ namespace Treoven.Desktop.Common;
 public sealed partial class MarcaDelNegocio(
     IServicioDeConfiguracion configuracion, IAplicadorDeTema tema, ILogger<MarcaDelNegocio> logger) : ObservableObject
 {
-    private const string NombreAntesDelPrimerUso = "Ivranoq";
+    private const string NombreAntesDelPrimerUso = "Treoven";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Nombre), nameof(Iniciales), nameof(EsDeLaTienda))]

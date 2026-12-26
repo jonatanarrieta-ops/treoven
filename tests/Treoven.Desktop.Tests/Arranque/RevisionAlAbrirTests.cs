@@ -36,7 +36,7 @@ public sealed class RevisionAlAbrirTests : IConsultaDelUltimoRegistro
         await RevisarAsync();
 
         _dialogos.UltimoMensaje!.Replace('\u00a0', ' ').Replace('\u202f', ' ').ShouldBe(
-            "El computador dice que es martes 15 de diciembre de 2026, 8:05 a. m., y lo último que se anotó en Ivranoq es del " +
+            "El computador dice que es martes 15 de diciembre de 2026, 8:05 a. m., y lo último que se anotó en Treoven es del " +
             "domingo 20 de diciembre de 2026, 6:10 p. m.\n\n¿Son correctas la fecha y la hora del computador?");
         _dialogos.Avisos.ShouldBe(0);
     }

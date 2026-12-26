@@ -11,7 +11,7 @@ namespace Treoven.Infrastructure.Tests.Persistencia;
 public sealed class InicializadorBaseDeDatosTests : IDisposable
 {
     private readonly RutasDeDatos _rutas =
-        new(Path.Combine(Path.GetTempPath(), "Ivranoq.Pruebas", Guid.NewGuid().ToString("N")));
+        new(Path.Combine(Path.GetTempPath(), "Treoven.Pruebas", Guid.NewGuid().ToString("N")));
 
     [Fact]
     public async Task Inicializar_CreaLaCarpetaYLaBaseEnModoWal()
@@ -92,7 +92,7 @@ public sealed class InicializadorBaseDeDatosTests : IDisposable
         var error = await Should.ThrowAsync<DatosQueNoSeAbrenException>(
             () => inicializador.InicializarAsync(TestContext.Current.CancellationToken));
 
-        error.Message.ShouldBe("Estos datos son de una versión más nueva de Ivranoq. Instale la versión más reciente.");
+        error.Message.ShouldBe("Estos datos son de una versión más nueva de Treoven. Instale la versión más reciente.");
         SqliteConnection.ClearAllPools();
         (await File.ReadAllBytesAsync(_rutas.ArchivoBaseDeDatos, TestContext.Current.CancellationToken)).ShouldBe(antes);
         Directory.Exists(_rutas.CarpetaRespaldos).ShouldBeFalse();

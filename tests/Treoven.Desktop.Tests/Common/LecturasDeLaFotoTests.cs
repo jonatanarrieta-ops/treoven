@@ -55,7 +55,7 @@ public sealed class LecturasDeLaFotoTests(AplicacionDePrueba aplicacion) : IDisp
     private static DataTemplate Plantilla(string atributos) => (DataTemplate)XamlReader.Parse(
         $"""
         <DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'
-                      xmlns:comun='clr-namespace:Treoven.Desktop.Common;assembly=Ivranoq'>
+                      xmlns:comun='clr-namespace:Treoven.Desktop.Common;assembly=Treoven'>
           <comun:FotoDeProducto {atributos} />
         </DataTemplate>
         """);
