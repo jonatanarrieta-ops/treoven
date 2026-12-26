@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Solo para procesar imágenes con los componentes de WPF (System.Windows.Media.Imaging). -->
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UseWPF quita System.IO de los using implícitos (choca con Shapes.Path); aquí no se usan formas de WPF. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
+    <!-- Solo para generar migraciones en desarrollo; no viaja con la aplicación. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="PDFsharp-MigraDoc" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Las mismas del programa, para que el PDF no dependa de las que tenga instaladas Windows. -->
+    <EmbeddedResource Include="..\Ivranoq.Desktop\Tema\Fuentes\IBMPlexSans-*.ttf" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Ivranoq.Application\Ivranoq.Application.csproj" />
+  </ItemGroup>
+
+</Project>

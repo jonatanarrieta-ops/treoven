@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ivranoq.Application/Ivranoq.Application.csproj" />
+    <Project Path="src/Ivranoq.Desktop/Ivranoq.Desktop.csproj" />
+    <Project Path="src/Ivranoq.Domain/Ivranoq.Domain.csproj" />
+    <Project Path="src/Ivranoq.Infrastructure/Ivranoq.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ivranoq.Application.Tests/Ivranoq.Application.Tests.csproj" />
+    <Project Path="tests/Ivranoq.Desktop.Tests/Ivranoq.Desktop.Tests.csproj" />
+    <Project Path="tests/Ivranoq.Domain.Tests/Ivranoq.Domain.Tests.csproj" />
+    <Project Path="tests/Ivranoq.Infrastructure.Tests/Ivranoq.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

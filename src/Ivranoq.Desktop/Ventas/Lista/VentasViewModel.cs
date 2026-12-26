@@ -1,0 +1,224 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using Ivranoq.Application.Productos;
+using Ivranoq.Application.Ventas;
+using Ivranoq.Desktop.Common;
+
+namespace Ivranoq.Desktop.Ventas.Lista;
+
+public sealed partial class VentasViewModel : ObservableObject
+{
+    private readonly IServicioDeConsultaDeVentas _consulta;
+    private readonly VentaPorAbrir _ventaPorAbrir;
+    private readonly IAlmacenDeImagenes _imagenes;
+    private readonly TimeProvider _reloj;
+    private readonly EsperaAlEscribir _espera = new();
+    private readonly TurnoDeConsulta _turnos = new();
+    private readonly RecargaDeLista _recarga = new();
+    private bool _cargado;
+    private Guid? _ventaPorElegir;
+
+    public VentasViewModel(
+        IServicioDeConsultaDeVentas consulta,
+        DetalleVentaViewModel detalle,
+        VentaPorAbrir ventaPorAbrir,
+        IAlmacenDeImagenes imagenes,
+        TimeProvider reloj)
+    {
+        _consulta = consulta;
+        _ventaPorAbrir = ventaPorAbrir;
+        _imagenes = imagenes;
+        _reloj = reloj;
+        Estados =
+        [
+            new(null, "Todas", ElegirEstado),
+            new(EstadoVenta.ConSaldo, "Deben", ElegirEstado),
+            new(EstadoVenta.Pagada, "Pagadas", ElegirEstado),
+            new(EstadoVenta.Anulada, "Anuladas", ElegirEstado),
+        ];
+        Fechas = new PeriodoElegido(reloj, Periodos.Opciones, Periodo.EsteMes);
+        Fechas.Cambio += async (_, _) => await BuscarSiYaCargoAsync();
+        Detalle = detalle;
+        Detalle.Cambio += async (_, cambio) => await BuscarTrasUnCambioAsync(cambio);
+    }
+
+    public DetalleVentaViewModel Detalle { get; }
+
+    public IReadOnlyList<OpcionDeFiltro<EstadoVenta?>> Estados { get; }
+
+    public PeriodoElegido Fechas { get; }
+
+    // Se cambia entera: agregar miles de filas una por una a una lista agrupada deja quieta la ventana.
+    [ObservableProperty]
+    public partial IReadOnlyList<FilaDeVenta> Ventas { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string Texto { get; set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial OpcionDeFiltro<EstadoVenta?>? EstadoSeleccionado { get; set; }
+
+    [ObservableProperty]
+    public partial FilaDeVenta? VentaSeleccionada { get; set; }
+
+    [ObservableProperty]
+    public partial string Resumen { get; private set; } = string.Empty;
+
+    [ObservableProperty]
+    public partial bool SinResultados { get; private set; }
+
+    [ObservableProperty]
+    public partial string MensajeVacio { get; private set; } = string.Empty;
+
+    private DateOnly Hoy => DateOnly.FromDateTime(_reloj.GetLocalNow().Date);
+
+    public async Task CargarAsync()
+    {
+        if (!_cargado)
+        {
+            EstadoSeleccionado = Estados[0];
+            Fechas.Elegir(Periodo.EsteMes);
+        }
+
+        if (_ventaPorAbrir.Tomar() is { } elegida)
+        {
+            _cargado = false;
+            EstadoSeleccionado = Estados[0];
+            Fechas.Elegir(Periodo.Todo);
+            Texto = $"#{elegida.Numero}";
+
+            // Se elige en la primera búsqueda que sí se muestre, aunque otra más nueva le gane a esta.
+            _ventaPorElegir = elegida.Id;
+        }
+
+        await BuscarAsync();
+    }
+
+    async partial void OnTextoChanged(string value)
+    {
+        if (await _espera.EsperarAsync())
+        {
+            Detalle.Aviso.Ocultar();
+            await BuscarAsync();
+        }
+    }
+
+    async partial void OnEstadoSeleccionadoChanged(OpcionDeFiltro<EstadoVenta?>? value)
+    {
+        foreach (var opcion in Estados)
+        {
+            opcion.EsElegida = opcion == value;
+        }
+
+        await BuscarSiYaCargoAsync();
+    }
+
+    async partial void OnVentaSeleccionadaChanged(FilaDeVenta? value)
+    {
+        if (!_recarga.EnCurso)
+        {
+            await MostrarDetalleAsync();
+        }
+    }
+
+    private void ElegirEstado(OpcionDeFiltro<EstadoVenta?> opcion) => EstadoSeleccionado = opcion;
+
+    private async Task BuscarSiYaCargoAsync()
+    {
+        if (_cargado)
+        {
+            Detalle.Aviso.Ocultar();
+            await BuscarAsync();
+        }
+    }
+
+    private Task BuscarTrasUnCambioAsync(CambioDeVenta cambio)
+    {
+        if (EstadoSeleccionado?.Valor == EstadoVenta.ConSaldo && cambio.QuedoSaldada)
+        {
+            Detalle.Aviso.MostrarExito($"{cambio.Confirmacion} El recibo está en Todas.");
+        }
+
+        return BuscarAsync();
+    }
+
+    private async Task BuscarAsync()
+    {
+        int turno = _turnos.Pedir();
+        var resultado = await _consulta.BuscarAsync(FiltroActual());
+        bool hayVentas = resultado.Ventas.Count > 0 || await _consulta.HayVentasAsync();
+        if (!_turnos.EsVigente(turno))
+        {
+            return;
+        }
+
+        MostrarVentas(resultado.Ventas);
+        MensajeVacio = hayVentas ? "No hay ventas con estos filtros." : "Todavía no hay ventas. Registre la primera en Vender.";
+        MostrarResumen(resultado);
+        _cargado = true;
+
+        await MostrarDetalleAsync();
+    }
+
+    private FiltroVentas FiltroActual()
+    {
+        var (desde, hasta) = Fechas.Rango;
+        return new FiltroVentas(Texto, EstadoSeleccionado?.Valor, desde, hasta);
+    }
+
+    private void MostrarVentas(IReadOnlyList<VentaResumen> ventas)
+    {
+        Guid? elegida = _ventaPorElegir ?? VentaSeleccionada?.Venta.Id;
+        _ventaPorElegir = null;
+        _recarga.Hacer(() =>
+        {
+            Ventas = CrearFilas(ventas);
+            VentaSeleccionada = Ventas.FirstOrDefault(f => f.Venta.Id == elegida);
+        });
+    }
+
+    // La venta que se ve puede estar por cambiar, así que se compara con la última que se pidió. Si no hay ninguna elegida y
+    // falló la última lectura, el panel sigue con la venta de antes y hay que vaciarlo.
+    private Task MostrarDetalleAsync() =>
+        VentaSeleccionada?.Venta.Id == Detalle.VentaPedida && (VentaSeleccionada is not null || !Detalle.HayVenta)
+            ? Task.CompletedTask
+            : Detalle.CargarAsync(VentaSeleccionada?.Venta.Id);
+
+    private List<FilaDeVenta> CrearFilas(IReadOnlyList<VentaResumen> ventas)
+    {
+        var dias = ventas.GroupBy(v => DateOnly.FromDateTime(v.Fecha)).ToDictionary(g => g.Key, g => CrearDia(g.Key, [.. g]));
+        return
+        [
+            .. ventas.Select(v => new FilaDeVenta(
+                v,
+                dias[DateOnly.FromDateTime(v.Fecha)],
+                v.Cliente ?? MensajesDeVenta.SinCliente,
+                $"{v.Productos} · {FechasEnTexto.Hora(v.Fecha)}",
+                [.. v.Muestra.Select(p => FotoDeMuestra.De(p, _imagenes))])),
+        ];
+    }
+
+    private DiaDeVentas CrearDia(DateOnly fecha, List<VentaResumen> ventas)
+    {
+        var vigentes = ventas.Where(v => !v.Anulada).ToList();
+        return new DiaDeVentas(
+            fecha,
+            FechasEnTexto.Dia(fecha, Hoy),
+            vigentes.Count == 0 ? null : FormatoMoneda.Formatear(vigentes.Sum(v => v.Bruto)));
+    }
+
+    private void MostrarResumen(ResultadoDeVentas resultado)
+    {
+        int anuladas = resultado.Ventas.Count(v => v.Anulada);
+        int vigentes = resultado.Ventas.Count - anuladas;
+        string vendido = (vigentes, anuladas) switch
+        {
+            (0, 0) => "Ninguna venta",
+            (0, 1) => "1 venta anulada",
+            (0, _) => $"{anuladas} ventas anuladas",
+            (1, _) => $"1 venta por {FormatoMoneda.FormatearPromedio(resultado.TotalVendido)}",
+            _ => $"{vigentes} ventas por {FormatoMoneda.FormatearPromedio(resultado.TotalVendido)}",
+        };
+        Resumen = $"{vendido}. Por cobrar: {FormatoMoneda.FormatearPromedio(resultado.PorCobrar)}";
+        SinResultados = Ventas.Count == 0;
+    }
+}

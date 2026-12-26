@@ -1,0 +1,320 @@
+<Page
+  x:Class="Ivranoq.Desktop.Gastos.GastosPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:comun="clr-namespace:Ivranoq.Desktop.Common"
+  xmlns:gastos="clr-namespace:Ivranoq.Desktop.Gastos"
+  x:Name="Raiz"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=gastos:GastosViewModel}"
+  Title="Gastos"
+  FontFamily="{StaticResource FuenteInterfaz}">
+
+  <Page.Resources>
+    <comun:SonIgualesConverter x:Key="SonIguales" />
+    <gastos:TotalAAnchoDeColumna x:Key="TotalAAnchoDeColumna" />
+
+    <Style x:Key="Renglon" BasedOn="{StaticResource FichaDeLista}" TargetType="Button">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Lectura}" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="Padding" Value="8,7" />
+      <Style.Triggers>
+        <DataTrigger Value="True">
+          <DataTrigger.Binding>
+            <MultiBinding Converter="{StaticResource SonIguales}">
+              <Binding Path="Gasto" />
+              <Binding Path="DataContext.Formulario.Gasto" RelativeSource="{RelativeSource AncestorType=Page}" />
+            </MultiBinding>
+          </DataTrigger.Binding>
+          <Setter Property="AutomationProperties.ItemStatus" Value="Elegido" />
+          <Setter Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
+          <Setter Property="BorderThickness" Value="6,2,2,2" />
+          <Setter Property="Padding" Value="3,6,7,6" />
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+
+    <DataTemplate DataType="{x:Type gastos:FilaDeGasto}">
+      <Border Margin="0,0,10,1" BorderBrush="{StaticResource BrochaBordeSuave}" BorderThickness="0,0,0,1">
+        <Button
+          Command="{Binding DataContext.CorregirCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+          CommandParameter="{Binding}"
+          Style="{StaticResource Renglon}">
+          <DockPanel>
+            <TextBlock
+              Margin="10,0,0,0"
+              VerticalAlignment="Center"
+              DockPanel.Dock="Right"
+              FontWeight="SemiBold"
+              Style="{StaticResource TextoDelDetalle}"
+              Text="{Binding Gasto.Valor, Converter={StaticResource Moneda}}" />
+            <StackPanel>
+              <TextBlock
+                comun:AyudaDeTexto.SoloSiSeCorta="True"
+                FontWeight="SemiBold"
+                Style="{StaticResource TextoDelDetalle}"
+                Text="{Binding Gasto.Concepto}"
+                ToolTip="{Binding Gasto.Concepto}" />
+              <TextBlock
+                Margin="0,1,0,0"
+                comun:AyudaDeTexto.SoloSiSeCorta="True"
+                Style="{StaticResource NotaDelDetalle}"
+                Text="{Binding Detalle, Mode=OneWay}"
+                TextTrimming="CharacterEllipsis"
+                TextWrapping="NoWrap"
+                ToolTip="{Binding Detalle, Mode=OneWay}" />
+            </StackPanel>
+          </DockPanel>
+        </Button>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type gastos:FilaQueFalta}">
+      <Grid Margin="0,8,10,0">
+        <Rectangle
+          Fill="{StaticResource TonoAdvertenciaFondo}"
+          RadiusX="8"
+          RadiusY="8"
+          Stroke="{StaticResource BrochaPorReponer}"
+          StrokeDashArray="4 3" />
+        <DockPanel Margin="9,9,8,9">
+          <ui:Button
+            Margin="8,0,0,0"
+            Padding="10,4"
+            VerticalAlignment="Center"
+            AutomationProperties.Name="{Binding Lectura, Mode=OneWay}"
+            Command="{Binding DataContext.RegistrarCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+            CommandParameter="{Binding}"
+            Content="Registrar"
+            DockPanel.Dock="Right"
+            FontSize="12" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock
+              comun:AyudaDeTexto.SoloSiSeCorta="True"
+              FontWeight="SemiBold"
+              Style="{StaticResource TextoDelDetalle}"
+              Text="{Binding Fijo.Concepto}"
+              ToolTip="{Binding Fijo.Concepto}" />
+            <TextBlock
+              Margin="0,1,0,0"
+              Foreground="{StaticResource TonoAdvertenciaTexto}"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding Detalle, Mode=OneWay}" />
+          </StackPanel>
+        </DockPanel>
+      </Grid>
+    </DataTemplate>
+
+    <Style x:Key="ListaDeGastos" BasedOn="{StaticResource {x:Type ui:VirtualizingItemsControl}}" TargetType="comun:ListaDeFichas">
+      <Setter Property="Margin" Value="0,0,-7,0" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained" />
+      <Setter Property="KeyboardNavigation.TabNavigation" Value="Once" />
+      <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+      <Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling" />
+      <Setter Property="ItemsPanel">
+        <Setter.Value>
+          <ItemsPanelTemplate>
+            <VirtualizingStackPanel />
+          </ItemsPanelTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Leyenda" BasedOn="{StaticResource NotaDelDetalle}" TargetType="TextBlock">
+      <Setter Property="Margin" Value="6,0,16,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </Page.Resources>
+
+  <Grid Margin="20,16,20,16">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="12" />
+      <ColumnDefinition Width="282" />
+    </Grid.ColumnDefinitions>
+
+    <Grid Grid.ColumnSpan="3">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="165" />
+        <ColumnDefinition Width="228" />
+      </Grid.ColumnDefinitions>
+      <comun:EncabezadoDePagina
+        x:Name="Encabezado"
+        Margin="0,0,12,0"
+        VerticalAlignment="Top"
+        Subtitulo="Lo que cuesta tener la tienda abierta"
+        Titulo="Gastos" />
+      <comun:SelectorDePeriodo Grid.ColumnSpan="2" DataContext="{Binding Fechas}">
+        <comun:SelectorDePeriodo.ALaIzquierda>
+          <Border
+            Width="{Binding ActualWidth, Source={x:Reference Encabezado}}"
+            Height="{Binding ActualHeight, Source={x:Reference Encabezado}}"
+            Margin="0,0,12,8" />
+        </comun:SelectorDePeriodo.ALaIzquierda>
+      </comun:SelectorDePeriodo>
+      <Grid Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Top">
+        <ui:TextBox
+          x:Name="Buscador"
+          AutomationProperties.Name="Buscar por concepto o proveedor"
+          FontSize="13"
+          Icon="{ui:SymbolIcon Search24}"
+          PlaceholderText="Concepto o proveedor"
+          Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
+          ToolTip="Buscar (F2)" />
+        <ContentControl Style="{StaticResource PistaDeBusqueda}" />
+      </Grid>
+    </Grid>
+
+    <Border Grid.Row="1" Margin="0,12,0,12" Padding="16,11,16,12" Style="{StaticResource Panel}">
+      <StackPanel>
+        <DockPanel>
+          <TextBlock
+            Margin="12,0,0,3"
+            VerticalAlignment="Bottom"
+            DockPanel.Dock="Right"
+            Style="{StaticResource NotaDelDetalle}"
+            Text="{Binding Comparacion}" />
+          <StackPanel>
+            <TextBlock
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding Titulo}"
+              TextTrimming="CharacterEllipsis"
+              TextWrapping="NoWrap" />
+            <TextBlock
+              x:Name="Total"
+              FontFamily="{StaticResource FuenteCifras}"
+              FontSize="23"
+              FontWeight="SemiBold"
+              Foreground="{StaticResource BrochaTextoTitulo}"
+              Text="{Binding Total}"
+              TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </DockPanel>
+        <Border
+          Height="12"
+          Margin="0,7,0,8"
+          Background="{StaticResource BrochaPistaDeAvance}"
+          CornerRadius="3">
+          <Grid
+            x:Name="Barra"
+            Background="{StaticResource BrochaSuperficie}"
+            Visibility="{Binding HayGastos, Converter={StaticResource BoolAVisibilidad}}">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="{Binding TotalFijos, Converter={StaticResource TotalAAnchoDeColumna}}" />
+              <ColumnDefinition Width="2" />
+              <ColumnDefinition Width="{Binding TotalVariables, Converter={StaticResource TotalAAnchoDeColumna}}" />
+            </Grid.ColumnDefinitions>
+            <Border Background="{DynamicResource BrochaMarca}" CornerRadius="3" />
+            <Border Grid.Column="2" Background="{DynamicResource BrochaGraficaTenue}" CornerRadius="3" />
+          </Grid>
+        </Border>
+        <WrapPanel>
+          <Border Width="9" Height="9" Background="{DynamicResource BrochaMarca}" CornerRadius="2" />
+          <TextBlock
+            x:Name="TotalFijos"
+            Style="{StaticResource Leyenda}"
+            Text="{Binding TotalFijos, Converter={StaticResource Moneda}, StringFormat='Fijos {0}'}" />
+          <Border Width="9" Height="9" Background="{DynamicResource BrochaGraficaTenue}" CornerRadius="2" />
+          <TextBlock
+            x:Name="TotalVariables"
+            Style="{StaticResource Leyenda}"
+            Text="{Binding TotalVariables, Converter={StaticResource Moneda}, StringFormat='Variables {0}'}" />
+        </WrapPanel>
+      </StackPanel>
+    </Border>
+
+    <Grid Grid.Row="2">
+      <UniformGrid Margin="0,0,-12,-12">
+        <UniformGrid.Style>
+          <Style TargetType="UniformGrid">
+            <Setter Property="Columns" Value="2" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Apilados, ElementName=Raiz}" Value="True">
+                <Setter Property="Columns" Value="1" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding SinResultados}" Value="True">
+                <Setter Property="Visibility" Value="Collapsed" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </UniformGrid.Style>
+        <Border Margin="0,0,12,12" Padding="8,12,8,4" Style="{StaticResource Panel}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="8,0,8,6">
+              <TextBlock
+                x:Name="CuantosFaltan"
+                DockPanel.Dock="Right"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource TonoAdvertenciaTexto}"
+                Style="{StaticResource NotaDelDetalle}"
+                Text="{Binding CuantosFaltan}" />
+              <TextBlock Style="{StaticResource NotaDelDetalle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                <Run FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrochaTextoTitulo}" Text="Fijos" />
+                <Run Text="se repiten cada mes" />
+              </TextBlock>
+            </DockPanel>
+            <!-- Sin reciclar: un renglón de gasto que pasara a uno que falta recibiría por un momento la orden del otro. -->
+            <comun:ListaDeFichas
+              x:Name="Fijos"
+              Grid.Row="1"
+              ItemsSource="{Binding Fijos}"
+              Style="{StaticResource ListaDeGastos}"
+              VirtualizingPanel.VirtualizationMode="Standard" />
+            <TextBlock
+              Grid.Row="1"
+              Margin="8,2"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding PorQueNoHay, StringFormat='No hay gastos fijos {0}.'}"
+              Visibility="{Binding SinFijos, Converter={StaticResource BoolAVisibilidad}}" />
+          </Grid>
+        </Border>
+        <Border Margin="0,0,12,12" Padding="8,12,8,4" Style="{StaticResource Panel}">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <TextBlock Margin="8,0,8,6" Style="{StaticResource NotaDelDetalle}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+              <Run FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource BrochaTextoTitulo}" Text="Variables" />
+              <Run Text="cambian según el mes" />
+            </TextBlock>
+            <comun:ListaDeFichas x:Name="Variables" Grid.Row="1" ItemsSource="{Binding Variables}" Style="{StaticResource ListaDeGastos}" />
+            <TextBlock
+              Grid.Row="1"
+              Margin="8,2"
+              Style="{StaticResource NotaDelDetalle}"
+              Text="{Binding PorQueNoHay, StringFormat='No hay gastos variables {0}.'}"
+              Visibility="{Binding SinVariables, Converter={StaticResource BoolAVisibilidad}}" />
+          </Grid>
+        </Border>
+      </UniformGrid>
+      <comun:EstadoVacio
+        Icono="Wallet24"
+        Mensaje="{Binding PorQueNoHay, StringFormat='No hay gastos {0}.'}"
+        Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
+    </Grid>
+
+    <!-- Ocupa también la fila del total porque sin ella no caben todos sus campos en la ventana pequeña. -->
+    <gastos:FormularioDeGasto
+      x:Name="Formulario"
+      Grid.Row="1"
+      Grid.RowSpan="2"
+      Grid.Column="2"
+      Margin="0,12,0,0"
+      DataContext="{Binding Formulario}" />
+  </Grid>
+</Page>

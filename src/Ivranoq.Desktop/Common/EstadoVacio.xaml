@@ -1,0 +1,32 @@
+<UserControl
+  x:Class="Ivranoq.Desktop.Common.EstadoVacio"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  x:Name="Raiz"
+  HorizontalAlignment="Center"
+  VerticalAlignment="Center"
+  IsHitTestVisible="False">
+
+  <StackPanel MaxWidth="320">
+    <Border
+      Width="84"
+      Height="84"
+      HorizontalAlignment="Center"
+      Background="{DynamicResource TonoMarcaFondo}"
+      CornerRadius="42">
+      <ui:SymbolIcon
+        FontSize="40"
+        Foreground="{DynamicResource TonoMarcaIcono}"
+        Symbol="{Binding Icono, ElementName=Raiz}" />
+    </Border>
+    <TextBlock
+      Margin="0,14,0,0"
+      HorizontalAlignment="Center"
+      FontSize="13"
+      Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+      Text="{Binding Mensaje, ElementName=Raiz}"
+      TextAlignment="Center"
+      TextWrapping="Wrap" />
+  </StackPanel>
+</UserControl>

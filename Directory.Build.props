@@ -18,7 +18,7 @@
     <NeutralLanguage>es-CO</NeutralLanguage>
 
     <Deterministic>true</Deterministic>
-    <!-- El titular: lo muestran las propiedades de Ledger.exe, Ajustes y el instalador. -->
+    <!-- El titular: lo muestran las propiedades de Ivranoq.exe, Ajustes y el instalador. -->
     <Company>Jonatan David Arrieta Escobar</Company>
     <Copyright>© 2026 $(Company)</Copyright>
     <Product>Ledger</Product>

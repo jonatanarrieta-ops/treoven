@@ -1,0 +1,374 @@
+<UserControl
+  x:Class="Ivranoq.Desktop.Ventas.Lista.PanelDetalleDeVenta"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:lista="clr-namespace:Ivranoq.Desktop.Ventas.Lista"
+  xmlns:recibos="clr-namespace:Ivranoq.Desktop.Ventas.Recibos"
+  xmlns:comun="clr-namespace:Ivranoq.Desktop.Common"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=lista:DetalleVentaViewModel}">
+
+  <UserControl.Resources>
+    <Style x:Key="Separado" TargetType="Border">
+      <Setter Property="Margin" Value="0,10,0,0" />
+      <Setter Property="Padding" Value="0,12,0,0" />
+      <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
+      <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+
+    <Style x:Key="MarcoDeFormulario" TargetType="Border">
+      <Setter Property="Margin" Value="0,12,0,0" />
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="Background" Value="{StaticResource BrochaFondoContenido}" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Visibility" Value="Collapsed" />
+    </Style>
+
+    <DataTemplate x:Key="PlantillaDeLinea" DataType="{x:Type lista:LineaConImagen}">
+      <Grid Margin="0,8,0,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Button
+          AutomationProperties.Name="{Binding Linea.Producto, StringFormat=Ver la foto de {0}}"
+          Click="AlTocarLaFoto"
+          Style="{StaticResource BotonDeFoto}">
+          <comun:FotoDeProducto
+            Width="40"
+            Height="40"
+            AnchoDePixeles="80"
+            Nombre="{Binding Linea.Producto}"
+            Ruta="{Binding RutaMiniatura}" />
+        </Button>
+        <StackPanel Grid.Column="1" Margin="10,0" VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource TextoDelDetalle}" Text="{Binding Linea.Producto}" ToolTip="{Binding Linea.Producto}" />
+          <TextBlock Style="{StaticResource NotaDelDetalle}">
+            <Run Text="{Binding Linea.Cantidad, Mode=OneWay}" />
+            <Run Text="×" />
+            <Run Text="{Binding Linea.PrecioUnitario, Converter={StaticResource Moneda}, Mode=OneWay}" />
+          </TextBlock>
+        </StackPanel>
+        <TextBlock
+          Grid.Column="2"
+          VerticalAlignment="Center"
+          Style="{StaticResource TextoDelDetalle}"
+          Text="{Binding Linea.Subtotal, Converter={StaticResource Moneda}}" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate x:Key="PlantillaDeHito" DataType="{x:Type lista:HitoDePago}">
+      <Grid Margin="0,0,0,10" RequestBringIntoView="AlAcercarUnPago">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="Auto" SharedSizeGroup="Montos" />
+        </Grid.ColumnDefinitions>
+        <Ellipse
+          x:Name="Punto"
+          Width="10"
+          Height="10"
+          Margin="0,4,10,0"
+          VerticalAlignment="Top"
+          Fill="{DynamicResource BrochaMarca}"
+          StrokeThickness="2" />
+        <StackPanel Grid.Column="1">
+          <TextBlock
+            x:Name="Nombre"
+            Style="{StaticResource TextoDelDetalle}"
+            Text="{Binding Titulo}"
+            TextWrapping="Wrap" />
+          <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding Cuando}" />
+        </StackPanel>
+        <Button
+          Grid.Column="2"
+          Margin="2,-3,0,0"
+          VerticalAlignment="Top"
+          AutomationProperties.Name="{Binding NombreDelRecibo}"
+          Command="{Binding DataContext.VerReciboCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+          CommandParameter="{Binding Pago}"
+          Content="Recibo"
+          Foreground="{DynamicResource BrochaMarcaOscuro}"
+          Style="{StaticResource BotonDiscreto}"
+          Visibility="{Binding TieneRecibo, Converter={StaticResource BoolAVisibilidad}}" />
+        <ui:Button
+          x:Name="Quitar"
+          Grid.Column="3"
+          Margin="2,-3,0,0"
+          Padding="4"
+          VerticalAlignment="Top"
+          Appearance="Transparent"
+          AutomationProperties.Name="{Binding NombreAlAnular}"
+          BorderThickness="0"
+          Command="{Binding DataContext.AnularAbonoCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+          CommandParameter="{Binding Pago}"
+          Icon="{ui:SymbolIcon Dismiss16}"
+          ToolTip="{Binding NombreAlAnular}"
+          Visibility="{Binding DataContext.EsCreditoModificable, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolAVisibilidad}}" />
+        <TextBlock
+          x:Name="Monto"
+          Grid.Column="4"
+          Margin="8,0,0,0"
+          HorizontalAlignment="Right"
+          Style="{StaticResource TextoDelDetalle}"
+          Text="{Binding Monto, Converter={StaticResource Moneda}}" />
+      </Grid>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding Tipo}" Value="{x:Static lista:TipoDeHito.Falta}">
+          <Setter TargetName="Punto" Property="Fill" Value="Transparent" />
+          <Setter TargetName="Punto" Property="Stroke" Value="{DynamicResource SystemFillColorCautionBrush}" />
+          <Setter TargetName="Punto" Property="StrokeDashArray" Value="1.5,1" />
+          <Setter TargetName="Quitar" Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding Tipo}" Value="{x:Static lista:TipoDeHito.Anulado}">
+          <Setter TargetName="Punto" Property="Fill" Value="Transparent" />
+          <Setter TargetName="Punto" Property="Stroke" Value="{DynamicResource TextFillColorTertiaryBrush}" />
+          <Setter TargetName="Nombre" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+          <Setter TargetName="Monto" Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+          <Setter TargetName="Monto" Property="TextDecorations" Value="Strikethrough" />
+          <Setter TargetName="Quitar" Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Border Style="{StaticResource Panel}">
+    <Grid>
+      <comun:EstadoVacio
+        Mensaje="Elija una venta para ver su detalle."
+        Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidadInverso}}" />
+
+      <DockPanel KeyboardNavigation.TabNavigation="Local" Visibility="{Binding HayVenta, Converter={StaticResource BoolAVisibilidad}}">
+        <!-- DockPanel reparte el alto en el orden en que está escrito. TabIndex devuelve el tabulador al orden en que se ve. -->
+        <Border
+          Padding="18,0"
+          BorderBrush="{StaticResource BrochaBordeSuave}"
+          BorderThickness="0,1,0,0"
+          DockPanel.Dock="Bottom"
+          KeyboardNavigation.TabIndex="2"
+          KeyboardNavigation.TabNavigation="Local">
+          <DockPanel>
+            <WrapPanel
+              x:Name="Acciones"
+              Margin="0,12,0,4"
+              DockPanel.Dock="Bottom"
+              KeyboardNavigation.TabIndex="2"
+              KeyboardNavigation.TabNavigation="Local">
+              <ui:Button
+                Margin="0,0,6,8"
+                Padding="9,5,9,6"
+                Command="{Binding AbrirCommand}"
+                CommandParameter="{x:Static lista:FormularioDeVenta.Abono}"
+                Content="Registrar abono"
+                FontSize="13"
+                Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}">
+                <ui:Button.Style>
+                  <Style BasedOn="{StaticResource {x:Type ui:Button}}" TargetType="ui:Button">
+                    <Setter Property="Appearance" Value="Secondary" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Ninguno}">
+                        <Setter Property="Appearance" Value="Primary" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </ui:Button.Style>
+              </ui:Button>
+              <ui:Button
+                Margin="0,0,6,8"
+                Padding="9,5,9,6"
+                Command="{Binding VerReciboCommand}"
+                Content="Recibo"
+                FontSize="13" />
+              <ui:Button
+                Margin="0,0,6,8"
+                Padding="9,5,9,6"
+                Command="{Binding AbrirCommand}"
+                CommandParameter="{x:Static lista:FormularioDeVenta.Correccion}"
+                Content="Corregir"
+                FontSize="13"
+                Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}" />
+              <ui:Button
+                Margin="0,0,0,8"
+                Padding="9,5,9,6"
+                Command="{Binding AbrirCommand}"
+                CommandParameter="{x:Static lista:FormularioDeVenta.Anulacion}"
+                Content="Anular"
+                FontSize="13"
+                Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}" />
+            </WrapPanel>
+            <ScrollViewer
+              Focusable="False"
+              KeyboardNavigation.TabIndex="1"
+              KeyboardNavigation.TabNavigation="Local"
+              VerticalScrollBarVisibility="Auto">
+              <StackPanel>
+                <Border IsVisibleChanged="AlMostrarFormulario">
+                  <Border.Style>
+                    <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Abono}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <lista:FormularioDeAbono />
+                </Border>
+
+                <Border IsVisibleChanged="AlMostrarFormulario">
+                  <Border.Style>
+                    <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Correccion}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <lista:FormularioDeCorreccion />
+                </Border>
+
+                <Border IsVisibleChanged="AlMostrarFormulario">
+                  <Border.Style>
+                    <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Anulacion}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <lista:FormularioDeAnulacion />
+                </Border>
+
+                <Border IsVisibleChanged="AlMostrarFormulario">
+                  <Border.Style>
+                    <Style BasedOn="{StaticResource MarcoDeFormulario}" TargetType="Border">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Formularios.Abierto}" Value="{x:Static lista:FormularioDeVenta.Recibo}">
+                          <Setter Property="Visibility" Value="Visible" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Border.Style>
+                  <recibos:PanelDeRecibo DataContext="{Binding Formularios.Recibo}" />
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+
+        <ScrollViewer
+          x:Name="Desplazamiento"
+          Focusable="False"
+          KeyboardNavigation.TabIndex="1"
+          KeyboardNavigation.TabNavigation="Local"
+          VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="18,16">
+            <DockPanel>
+              <TextBlock
+                Margin="12,0,0,0"
+                DockPanel.Dock="Right"
+                FontSize="16"
+                FontWeight="Bold"
+                Text="{Binding Textos.Bruto}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Venta.Anulada}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              <TextBlock
+                FontSize="16"
+                FontWeight="Bold"
+                Foreground="{StaticResource BrochaTextoTitulo}"
+                Text="{Binding Textos.Comprador}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding Textos.Comprador}" />
+            </DockPanel>
+            <TextBlock Margin="0,1,0,0" Style="{StaticResource NotaDelDetalle}" Text="{Binding Textos.Momento}" />
+            <TextBlock
+              Style="{StaticResource NotaDelDetalle}"
+              TargetUpdated="AlMostrarVenta"
+              Text="{Binding Textos.Titulo, NotifyOnTargetUpdated=True}" />
+
+            <Border
+              Margin="0,12,0,0"
+              Padding="12,8"
+              Background="{StaticResource BrochaPistaDeAvance}"
+              CornerRadius="8"
+              Visibility="{Binding Venta.Anulada, Converter={StaticResource BoolAVisibilidad}, FallbackValue=Collapsed}">
+              <StackPanel>
+                <TextBlock FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="{Binding Textos.MomentoDeAnulacion}" />
+                <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding Venta.MotivoAnulacion}" />
+              </StackPanel>
+            </Border>
+
+            <Border Padding="0,4,0,0" Style="{StaticResource Separado}">
+              <comun:ListaSinEnvoltorio
+                Focusable="False"
+                ItemTemplate="{StaticResource PlantillaDeLinea}"
+                ItemsSource="{Binding Lineas}" />
+            </Border>
+
+            <Border Margin="0,12,0,0" Style="{StaticResource Separado}">
+              <StackPanel>
+                <TextBlock Margin="0,0,0,8" FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="Pagos" />
+                <!-- En una venta anulada nada está pagado ni falta, y los pagos solo quedan como historia. -->
+                <StackPanel Margin="0,0,0,10" Visibility="{Binding PuedeModificar, Converter={StaticResource BoolAVisibilidad}}">
+                  <ProgressBar
+                    AutomationProperties.Name="Parte de la venta que ya está pagada"
+                    Style="{StaticResource BarraDeAvance}"
+                    Value="{Binding Textos.Avance, Mode=OneWay}" />
+                  <DockPanel Margin="0,4,0,0">
+                    <TextBlock
+                      DockPanel.Dock="Right"
+                      FontSize="12"
+                      Style="{StaticResource NotaDelDetalle}"
+                      Text="{Binding Textos.Falta}"
+                      Visibility="{Binding PuedeCobrar, Converter={StaticResource BoolAVisibilidad}}" />
+                    <TextBlock Margin="0,0,8,0" FontSize="12" Style="{StaticResource NotaDelDetalle}" Text="{Binding Textos.Pagado}" />
+                  </DockPanel>
+                </StackPanel>
+                <comun:ListaSinEnvoltorio
+                  Margin="0,0,0,-10"
+                  Focusable="False"
+                  Grid.IsSharedSizeScope="True"
+                  ItemTemplate="{StaticResource PlantillaDeHito}"
+                  ItemsSource="{Binding Hitos}" />
+              </StackPanel>
+            </Border>
+
+            <Border
+              Margin="0,12,0,0"
+              Style="{StaticResource Separado}"
+              Visibility="{Binding Textos.HayComision, Converter={StaticResource BoolAVisibilidad}}">
+              <StackPanel>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource TextoDelDetalle}" Text="{Binding Textos.ComisionValor}" />
+                  <TextBlock Style="{StaticResource TextoDelDetalle}" Text="{Binding Textos.Comision}" />
+                </DockPanel>
+                <DockPanel Margin="0,2,0,0">
+                  <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="{Binding Textos.Neto}" />
+                  <TextBlock FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="Neto" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Grid>
+  </Border>
+</UserControl>

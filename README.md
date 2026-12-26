@@ -25,9 +25,9 @@ Para instalarlo en una tienda, siga la [guía de instalación](docs/guia-de-inst
 | Instalador | Inno Setup 6.6 o posterior |
 
 El programa lleva embebidas las tipografías [IBM Plex](https://github.com/IBM/plex) Sans y Mono, bajo la licencia
-[SIL Open Font License 1.1](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-IBM-Plex.txt), y
+[SIL Open Font License 1.1](src/Ivranoq.Desktop/Tema/Fuentes/LICENCIA-IBM-Plex.txt), y
 [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), bajo la
-[misma licencia](src/Ledger.Desktop/Tema/Fuentes/LICENCIA-Bricolage-Grotesque.txt). Los avisos de todas las bibliotecas
+[misma licencia](src/Ivranoq.Desktop/Tema/Fuentes/LICENCIA-Bricolage-Grotesque.txt). Los avisos de todas las bibliotecas
 están en [licencias/AVISOS-DE-TERCEROS.txt](licencias/AVISOS-DE-TERCEROS.txt) y se instalan con el programa, en la
 carpeta `licencias`.
 
@@ -43,9 +43,9 @@ Requisito: [SDK de .NET 10](https://dotnet.microsoft.com/download/dotnet/10.0) e
 
 ```powershell
 dotnet tool restore
-dotnet build Ledger.slnx
-dotnet test --solution Ledger.slnx
-dotnet run --project src/Ledger.Desktop
+dotnet build Ivranoq.slnx
+dotnet test --solution Ivranoq.slnx
+dotnet run --project src/Ivranoq.Desktop
 ```
 
 Para crear el instalador (requiere Inno Setup 6.6 o posterior y no tener cambios sin confirmar en Git):
@@ -62,5 +62,5 @@ Para probar sin tocar los datos reales, se abre el programa con otra carpeta med
 `LEDGER_CARPETA_DATOS`:
 
 ```powershell
-$env:LEDGER_CARPETA_DATOS = "C:\temp\ledger-pruebas"; dotnet run --project src/Ledger.Desktop
+$env:LEDGER_CARPETA_DATOS = "C:\temp\ledger-pruebas"; dotnet run --project src/Ivranoq.Desktop
 ```

@@ -1,0 +1,26 @@
+using Ivranoq.Application.Caja;
+using Ivranoq.Desktop.Caja;
+using Ivranoq.Desktop.Common;
+
+namespace Ivranoq.Desktop.Inicio;
+
+public sealed record CajaAhora(string Cifra, string Detalle)
+{
+    public static readonly CajaAhora SinLeer = new("Sin datos", "No se pudo leer la caja");
+
+    public string Lectura => $"En caja ahora: {Cifra}. {Detalle}";
+
+    public static CajaAhora De(EstadoDeCaja estado) => CajaViewModel.Elegir(estado) switch
+    {
+        VistaDeCaja.SinCerrar => new("Sin cerrar", $"La del {FechasEnTexto.DiaEnFrase(estado.SinCerrar!.Dia, estado.Hoy)}"),
+        VistaDeCaja.Abierta => new(
+            FormatoMoneda.FormatearPromedio(estado.DeHoy!.Cuenta.Esperado.Valor),
+            $"Abierta desde las {FechasEnTexto.Hora(estado.DeHoy.Abierta)}"),
+        VistaDeCaja.Cerrada => new(
+            FormatoMoneda.FormatearPromedio(estado.EnElCajon!.Value),
+            estado.EfectivoTrasElCierre != 0m
+                ? "Cambió después de cerrar"
+                : $"Cerrada a las {FechasEnTexto.Hora(estado.DeHoy!.Cerrada!.Value)}"),
+        _ => new("Sin abrir", "Abrir la caja"),
+    };
+}

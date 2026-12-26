@@ -1,0 +1,259 @@
+<ui:FluentWindow
+  x:Class="Ivranoq.Desktop.Caja.VentanaCerrarCaja"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:caja="clr-namespace:Ivranoq.Desktop.Caja"
+  xmlns:dominio="clr-namespace:Ivranoq.Domain.Caja;assembly=Ivranoq.Domain"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=caja:CerrarCajaViewModel}"
+  Title="Cerrar caja"
+  Background="{StaticResource BrochaFondoContenido}"
+  ResizeMode="NoResize"
+  ShowInTaskbar="False"
+  WindowStartupLocation="CenterOwner"
+  ExtendsContentIntoTitleBar="True"
+  WindowBackdropType="None"
+  FontFamily="{StaticResource FuenteInterfaz}">
+
+  <ui:FluentWindow.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="EstilosDeCaja.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <Style x:Key="RotuloDelLado" BasedOn="{StaticResource Etiqueta}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5" />
+      </Style>
+
+      <Style x:Key="PanelDelResultado" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Margin" Value="0,12,0,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Background" Value="{StaticResource TonoExitoFondo}" />
+        <Setter Property="Foreground" Value="{StaticResource TonoExitoIcono}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ContentControl">
+              <Border Padding="14,11" Background="{TemplateBinding Background}" CornerRadius="9">
+                <StackPanel>
+                  <TextBlock
+                    x:Name="Rotulo"
+                    FontSize="14"
+                    Foreground="{TemplateBinding Foreground}"
+                    Text="{Binding Resultado.Rotulo}" />
+                  <Viewbox x:Name="Cifra" HorizontalAlignment="Left" StretchDirection="DownOnly">
+                    <TextBlock
+                      FontSize="23"
+                      FontWeight="SemiBold"
+                      Foreground="{TemplateBinding Foreground}"
+                      Text="{Binding Resultado.Cifra}" />
+                  </Viewbox>
+                  <TextBlock
+                    x:Name="Detalle"
+                    FontSize="14"
+                    Foreground="{TemplateBinding Foreground}"
+                    Text="No falta ni sobra nada."
+                    Visibility="Collapsed" />
+                </StackPanel>
+              </Border>
+              <ControlTemplate.Triggers>
+                <DataTrigger Binding="{Binding Resultado.Tono}" Value="{x:Static caja:TonoDelDia.Cuadra}">
+                  <Setter TargetName="Rotulo" Property="FontSize" Value="23" />
+                  <Setter TargetName="Rotulo" Property="FontWeight" Value="SemiBold" />
+                  <Setter TargetName="Cifra" Property="Visibility" Value="Collapsed" />
+                  <Setter TargetName="Detalle" Property="Visibility" Value="Visible" />
+                </DataTrigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+          <DataTrigger Binding="{Binding Resultado}" Value="{x:Null}">
+            <Setter Property="Visibility" Value="Collapsed" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding Resultado.Tono}" Value="{x:Static caja:TonoDelDia.Falta}">
+            <Setter Property="Background" Value="{StaticResource TonoPeligroFondo}" />
+            <Setter Property="Foreground" Value="{StaticResource TonoPeligroIcono}" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding Resultado.Tono}" Value="{x:Static caja:TonoDelDia.Sobra}">
+            <Setter Property="Background" Value="{StaticResource TonoAdvertenciaFondo}" />
+            <Setter Property="Foreground" Value="{StaticResource TonoAdvertenciaTexto}" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+    </ResourceDictionary>
+  </ui:FluentWindow.Resources>
+
+  <DockPanel Background="{StaticResource BrochaFondoContenido}">
+    <ui:TitleBar
+      DockPanel.Dock="Top"
+      ShowMaximize="False"
+      ShowMinimize="False"
+      Style="{StaticResource BarraDeTituloOscura}">
+      <ui:TitleBar.CenterContent>
+        <TextBlock
+          Margin="12,0"
+          VerticalAlignment="Center"
+          FontSize="12"
+          FontWeight="SemiBold"
+          Foreground="White"
+          IsHitTestVisible="False"
+          Text="Cerrar caja" />
+      </ui:TitleBar.CenterContent>
+    </ui:TitleBar>
+
+    <Grid>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition x:Name="Lado" Width="288" />
+      </Grid.ColumnDefinitions>
+
+      <ScrollViewer x:Name="ZonaDelConteo" Focusable="False" VerticalScrollBarVisibility="Auto">
+        <Grid Margin="18,14" IsEnabled="{Binding Cerrando, Converter={StaticResource Negacion}}">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+
+          <DockPanel Margin="0,0,0,11">
+            <Border Width="236" DockPanel.Dock="Right" Style="{StaticResource PistaDeSegmentos}">
+              <UniformGrid Rows="1">
+                <RadioButton
+                  x:Name="Contar"
+                  Content="Contar billetes"
+                  IsChecked="{Binding SoloElTotal, Converter={StaticResource Negacion}}"
+                  Style="{StaticResource Segmento}" />
+                <RadioButton
+                  x:Name="SoloTotal"
+                  Content="Solo el total"
+                  IsChecked="{Binding SoloElTotal}"
+                  Style="{StaticResource Segmento}" />
+              </UniformGrid>
+            </Border>
+            <TextBlock
+              VerticalAlignment="Center"
+              FontSize="17"
+              Style="{StaticResource TituloDePagina}"
+              Text="¿Cuánto hay en el cajón?" />
+          </DockPanel>
+
+          <ui:InfoBar
+            Grid.Row="1"
+            Margin="0,0,0,11"
+            IsClosable="True"
+            IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+            Message="{Binding Aviso.Mensaje}"
+            Severity="{Binding Aviso.Severidad}" />
+
+          <ContentControl
+            Grid.Row="2"
+            MaxWidth="Infinity"
+            Margin="0,0,0,11"
+            HorizontalAlignment="Stretch"
+            Content="{Binding EfectivoDespues}"
+            Style="{StaticResource RecuadroDeAdvertencia}" />
+
+          <caja:CajonDeEfectivo
+            x:Name="Cajon"
+            Grid.Row="3"
+            Visibility="{Binding SoloElTotal, Converter={StaticResource BoolAVisibilidadInverso}}" />
+
+          <Border
+            Grid.Row="3"
+            VerticalAlignment="Top"
+            Style="{StaticResource Panel}"
+            Visibility="{Binding SoloElTotal, Converter={StaticResource BoolAVisibilidad}}">
+            <StackPanel Margin="36,34">
+              <TextBlock FontSize="20" Style="{StaticResource TituloDePagina}" Text="Escriba el total" />
+              <TextBlock
+                Margin="0,4,0,18"
+                FontSize="13"
+                Style="{StaticResource Etiqueta}"
+                Text="Sume billetes y monedas, también la plata con la que empezó."
+                TextWrapping="Wrap" />
+              <TextBox
+                x:Name="Total"
+                Width="340"
+                HorizontalAlignment="Left"
+                AutomationProperties.Name="Total contado"
+                Style="{StaticResource CampoDePlata}"
+                Text="{Binding Total, UpdateSourceTrigger=PropertyChanged}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </ScrollViewer>
+
+      <Border
+        Grid.Column="1"
+        Background="{StaticResource BrochaSuperficie}"
+        BorderBrush="{StaticResource BrochaBordeSuave}"
+        BorderThickness="1,0,0,0">
+        <Grid x:Name="Cuenta" Margin="18,14">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+
+          <ScrollViewer Margin="0,0,-15,0" Focusable="False" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,15,0" IsEnabled="{Binding Cerrando, Converter={StaticResource Negacion}}">
+              <TextBlock FontSize="14" Style="{StaticResource TituloDePanel}" Text="{Binding Dia}" />
+              <DockPanel Margin="0,12,0,6">
+                <TextBlock Style="{StaticResource CifraDeCuenta}" Text="{Binding Debe}" />
+                <TextBlock Style="{StaticResource RotuloDelLado}" Text="Debe haber" />
+              </DockPanel>
+              <Border
+                Padding="0,6"
+                BorderBrush="{DynamicResource ControlFillColorTertiaryBrush}"
+                BorderThickness="0,1,0,0">
+                <DockPanel>
+                  <TextBlock Style="{StaticResource CifraDeCuenta}" Text="{Binding Contado, Mode=OneWay}" />
+                  <TextBlock Style="{StaticResource RotuloDelLado}" Text="Usted contó" />
+                </DockPanel>
+              </Border>
+              <ContentControl Style="{StaticResource PanelDelResultado}" />
+              <StackPanel Visibility="{Binding PideNota, Converter={StaticResource BoolAVisibilidad}}">
+                <TextBlock Style="{StaticResource EtiquetaDeCampo}" Text="¿Qué pasó?" />
+                <TextBox
+                  x:Name="Nota"
+                  Height="62"
+                  VerticalContentAlignment="Top"
+                  AutomationProperties.Name="¿Qué pasó?"
+                  FontSize="12.5"
+                  MaxLength="{x:Static dominio:CajaDiaria.LongitudMaximaNota}"
+                  Text="{Binding Nota, UpdateSourceTrigger=PropertyChanged}"
+                  TextWrapping="Wrap"
+                  VerticalScrollBarVisibility="Auto" />
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+
+          <StackPanel Grid.Row="1">
+            <TextBlock Margin="0,4,0,10" Style="{StaticResource NotaDelDetalle}" Text="{Binding Pie}" />
+            <ui:Button
+              x:Name="Cerrar"
+              Height="42"
+              HorizontalAlignment="Stretch"
+              Appearance="Primary"
+              AutomationProperties.HelpText="{Binding Resultado.Lectura, Mode=OneWay}"
+              Command="{Binding CerrarCommand}"
+              Content="Cerrar caja"
+              FontSize="14" />
+            <ui:Button
+              x:Name="Cancelar"
+              Height="42"
+              Margin="0,7,0,0"
+              HorizontalAlignment="Stretch"
+              Click="AlCancelar"
+              Content="Cancelar"
+              FontSize="14" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </Grid>
+  </DockPanel>
+</ui:FluentWindow>

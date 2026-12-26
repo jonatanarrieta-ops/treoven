@@ -128,5 +128,5 @@ dotnet_naming_rule.types_and_members_pascal.severity = none
 
 # ---------- Migraciones de EF Core ----------
 # Código generado por la herramienta: no se edita a mano, así que no se le aplican las reglas de estilo.
-[src/Ledger.Infrastructure/Persistencia/Migraciones/**.cs]
+[src/Ivranoq.Infrastructure/Persistencia/Migraciones/**.cs]
 generated_code = true
