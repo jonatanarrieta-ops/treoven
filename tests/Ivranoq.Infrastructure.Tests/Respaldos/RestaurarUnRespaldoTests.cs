@@ -13,7 +13,7 @@ namespace Ivranoq.Infrastructure.Tests.Respaldos;
 public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
 {
     private readonly RutasDeDatos _rutas =
-        new(Path.Combine(Path.GetTempPath(), "Ledger.Pruebas", Guid.NewGuid().ToString("N")));
+        new(Path.Combine(Path.GetTempPath(), "Ivranoq.Pruebas", Guid.NewGuid().ToString("N")));
 
     private readonly RegistroEnMemoria _registro = new();
 
@@ -44,12 +44,12 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
     public async Task Restaurar_LoAnotaConLaFechaDelRespaldo_YLosRegistrosSeConservan()
     {
         Directory.CreateDirectory(_rutas.CarpetaLogs);
-        string registro = Path.Combine(_rutas.CarpetaLogs, "ledger-20261225.log");
+        string registro = Path.Combine(_rutas.CarpetaLogs, "ivranoq-20261225.log");
         await File.WriteAllTextAsync(registro, "Iniciado", Cancelacion);
         await _almacen.CrearAsync(Zip, Cancelacion);
         using (var zip = ZipFile.Open(Zip, ZipArchiveMode.Update))
         {
-            zip.GetEntry("ledger.db")!.LastWriteTime = new DateTime(2026, 12, 10, 8, 30, 0);
+            zip.GetEntry("ivranoq.db")!.LastWriteTime = new DateTime(2026, 12, 10, 8, 30, 0);
         }
 
         await _almacen.RestaurarAsync(Zip, Cancelacion);
@@ -117,7 +117,7 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
     {
         using (var zip = ZipFile.Open(Zip, ZipArchiveMode.Create))
         {
-            await using var entrada = zip.CreateEntry("ledger.db").Open();
+            await using var entrada = zip.CreateEntry("ivranoq.db").Open();
             await entrada.WriteAsync("no soy una base"u8.ToArray(), Cancelacion);
         }
 
@@ -182,7 +182,7 @@ public sealed class RestaurarUnRespaldoTests : IAsyncLifetime
         }
 
         using var zip = ZipFile.Open(Zip, ZipArchiveMode.Create);
-        zip.CreateEntryFromFile(otra, "ledger.db");
+        zip.CreateEntryFromFile(otra, "ivranoq.db");
         await using var foto = zip.CreateEntry("imagenes/productos/nueva.jpg").Open();
         await foto.WriteAsync("foto nueva"u8.ToArray(), Cancelacion);
     }

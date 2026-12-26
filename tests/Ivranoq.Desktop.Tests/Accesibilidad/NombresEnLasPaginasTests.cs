@@ -68,7 +68,7 @@ public sealed class NombresEnLasPaginasTests(AplicacionDePrueba aplicacion)
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var (pagina, cambios) = Paginas[tipo]();
         var marco = new Frame { NavigationUIVisibility = NavigationUIVisibility.Hidden, Width = AnchoGrande, Height = AltoGrande };
-        var ventana = new Window { Title = "Ledger", Content = marco, Width = AnchoGrande + 40, Height = AltoGrande + 60 };
+        var ventana = new Window { Title = "Ivranoq", Content = marco, Width = AnchoGrande + 40, Height = AltoGrande + 60 };
         AplicacionDePrueba.Mostrar(ventana);
         try
         {

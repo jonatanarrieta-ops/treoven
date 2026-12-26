@@ -3,9 +3,9 @@ namespace Ivranoq.Infrastructure.Almacenamiento;
 // Los datos van en LocalAppData para que reinstalar o actualizar el programa no los toque.
 public sealed class RutasDeDatos
 {
-    private const string NombreCarpetaRaiz = "Ledger";
+    private const string NombreCarpetaRaiz = "Ivranoq";
 
-    public const string VariableCarpetaDatos = "LEDGER_CARPETA_DATOS";
+    public const string VariableCarpetaDatos = "IVRANOQ_CARPETA_DATOS";
 
     public RutasDeDatos(string carpetaRaiz)
     {
@@ -31,7 +31,7 @@ public sealed class RutasDeDatos
     // No entra al respaldo porque cada recibo se vuelve a crear desde su venta (ADR-0014).
     public string CarpetaRecibos => Path.Combine(CarpetaRaiz, "recibos");
 
-    public string ArchivoBaseDeDatos => Path.Combine(CarpetaRaiz, "ledger.db");
+    public string ArchivoBaseDeDatos => Path.Combine(CarpetaRaiz, "ivranoq.db");
 
     public string CarpetaImagenesProductos => Path.Combine(CarpetaRaiz, "imagenes", "productos");
 

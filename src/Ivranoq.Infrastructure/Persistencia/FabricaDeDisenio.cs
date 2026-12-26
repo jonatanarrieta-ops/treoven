@@ -8,6 +8,6 @@ public sealed class FabricaDeDisenio : IDesignTimeDbContextFactory<IvranoqDbCont
 {
     public IvranoqDbContext CreateDbContext(string[] args) =>
         new(new DbContextOptionsBuilder<IvranoqDbContext>()
-            .UseSqlite(ConexionSqlite.CadenaPara("ledger-disenio.db"))
+            .UseSqlite(ConexionSqlite.CadenaPara("ivranoq-disenio.db"))
             .Options);
 }

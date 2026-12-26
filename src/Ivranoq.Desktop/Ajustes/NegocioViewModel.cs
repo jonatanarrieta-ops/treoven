@@ -17,7 +17,7 @@ public sealed partial class NegocioViewModel(
     public Aviso Aviso { get; } = new();
 
     public string Version { get; } =
-        $"Ledger versión {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "desconocida"}";
+        $"Ivranoq versión {Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "desconocida"}";
 
     public string Derechos { get; } =
         Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? string.Empty;

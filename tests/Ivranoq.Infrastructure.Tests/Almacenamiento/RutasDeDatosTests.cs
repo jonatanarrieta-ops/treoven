@@ -5,15 +5,15 @@ namespace Ivranoq.Infrastructure.Tests.Almacenamiento;
 public sealed class RutasDeDatosTests
 {
     [Fact]
-    public void Carpeta_por_defecto_es_Ledger_en_LocalAppData()
+    public void Carpeta_por_defecto_es_Ivranoq_en_LocalAppData()
     {
         RutasDeDatos.CarpetaPorDefecto().ShouldBe(
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ledger"));
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Ivranoq"));
     }
 
     [Fact]
     public void Con_la_variable_puesta_los_datos_van_a_esa_carpeta() => ConLaVariable(@"D:\tienda de prueba", () =>
-        RutasDeDatos.PorDefecto().ArchivoBaseDeDatos.ShouldBe(@"D:\tienda de prueba\ledger.db"));
+        RutasDeDatos.PorDefecto().ArchivoBaseDeDatos.ShouldBe(@"D:\tienda de prueba\ivranoq.db"));
 
     [Theory]
     [InlineData(null)]
@@ -30,9 +30,9 @@ public sealed class RutasDeDatosTests
         new RutasDeDatos(@"\\servidor\tienda").BytesLibres().ShouldBeNull();
 
     [Fact]
-    public void La_variable_de_entorno_se_llama_LEDGER_CARPETA_DATOS()
+    public void La_variable_de_entorno_se_llama_IVRANOQ_CARPETA_DATOS()
     {
-        RutasDeDatos.VariableCarpetaDatos.ShouldBe("LEDGER_CARPETA_DATOS");
+        RutasDeDatos.VariableCarpetaDatos.ShouldBe("IVRANOQ_CARPETA_DATOS");
     }
 
     // Ninguna otra prueba de este proyecto la lee, y las de esta clase no corren a la vez.

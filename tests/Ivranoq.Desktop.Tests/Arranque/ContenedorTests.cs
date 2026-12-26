@@ -63,7 +63,7 @@ public sealed class ContenedorTests(AplicacionDePrueba aplicacion)
     // Al armarlo se revisa además que a ningún registro le falte algo para construirse, lo abra o no una prueba.
     private void ConElContenedor(Action<IServiceProvider> prueba) => aplicacion.Ejecutar(() =>
     {
-        string carpeta = Directory.CreateTempSubdirectory("ledger-contenedor-").FullName;
+        string carpeta = Directory.CreateTempSubdirectory("ivranoq-contenedor-").FullName;
         try
         {
             var constructor = App.CrearConstructor(new RutasDeDatos(carpeta));

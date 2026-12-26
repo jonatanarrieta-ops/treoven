@@ -38,7 +38,7 @@ public abstract class PruebasDeRecibo : IDisposable
         Abono: null, 45_000m, 45_000m, "Nequi", Saldo: 0m, FechaAcordada: null, FechaDeAnulacionDelPago: null,
         new AnulacionDeRecibo(new DateTime(2026, 12, 23, 9, 0, 0), "devolvió el producto"));
 
-    protected string Carpeta { get; } = Directory.CreateTempSubdirectory("ledger-recibo-").FullName;
+    protected string Carpeta { get; } = Directory.CreateTempSubdirectory("ivranoq-recibo-").FullName;
 
     protected DatosNegocio Negocio { get; set; } = new("Moda Urbana", new DatosDelRecibo(
         "NIT 900.000.000-0", "300 000 0000", "Calle 10 # 5-20", "Gracias por su compra", Tirilla));

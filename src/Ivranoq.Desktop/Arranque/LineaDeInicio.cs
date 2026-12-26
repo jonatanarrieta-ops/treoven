@@ -13,7 +13,7 @@ public static class LineaDeInicio
         string espacio = bytesLibres is long bytes
             ? string.Create(CultureInfo.InvariantCulture, $"{bytes / Giga:0.0} GB libres")
             : "espacio libre desconocido";
-        return $"Ledger {version} de {Bits(Environment.Is64BitProcess)} bits, en Windows {Environment.OSVersion.Version} de " +
+        return $"Ivranoq {version} de {Bits(Environment.Is64BitProcess)} bits, en Windows {Environment.OSVersion.Version} de " +
             $"{Bits(Environment.Is64BitOperatingSystem)} bits, con {espacio}";
     }
 

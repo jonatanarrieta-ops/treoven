@@ -12,7 +12,7 @@ namespace Ivranoq.Infrastructure.Tests.Respaldos;
 public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
 {
     private readonly RutasDeDatos _rutas =
-        new(Path.Combine(Path.GetTempPath(), "Ledger.Pruebas", Guid.NewGuid().ToString("N")));
+        new(Path.Combine(Path.GetTempPath(), "Ivranoq.Pruebas", Guid.NewGuid().ToString("N")));
 
     private FabricaDeContextos _fabrica = null!;
     private CambioDeDatos _cambio = null!;
@@ -193,11 +193,11 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
         string temporal = Path.Combine(_rutas.CarpetaRaiz, "temporal");
         Directory.CreateDirectory(temporal);
         Directory.CreateDirectory(_rutas.CarpetaRespaldos);
-        string olvidada = await CrearTemporalAsync(temporal, "ledger-0123456789abcdef0123456789abcdef.db", dias: 2);
-        string suWal = await CrearTemporalAsync(temporal, "ledger-0123456789abcdef0123456789abcdef.db-wal", dias: 2);
-        string reciente = await CrearTemporalAsync(temporal, "ledger-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.db", dias: 0);
-        string enUso = await CrearTemporalAsync(temporal, "ledger-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.db", dias: 2);
-        string ajena = await CrearTemporalAsync(temporal, "ledger-contabilidad.db", dias: 2);
+        string olvidada = await CrearTemporalAsync(temporal, "ivranoq-0123456789abcdef0123456789abcdef.db", dias: 2);
+        string suWal = await CrearTemporalAsync(temporal, "ivranoq-0123456789abcdef0123456789abcdef.db-wal", dias: 2);
+        string reciente = await CrearTemporalAsync(temporal, "ivranoq-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.db", dias: 0);
+        string enUso = await CrearTemporalAsync(temporal, "ivranoq-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.db", dias: 2);
+        string ajena = await CrearTemporalAsync(temporal, "ivranoq-contabilidad.db", dias: 2);
         string zipCortado = await CrearTemporalAsync(_rutas.CarpetaRespaldos, "respaldo-automatico-2026-12-01.zip.tmp", dias: 0);
         string zipAjeno = await CrearTemporalAsync(_rutas.CarpetaRespaldos, "fotos.zip.tmp", dias: 2);
         var almacen = new AlmacenDeRespaldos(_rutas, _fabrica, _cambio, NullLogger<AlmacenDeRespaldos>.Instance, temporal);
@@ -270,7 +270,7 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
         string baseExtraida = Path.Combine(_rutas.CarpetaRaiz, "extraida.db");
         using (var zip = ZipFile.Open(Zip, ZipArchiveMode.Update))
         {
-            zip.GetEntry("ledger.db")!.ExtractToFile(baseExtraida);
+            zip.GetEntry("ivranoq.db")!.ExtractToFile(baseExtraida);
         }
 
         long tamanoDePagina;
@@ -294,8 +294,8 @@ public sealed class AlmacenDeRespaldosTests : IAsyncLifetime
 
         using (var zip = ZipFile.Open(Zip, ZipArchiveMode.Update))
         {
-            zip.GetEntry("ledger.db")!.Delete();
-            zip.CreateEntryFromFile(baseExtraida, "ledger.db");
+            zip.GetEntry("ivranoq.db")!.Delete();
+            zip.CreateEntryFromFile(baseExtraida, "ivranoq.db");
         }
     }
 

@@ -161,7 +161,7 @@ public sealed class CruceDePantallasTests
     {
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("es-CO");
         var cancelacion = TestContext.Current.CancellationToken;
-        string carpeta = Directory.CreateTempSubdirectory("ledger-cruce-").FullName;
+        string carpeta = Directory.CreateTempSubdirectory("ivranoq-cruce-").FullName;
         try
         {
             // Sin pantalla no hay quien responda la pregunta de la caja: se cobra sin abrirla.

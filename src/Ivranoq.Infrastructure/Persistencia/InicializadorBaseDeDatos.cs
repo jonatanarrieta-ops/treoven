@@ -14,11 +14,11 @@ public sealed class InicializadorBaseDeDatos(
     TimeProvider reloj)
 {
     private const string DatosDeUnaVersionMasNueva =
-        "Estos datos son de una versión más nueva de Ledger. Instale la versión más reciente.";
+        "Estos datos son de una versión más nueva de Ivranoq. Instale la versión más reciente.";
 
     private const string FotosSinDevolver =
         "La última restauración de un respaldo quedó a medias, y otro programa no deja devolver las fotos a su sitio. " +
-        "Sus datos no se han perdido.\n\nReinicie el computador y vuelva a abrir Ledger. Si sigue igual, pida ayuda técnica.";
+        "Sus datos no se han perdido.\n\nReinicie el computador y vuelva a abrir Ivranoq. Si sigue igual, pida ayuda técnica.";
 
     public async Task InicializarAsync(CancellationToken cancellationToken = default)
     {
@@ -49,7 +49,7 @@ public sealed class InicializadorBaseDeDatos(
         RecuperarRestauracion();
 
         // EF Core anota aquí que está migrando y espera sin límite a que se borre. Si se fue la luz en ese momento, nadie la
-        // borra. InstanciaUnica impide que otro Ledger de esta sesión de Windows esté migrando la misma base.
+        // borra. InstanciaUnica impide que otro Ivranoq de esta sesión de Windows esté migrando la misma base.
         await contexto.Database.ExecuteSqlRawAsync("DROP TABLE IF EXISTS \"__EFMigrationsLock\";", cancellationToken);
 
         // Aunque no haya nada que aplicar, MigrateAsync arma y compara el modelo entero, y eso demora la apertura.

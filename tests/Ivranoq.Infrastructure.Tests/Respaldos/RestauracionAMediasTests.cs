@@ -15,7 +15,7 @@ namespace Ivranoq.Infrastructure.Tests.Respaldos;
 public sealed class RestauracionAMediasTests : IAsyncLifetime
 {
     private readonly RutasDeDatos _rutas =
-        new(Path.Combine(Path.GetTempPath(), "Ledger.Pruebas", Guid.NewGuid().ToString("N")));
+        new(Path.Combine(Path.GetTempPath(), "Ivranoq.Pruebas", Guid.NewGuid().ToString("N")));
 
     private FabricaDeContextos _fabrica = null!;
     private CambioDeDatos _cambio = null!;

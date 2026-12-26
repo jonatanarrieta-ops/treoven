@@ -13,7 +13,7 @@ public sealed class RevisionAlAbrir(IConsultaDelUltimoRegistro ultimoRegistro, I
 
     private const string ComoCorregirLaFecha =
         "Corríjalas antes de vender: si no, las ventas y la caja quedan con otra fecha.\n\n" +
-        "En la Configuración de Windows, entre a Hora e idioma, Fecha y hora. Después cierre y vuelva a abrir Ledger.";
+        "En la Configuración de Windows, entre a Hora e idioma, Fecha y hora. Después cierre y vuelva a abrir Ivranoq.";
 
     public async Task HacerAsync(long? bytesLibres)
     {
@@ -27,9 +27,9 @@ public sealed class RevisionAlAbrir(IConsultaDelUltimoRegistro ultimoRegistro, I
 
     private Task AvisarDelEspacioAsync(long bytesLibres) => dialogos.AvisarAsync(
         "Queda poco espacio",
-        $"Al disco donde Ledger guarda sus datos le quedan {bytesLibres / Mega} MB. Si se llena, no se podrán guardar ventas " +
+        $"Al disco donde Ivranoq guarda sus datos le quedan {bytesLibres / Mega} MB. Si se llena, no se podrán guardar ventas " +
         "ni respaldos.\n\nVacíe la papelera y pase a una memoria USB las fotos y los videos que no use. No borre nada de la " +
-        "carpeta de Ledger.");
+        "carpeta de Ivranoq.");
 
     private async Task RevisarLaFechaAsync()
     {
@@ -41,7 +41,7 @@ public sealed class RevisionAlAbrir(IConsultaDelUltimoRegistro ultimoRegistro, I
 
         bool esCorrecta = await dialogos.ConfirmarAsync(
             TituloDeLaFecha,
-            $"El computador dice que es {EnTexto(ahora)}, y lo último que se anotó en Ledger es del {EnTexto(ultimo)}\n\n" +
+            $"El computador dice que es {EnTexto(ahora)}, y lo último que se anotó en Ivranoq es del {EnTexto(ultimo)}\n\n" +
             "¿Son correctas la fecha y la hora del computador?",
             "Sí, son correctas",
             textoCancelar: "No");

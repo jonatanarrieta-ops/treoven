@@ -14,7 +14,7 @@ public sealed class RegistroDiarioTests
     [Fact]
     public void SinNadaQueEscribir_NoSeCreaElArchivo()
     {
-        string carpeta = Directory.CreateTempSubdirectory("ledger-registro-").FullName;
+        string carpeta = Directory.CreateTempSubdirectory("ivranoq-registro-").FullName;
         try
         {
             using (var host = App.CrearConstructor(new RutasDeDatos(carpeta)).Build())
@@ -33,7 +33,7 @@ public sealed class RegistroDiarioTests
     [Fact]
     public async Task UnErrorInesperado_QuedaEnElArchivoDelDiaConSuDetalle()
     {
-        string carpeta = Directory.CreateTempSubdirectory("ledger-registro-").FullName;
+        string carpeta = Directory.CreateTempSubdirectory("ivranoq-registro-").FullName;
         var rutas = new RutasDeDatos(carpeta);
         try
         {
@@ -44,7 +44,7 @@ public sealed class RegistroDiarioTests
             }
 
             string archivo = Directory.GetFiles(rutas.CarpetaLogs).ShouldHaveSingleItem();
-            Path.GetFileName(archivo).ShouldMatch(@"^ledger-\d{8}\.log$");
+            Path.GetFileName(archivo).ShouldMatch(@"^ivranoq-\d{8}\.log$");
             string escrito = await File.ReadAllTextAsync(archivo, TestContext.Current.CancellationToken);
             escrito.ShouldContain("[ERR]");
             escrito.ShouldContain("System.InvalidOperationException: se cayó la lista");

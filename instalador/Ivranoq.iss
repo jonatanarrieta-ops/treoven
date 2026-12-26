@@ -42,7 +42,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 ; Con el programa abierto, instalar y desinstalar piden cerrarlo. El nombre es el de InstanciaUnica.cs.
-AppMutex=Global\Ledger-abierto
+AppMutex=Global\Ivranoq-abierto
 ; La 0.1.0 no crea ese nombre: al actualizarla, el programa abierto se detecta por sus archivos en uso.
 CloseApplications=yes
 RestartApplications=no

@@ -117,8 +117,8 @@ public sealed class Dialogos : IDialogos
     {
         var dialogo = new OpenFileDialog
         {
-            Title = "Elegir respaldo de Ledger",
-            Filter = "Respaldos de Ledger|*.zip",
+            Title = "Elegir respaldo de Ivranoq",
+            Filter = "Respaldos de Ivranoq|*.zip",
         };
         return dialogo.ShowDialog() == true ? dialogo.FileName : null;
     }

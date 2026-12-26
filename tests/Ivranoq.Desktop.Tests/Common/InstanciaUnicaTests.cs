@@ -9,7 +9,7 @@ public sealed class InstanciaUnicaTests
 {
     private const string CualquierCuenta = "S-1-1-0";
 
-    private readonly string _carpeta = Path.Combine(Path.GetTempPath(), "Ledger.Pruebas", Guid.NewGuid().ToString("N"));
+    private readonly string _carpeta = Path.Combine(Path.GetTempPath(), "Ivranoq.Pruebas", Guid.NewGuid().ToString("N"));
 
     [Fact]
     public void Reservar_ConLaMismaCarpetaYaAbierta_DevuelveNull()
@@ -68,10 +68,10 @@ public sealed class InstanciaUnicaTests
     }
 
     [Fact]
-    public void Nombre_del_mutex_empieza_por_Local_Ledger() =>
-        InstanciaUnica.Nombre(_carpeta).ShouldStartWith(@"Local\Ledger-");
+    public void Nombre_del_mutex_empieza_por_Local_Ivranoq() =>
+        InstanciaUnica.Nombre(_carpeta).ShouldStartWith(@"Local\Ivranoq-");
 
     [Fact]
     public void Nombre_NoDependeDeMayusculasNiDeLaBarraFinal() =>
-        InstanciaUnica.Nombre(@"C:\Datos\Ledger\").ShouldBe(InstanciaUnica.Nombre(@"c:\datos\ledger"));
+        InstanciaUnica.Nombre(@"C:\Datos\Ivranoq\").ShouldBe(InstanciaUnica.Nombre(@"c:\datos\ivranoq"));
 }

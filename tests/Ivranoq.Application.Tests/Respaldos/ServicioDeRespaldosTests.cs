@@ -7,7 +7,7 @@ namespace Ivranoq.Application.Tests.Respaldos;
 
 public sealed class ServicioDeRespaldosTests : IDisposable
 {
-    private readonly string _carpeta = Path.Combine(Path.GetTempPath(), "Ledger.Pruebas", Guid.NewGuid().ToString("N"));
+    private readonly string _carpeta = Path.Combine(Path.GetTempPath(), "Ivranoq.Pruebas", Guid.NewGuid().ToString("N"));
     private readonly AlmacenFalso _almacen;
     private readonly RelojFijo _reloj = new(new DateTime(2026, 12, 2, 15, 30, 0));
     private readonly UltimoRegistroFalso _ultimoRegistro = new();
@@ -98,7 +98,7 @@ public sealed class ServicioDeRespaldosTests : IDisposable
         {
             await _almacen.CrearAsync(Path.Combine(_almacen.CarpetaPropia, $"respaldo-antes-de-restaurar-2026-11-{dia:00}_0800.zip"), Cancelacion);
             await _almacen.CrearAsync(Path.Combine(_almacen.CarpetaPropia, $"respaldo-antes-de-actualizar-2026-11-{dia:00}_0800.zip"), Cancelacion);
-            await _almacen.CrearAsync(Path.Combine(_almacen.CarpetaPropia, $"Ledger-respaldo-2024-11-{dia:00}_0800.zip"), Cancelacion);
+            await _almacen.CrearAsync(Path.Combine(_almacen.CarpetaPropia, $"Ivranoq-respaldo-2024-11-{dia:00}_0800.zip"), Cancelacion);
         }
 
         await _servicio.CrearAutomaticoSiFaltaAsync(Cancelacion);
@@ -142,7 +142,7 @@ public sealed class ServicioDeRespaldosTests : IDisposable
     {
         var resultado = await _servicio.CrearManualAsync(_carpeta, Cancelacion);
 
-        resultado.Valor.ShouldBe(Path.Combine(_carpeta, "Ledger-respaldo-2026-12-02_1530.zip"));
+        resultado.Valor.ShouldBe(Path.Combine(_carpeta, "Ivranoq-respaldo-2026-12-02_1530.zip"));
     }
 
     [Fact]
@@ -302,7 +302,7 @@ public sealed class ServicioDeRespaldosTests : IDisposable
     [InlineData("respaldo-automatico-2026-12-02.zip", TipoDeRespaldo.Automatico)]
     [InlineData("respaldo-antes-de-restaurar-2026-12-02_1530.zip", TipoDeRespaldo.AntesDeRestaurar)]
     [InlineData("respaldo-antes-de-actualizar-2026-12-02_1530.zip", TipoDeRespaldo.AntesDeActualizar)]
-    [InlineData("Ledger-respaldo-2026-12-02_1530.zip", TipoDeRespaldo.Manual)]
+    [InlineData("Ivranoq-respaldo-2026-12-02_1530.zip", TipoDeRespaldo.Manual)]
     [InlineData("copia de la tienda.zip", TipoDeRespaldo.Manual)]
     public void Tipo_SaleDelNombre(string nombre, TipoDeRespaldo tipo) =>
         ServicioDeRespaldos.TipoSegunNombre(nombre).ShouldBe(tipo);
