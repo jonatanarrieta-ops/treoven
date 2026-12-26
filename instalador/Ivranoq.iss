@@ -24,6 +24,8 @@ OutputBaseFilename=Ivranoq-Instalador-{#Version}
 SetupIconFile=..\src\Ivranoq.Desktop\Tema\Ivranoq.ico
 ; Son los tamaños del área al 100, 125, 150, 200 y 250 % desde Inno Setup 6.6: con otros, la imagen se estira.
 WizardSmallImageFile=asistente-58.png,asistente-77.png,asistente-97.png,asistente-124.png,asistente-159.png
+; La de la última página: es el tamaño del área al 250 %, y en las demás escalas Inno la reduce.
+WizardImageFile=asistente-lateral.png
 UninstallDisplayIcon={app}\Ivranoq.exe
 UninstallDisplayName=Ivranoq
 WizardStyle=modern
