@@ -22,6 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <AssemblyMetadata Include="Contacto" Value="$(Contacto)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Tema\Ivranoq.ico" />
     <Resource Include="Tema\Ivranoq.png" />
     <Resource Include="Tema\Fuentes\*.ttf" />

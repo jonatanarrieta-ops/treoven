@@ -1,33 +1,66 @@
-CONDICIONES DE USO DE IVRANOQ
+LICENCIA Y CONDICIONES DE USO DE IVRANOQ
 
-Derechos de autor © 2026 Jonatan David Arrieta Escobar. Todos los derechos reservados.
+Versión 1.0.0, diciembre de 2026.
+Autor: Jonatan David Arrieta Escobar.
+Contacto: jonatanarrietaescobar@gmail.com
 
-Al instalar o usar Ivranoq, usted acepta estas condiciones.
+Ivranoq es gratuito y de código abierto. Al instalarlo, usted acepta la
+licencia y las notas de este archivo.
 
 1. Qué puede hacer
-Puede instalar Ivranoq y usarlo en su negocio, y hacer los respaldos que
-necesite. No puede venderlo, alquilarlo ni repartirlo a otros sin permiso
-escrito del titular.
+Puede usarlo, copiarlo, cambiarlo y repartirlo, también en su negocio y para
+ganar plata. La única condición es conservar el nombre del autor y el texto de
+la licencia MIT, que está en el punto 6.
 
 2. Sus datos
 Los datos que registra son suyos. Ivranoq los guarda en su computador y no los
-envía al titular. No están cifrados: usted cuida el acceso al computador, la
+envía al autor. No están cifrados: usted cuida el acceso al computador, la
 contraseña, el código de recuperación y los respaldos.
+Usted decide qué datos de sus clientes guarda, y es responsable de ellos ante
+sus clientes.
 Si el programa falla, Windows puede enviar a Microsoft un informe de la falla,
 según la configuración de su computador.
 
 3. Cuentas e impuestos
-Los recibos, las cifras y los balances de Ivranoq son una ayuda para llevar su
-negocio. No son factura electrónica ni reemplazan a un contador.
+Ivranoq no hace factura electrónica ni documento equivalente (tiquete POS). Si
+está obligado a facturar, debe hacerlo aparte. Las cifras y los balances son
+una ayuda para llevar su negocio y no reemplazan a un contador.
 
-4. Garantía y responsabilidad
-Ivranoq se entrega como está. Hasta donde la ley lo permita, el titular no
-responde por pérdidas de datos, de ventas o de ganancias causadas por usarlo o
-por no poder usarlo. Nada de esto quita los derechos que la ley le da.
+4. Garantía
+Ivranoq se entrega gratis y como está. Hasta donde la ley lo permita, el autor
+no da garantía ni responde por pérdidas de datos, de ventas o de ganancias.
+Nada de esto quita los derechos que la ley le da. Haga respaldos.
 
 5. Partes hechas por otros
-Ivranoq incluye partes de otros autores, cada una con su licencia. Están en la
-carpeta "licencias" del programa. Sobre los archivos de Microsoft, usted acepta
-no repartirlos ni usarlos por separado de Ivranoq, no descompilarlos salvo donde
-la ley o su licencia lo permita, y no quitar sus avisos de derechos. Microsoft
-no da garantía ni responde por ellos ante usted.
+Ivranoq incluye partes de otros autores, cada una con su licencia. Están en
+AVISOS-DE-TERCEROS.txt, en la carpeta "licencias" del programa. La licencia
+MIT de Ivranoq no las cambia.
+Unos pocos archivos de .NET son de Microsoft y no son de código abierto. Usted
+acepta no repartirlos ni usarlos por separado de un programa como este, no
+descompilarlos salvo donde la ley o su licencia lo permita, y no quitar sus
+avisos de derechos. Microsoft no da garantía ni responde por ellos ante usted.
+
+6. Licencia MIT
+Este es el texto oficial, en inglés. Es el que vale para el código de Ivranoq.
+
+MIT License
+
+Copyright (c) 2026 Jonatan David Arrieta Escobar
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
