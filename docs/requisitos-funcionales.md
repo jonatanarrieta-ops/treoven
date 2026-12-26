@@ -1,6 +1,6 @@
-# Ledger — Requisitos funcionales (versión 1.0)
+# Ivranoq — Requisitos funcionales (versión 1.0)
 
-Ledger es un programa de escritorio para Windows que lleva las ventas, el inventario, las compras, los gastos, la
+Ivranoq es un programa de escritorio para Windows que lleva las ventas, el inventario, las compras, los gastos, la
 cartera y la ganancia de una tienda local. Funciona sin internet y sin servidor, en el computador del negocio.
 
 Este documento dice **qué hace el programa**. Cada requisito tiene un identificador (`RF-<módulo>-<número>`) que
@@ -19,7 +19,7 @@ Lo que queda para la segunda versión está en la sección final.
 | RF-GEN-01 | El dinero se maneja en pesos y se calcula exacto, hasta el centavo. | Hecho |
 | RF-GEN-02 | Cada registro tiene un identificador interno único, asignado al crearlo. | Hecho |
 | RF-GEN-03 | Las ventas y las compras tienen un número consecutivo que es el que ve la persona usuaria; el identificador interno nunca se muestra. | Hecho |
-| RF-GEN-04 | Los datos viven en `%LOCALAPPDATA%\Ledger`, fuera de la carpeta del programa. La variable `LEDGER_CARPETA_DATOS` permite usar otra carpeta (por ejemplo, para pruebas). | Hecho |
+| RF-GEN-04 | Los datos viven en `%LOCALAPPDATA%\Ivranoq`, fuera de la carpeta del programa. La variable `IVRANOQ_CARPETA_DATOS` permite usar otra carpeta (por ejemplo, para pruebas). | Hecho |
 | RF-GEN-05 | Solo se puede abrir una copia del programa por carpeta de datos. | Hecho |
 | RF-GEN-06 | La búsqueda de texto ignora tildes y mayúsculas. | Hecho |
 | RF-GEN-07 | Los errores esperados (validaciones) se muestran como avisos claros; los inesperados se anotan en un registro diario de errores, que al abrir también anota la versión del programa, la de Windows y el espacio libre. Si el disco no deja guardar, el aviso lo dice y no se pierde lo que está en pantalla. | Hecho |
@@ -144,7 +144,7 @@ Lo que queda para la segunda versión está en la sección final.
 | RF-RES-01 | Un respaldo automático por día, al abrir el programa o al cambiar el día si se quedó abierto, conservado por niveles (diario, semanal, mensual) para poder volver a cualquier mes del último año. Los manuales nunca se borran solos. Si el respaldo nuevo no pasa la revisión, se avisa y se descarta, y no se borra ninguno anterior. Si el reloj del computador se atrasó, se hace otro aunque ya haya uno con esa fecha. | Hecho |
 | RF-RES-02 | Un respaldo es un `.zip` con la base de datos y las fotos de los productos. | Hecho |
 | RF-RES-03 | Hacer un respaldo manual en una carpeta elegida. | Hecho |
-| RF-RES-04 | Restaurar desde un respaldo, pidiendo la contraseña: se revisa que sea de Ledger y que este programa sepa abrirlo, y se reemplazan la base y las fotos. Antes se guarda una copia para poder deshacerlo. El programa se bloquea mientras tanto y al terminar se reinicia. Vuelven también la contraseña y el código de recuperación de ese día, y se borran los PDF de `recibos`, que se vuelven a crear desde cada venta. El registro diario anota la fecha del respaldo restaurado. | Hecho |
+| RF-RES-04 | Restaurar desde un respaldo, pidiendo la contraseña: se revisa que sea de Ivranoq y que este programa sepa abrirlo, y se reemplazan la base y las fotos. Antes se guarda una copia para poder deshacerlo. El programa se bloquea mientras tanto y al terminar se reinicia. Vuelven también la contraseña y el código de recuperación de ese día, y se borran los PDF de `recibos`, que se vuelven a crear desde cada venta. El registro diario anota la fecha del respaldo restaurado. | Hecho |
 | RF-RES-05 | Las copias de antes de restaurar o de actualizar se guardan aparte y se conservan solo un tiempo corto: sirven para deshacer algo reciente. | Hecho |
 
 ## 12. Instalación
@@ -152,7 +152,7 @@ Lo que queda para la segunda versión está en la sección final.
 | Id | Requisito | Estado |
 |---|---|---|
 | RF-INS-01 | Instalador de Windows (Inno Setup) que conserva los datos al reinstalar o actualizar. | Hecho |
-| RF-INS-02 | Hecho para Windows 10 (1607 o posterior) y Windows 11, de 64 o 32 bits, también ARM. El instalador se probó en Windows Sandbox, con Windows 11 de 64 bits. Ya con las condiciones de uso: instalar, actualizar desde la 0.1.0, y desinstalar y volver a instalar sin perder los datos. Antes de incluirlas, sin repetirlo después: actualizar y desinstalar con el programa abierto, instalar para todos los usuarios y restaurar un respaldo en un Windows limpio. La versión de 32 bits del programa se probó en Windows 11 de 64 bits, sin el instalador. Sin probar todavía: un computador con Windows 10, un Windows de 32 bits y un equipo ARM. | Hecho, sin probar en todos |
+| RF-INS-02 | Hecho para Windows 10 (1607 o posterior) y Windows 11, de 64 o 32 bits, también ARM. El instalador se probó en Windows Sandbox, con Windows 11 de 64 bits. Ya con las condiciones de uso: instalar, actualizar desde una versión anterior, y desinstalar y volver a instalar sin perder los datos. Antes de incluirlas, sin repetirlo después: actualizar y desinstalar con el programa abierto, instalar para todos los usuarios y restaurar un respaldo en un Windows limpio. La versión de 32 bits del programa se probó en Windows 11 de 64 bits, sin el instalador. Sin probar todavía: un computador con Windows 10, un Windows de 32 bits y un equipo ARM. | Hecho, sin probar en todos |
 | RF-INS-03 | El instalador muestra las condiciones de uso y no sigue si no se aceptan, también al actualizar. Quedan en la carpeta `licencias` del programa. Ajustes, junto al logo del programa, y las propiedades de `Ivranoq.exe` dicen el titular de los derechos. | Hecho |
 
 ## 13. Funciones nuevas de la 1.0

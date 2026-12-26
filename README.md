@@ -1,4 +1,4 @@
-# Ledger
+# Ivranoq
 
 Programa de escritorio para que una tienda pequeña lleve su registro de ventas, inventario, fiado y caja. Funciona 100 % en
 el equipo del negocio: no necesita servidores ni conexión a internet. No hace factura electrónica ni tiquete POS electrónico.
@@ -49,18 +49,18 @@ dotnet run --project src/Ivranoq.Desktop
 ```
 
 Para crear el instalador (requiere Inno Setup 6.6 o posterior y no tener cambios sin confirmar en Git):
-`.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Ledger-Instalador-<versión>.exe` y muestra
+`.\instalador\crear-instalador.ps1`. Deja en `artefactos\instalador\` el archivo `Ivranoq-Instalador-<versión>.exe` y muestra
 su tamaño y su SHA-256. La versión se cambia en `Directory.Build.props`. El titular de los derechos también, y además en
 `licencias/CONDICIONES-DE-USO.txt` y en este archivo.
 
 ## Datos
 
-Los datos se guardan en `%LOCALAPPDATA%\Ledger`, fuera de la carpeta del programa, para que reinstalar o actualizar no
-los toque: la base `ledger.db`, las imágenes, los recibos, los respaldos y los registros.
+Los datos se guardan en `%LOCALAPPDATA%\Ivranoq`, fuera de la carpeta del programa, para que reinstalar o actualizar no
+los toque: la base `ivranoq.db`, las imágenes, los recibos, los respaldos y los registros.
 
 Para probar sin tocar los datos reales, se abre el programa con otra carpeta mediante la variable
-`LEDGER_CARPETA_DATOS`:
+`IVRANOQ_CARPETA_DATOS`:
 
 ```powershell
-$env:LEDGER_CARPETA_DATOS = "C:\temp\ledger-pruebas"; dotnet run --project src/Ivranoq.Desktop
+$env:IVRANOQ_CARPETA_DATOS = "C:\temp\ivranoq-pruebas"; dotnet run --project src/Ivranoq.Desktop
 ```

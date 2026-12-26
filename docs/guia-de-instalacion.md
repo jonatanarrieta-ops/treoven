@@ -1,26 +1,26 @@
-# Guía de instalación de Ledger
+# Guía de instalación de Ivranoq
 
-Para quien instala Ledger en el computador de la tienda. No hace falta internet ni instalar nada más.
+Para quien instala Ivranoq en el computador de la tienda. No hace falta internet ni instalar nada más.
 
 ## Instalar
 
-Necesita Windows 10 (versión 1607 o posterior) o Windows 11, y el archivo `Ledger-Instalador-1.0.0.exe`.
+Necesita Windows 10 (versión 1607 o posterior) o Windows 11, y el archivo `Ivranoq-Instalador-1.0.0.exe`.
 
 1. Entre a Windows con la cuenta que va a usar la tienda. Los datos quedan en esa cuenta.
 2. Abra el instalador con doble clic.
 3. El instalador no está firmado, así que Windows puede mostrar un aviso azul: "Windows protegió su PC". Si el archivo se
-   lo entregó directamente quien le da Ledger, toque **Más información** y después **Ejecutar de todas formas**. Si lo
+   lo entregó directamente quien le da Ivranoq, toque **Más información** y después **Ejecutar de todas formas**. Si lo
    recibió de otra parte, no lo abra.
 4. Elija **Instalar para mí solamente**.
 5. En **Acuerdo de Licencia**, lea las condiciones de uso, marque **Acepto el acuerdo** y toque **Siguiente**. Si no las
    acepta, el instalador no sigue. Después quedan en la carpeta `licencias` del programa.
 6. Siga con **Siguiente** e **Instalar**.
-7. Al final, deje marcado **Abrir Ledger** y toque **Finalizar**.
+7. Al final, deje marcado **Abrir Ivranoq** y toque **Finalizar**.
 
 Si Windows 11 lo bloquea y no ofrece **Ejecutar de todas formas**, puede ser el Control inteligente de aplicaciones. No
 desactive ninguna protección: avísele a quien le entregó el programa.
 
-Microsoft ya no da soporte a Windows 10 Home y Pro. Ledger está hecho para funcionar ahí, pero todavía no se ha probado en
+Microsoft ya no da soporte a Windows 10 Home y Pro. Ivranoq está hecho para funcionar ahí, pero todavía no se ha probado en
 un computador real con Windows 10. Si el suyo lo permite, conviene pasar a Windows 11.
 
 ## La primera vez
@@ -35,12 +35,12 @@ computador. Marque **Ya anoté el código en un lugar seguro** para continuar.
 saque otro código en **Ajustes**, **Seguridad**, **Generar código nuevo**. La única excepción es quedarse por fuera después
 de restaurar un respaldo: vea [Si no puede entrar después de restaurar](#si-no-puede-entrar-después-de-restaurar).
 
-**Ledger no hace factura electrónica ni tiquete POS electrónico.** Si su negocio está obligado a facturar, hágalo con un
+**Ivranoq no hace factura electrónica ni tiquete POS electrónico.** Si su negocio está obligado a facturar, hágalo con un
 sistema autorizado, además de registrar aquí la venta. Si no sabe si está obligado, pregúntele a su contador.
 
 ## Copiar un respaldo a una USB
 
-Ledger guarda un respaldo cada día, aunque se quede abierto, pero en el mismo computador. Si el computador se daña o se lo
+Ivranoq guarda un respaldo cada día, aunque se quede abierto, pero en el mismo computador. Si el computador se daña o se lo
 roban, esos respaldos se van con él. Una vez por semana:
 
 1. Conecte la memoria USB.
@@ -50,7 +50,7 @@ roban, esos respaldos se van con él. Una vez por semana:
 
 ## Cuidar los datos
 
-Los datos y los respaldos **no están cifrados**. La contraseña de Ledger impide abrir el programa, pero no protege los
+Los datos y los respaldos **no están cifrados**. La contraseña de Ivranoq impide abrir el programa, pero no protege los
 archivos: quien use su cuenta de Windows o tenga la USB puede leerlos.
 
 - Póngale contraseña a la cuenta de Windows y bloquee la pantalla al alejarse (tecla Windows + L).
@@ -60,7 +60,7 @@ archivos: quien use su cuenta de Windows o tenga la USB puede leerlos.
 ## Los datos de sus clientes
 
 El nombre, el contacto y las deudas de sus clientes son datos personales. **La tienda es la responsable de ellos** ante la ley
-(Ley 1581 de 2012): Ledger solo los guarda en su computador y no los envía a nadie.
+(Ley 1581 de 2012): Ivranoq solo los guarda en su computador y no los envía a nadie.
 
 **Pida permiso antes de guardarlos.** Llene este aviso, póngalo en el mostrador y hágalo firmar o mándelo por mensaje al fiar.
 Guarde la respuesta.
@@ -102,44 +102,44 @@ Esta guía no reemplaza a un abogado.
 
 ## Restaurar un respaldo
 
-Sirve para volver a un día anterior o para pasar Ledger a otro computador.
+Sirve para volver a un día anterior o para pasar Ivranoq a otro computador.
 
 1. Vaya a **Ajustes**, **Respaldos**.
 2. Toque **Restaurar** al lado del respaldo que quiere o, si está en una USB, **Restaurar desde un archivo...**
 3. Lea el aviso y toque **Continuar**. Escriba la contraseña con la que entró hoy y toque **Restaurar**.
-4. Ledger se reinicia solo.
+4. Ivranoq se reinicia solo.
 
 Todo lo de ahora se cambia por lo del respaldo. También vuelven **la contraseña y el código de recuperación de ese día**:
 entre con esa contraseña. Los recibos en PDF se borran, pero puede volver a sacarlos desde cada venta. Antes de restaurar,
-Ledger guarda una copia de lo que había, que aparece en la lista como "Antes de restaurar".
+Ivranoq guarda una copia de lo que había, que aparece en la lista como "Antes de restaurar".
 
-**En un computador nuevo,** instale Ledger, complete el asistente y use **Restaurar desde un archivo...** con el respaldo de
-la USB. No use los de la lista: Ledger acaba de guardar ahí uno de hoy, vacío. La contraseña que pide para restaurar es la
+**En un computador nuevo,** instale Ivranoq, complete el asistente y use **Restaurar desde un archivo...** con el respaldo de
+la USB. No use los de la lista: Ivranoq acaba de guardar ahí uno de hoy, vacío. La contraseña que pide para restaurar es la
 que creó en el asistente. Al terminar, revise **Ventas** y guarde un respaldo nuevo en la USB.
 
 ## Actualizar o desinstalar
 
-Para actualizar, guarde un respaldo en la USB, cierre Ledger y abra el instalador nuevo. También pide aceptar las
-condiciones de uso. Se instala encima y sus datos siguen ahí. Ledger no busca versiones nuevas por su cuenta.
+Para actualizar, guarde un respaldo en la USB, cierre Ivranoq y abra el instalador nuevo. También pide aceptar las
+condiciones de uso. Se instala encima y sus datos siguen ahí. Ivranoq no busca versiones nuevas por su cuenta.
 
 Para desinstalar, use la configuración de Windows, en **Aplicaciones**. Los datos y los respaldos **no se borran**: si
-vuelve a instalar Ledger en la misma cuenta de Windows, aparecen otra vez.
+vuelve a instalar Ivranoq en la misma cuenta de Windows, aparecen otra vez.
 
 Si va a vender o regalar el computador, los datos se borran aparte. Primero guarde un respaldo en la USB y compruebe que el
-archivo quedó ahí. Después desinstale Ledger, presione la tecla Windows + R, escriba `%LOCALAPPDATA%`, presione Entrar,
-borre la carpeta `Ledger` y vacíe la papelera. Hágalo en cada cuenta de Windows que haya usado Ledger.
+archivo quedó ahí. Después desinstale Ivranoq, presione la tecla Windows + R, escriba `%LOCALAPPDATA%`, presione Entrar,
+borre la carpeta `Ivranoq` y vacíe la papelera. Hágalo en cada cuenta de Windows que haya usado Ivranoq.
 
-Si Ledger está abierto, el instalador y el desinstalador piden cerrarlo. También cuenta si está abierto en otra cuenta de
+Si Ivranoq está abierto, el instalador y el desinstalador piden cerrarlo. También cuenta si está abierto en otra cuenta de
 Windows del mismo computador: entre a esa cuenta y ciérrelo ahí.
 
 ## Si algo falla
 
-Todo lo de Ledger está en una carpeta. Para abrirla, presione la tecla Windows + R, escriba `%LOCALAPPDATA%\Ledger` y
+Todo lo de Ivranoq está en una carpeta. Para abrirla, presione la tecla Windows + R, escriba `%LOCALAPPDATA%\Ivranoq` y
 presione Entrar.
 
 | Archivo o carpeta | Qué tiene |
 |---|---|
-| `ledger.db`, `ledger.db-wal` y `ledger.db-shm` | Las ventas y los demás datos. Los dos últimos no siempre están. |
+| `ivranoq.db`, `ivranoq.db-wal` e `ivranoq.db-shm` | Las ventas y los demás datos. Los dos últimos no siempre están. |
 | `imagenes` | Las fotos de los productos y el logo |
 | `respaldos` | Los respaldos hechos en este computador |
 | `recibos` | Los recibos en PDF |
@@ -149,62 +149,62 @@ Si pide ayuda técnica, diga qué estaba haciendo y qué decía el mensaje, y en
 
 ### Si avisa que queda poco espacio
 
-Sale al abrir Ledger cuando al disco le queda menos de 1 GB. Vacíe la papelera y pase a una USB las fotos y los videos que no
-use. No borre nada de la carpeta de Ledger.
+Sale al abrir Ivranoq cuando al disco le queda menos de 1 GB. Vacíe la papelera y pase a una USB las fotos y los videos que no
+use. No borre nada de la carpeta de Ivranoq.
 
 ### Si dice que no se pudo guardar
 
-No cierre Ledger: lo que está en pantalla se perdería. Libere espacio en el disco, por ejemplo vaciando la papelera, y vuelva
-a intentarlo. No borre nada de la carpeta de Ledger. Si el mensaje no asegura que faltó guardar, busque primero lo último que
+No cierre Ivranoq: lo que está en pantalla se perdería. Libere espacio en el disco, por ejemplo vaciando la papelera, y vuelva
+a intentarlo. No borre nada de la carpeta de Ivranoq. Si el mensaje no asegura que faltó guardar, busque primero lo último que
 hizo, para no registrarlo dos veces.
 
 ### Si pregunta por la fecha del computador
 
-Ledger pregunta al abrir si la fecha del computador es anterior a lo último que se anotó o si pasaron más de dos meses. Si la
+Ivranoq pregunta al abrir si la fecha del computador es anterior a lo último que se anotó o si pasaron más de dos meses. Si la
 fecha está bien, toque **Sí, son correctas**. Si no, corríjala antes de vender: en la Configuración de Windows, **Hora e
 idioma**, **Fecha y hora**. Si se daña cada vez que apaga el computador, suele ser la pila de adentro: pida que la cambien.
 
-Si ya vendió con la fecha mal, corrija la fecha, cierre y vuelva a abrir Ledger, anule esas ventas y regístrelas otra vez.
+Si ya vendió con la fecha mal, corrija la fecha, cierre y vuelva a abrir Ivranoq, anule esas ventas y regístrelas otra vez.
 Importa sobre todo con las que son a crédito: mientras no llegue la fecha con la que quedaron, no reciben abonos.
 
 ### Si no puede entrar después de restaurar
 
 Pasa si no recuerda la contraseña del día de ese respaldo ni tiene el código de entonces. **Sus datos no se perdieron:**
-están en la copia que Ledger guardó antes de restaurar. Se abre con la contraseña que usaba hasta ese momento.
+están en la copia que Ivranoq guardó antes de restaurar. Se abre con la contraseña que usaba hasta ese momento.
 
-1. **Cierre Ledger** y abra su carpeta, como se explica arriba.
+1. **Cierre Ivranoq** y abra su carpeta, como se explica arriba.
 2. **Busque la copia.** Abra la carpeta `respaldos`, ordénela por fecha de modificación y anote en papel la fecha y la hora
    del archivo más reciente que empiece por `respaldo-antes-de-restaurar`. **Si no hay ninguno, no siga: pida ayuda
    técnica.**
-3. **Aparte los datos restaurados.** Vuelva a la carpeta de Ledger y cree una carpeta con la fecha de hoy, por ejemplo
-   `apartado-2026-12-25`. Si ya existe, agréguele un número: `apartado-2026-12-25-2`. Mueva a ella `ledger.db` (puede
-   aparecer como `ledger`) y, si están, `ledger.db-wal` y `ledger.db-shm`.
-4. **Abra Ledger.** Empieza vacío, como nuevo. Complete el asistente y anote la contraseña que cree.
+3. **Aparte los datos restaurados.** Vuelva a la carpeta de Ivranoq y cree una carpeta con la fecha de hoy, por ejemplo
+   `apartado-2026-12-25`. Si ya existe, agréguele un número: `apartado-2026-12-25-2`. Mueva a ella `ivranoq.db` (puede
+   aparecer como `ivranoq`) y, si están, `ivranoq.db-wal` e `ivranoq.db-shm`.
+4. **Abra Ivranoq.** Empieza vacío, como nuevo. Complete el asistente y anote la contraseña que cree.
 5. **Restaure la copia.** Vaya a **Ajustes**, **Respaldos** y busque en la lista el "Antes de restaurar" con la fecha y la
    hora que anotó. Toque **Restaurar** a su lado, **Continuar**, escriba la contraseña del asistente y toque **Restaurar**.
-6. Ledger se reinicia. Entre con la contraseña que usaba antes de restaurar y revise **Ventas**.
+6. Ivranoq se reinicia. Entre con la contraseña que usaba antes de restaurar y revise **Ventas**.
 
-### Si dice "No se pudo abrir la base de datos de Ledger"
+### Si dice "No se pudo abrir la base de datos de Ivranoq"
 
 No borre nada. Si puede, pida ayuda técnica antes de seguir. Si necesita volver a vender ya:
 
-1. **Copie todo.** Abra la carpeta de Ledger, como se explica arriba, y cópiela completa a una USB.
-2. **Anote los respaldos antes de volver a abrir Ledger.** Abra la carpeta `respaldos`, ordénela por fecha de modificación y
+1. **Copie todo.** Abra la carpeta de Ivranoq, como se explica arriba, y cópiela completa a una USB.
+2. **Anote los respaldos antes de volver a abrir Ivranoq.** Abra la carpeta `respaldos`, ordénela por fecha de modificación y
    anote en papel el nombre de los tres más recientes. Anote también el más reciente de la USB donde los guarda. Se llaman,
    por ejemplo, `respaldo-automatico-2026-12-25`. **Si no hay ninguno en ningún lado, no siga: pida ayuda técnica.**
-3. **Aparte los datos dañados.** En la carpeta de Ledger, cree una carpeta con la fecha de hoy, por ejemplo
-   `apartado-2026-12-25`. Si ya existe, agréguele un número: `apartado-2026-12-25-2`. Mueva a ella `ledger.db` (puede
-   aparecer como `ledger`) y, si están, `ledger.db-wal` y `ledger.db-shm`.
-4. **Abra Ledger.** Empieza vacío, como nuevo. Complete el asistente y anote la contraseña que cree.
+3. **Aparte los datos dañados.** En la carpeta de Ivranoq, cree una carpeta con la fecha de hoy, por ejemplo
+   `apartado-2026-12-25`. Si ya existe, agréguele un número: `apartado-2026-12-25-2`. Mueva a ella `ivranoq.db` (puede
+   aparecer como `ivranoq`) y, si están, `ivranoq.db-wal` e `ivranoq.db-shm`.
+4. **Abra Ivranoq.** Empieza vacío, como nuevo. Complete el asistente y anote la contraseña que cree.
 5. **Restaure.** Vaya a **Ajustes**, **Respaldos**, **Restaurar desde un archivo...** y elija el más reciente de su papel, en
    la carpeta `respaldos` o en la USB. No elija uno de hoy que no esté en su papel: puede ser de la tienda vacía.
 6. Toque **Continuar**, escriba la última contraseña con la que entró (la primera vez, la del asistente) y toque
-   **Restaurar**. Ledger se reinicia. Entre con la contraseña del día de ese respaldo y revise **Ventas**: lo registrado
+   **Restaurar**. Ivranoq se reinicia. Entre con la contraseña del día de ese respaldo y revise **Ventas**: lo registrado
    después no estará.
-7. **Si Ledger no acepta el archivo o la tienda aparece vacía,** repita los pasos 5 y 6 con el siguiente de su papel y
-   después con otros más viejos. **Si ninguno sirve, no registre ventas en la tienda vacía: cierre Ledger y pida ayuda
+7. **Si Ivranoq no acepta el archivo o la tienda aparece vacía,** repita los pasos 5 y 6 con el siguiente de su papel y
+   después con otros más viejos. **Si ninguno sirve, no registre ventas en la tienda vacía: cierre Ivranoq y pida ayuda
    técnica.**
-8. **Cuando todo esté bien, guarde un respaldo en la USB.** Ese día Ledger puede no hacer otro por su cuenta.
+8. **Cuando todo esté bien, guarde un respaldo en la USB.** Ese día Ivranoq puede no hacer otro por su cuenta.
 
 Guarde la carpeta `apartado` con la fecha y la copia de la USB: con ellas, la ayuda técnica puede intentar recuperar lo
 que falta.

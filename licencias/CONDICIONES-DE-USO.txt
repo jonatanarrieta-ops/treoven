@@ -1,33 +1,33 @@
-CONDICIONES DE USO DE LEDGER
+CONDICIONES DE USO DE IVRANOQ
 
 Derechos de autor © 2026 Jonatan David Arrieta Escobar. Todos los derechos reservados.
 
-Al instalar o usar Ledger, usted acepta estas condiciones.
+Al instalar o usar Ivranoq, usted acepta estas condiciones.
 
 1. Qué puede hacer
-Puede instalar Ledger y usarlo en su negocio, y hacer los respaldos que
+Puede instalar Ivranoq y usarlo en su negocio, y hacer los respaldos que
 necesite. No puede venderlo, alquilarlo ni repartirlo a otros sin permiso
 escrito del titular.
 
 2. Sus datos
-Los datos que registra son suyos. Ledger los guarda en su computador y no los
+Los datos que registra son suyos. Ivranoq los guarda en su computador y no los
 envía al titular. No están cifrados: usted cuida el acceso al computador, la
 contraseña, el código de recuperación y los respaldos.
 Si el programa falla, Windows puede enviar a Microsoft un informe de la falla,
 según la configuración de su computador.
 
 3. Cuentas e impuestos
-Los recibos, las cifras y los balances de Ledger son una ayuda para llevar su
+Los recibos, las cifras y los balances de Ivranoq son una ayuda para llevar su
 negocio. No son factura electrónica ni reemplazan a un contador.
 
 4. Garantía y responsabilidad
-Ledger se entrega como está. Hasta donde la ley lo permita, el titular no
+Ivranoq se entrega como está. Hasta donde la ley lo permita, el titular no
 responde por pérdidas de datos, de ventas o de ganancias causadas por usarlo o
 por no poder usarlo. Nada de esto quita los derechos que la ley le da.
 
 5. Partes hechas por otros
-Ledger incluye partes de otros autores, cada una con su licencia. Están en la
+Ivranoq incluye partes de otros autores, cada una con su licencia. Están en la
 carpeta "licencias" del programa. Sobre los archivos de Microsoft, usted acepta
-no repartirlos ni usarlos por separado de Ledger, no descompilarlos salvo donde
+no repartirlos ni usarlos por separado de Ivranoq, no descompilarlos salvo donde
 la ley o su licencia lo permita, y no quitar sus avisos de derechos. Microsoft
 no da garantía ni responde por ellos ante usted.
