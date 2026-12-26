@@ -2,7 +2,7 @@
 # Uso, sin cambios por confirmar: .\instalador\crear-instalador.ps1   ->   artefactos\instalador\Ivranoq-Instalador-<versión>.exe
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path $PSScriptRoot -Parent
-$proyecto = Join-Path $raiz 'src\Ivranoq.Desktop\Ivranoq.Desktop.csproj'
+$proyecto = Join-Path $raiz 'src\Treoven.Desktop\Treoven.Desktop.csproj'
 $publicado = Join-Path $raiz 'artefactos\publicado'
 
 # Así cada instalador corresponde a un commit y se puede volver a armar.
@@ -28,7 +28,7 @@ $version = ($propiedades.Project.PropertyGroup | ForEach-Object { $_.Version } |
 
 function Copy-LicenciaDeDotnet([string] $Carpeta, [string] $Rid) {
     $paquete = "Microsoft.NETCore.App.Runtime.$Rid"
-    $dependencias = Get-Content (Join-Path $Carpeta 'Ivranoq.deps.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    $dependencias = Get-Content (Join-Path $Carpeta 'Treoven.deps.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $publicada = $dependencias.libraries.PSObject.Properties.Name | Where-Object { $_ -like "runtimepack.$paquete/*" }
     if (-not $publicada) { throw "No se encontró la versión de .NET publicada para $Rid" }
 
@@ -58,8 +58,8 @@ $espacio = 'win-x64', 'win-x86' |
     ForEach-Object { (Get-ChildItem (Join-Path $publicado $_) -Recurse -File | Measure-Object Length -Sum).Sum } |
     Sort-Object -Descending | Select-Object -First 1
 
-$programa = (Get-Item (Join-Path $publicado 'win-x64\Ivranoq.exe')).VersionInfo
-& $iscc "/DVersion=$version" "/DTitular=$($programa.CompanyName)" "/DDerechos=$($programa.LegalCopyright)" "/DEspacio=$espacio" (Join-Path $PSScriptRoot 'Ivranoq.iss')
+$programa = (Get-Item (Join-Path $publicado 'win-x64\Treoven.exe')).VersionInfo
+& $iscc "/DVersion=$version" "/DTitular=$($programa.CompanyName)" "/DDerechos=$($programa.LegalCopyright)" "/DEspacio=$espacio" (Join-Path $PSScriptRoot 'Treoven.iss')
 if ($LASTEXITCODE -ne 0) { throw 'Falló Inno Setup' }
 $conVersion = Join-Path $raiz "artefactos\instalador\Ivranoq-Instalador-$version.exe"
 "Commit: $commit"

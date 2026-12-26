@@ -1,0 +1,83 @@
+using Treoven.Domain.Balance;
+using Treoven.Domain.Common;
+
+namespace Treoven.Application.Balance;
+
+public interface IServicioDeBalance
+{
+    Task<BalanceDelPeriodo> CalcularAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken = default);
+
+    Task<Resultado> GuardarAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<BalanceResumen>> ListarGuardadosAsync(CancellationToken cancellationToken = default);
+
+    Task<Resultado> EliminarGuardadoAsync(Guid id, CancellationToken cancellationToken = default);
+}
+
+public sealed class ServicioDeBalance(IConsultaDeBalance consulta, IBalanceRepository repositorio, TimeProvider reloj)
+    : IServicioDeBalance
+{
+    public async Task<BalanceDelPeriodo> CalcularAsync(
+        DateOnly desde, DateOnly hasta, CancellationToken cancellationToken = default)
+    {
+        var datos = await consulta.CalcularAsync(desde, hasta, cancellationToken);
+
+        var (desdeAnterior, hastaAnterior) = PeriodoAnterior(desde, hasta);
+        var anterior = await consulta.CalcularIndicadoresAsync(desdeAnterior, hastaAnterior, cancellationToken);
+
+        return new BalanceDelPeriodo(
+            desde,
+            hasta,
+            datos with { Indicadores = datos.Indicadores.EnPesos() },
+            desdeAnterior,
+            hastaAnterior,
+            anterior.EnPesos().UtilidadNeta.Valor,
+            anterior.TieneMovimientos);
+    }
+
+    public async Task<Resultado> GuardarAsync(DateOnly desde, DateOnly hasta, CancellationToken cancellationToken = default)
+    {
+        if (await repositorio.ExisteAsync(desde, hasta, cancellationToken))
+        {
+            return Resultado.Fallo(
+                "Ese periodo ya tiene un balance guardado. Si corrigió datos, elimine el guardado y guárdelo de nuevo.");
+        }
+
+        var indicadores = await consulta.CalcularIndicadoresAsync(desde, hasta, cancellationToken);
+        var balance = BalanceGuardado.Crear(desde, hasta, indicadores, reloj.GetLocalNow().DateTime);
+        if (!balance.EsExitoso)
+        {
+            return Resultado.Fallo(balance.Error!);
+        }
+
+        await repositorio.AgregarAsync(balance.Valor, cancellationToken);
+        return Resultado.Exito();
+    }
+
+    public Task<IReadOnlyList<BalanceResumen>> ListarGuardadosAsync(CancellationToken cancellationToken = default) =>
+        repositorio.ListarAsync(cancellationToken);
+
+    public async Task<Resultado> EliminarGuardadoAsync(Guid id, CancellationToken cancellationToken = default) =>
+        await repositorio.EliminarAsync(id, cancellationToken)
+            ? Resultado.Exito()
+            : Resultado.Fallo("Ese balance guardado ya no existe.");
+
+    public static (DateOnly Desde, DateOnly Hasta) PeriodoAnterior(DateOnly desde, DateOnly hasta)
+    {
+        bool empiezaElPrimero = desde.Day == 1;
+        bool terminaElUltimo = hasta.AddDays(1).Day == 1;
+        if (empiezaElPrimero && terminaElUltimo && desde.Month == 1 && hasta.Month == 12 && desde.Year == hasta.Year)
+        {
+            return (desde.AddYears(-1), hasta.AddYears(-1));
+        }
+
+        if (empiezaElPrimero && terminaElUltimo && desde.Year == hasta.Year && desde.Month == hasta.Month)
+        {
+            var inicioAnterior = desde.AddMonths(-1);
+            return (inicioAnterior, desde.AddDays(-1));
+        }
+
+        int dias = hasta.DayNumber - desde.DayNumber + 1;
+        return (desde.AddDays(-dias), desde.AddDays(-1));
+    }
+}

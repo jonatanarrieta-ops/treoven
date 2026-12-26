@@ -22,7 +22,7 @@
     <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildThisFileDirectory)=/_/</PathMap>
     <!-- Source Link guarda en los .pdb esa ruta y la dirección del repositorio, y PathMap no las cambia. -->
     <EnableSourceLink Condition="'$(Configuration)' == 'Release'">false</EnableSourceLink>
-    <!-- El autor: lo muestran las propiedades de Ivranoq.exe, Ajustes y el instalador. -->
+    <!-- El autor: lo muestran las propiedades de Treoven.exe, Ajustes y el instalador. -->
     <Company>Jonatan David Arrieta Escobar</Company>
     <Copyright>© 2026 $(Company)</Copyright>
     <Contacto>jonatanarrietaescobar@gmail.com</Contacto>

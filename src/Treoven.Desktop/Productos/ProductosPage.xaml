@@ -1,0 +1,166 @@
+<Page
+  x:Class="Treoven.Desktop.Productos.ProductosPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:productos="clr-namespace:Treoven.Desktop.Productos"
+  xmlns:comun="clr-namespace:Treoven.Desktop.Common"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=productos:ProductosViewModel}"
+  Title="Productos"
+  FontFamily="{StaticResource FuenteInterfaz}">
+
+  <Page.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="EstilosDeProductos.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <CollectionViewSource x:Key="ProductosPorGrupo" Source="{Binding Filas}">
+        <CollectionViewSource.GroupDescriptions>
+          <PropertyGroupDescription PropertyName="Grupo" />
+        </CollectionViewSource.GroupDescriptions>
+      </CollectionViewSource>
+    </ResourceDictionary>
+  </Page.Resources>
+
+  <Grid Margin="20,16,20,0">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <comun:EncabezadoDePagina Subtitulo="{Binding Resumen}" SubtituloEnVariosRenglones="True" Titulo="Productos">
+      <comun:EncabezadoDePagina.Acciones>
+        <StackPanel
+          Orientation="Horizontal"
+          Visibility="{Binding DataContext.SinProductos, RelativeSource={RelativeSource AncestorType=Page}, Converter={StaticResource BoolAVisibilidadInverso}}">
+          <CheckBox
+            Margin="0,0,10,0"
+            Padding="11,6"
+            VerticalAlignment="Center"
+            Content="Mostrar inactivos"
+            IsChecked="{Binding MostrarInactivos}"
+            Style="{StaticResource PildoraDeLista}"
+            Visibility="{Binding PuedeMostrarInactivos, Converter={StaticResource BoolAVisibilidad}}" />
+          <ui:Button
+            Appearance="Primary"
+            Command="{Binding NuevoCommand}"
+            Content="Nuevo producto"
+            Icon="{ui:SymbolIcon Add24}" />
+        </StackPanel>
+      </comun:EncabezadoDePagina.Acciones>
+    </comun:EncabezadoDePagina>
+
+    <Grid
+      Grid.Row="1"
+      Margin="0,14,0,0"
+      Visibility="{Binding SinProductos, Converter={StaticResource BoolAVisibilidadInverso}}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="14" />
+        <ColumnDefinition Width="0.52*" MinWidth="296" MaxWidth="330" />
+      </Grid.ColumnDefinitions>
+
+      <comun:ListaSinEnvoltorio
+        x:Name="Avisos"
+        Margin="0,0,-8,10"
+        Focusable="False"
+        ItemTemplate="{StaticResource PlantillaDeAviso}"
+        ItemsSource="{Binding Avisos}"
+        KeyboardNavigation.DirectionalNavigation="Contained"
+        KeyboardNavigation.TabNavigation="Once">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <UniformGrid Rows="1" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </comun:ListaSinEnvoltorio>
+
+      <Grid Grid.Row="1" Margin="0,0,0,10">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <ui:TextBox
+          x:Name="Buscador"
+          AutomationProperties.Name="Buscar por nombre, código o categoría"
+          FontSize="13"
+          Icon="{ui:SymbolIcon Search24}"
+          PlaceholderText="Nombre, código o categoría"
+          Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" />
+        <ContentControl Style="{StaticResource PistaDeBusqueda}" />
+        <Border
+          Grid.Column="1"
+          Margin="8,0,0,0"
+          Padding="2"
+          VerticalAlignment="Center"
+          Style="{StaticResource Panel}">
+          <comun:ListaSinEnvoltorio
+            x:Name="Ordenes"
+            Focusable="False"
+            ItemTemplate="{StaticResource PlantillaDeOrden}"
+            ItemsSource="{Binding Ordenes}"
+            KeyboardNavigation.DirectionalNavigation="Contained"
+            KeyboardNavigation.TabNavigation="Once">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </comun:ListaSinEnvoltorio>
+        </Border>
+      </Grid>
+
+      <ListBox
+        x:Name="Lista"
+        Grid.Row="2"
+        Margin="0,0,-14,0"
+        AutomationProperties.Name="Productos"
+        IsSynchronizedWithCurrentItem="False"
+        ItemContainerStyle="{StaticResource FilaDeProducto}"
+        ItemTemplate="{StaticResource PlantillaDeFila}"
+        ItemsSource="{Binding Source={StaticResource ProductosPorGrupo}}"
+        SelectedItem="{Binding FilaSeleccionada}"
+        SizeChanged="AlCambiarElAncho"
+        Style="{StaticResource ListaDeTarjetas}"
+        TextSearch.TextPath="Producto.Nombre">
+        <ListBox.GroupStyle>
+          <GroupStyle ContainerStyle="{StaticResource GrupoDeLista}" HeaderTemplate="{StaticResource CabeceraDeCategoria}" />
+        </ListBox.GroupStyle>
+      </ListBox>
+
+      <comun:EstadoVacio
+        Grid.Row="2"
+        Mensaje="{Binding MensajeSinResultados}"
+        Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
+
+      <productos:PanelDeProducto
+        Grid.RowSpan="3"
+        Grid.Column="2"
+        Margin="0,0,0,16"
+        DataContext="{Binding Ficha}" />
+    </Grid>
+
+    <StackPanel
+      Grid.Row="1"
+      VerticalAlignment="Center"
+      Visibility="{Binding SinProductos, Converter={StaticResource BoolAVisibilidad}}">
+      <comun:EstadoVacio Mensaje="Todavía no hay productos." />
+      <ui:Button
+        Margin="0,14,0,0"
+        HorizontalAlignment="Center"
+        Appearance="Primary"
+        Command="{Binding NuevoCommand}"
+        Content="Nuevo producto"
+        Icon="{ui:SymbolIcon Add24}" />
+    </StackPanel>
+  </Grid>
+</Page>

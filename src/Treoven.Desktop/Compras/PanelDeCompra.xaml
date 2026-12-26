@@ -1,0 +1,234 @@
+<UserControl
+  x:Class="Treoven.Desktop.Compras.PanelDeCompra"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:compras="clr-namespace:Treoven.Desktop.Compras"
+  xmlns:comun="clr-namespace:Treoven.Desktop.Common"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=compras:DetalleCompraViewModel}">
+
+  <UserControl.Resources>
+    <Style x:Key="Separado" TargetType="Border">
+      <Setter Property="Padding" Value="16,12" />
+      <Setter Property="BorderBrush" Value="{StaticResource BrochaBordeSuave}" />
+    </Style>
+
+    <Style x:Key="Suma" BasedOn="{StaticResource TextoDelDetalle}" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    </Style>
+
+    <Style x:Key="SumaTotal" BasedOn="{StaticResource TextoDelDetalle}" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <DataTemplate x:Key="PlantillaDeLinea" DataType="{x:Type compras:LineaComprada}">
+      <Border Padding="0,10" BorderBrush="{StaticResource BrochaBordeSuave}" BorderThickness="0,0,0,1">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <Button
+            Grid.RowSpan="2"
+            VerticalAlignment="Center"
+            AutomationProperties.Name="{Binding Linea.Producto, StringFormat=Ver la foto de {0}}"
+            Click="AlTocarLaFoto"
+            Style="{StaticResource BotonDeFoto}">
+            <comun:FotoDeProducto
+              Width="38"
+              Height="38"
+              AnchoDePixeles="76"
+              Nombre="{Binding Linea.Producto}"
+              Ruta="{Binding RutaMiniatura}" />
+          </Button>
+          <StackPanel Grid.Column="1" Margin="11,0,10,0" VerticalAlignment="Center">
+            <TextBlock
+              comun:AyudaDeTexto.SoloSiSeCorta="True"
+              FontWeight="SemiBold"
+              Style="{StaticResource TextoDelDetalle}"
+              Text="{Binding Linea.Producto}"
+              ToolTip="{Binding Linea.Producto}" />
+            <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding Cuenta, Mode=OneWay}" />
+          </StackPanel>
+          <TextBlock
+            Grid.Column="2"
+            VerticalAlignment="Center"
+            FontWeight="SemiBold"
+            Style="{StaticResource TextoDelDetalle}"
+            Text="{Binding Linea.Subtotal, Converter={StaticResource Moneda}, Mode=OneWay}" />
+          <Border
+            x:Name="CostoConCargos"
+            Grid.Row="1"
+            Grid.Column="1"
+            Grid.ColumnSpan="2"
+            Margin="11,3,0,0"
+            Padding="7,1"
+            HorizontalAlignment="Left"
+            Background="{DynamicResource BrochaMarcaSuave}"
+            CornerRadius="5">
+            <TextBlock
+              FontSize="11.5"
+              Foreground="{DynamicResource BrochaMarcaOscuro}"
+              Text="{Binding CostoConCargos}"
+              TextWrapping="Wrap" />
+          </Border>
+        </Grid>
+      </Border>
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding CostoConCargos}" Value="{x:Null}">
+          <Setter TargetName="CostoConCargos" Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Border Style="{StaticResource Panel}">
+    <Grid>
+      <comun:EstadoVacio
+        Mensaje="Elija una compra para ver su detalle."
+        Visibility="{Binding HayCompra, Converter={StaticResource BoolAVisibilidadInverso}}" />
+
+      <Grid KeyboardNavigation.TabNavigation="Local" Visibility="{Binding HayCompra, Converter={StaticResource BoolAVisibilidad}}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border BorderThickness="0,0,0,1" Style="{StaticResource Separado}">
+          <StackPanel>
+            <DockPanel>
+              <TextBlock
+                x:Name="Total"
+                Margin="12,0,0,0"
+                DockPanel.Dock="Right"
+                FontSize="16"
+                FontWeight="SemiBold"
+                Text="{Binding Compra.Total, Converter={StaticResource Moneda}, Mode=OneWay}">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Compra.Anulada}" Value="True">
+                        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                        <Setter Property="TextDecorations" Value="Strikethrough" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              <TextBlock
+                comun:AyudaDeTexto.SoloSiSeCorta="True"
+                FontSize="16"
+                FontWeight="SemiBold"
+                Foreground="{StaticResource BrochaTextoTitulo}"
+                Text="{Binding Compra.Proveedor}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding Compra.Proveedor}" />
+            </DockPanel>
+            <TextBlock
+              Margin="0,1,0,0"
+              FontSize="12"
+              Style="{StaticResource NotaDelDetalle}"
+              TargetUpdated="AlMostrarCompra"
+              Text="{Binding Momento, Mode=OneWay, NotifyOnTargetUpdated=True}" />
+            <TextBlock x:Name="Contacto" FontSize="12" Text="{Binding Compra.Contacto}">
+              <TextBlock.Style>
+                <Style BasedOn="{StaticResource NotaDelDetalle}" TargetType="TextBlock">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Compra.Contacto}" Value="{x:Null}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </StackPanel>
+        </Border>
+
+        <ScrollViewer
+          x:Name="Desplazamiento"
+          Grid.Row="1"
+          AutomationProperties.Name="Productos de la compra"
+          VerticalScrollBarVisibility="Auto">
+          <ScrollViewer.Style>
+            <!-- Las fotos sin imagen no reciben el foco. Si la compra no cabe, el teclado la recorre desde aquí. -->
+            <Style BasedOn="{StaticResource {x:Type ScrollViewer}}" TargetType="ScrollViewer">
+              <Setter Property="Focusable" Value="False" />
+              <Setter Property="FocusVisualStyle" Value="{StaticResource FocoDeTarjeta}" />
+              <Setter Property="IsTabStop" Value="True" />
+              <Style.Triggers>
+                <Trigger Property="ComputedVerticalScrollBarVisibility" Value="Visible">
+                  <Setter Property="Focusable" Value="True" />
+                </Trigger>
+              </Style.Triggers>
+            </Style>
+          </ScrollViewer.Style>
+          <StackPanel Margin="16,4">
+            <comun:ListaSinEnvoltorio
+              Focusable="False"
+              ItemTemplate="{StaticResource PlantillaDeLinea}"
+              ItemsSource="{Binding Lineas}" />
+
+            <DockPanel Margin="0,12,0,0">
+              <TextBlock
+                DockPanel.Dock="Right"
+                Style="{StaticResource Suma}"
+                Text="{Binding Compra.Subtotal, Converter={StaticResource Moneda}, Mode=OneWay}" />
+              <TextBlock Style="{StaticResource Suma}" Text="{Binding Unidades, Mode=OneWay}" />
+            </DockPanel>
+            <DockPanel Margin="0,4,0,0" Visibility="{Binding HayCargos, Converter={StaticResource BoolAVisibilidad}}">
+              <TextBlock
+                DockPanel.Dock="Right"
+                Style="{StaticResource Suma}"
+                Text="{Binding Compra.CargosAdicionales, Converter={StaticResource Moneda}}" />
+              <TextBlock Style="{StaticResource Suma}" Text="Envío y otros cargos" />
+            </DockPanel>
+            <DockPanel Margin="0,9,0,8">
+              <TextBlock
+                DockPanel.Dock="Right"
+                Style="{StaticResource SumaTotal}"
+                Text="{Binding Compra.Total, Converter={StaticResource Moneda}, Mode=OneWay}" />
+              <TextBlock Style="{StaticResource SumaTotal}" Text="Total" />
+            </DockPanel>
+
+            <TextBlock x:Name="Nota" Margin="0,4,0,8" Text="{Binding Compra.Nota}">
+              <TextBlock.Style>
+                <Style BasedOn="{StaticResource NotaDelDetalle}" TargetType="TextBlock">
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Compra.Nota}" Value="{x:Null}">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </StackPanel>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" BorderThickness="0,1,0,0" Style="{StaticResource Separado}">
+          <Grid>
+            <ui:Button
+              Command="{Binding AnularCommand}"
+              Content="Anular compra"
+              FontSize="13"
+              Visibility="{Binding PuedeAnularse, Converter={StaticResource BoolAVisibilidad}}" />
+            <StackPanel Visibility="{Binding PuedeAnularse, Converter={StaticResource BoolAVisibilidadInverso}}">
+              <TextBlock FontWeight="SemiBold" Style="{StaticResource TextoDelDetalle}" Text="{Binding Anulacion, Mode=OneWay}" />
+              <TextBlock Style="{StaticResource NotaDelDetalle}" Text="{Binding MotivoDeAnulacion, Mode=OneWay}" />
+            </StackPanel>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Border>
+</UserControl>

@@ -1,0 +1,48 @@
+<ResourceDictionary
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:comun="clr-namespace:Treoven.Desktop.Common">
+
+  <FontFamily x:Key="FuenteInterfaz">pack://application:,,,/Treoven;component/Tema/Fuentes/#IBM Plex Sans</FontFamily>
+  <FontFamily x:Key="FuenteCifras">pack://application:,,,/Treoven;component/Tema/Fuentes/#IBM Plex Mono</FontFamily>
+  <!-- La usan solo el título y el total de Vender. -->
+  <FontFamily x:Key="FuenteVitrina">pack://application:,,,/Treoven;component/Tema/Fuentes/#Bricolage Grotesque</FontFamily>
+
+  <!--
+    Las páginas y ventanas ponen la fuente en su raíz. Los globos, los menús y los diálogos de WPF-UI no cuelgan de
+    ninguna y la reciben aquí.
+  -->
+  <Style BasedOn="{StaticResource {x:Type ToolTip}}" TargetType="ToolTip">
+    <Setter Property="FontFamily" Value="{StaticResource FuenteInterfaz}" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type ContextMenu}}" TargetType="ContextMenu">
+    <Setter Property="FontFamily" Value="{StaticResource FuenteInterfaz}" />
+  </Style>
+
+  <Style BasedOn="{StaticResource {x:Type ui:MessageBox}}" TargetType="ui:MessageBox">
+    <Setter Property="FontFamily" Value="{StaticResource FuenteInterfaz}" />
+    <Setter Property="comun:AjusteALaPantalla.Activo" Value="True" />
+  </Style>
+
+  <!-- WPF-UI se lo pone a toda ventana que herede de FluentWindow. -->
+  <Style BasedOn="{StaticResource {x:Type ui:FluentWindow}}" TargetType="ui:FluentWindow">
+    <Setter Property="comun:AjusteALaPantalla.Activo" Value="True" />
+  </Style>
+
+  <Style x:Key="Etiqueta" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style x:Key="EtiquetaDeCampo" BasedOn="{StaticResource Etiqueta}" TargetType="TextBlock">
+    <Setter Property="Margin" Value="0,10,0,4" />
+  </Style>
+
+  <Style x:Key="ValorGrande" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Margin" Value="0,2,0,6" />
+  </Style>
+</ResourceDictionary>

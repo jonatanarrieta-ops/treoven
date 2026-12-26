@@ -1,0 +1,79 @@
+<UserControl
+  x:Class="Treoven.Desktop.Shell.RielDeMenu"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:shell="clr-namespace:Treoven.Desktop.Shell"
+  xmlns:comun="clr-namespace:Treoven.Desktop.Common"
+  mc:Ignorable="d"
+  x:Name="Raiz"
+  d:DataContext="{d:DesignInstance Type=shell:MainWindowViewModel}"
+  Width="84">
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="PlantillaDeOpcion" DataType="{x:Type shell:OpcionDeMenu}">
+      <shell:BotonDelRiel
+        AutomationProperties.Name="{Binding Texto}"
+        Click="AlElegirOpcion"
+        IsChecked="{Binding EsActual, Mode=OneWay}"
+        Style="{StaticResource OpcionDelRiel}">
+        <StackPanel>
+          <ui:SymbolIcon HorizontalAlignment="Center" FontSize="22" Symbol="{Binding Icono}" />
+          <TextBlock HorizontalAlignment="Center" Text="{Binding Texto}" />
+        </StackPanel>
+      </shell:BotonDelRiel>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid
+    Background="{StaticResource BrochaRiel}"
+    KeyboardNavigation.DirectionalNavigation="Cycle"
+    KeyboardNavigation.TabNavigation="Once">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <comun:EmblemaDelNegocio Lado="40" ToolTip="{Binding Marca.Nombre}">
+      <comun:EmblemaDelNegocio.Style>
+        <Style TargetType="comun:EmblemaDelNegocio">
+          <Setter Property="Margin" Value="0,12,0,10" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Bajo, ElementName=Raiz}" Value="True">
+              <Setter Property="Margin" Value="0,6,0,4" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </comun:EmblemaDelNegocio.Style>
+    </comun:EmblemaDelNegocio>
+    <ScrollViewer Grid.Row="1" Focusable="False" VerticalScrollBarVisibility="Hidden">
+      <comun:ListaSinEnvoltorio
+        x:Name="Menu"
+        HorizontalAlignment="Center"
+        Focusable="False"
+        ItemTemplate="{StaticResource PlantillaDeOpcion}"
+        ItemsSource="{Binding Opciones}">
+        <ItemsControl.ItemContainerStyle>
+          <Style TargetType="ContentPresenter">
+            <Setter Property="Margin" Value="0,0,0,2" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Bajo, ElementName=Raiz}" Value="True">
+                <Setter Property="Margin" Value="0" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ItemsControl.ItemContainerStyle>
+      </comun:ListaSinEnvoltorio>
+    </ScrollViewer>
+    <ContentControl
+      Grid.Row="2"
+      Margin="0,2,0,12"
+      HorizontalAlignment="Center"
+      Content="{Binding Ajustes}"
+      ContentTemplate="{StaticResource PlantillaDeOpcion}"
+      Focusable="False" />
+  </Grid>
+</UserControl>

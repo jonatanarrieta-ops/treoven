@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Treoven.Application/Treoven.Application.csproj" />
+    <Project Path="src/Treoven.Desktop/Treoven.Desktop.csproj" />
+    <Project Path="src/Treoven.Domain/Treoven.Domain.csproj" />
+    <Project Path="src/Treoven.Infrastructure/Treoven.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Treoven.Application.Tests/Treoven.Application.Tests.csproj" />
+    <Project Path="tests/Treoven.Desktop.Tests/Treoven.Desktop.Tests.csproj" />
+    <Project Path="tests/Treoven.Domain.Tests/Treoven.Domain.Tests.csproj" />
+    <Project Path="tests/Treoven.Infrastructure.Tests/Treoven.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>

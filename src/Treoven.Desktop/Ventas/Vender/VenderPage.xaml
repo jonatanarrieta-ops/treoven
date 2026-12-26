@@ -1,0 +1,349 @@
+<Page
+  x:Class="Treoven.Desktop.Ventas.Vender.VenderPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:vender="clr-namespace:Treoven.Desktop.Ventas.Vender"
+  xmlns:comun="clr-namespace:Treoven.Desktop.Common"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=vender:VenderViewModel}"
+  Title="Vender"
+  FontFamily="{StaticResource FuenteInterfaz}">
+
+  <Page.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="EstilosDeVender.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <DataTemplate x:Key="PlantillaDeLinea" DataType="{x:Type vender:LineaEnVenta}">
+        <Border
+          Padding="0,8"
+          BorderBrush="{StaticResource BrochaFilaResaltada}"
+          BorderThickness="0,0,0,1"
+          Loaded="AlMostrarLinea">
+          <StackPanel>
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="48" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <comun:FotoDeProducto
+                Grid.RowSpan="2"
+                Width="38"
+                Height="38"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Nombre="{Binding Producto.Producto.Nombre}"
+                Ruta="{Binding Producto.RutaImagen}" />
+              <TextBlock
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                FontSize="12.5"
+                Foreground="{StaticResource BrochaTextoTitulo}"
+                Text="{Binding Producto.Producto.Nombre}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip="{Binding Producto.Producto.Nombre}" />
+              <Button
+                Grid.Column="2"
+                Padding="4,2"
+                AutomationProperties.Name="{Binding Producto.Producto.Nombre, StringFormat='Quitar {0}'}"
+                Click="AlQuitarLasLineas"
+                Command="{Binding DataContext.Carrito.QuitarCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                CommandParameter="{Binding}"
+                Style="{StaticResource BotonDiscreto}"
+                ToolTip="Quitar de la venta">
+                <ui:SymbolIcon FontSize="13" Symbol="Dismiss16" />
+              </Button>
+              <DockPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,3,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                  <Button
+                    x:Name="Restar"
+                    AutomationProperties.Name="{Binding Producto.Producto.Nombre, StringFormat='Una unidad menos de {0}'}"
+                    Command="{Binding DataContext.Carrito.RestarCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                    CommandParameter="{Binding}"
+                    Content="−"
+                    Style="{StaticResource BotonDeCantidad}" />
+                  <TextBox
+                    Width="48"
+                    Margin="3,0"
+                    HorizontalContentAlignment="Center"
+                    AutomationProperties.Name="{Binding Producto.Producto.Nombre, StringFormat='Cantidad de {0}'}"
+                    Style="{StaticResource CampoDeLinea}"
+                    Text="{Binding TextoCantidad, UpdateSourceTrigger=PropertyChanged}" />
+                  <Button
+                    x:Name="Sumar"
+                    AutomationProperties.Name="{Binding Producto.Producto.Nombre, StringFormat='Una unidad más de {0}'}"
+                    Command="{Binding DataContext.Carrito.SumarCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+                    CommandParameter="{Binding}"
+                    Content="+"
+                    Style="{StaticResource BotonDeCantidad}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource NombreDelCampo}" Text="$" />
+                <TextBox
+                  Margin="4,0,8,0"
+                  AutomationProperties.Name="{Binding Producto.Producto.Nombre, StringFormat='Precio por unidad de {0}'}"
+                  Style="{StaticResource CampoDeLinea}"
+                  Tag="{Binding PrecioDeLista}"
+                  Text="{Binding TextoPrecio, UpdateSourceTrigger=PropertyChanged}"
+                  ToolTip="Precio por unidad. Vacío, el de la lista." />
+              </DockPanel>
+            </Grid>
+            <TextBlock
+              Foreground="{DynamicResource SystemFillColorCriticalBrush}"
+              Style="{StaticResource NotaDeLinea}"
+              Text="{Binding Error}" />
+            <TextBlock
+              Foreground="{DynamicResource SystemFillColorCautionBrush}"
+              Style="{StaticResource NotaDeLinea}"
+              Text="{Binding Advertencia}" />
+          </StackPanel>
+        </Border>
+        <DataTemplate.Triggers>
+          <!-- Deshabilitado al llegar al límite, el botón perdería el foco del teclado. -->
+          <DataTrigger Binding="{Binding PuedeRestar}" Value="False">
+            <Setter TargetName="Restar" Property="Opacity" Value="0.4" />
+          </DataTrigger>
+          <DataTrigger Binding="{Binding PuedeSumar}" Value="False">
+            <Setter TargetName="Sumar" Property="Opacity" Value="0.4" />
+          </DataTrigger>
+        </DataTemplate.Triggers>
+      </DataTemplate>
+    </ResourceDictionary>
+  </Page.Resources>
+
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <ColumnDefinition Width="290" />
+    </Grid.ColumnDefinitions>
+
+    <Grid Margin="20,16,6,0">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+
+      <TextBlock
+        FontFamily="{StaticResource FuenteVitrina}"
+        FontSize="26"
+        FontWeight="ExtraBold"
+        Style="{StaticResource TituloDePagina}"
+        Text="Vender" />
+
+      <Grid Grid.Row="1" Margin="0,8,14,0">
+        <ui:TextBox
+          x:Name="Buscador"
+          AutomationProperties.Name="Buscar por nombre o código"
+          Icon="{ui:SymbolIcon Search24}"
+          PlaceholderText="Buscar por nombre o código"
+          PreviewKeyDown="AlPresionarEnElBuscador"
+          Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}" />
+        <ContentControl Style="{StaticResource PistaDeBusqueda}" />
+      </Grid>
+
+      <!-- Con más de dos líneas de categorías, la tercera asoma a medias para que se vea que hay más. -->
+      <ScrollViewer
+        x:Name="ZonaDeCategorias"
+        Grid.Row="2"
+        MaxHeight="84"
+        Margin="-4,8,0,6"
+        Focusable="False"
+        VerticalScrollBarVisibility="Auto">
+        <comun:ListaSinEnvoltorio
+          x:Name="Filtros"
+          Margin="4,4,14,0"
+          Focusable="False"
+          ItemsSource="{Binding Categorias}"
+          KeyboardNavigation.DirectionalNavigation="Contained"
+          KeyboardNavigation.TabNavigation="Once"
+          SizeChanged="AlCambiarElAnchoDeLasCategorias"
+          ToggleButton.Checked="AlElegirCategoria">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <RadioButton
+                Content="{Binding Nombre}"
+                IsChecked="{Binding EsElegida}"
+                Style="{StaticResource CategoriaDeVitrina}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </comun:ListaSinEnvoltorio>
+      </ScrollViewer>
+
+      <!-- Dentro de un ScrollViewer dibujaría todas las fichas y no solo las que se ven. -->
+      <comun:ListaDeFichas
+        Grid.Row="3"
+        Focusable="False"
+        ItemTemplate="{StaticResource PlantillaDeFicha}"
+        ItemsSource="{Binding Productos}"
+        KeyboardNavigation.DirectionalNavigation="Contained"
+        KeyboardNavigation.TabNavigation="Once"
+        Style="{StaticResource {x:Type ui:VirtualizingItemsControl}}"
+        VirtualizingPanel.ScrollUnit="Pixel"
+        VirtualizingPanel.VirtualizationMode="Recycling">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <ui:VirtualizingWrapPanel
+              ItemSize="160,178"
+              Orientation="Vertical"
+              SpacingMode="None"
+              StretchItems="True" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+      </comun:ListaDeFichas>
+      <comun:EstadoVacio
+        Grid.Row="3"
+        Mensaje="{Binding MensajeSinProductos}"
+        Visibility="{Binding SinProductos, Converter={StaticResource BoolAVisibilidad}}" />
+
+      <!-- Va encima y no entre las fichas. Si las moviera, el siguiente clic caería en otro producto. -->
+      <ui:InfoBar
+        Grid.Row="3"
+        Margin="0,0,14,14"
+        VerticalAlignment="Bottom"
+        IsClosable="True"
+        IsOpen="{Binding Aviso.EstaVisible, Mode=TwoWay}"
+        Message="{Binding Aviso.Mensaje}"
+        Severity="{Binding Aviso.Severidad}" />
+    </Grid>
+
+    <Border
+      Grid.Column="1"
+      Padding="18,16"
+      Background="{StaticResource BrochaSuperficie}"
+      BorderBrush="{StaticResource BrochaBordeSuave}"
+      BorderThickness="1,0,0,0">
+      <Grid Visibility="{Binding HayCobrada, Converter={StaticResource BoolAVisibilidadInverso}}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel>
+          <Button
+            Margin="0,0,-6,0"
+            Click="AlQuitarLasLineas"
+            Command="{Binding VaciarCommand}"
+            Content="Vaciar"
+            DockPanel.Dock="Right"
+            ToolTip="Descartar esta venta y empezar otra">
+            <Button.Style>
+              <Style BasedOn="{StaticResource BotonDiscreto}" TargetType="Button">
+                <Style.Triggers>
+                  <!-- Conserva su sitio, para que al agregar el primer producto no se corra nada. -->
+                  <DataTrigger Binding="{Binding SinLineas}" Value="True">
+                    <Setter Property="Visibility" Value="Hidden" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
+          <TextBlock FontSize="15" Style="{StaticResource TituloDePagina}" Text="Esta venta" />
+        </DockPanel>
+
+        <Grid Grid.Row="1" SizeChanged="AlCambiarElAlto">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <!-- Encima del contenido, las barras de desplazamiento taparían los botones de las líneas. -->
+          <ScrollViewer Margin="0,0,-15,0" Focusable="False" VerticalScrollBarVisibility="Auto">
+            <comun:ListaSinEnvoltorio
+              x:Name="Lineas"
+              Margin="0,0,15,0"
+              Focusable="False"
+              ItemTemplate="{StaticResource PlantillaDeLinea}"
+              ItemsSource="{Binding Carrito.Lineas}" />
+          </ScrollViewer>
+          <TextBlock
+            MaxWidth="200"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Center"
+            FontSize="13"
+            Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+            Text="Toque un producto para empezar."
+            TextAlignment="Center"
+            TextWrapping="Wrap"
+            Visibility="{Binding SinLineas, Converter={StaticResource BoolAVisibilidad}}" />
+          <ScrollViewer
+            x:Name="ZonaDeCobro"
+            Grid.Row="1"
+            Margin="-6,12,-15,0"
+            Focusable="False"
+            VerticalScrollBarVisibility="Auto">
+            <vender:PanelDeCobro x:Name="Cobro" Margin="6,0,15,0" DataContext="{Binding Cobro}" />
+          </ScrollViewer>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Margin="0,8,0,0" DataContext="{Binding Cobro}">
+          <TextBlock
+            Style="{StaticResource NombreDelCampo}"
+            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+            Visibility="{Binding AplicarComision, Converter={StaticResource BoolAVisibilidad}}">
+            <TextBlock.Text>
+              <MultiBinding StringFormat="Comisión {0} · neto {1}">
+                <Binding Path="ComisionValor" />
+                <Binding Path="Neto" />
+              </MultiBinding>
+            </TextBlock.Text>
+          </TextBlock>
+          <DockPanel Visibility="{Binding EsCredito, Converter={StaticResource BoolAVisibilidad}}">
+            <TextBlock
+              DockPanel.Dock="Right"
+              FontSize="12.5"
+              FontWeight="SemiBold"
+              Foreground="{StaticResource BrochaTextoTitulo}"
+              Text="{Binding Saldo}" />
+            <TextBlock Style="{StaticResource NombreDelCampo}" Text="Queda debiendo" />
+          </DockPanel>
+          <DockPanel Margin="0,4,0,10">
+            <TextBlock
+              Margin="0,0,12,0"
+              VerticalAlignment="Center"
+              FontSize="13"
+              Foreground="{StaticResource BrochaTextoTitulo}"
+              Text="Total" />
+            <Viewbox Height="34" HorizontalAlignment="Right" StretchDirection="DownOnly">
+              <TextBlock
+                FontFamily="{StaticResource FuenteVitrina}"
+                FontSize="26"
+                FontWeight="ExtraBold"
+                Foreground="{StaticResource BrochaTextoTitulo}"
+                Text="{Binding Total}" />
+            </Viewbox>
+          </DockPanel>
+          <ui:Button
+            x:Name="BotonCobrar"
+            Height="44"
+            HorizontalAlignment="Stretch"
+            Appearance="Primary"
+            Command="{Binding DataContext.CobrarCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+            FontSize="14"
+            FontWeight="SemiBold">
+            <TextBlock Text="{Binding TextoCobrar}" TextTrimming="CharacterEllipsis" ToolTip="{Binding TextoCobrar}" />
+          </ui:Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <vender:PanelDeVentaCobrada
+      Grid.Column="1"
+      Margin="19,16,18,16"
+      Visibility="{Binding HayCobrada, Converter={StaticResource BoolAVisibilidad}}" />
+  </Grid>
+</Page>

@@ -1,0 +1,114 @@
+using Treoven.Application.Ventas;
+using Treoven.Domain.Inventario;
+using Treoven.Domain.Productos;
+using Treoven.Domain.Ventas;
+using Microsoft.EntityFrameworkCore;
+
+namespace Treoven.Infrastructure.Persistencia.Repositorios;
+
+public sealed class VentaRepository(IDbContextFactory<TreovenDbContext> fabrica) : IVentaRepository
+{
+    public async Task<IReadOnlyList<CanalResumen>> ListarCanalesActivosAsync(CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.CanalesVenta.AsNoTracking()
+            .Where(c => c.Activo)
+            .OrderBy(c => c.Orden)
+            .Select(c => new CanalResumen(c.Id, c.Nombre, c.EsVirtual))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<MetodoPagoResumen>> ListarMetodosPagoActivosAsync(CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.MetodosPago.AsNoTracking()
+            .Where(m => m.Activo)
+            .OrderBy(m => m.Orden)
+            .Select(m => new MetodoPagoResumen(m.Id, m.Nombre, m.EsEfectivo))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<ClienteResumen>> ListarClientesAsync(CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Clientes.AsNoTracking()
+            .OrderBy(c => c.NombreBusqueda)
+            .Select(c => new ClienteResumen(c.Id, c.Nombre, c.Contacto))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<Cliente?> BuscarClienteAsync(string nombreBusqueda, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Clientes.AsNoTracking()
+            .SingleOrDefaultAsync(c => c.NombreBusqueda == nombreBusqueda, cancellationToken);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosAsync(
+        IEnumerable<Guid> ids, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.ObtenerProductosAsync(ids, cancellationToken);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, Producto>> ObtenerProductosPorPresentacionAsync(
+        IEnumerable<Guid> presentacionIds, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.ObtenerProductosPorPresentacionAsync(presentacionIds, cancellationToken);
+    }
+
+    public async Task RegistrarAsync(
+        Venta venta,
+        IReadOnlyCollection<Producto> productos,
+        IReadOnlyList<MovimientoInventario> movimientos,
+        CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        await using var transaccion = await contexto.Database.BeginTransactionAsync(cancellationToken);
+
+        // El cliente y los productos van antes que la venta para que EF no los inserte de nuevo al recorrer las relaciones.
+        if (venta.Cliente is { } cliente)
+        {
+            await contexto.AgregarOActualizarAsync(cliente, cancellationToken);
+        }
+
+        venta.AsignarNumero((await contexto.Ventas.MaxAsync(v => (int?)v.Numero, cancellationToken) ?? 0) + 1);
+        contexto.Productos.UpdateRange(productos);
+        contexto.Ventas.Add(venta);
+        contexto.MovimientosInventario.AddRange(movimientos);
+        await contexto.SaveChangesAsync(cancellationToken);
+        await transaccion.CommitAsync(cancellationToken);
+    }
+
+    public async Task<Venta?> ObtenerAsync(Guid id, CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+        return await contexto.Ventas.AsNoTracking()
+            .Include(v => v.Lineas)
+            .Include(v => v.Pagos)
+            .Include(v => v.Cliente)
+            .AsSplitQuery()
+            .SingleOrDefaultAsync(v => v.Id == id, cancellationToken);
+    }
+
+    public async Task GuardarCambiosAsync(
+        Venta venta,
+        IReadOnlyCollection<Producto> productos,
+        IReadOnlyList<MovimientoInventario> movimientos,
+        CancellationToken cancellationToken)
+    {
+        await using var contexto = await fabrica.CreateDbContextAsync(cancellationToken);
+
+        if (venta.Cliente is { } cliente)
+        {
+            await contexto.AgregarOActualizarAsync(cliente, cancellationToken);
+        }
+
+        contexto.Productos.UpdateRange(productos);
+        contexto.Ventas.Update(venta);
+        await contexto.InsertarLasNuevasAsync(venta.Pagos, cancellationToken);
+        contexto.MovimientosInventario.AddRange(movimientos);
+        await contexto.SaveChangesAsync(cancellationToken);
+    }
+}

@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Treoven</AssemblyName>
+    <RootNamespace>Treoven.Desktop</RootNamespace>
+    <ApplicationIcon>Tema\Treoven.ico</ApplicationIcon>
+    <!-- LibraryImport (InstanciaUnica) genera código no seguro; el código propio no usa "unsafe". -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Contar cómo se usa el código para optimizarlo después no se alcanza a pagar en un programa que se abre y se cierra. -->
+    <TieredPGO>false</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="WPF-UI" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Extensions.Hosting" />
+    <PackageReference Include="Serilog.Sinks.File" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="Contacto" Value="$(Contacto)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Tema\Treoven.ico" />
+    <Resource Include="Tema\Treoven.png" />
+    <Resource Include="Tema\Fuentes\*.ttf" />
+    <!-- Las licencias exigen que su texto acompañe al programa. -->
+    <Content Include="Tema\Fuentes\LICENCIA-*.txt;..\..\licencias\*.txt"
+             Link="licencias\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Treoven.Application\Treoven.Application.csproj" />
+    <!-- Infrastructure solo se usa en el arranque, para registrar sus implementaciones. -->
+    <ProjectReference Include="..\Treoven.Infrastructure\Treoven.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

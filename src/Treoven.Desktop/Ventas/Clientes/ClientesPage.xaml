@@ -1,0 +1,208 @@
+<Page
+  x:Class="Treoven.Desktop.Ventas.Clientes.ClientesPage"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+  xmlns:clientes="clr-namespace:Treoven.Desktop.Ventas.Clientes"
+  xmlns:comun="clr-namespace:Treoven.Desktop.Common"
+  mc:Ignorable="d"
+  d:DataContext="{d:DesignInstance Type=clientes:ClientesViewModel}"
+  Title="Clientes"
+  FontFamily="{StaticResource FuenteInterfaz}">
+
+  <Page.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="EstilosDeClientes.xaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <comun:SonIgualesConverter x:Key="SonIguales" />
+
+      <Style x:Key="NombreDeLaCifra" BasedOn="{StaticResource Etiqueta}" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12.5" />
+      </Style>
+
+      <Style x:Key="Cifra" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FuenteCifras}" />
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource BrochaTextoTitulo}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      </Style>
+
+      <Style x:Key="Tarjeta" BasedOn="{StaticResource FichaDeLista}" TargetType="Button">
+        <Setter Property="Height" Value="138" />
+        <Setter Property="Margin" Value="0,0,12,12" />
+        <Setter Property="Padding" Value="14" />
+        <Style.Triggers>
+          <DataTrigger Value="True">
+            <DataTrigger.Binding>
+              <MultiBinding Converter="{StaticResource SonIguales}">
+                <Binding />
+                <Binding Path="DataContext.Editor.Cliente" RelativeSource="{RelativeSource AncestorType=Page}" />
+              </MultiBinding>
+            </DataTrigger.Binding>
+            <Setter Property="AutomationProperties.ItemStatus" Value="Elegido" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BrochaMarca}" />
+            <Setter Property="BorderThickness" Value="6,2,2,2" />
+            <Setter Property="Padding" Value="9,13,13,13" />
+          </DataTrigger>
+        </Style.Triggers>
+      </Style>
+
+      <DataTemplate x:Key="PlantillaDeTarjeta" DataType="{x:Type clientes:TarjetaDeCliente}">
+        <Button
+          AutomationProperties.Name="{Binding Lectura}"
+          Command="{Binding DataContext.ElegirCommand, RelativeSource={RelativeSource AncestorType=Page}}"
+          CommandParameter="{Binding}"
+          Style="{StaticResource Tarjeta}">
+          <Canvas x:Name="Contenido">
+            <StackPanel Width="{Binding ActualWidth, ElementName=Contenido}">
+              <ContentPresenter Margin="0,0,0,8" Content="{Binding}" ContentTemplate="{StaticResource CabeceraDeCliente}" />
+              <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ResumenDeDeuda}" />
+            </StackPanel>
+          </Canvas>
+        </Button>
+      </DataTemplate>
+    </ResourceDictionary>
+  </Page.Resources>
+
+  <Grid Margin="20,16,20,0">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="*" />
+      <!-- Con un ancho "Auto" WPF mediría el panel sin límite de alto, y su historial dibujaría todas las compras. -->
+      <ColumnDefinition>
+        <ColumnDefinition.Style>
+          <Style TargetType="ColumnDefinition">
+            <Setter Property="Width" Value="0" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Editor.EstaAbierto}" Value="True">
+                <Setter Property="Width" Value="354" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </ColumnDefinition.Style>
+      </ColumnDefinition>
+    </Grid.ColumnDefinitions>
+
+    <comun:EncabezadoDePagina Grid.ColumnSpan="2" Titulo="Clientes">
+      <comun:EncabezadoDePagina.Acciones>
+        <ui:Button
+          Click="AlCrearUnCliente"
+          Command="{Binding Editor.NuevoClienteCommand}"
+          Content="Nuevo cliente"
+          FontSize="13"
+          Icon="{ui:SymbolIcon PersonAdd24}" />
+      </comun:EncabezadoDePagina.Acciones>
+    </comun:EncabezadoDePagina>
+
+    <Grid Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,22,0">
+        <TextBlock Style="{StaticResource NombreDeLaCifra}" Text="Le deben" />
+        <TextBlock Style="{StaticResource Cifra}" Text="{Binding LeDeben}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Margin="0,0,22,0">
+        <TextBlock Style="{StaticResource NombreDeLaCifra}" Text="Clientes que deben" />
+        <TextBlock Style="{StaticResource Cifra}" Text="{Binding ClientesQueDeben}" />
+      </StackPanel>
+      <StackPanel Grid.Column="2">
+        <TextBlock Style="{StaticResource NombreDeLaCifra}" Text="{Binding NombreDeVencidos}" />
+        <TextBlock x:Name="CifraDeVencidos" Text="{Binding ClientesVencidos}">
+          <TextBlock.Style>
+            <Style BasedOn="{StaticResource Cifra}" TargetType="TextBlock">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding HayVencidos}" Value="True">
+                  <Setter Property="Foreground" Value="{DynamicResource SystemFillColorCriticalBrush}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </StackPanel>
+    </Grid>
+
+    <ui:InfoBar
+      Grid.Row="2"
+      Grid.ColumnSpan="2"
+      Margin="0,10,0,0"
+      IsClosable="True"
+      IsOpen="{Binding Editor.Aviso.EstaVisible, Mode=TwoWay}"
+      Message="{Binding Editor.Aviso.Mensaje}"
+      Severity="{Binding Editor.Aviso.Severidad}" />
+
+    <DockPanel Grid.Row="3" Margin="0,12,0,12">
+      <ui:TextBox
+        x:Name="Buscador"
+        Width="250"
+        Margin="12,0,0,0"
+        AutomationProperties.Name="Buscar cliente"
+        DockPanel.Dock="Right"
+        FontSize="13"
+        Icon="{ui:SymbolIcon Search24}"
+        PlaceholderText="Buscar cliente"
+        Text="{Binding Texto, UpdateSourceTrigger=PropertyChanged}"
+        ToolTip="Buscar (F2)" />
+      <StackPanel
+        VerticalAlignment="Center"
+        KeyboardNavigation.DirectionalNavigation="Contained"
+        KeyboardNavigation.TabNavigation="Once"
+        Orientation="Horizontal">
+        <RadioButton
+          Content="Todos"
+          IsChecked="{Binding SoloQueDeben, Converter={StaticResource Negacion}}"
+          Style="{StaticResource FiltroDeLista}" />
+        <RadioButton Content="Deben" IsChecked="{Binding SoloQueDeben}" Style="{StaticResource FiltroDeLista}" />
+      </StackPanel>
+    </DockPanel>
+
+    <comun:ListaDeFichas
+      x:Name="Tarjetas"
+      Grid.Row="4"
+      Margin="0,0,-12,0"
+      Focusable="False"
+      ItemTemplate="{StaticResource PlantillaDeTarjeta}"
+      ItemsSource="{Binding Clientes}"
+      KeyboardNavigation.DirectionalNavigation="Contained"
+      KeyboardNavigation.TabNavigation="Once"
+      Style="{StaticResource {x:Type ui:VirtualizingItemsControl}}"
+      VirtualizingPanel.ScrollUnit="Pixel"
+      VirtualizingPanel.VirtualizationMode="Recycling">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <ui:VirtualizingWrapPanel
+            ItemSize="250,150"
+            Orientation="Vertical"
+            SpacingMode="None"
+            StretchItems="True" />
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+    </comun:ListaDeFichas>
+    <comun:EstadoVacio
+      Grid.Row="4"
+      Mensaje="{Binding MensajeVacio}"
+      Visibility="{Binding SinResultados, Converter={StaticResource BoolAVisibilidad}}" />
+
+    <clientes:PanelDeCliente
+      x:Name="Panel"
+      Grid.Row="3"
+      Grid.RowSpan="2"
+      Grid.Column="1"
+      Margin="14,12,0,16"
+      DataContext="{Binding Editor}"
+      Visibility="{Binding EstaAbierto, Converter={StaticResource BoolAVisibilidad}}" />
+  </Grid>
+</Page>
