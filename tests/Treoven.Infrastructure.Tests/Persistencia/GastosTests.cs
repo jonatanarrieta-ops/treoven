@@ -1,8 +1,8 @@
+using Microsoft.EntityFrameworkCore;
 using Treoven.Application.Gastos;
 using Treoven.Domain.Compras;
 using Treoven.Domain.Gastos;
 using Treoven.Infrastructure.Persistencia.Repositorios;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Tests.Persistencia;
 

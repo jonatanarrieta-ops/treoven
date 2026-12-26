@@ -1,4 +1,7 @@
 using System.Security.Cryptography;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Domain.Balance;
 using Treoven.Domain.Caja;
 using Treoven.Domain.Common;
@@ -8,9 +11,6 @@ using Treoven.Domain.Inventario;
 using Treoven.Domain.Ventas;
 using Treoven.Infrastructure.Imagenes;
 using Treoven.Infrastructure.Persistencia;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Treoven.Infrastructure.Tests.Persistencia;
 

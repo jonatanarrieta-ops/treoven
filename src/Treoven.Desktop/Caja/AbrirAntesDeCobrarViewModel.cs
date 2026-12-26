@@ -1,8 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using Treoven.Application.Caja;
 using Treoven.Desktop.Common;
-using Microsoft.Extensions.Logging;
 
 namespace Treoven.Desktop.Caja;
 

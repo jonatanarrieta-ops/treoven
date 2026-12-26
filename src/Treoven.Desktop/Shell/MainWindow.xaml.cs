@@ -2,9 +2,9 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Input;
+using Microsoft.Extensions.DependencyInjection;
 using Treoven.Desktop.Common;
 using Treoven.Desktop.Ventas.Vender;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Treoven.Desktop.Shell;
 

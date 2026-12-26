@@ -1,10 +1,10 @@
+using Microsoft.EntityFrameworkCore;
 using Treoven.Application.Compras;
 using Treoven.Domain.Common;
 using Treoven.Domain.Compras;
 using Treoven.Domain.Inventario;
 using Treoven.Domain.Productos;
 using Treoven.Infrastructure.Persistencia.Repositorios;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Tests.Persistencia;
 

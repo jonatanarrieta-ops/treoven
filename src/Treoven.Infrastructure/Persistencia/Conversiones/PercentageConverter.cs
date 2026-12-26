@@ -1,5 +1,5 @@
-using Treoven.Domain.Common;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Treoven.Domain.Common;
 
 namespace Treoven.Infrastructure.Persistencia.Conversiones;
 

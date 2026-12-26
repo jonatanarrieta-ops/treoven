@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Treoven.Application.Balance;
 using Treoven.Application.Caja;
 using Treoven.Application.Common;
@@ -16,8 +18,6 @@ using Treoven.Infrastructure.Persistencia;
 using Treoven.Infrastructure.Persistencia.Repositorios;
 using Treoven.Infrastructure.Respaldos;
 using Treoven.Infrastructure.Seguridad;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Treoven.Infrastructure;
 

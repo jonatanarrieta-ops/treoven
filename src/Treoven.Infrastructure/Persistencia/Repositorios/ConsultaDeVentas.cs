@@ -1,9 +1,9 @@
 using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 using Treoven.Application.Productos;
 using Treoven.Application.Ventas;
 using Treoven.Domain.Common;
 using Treoven.Domain.Ventas;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Persistencia.Repositorios;
 

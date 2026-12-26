@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Treoven.Application.Balance;
 using Treoven.Application.Caja;
 using Treoven.Application.Compras;
@@ -9,7 +10,6 @@ using Treoven.Application.Productos;
 using Treoven.Application.Respaldos;
 using Treoven.Application.Seguridad;
 using Treoven.Application.Ventas;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Treoven.Application;
 

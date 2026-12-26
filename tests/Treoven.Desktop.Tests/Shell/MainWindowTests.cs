@@ -3,6 +3,7 @@ using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Input;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Desktop.Ajustes;
 using Treoven.Desktop.Common;
 using Treoven.Desktop.Inicio;
@@ -12,7 +13,6 @@ using Treoven.Desktop.Shell;
 using Treoven.Desktop.Tests.Dobles;
 using Treoven.Desktop.Tests.Ventas.Vender;
 using Treoven.Desktop.Ventas.Vender;
-using Microsoft.Extensions.Logging.Abstractions;
 using static Treoven.Desktop.Tests.Dobles.ArbolVisual;
 
 namespace Treoven.Desktop.Tests.Shell;

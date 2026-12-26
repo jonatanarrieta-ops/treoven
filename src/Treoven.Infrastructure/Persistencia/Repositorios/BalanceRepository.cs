@@ -1,6 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using Treoven.Application.Balance;
 using Treoven.Domain.Balance;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Persistencia.Repositorios;
 

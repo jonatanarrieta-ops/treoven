@@ -1,6 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using Treoven.Domain.Configuracion;
 using Treoven.Infrastructure.Persistencia.Configuraciones;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Tests.Persistencia;
 

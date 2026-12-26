@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Desktop.Ajustes;
 using Treoven.Desktop.Balance;
 using Treoven.Desktop.Caja;
@@ -12,7 +13,6 @@ using Treoven.Desktop.Tests.Dobles;
 using Treoven.Desktop.Ventas.Clientes;
 using Treoven.Desktop.Ventas.Lista;
 using Treoven.Desktop.Ventas.Vender;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Treoven.Desktop.Tests.Shell;
 

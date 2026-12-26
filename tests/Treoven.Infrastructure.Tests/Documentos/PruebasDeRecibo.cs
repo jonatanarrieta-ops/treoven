@@ -1,12 +1,12 @@
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Application.Configuracion;
 using Treoven.Application.Ventas;
 using Treoven.Domain.Common;
 using Treoven.Domain.Configuracion;
 using Treoven.Infrastructure.Almacenamiento;
 using Treoven.Infrastructure.Documentos;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Treoven.Infrastructure.Tests.Documentos;
 

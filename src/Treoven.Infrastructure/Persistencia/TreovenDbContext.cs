@@ -1,3 +1,5 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Treoven.Domain.Balance;
 using Treoven.Domain.Caja;
 using Treoven.Domain.Common;
@@ -9,8 +11,6 @@ using Treoven.Domain.Productos;
 using Treoven.Domain.Seguridad;
 using Treoven.Domain.Ventas;
 using Treoven.Infrastructure.Persistencia.Conversiones;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Treoven.Infrastructure.Persistencia;
 

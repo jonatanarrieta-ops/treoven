@@ -1,10 +1,10 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Domain.Ventas;
 using Treoven.Infrastructure.Almacenamiento;
 using Treoven.Infrastructure.Persistencia;
 using Treoven.Infrastructure.Respaldos;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Treoven.Infrastructure.Tests.Persistencia;
 

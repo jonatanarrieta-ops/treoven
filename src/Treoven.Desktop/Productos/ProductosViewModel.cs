@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.DependencyInjection;
 using Treoven.Application.Productos;
 using Treoven.Desktop.Common;
 using Treoven.Domain.Productos;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Treoven.Desktop.Productos;
 

@@ -1,6 +1,6 @@
-using Treoven.Domain.Configuracion;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Treoven.Domain.Configuracion;
 
 namespace Treoven.Infrastructure.Persistencia.Configuraciones;
 

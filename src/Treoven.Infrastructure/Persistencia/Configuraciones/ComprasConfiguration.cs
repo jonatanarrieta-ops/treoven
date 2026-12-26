@@ -1,7 +1,7 @@
-using Treoven.Domain.Compras;
-using Treoven.Domain.Productos;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Treoven.Domain.Compras;
+using Treoven.Domain.Productos;
 
 namespace Treoven.Infrastructure.Persistencia.Configuraciones;
 

@@ -1,8 +1,8 @@
+using Microsoft.Extensions.Logging;
 using Treoven.Application.Configuracion;
 using Treoven.Application.Ventas;
 using Treoven.Domain.Configuracion;
 using Treoven.Infrastructure.Almacenamiento;
-using Microsoft.Extensions.Logging;
 
 namespace Treoven.Infrastructure.Documentos;
 

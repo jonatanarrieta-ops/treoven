@@ -1,9 +1,9 @@
 using System.IO;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Application.Configuracion;
 using Treoven.Desktop.Common;
 using Treoven.Desktop.Tests.Dobles;
 using Treoven.Domain.Configuracion;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Treoven.Desktop.Tests.Common;
 

@@ -2,13 +2,13 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Application.Caja;
 using Treoven.Application.Configuracion;
 using Treoven.Domain.Caja;
 using Treoven.Domain.Common;
 using Treoven.Domain.Configuracion;
 using Treoven.Infrastructure.Documentos;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Treoven.Infrastructure.Tests.Documentos;
 

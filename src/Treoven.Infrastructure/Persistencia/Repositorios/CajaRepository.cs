@@ -1,6 +1,6 @@
+using Microsoft.EntityFrameworkCore;
 using Treoven.Application.Caja;
 using Treoven.Domain.Caja;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Persistencia.Repositorios;
 

@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Markup;
 using System.Windows.Navigation;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Application.Caja;
 using Treoven.Desktop.Ajustes;
 using Treoven.Desktop.Balance;
@@ -30,7 +31,6 @@ using Treoven.Desktop.Ventas.Clientes;
 using Treoven.Desktop.Ventas.Lista;
 using Treoven.Desktop.Ventas.Vender;
 using Treoven.Domain.Inventario;
-using Microsoft.Extensions.Logging.Abstractions;
 using static Treoven.Desktop.Tests.Dobles.TamanoDePagina;
 using EnVender = Treoven.Desktop.Tests.Ventas.Vender;
 

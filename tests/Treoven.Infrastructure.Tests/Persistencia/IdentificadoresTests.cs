@@ -1,9 +1,9 @@
-using Treoven.Domain.Common;
-using Treoven.Domain.Configuracion;
-using Treoven.Domain.Productos;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Treoven.Domain.Common;
+using Treoven.Domain.Configuracion;
+using Treoven.Domain.Productos;
 
 namespace Treoven.Infrastructure.Tests.Persistencia;
 

@@ -1,12 +1,12 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using Treoven.Application.Productos;
 using Treoven.Application.Ventas;
 using Treoven.Desktop.Caja;
 using Treoven.Desktop.Common;
 using Treoven.Desktop.Ventas.Recibos;
-using Microsoft.Extensions.Logging;
 
 namespace Treoven.Desktop.Ventas.Vender;
 

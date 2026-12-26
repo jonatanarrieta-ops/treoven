@@ -1,8 +1,8 @@
-using Treoven.Application.Ventas;
-using Treoven.Domain.Configuracion;
 using MigraDoc.DocumentObjectModel;
 using MigraDoc.DocumentObjectModel.Tables;
 using PdfSharp.Drawing;
+using Treoven.Application.Ventas;
+using Treoven.Domain.Configuracion;
 
 namespace Treoven.Infrastructure.Documentos;
 

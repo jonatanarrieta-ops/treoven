@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Desktop.Gastos;
 using Treoven.Desktop.Inicio;
 using Treoven.Desktop.Productos;
@@ -7,7 +8,6 @@ using Treoven.Desktop.Tests.Dobles;
 using Treoven.Desktop.Tests.Ventas.Clientes;
 using Treoven.Desktop.Tests.Ventas.Lista;
 using Treoven.Desktop.Ventas.Vender;
-using Microsoft.Extensions.Logging.Abstractions;
 using static Treoven.Desktop.Tests.Inicio.InicioFalso;
 
 namespace Treoven.Desktop.Tests.Inicio;

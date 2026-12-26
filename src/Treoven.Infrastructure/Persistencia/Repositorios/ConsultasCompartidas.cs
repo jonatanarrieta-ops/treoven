@@ -1,7 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using Treoven.Application.Productos;
 using Treoven.Domain.Compras;
 using Treoven.Domain.Productos;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Persistencia.Repositorios;
 

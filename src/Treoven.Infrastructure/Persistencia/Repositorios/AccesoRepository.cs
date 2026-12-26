@@ -1,7 +1,7 @@
+using Microsoft.EntityFrameworkCore;
 using Treoven.Application.Seguridad;
 using Treoven.Domain.Configuracion;
 using Treoven.Domain.Seguridad;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Persistencia.Repositorios;
 

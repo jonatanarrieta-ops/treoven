@@ -1,9 +1,9 @@
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Microsoft.Extensions.Logging;
 using Treoven.Application.Productos;
 using Treoven.Domain.Common;
 using Treoven.Infrastructure.Almacenamiento;
-using Microsoft.Extensions.Logging;
 
 namespace Treoven.Infrastructure.Imagenes;
 

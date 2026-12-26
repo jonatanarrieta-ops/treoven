@@ -1,8 +1,8 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using Treoven.Domain.Caja;
 using Treoven.Domain.Common;
 using Treoven.Infrastructure.Persistencia.Repositorios;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Tests.Persistencia;
 

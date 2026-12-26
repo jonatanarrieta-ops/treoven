@@ -1,8 +1,8 @@
 using System.IO;
 using System.Reflection;
-using Treoven.Desktop.Arranque;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Treoven.Desktop.Arranque;
 
 namespace Treoven.Desktop.Tests.Arranque;
 

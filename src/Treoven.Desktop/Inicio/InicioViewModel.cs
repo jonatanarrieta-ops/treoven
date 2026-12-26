@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using Treoven.Application.Balance;
 using Treoven.Application.Caja;
 using Treoven.Application.Common;
@@ -14,7 +15,6 @@ using Treoven.Desktop.Productos;
 using Treoven.Desktop.Shell;
 using Treoven.Desktop.Ventas.Vender;
 using Treoven.Domain.Ventas;
-using Microsoft.Extensions.Logging;
 
 namespace Treoven.Desktop.Inicio;
 

@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Desktop.Ajustes;
 using Treoven.Desktop.Asistente;
 using Treoven.Desktop.Caja;
@@ -14,7 +15,6 @@ using Treoven.Desktop.Tests.Caja;
 using Treoven.Desktop.Tests.Compras;
 using Treoven.Desktop.Ventas.Vender;
 using Treoven.Domain.Common;
-using Microsoft.Extensions.Logging.Abstractions;
 using EnVender = Treoven.Desktop.Tests.Ventas.Vender;
 
 namespace Treoven.Desktop.Tests.Dobles;

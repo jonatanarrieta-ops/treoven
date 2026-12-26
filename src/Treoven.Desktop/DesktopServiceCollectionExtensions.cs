@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Treoven.Application.Configuracion;
 using Treoven.Desktop.Ajustes;
 using Treoven.Desktop.Arranque;
@@ -19,7 +20,6 @@ using Treoven.Desktop.Ventas.Clientes;
 using Treoven.Desktop.Ventas.Lista;
 using Treoven.Desktop.Ventas.Recibos;
 using Treoven.Desktop.Ventas.Vender;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Treoven.Desktop;
 

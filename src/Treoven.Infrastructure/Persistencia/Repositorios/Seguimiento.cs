@@ -1,5 +1,5 @@
-using Treoven.Domain.Common;
 using Microsoft.EntityFrameworkCore;
+using Treoven.Domain.Common;
 
 namespace Treoven.Infrastructure.Persistencia.Repositorios;
 

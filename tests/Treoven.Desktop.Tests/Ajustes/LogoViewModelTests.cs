@@ -1,7 +1,7 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Desktop.Ajustes;
 using Treoven.Desktop.Common;
 using Treoven.Desktop.Tests.Dobles;
-using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Treoven.Desktop.Tests.Ajustes;
 

@@ -1,10 +1,10 @@
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Extensions.Logging;
 using Treoven.Application.Configuracion;
 using Treoven.Desktop.Tema;
 using Treoven.Domain.Common;
 using Treoven.Domain.Configuracion;
-using Microsoft.Extensions.Logging;
 
 namespace Treoven.Desktop.Common;
 

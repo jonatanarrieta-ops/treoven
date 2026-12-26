@@ -1,8 +1,8 @@
 using System.Globalization;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Desktop.Caja;
 using Treoven.Desktop.Tests.Dobles;
 using Treoven.Desktop.Ventas.Vender;
-using Microsoft.Extensions.Logging.Abstractions;
 using static Treoven.Desktop.Tests.Caja.CajaDePrueba;
 
 namespace Treoven.Desktop.Tests.Ventas.Vender;

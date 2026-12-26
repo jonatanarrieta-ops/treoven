@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Treoven.Application.Balance;
 using Treoven.Application.Gastos;
 using Treoven.Domain.Balance;
@@ -8,7 +9,6 @@ using Treoven.Domain.Productos;
 using Treoven.Domain.Ventas;
 using Treoven.Infrastructure.Persistencia.Configuraciones;
 using Treoven.Infrastructure.Persistencia.Repositorios;
-using Microsoft.EntityFrameworkCore;
 
 namespace Treoven.Infrastructure.Tests.Persistencia;
 

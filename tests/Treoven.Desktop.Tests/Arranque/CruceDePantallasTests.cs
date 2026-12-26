@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.IO;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
 using Treoven.Application.Balance;
 using Treoven.Application.Caja;
 using Treoven.Application.Productos;
@@ -15,8 +17,6 @@ using Treoven.Desktop.Ventas.Clientes;
 using Treoven.Desktop.Ventas.Vender;
 using Treoven.Infrastructure.Almacenamiento;
 using Treoven.Infrastructure.Persistencia;
-using Microsoft.Data.Sqlite;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Treoven.Desktop.Tests.Arranque;
 

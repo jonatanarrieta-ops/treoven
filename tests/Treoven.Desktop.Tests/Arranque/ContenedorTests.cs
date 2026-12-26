@@ -1,6 +1,7 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Microsoft.Extensions.DependencyInjection;
 using Treoven.Desktop.Asistente;
 using Treoven.Desktop.Caja;
 using Treoven.Desktop.Compras;
@@ -9,7 +10,6 @@ using Treoven.Desktop.Seguridad;
 using Treoven.Desktop.Shell;
 using Treoven.Desktop.Tests.Dobles;
 using Treoven.Infrastructure.Almacenamiento;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Treoven.Desktop.Tests.Arranque;
 

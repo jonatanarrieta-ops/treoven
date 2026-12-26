@@ -2,12 +2,12 @@ using System.IO;
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Microsoft.Extensions.Logging;
 using Treoven.Application.Configuracion;
 using Treoven.Application.Ventas;
 using Treoven.Desktop.Common;
 using Treoven.Domain.Common;
 using Treoven.Domain.Configuracion;
-using Microsoft.Extensions.Logging;
 
 namespace Treoven.Desktop.Ventas.Recibos;
 

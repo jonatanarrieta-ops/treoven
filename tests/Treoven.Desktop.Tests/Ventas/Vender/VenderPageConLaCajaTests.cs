@@ -2,10 +2,10 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using Microsoft.Extensions.Logging.Abstractions;
 using Treoven.Desktop.Caja;
 using Treoven.Desktop.Tests.Dobles;
 using Treoven.Desktop.Ventas.Vender;
-using Microsoft.Extensions.Logging.Abstractions;
 using static Treoven.Desktop.Tests.Caja.CajaDePrueba;
 using static Treoven.Desktop.Tests.Dobles.ArbolVisual;
 
